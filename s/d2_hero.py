@@ -18,10 +18,10 @@ def px(x, y, d):
 # ------------------------------------------------------------------ the eye: a wall of LED dots
 def eye_image(n=1500):
     yy, xx = np.mgrid[0:n, 0:n] / n * 2 - 1; r = np.hypot(xx, yy); a = np.arctan2(yy, xx)
-    k = 150; cx, cy = (np.floor(xx * k / 2) + .5) / (k / 2), (np.floor(yy * k / 2) + .5) / (k / 2); rr, aa = np.hypot(cx, cy), np.arctan2(cy, cx)
+    k = 190; cx, cy = (np.floor(xx * k / 2) + .5) / (k / 2), (np.floor(yy * k / 2) + .5) / (k / 2); rr, aa = np.hypot(cx, cy), np.arctan2(cy, cx)
     rng = np.random.default_rng(3); st = sum(np.sin(aa * f + p) * w for f, p, w in zip(rng.integers(9, 60, 14), rng.random(14) * 6.28, rng.random(14) * .5 + .2)) / 3
-    iris = np.clip((rr - .50) / .05, 0, 1) * np.clip((.93 - rr) / .04, 0, 1); lum = iris * (.42 + .30 * st + .55 * np.exp(-((rr - .53) / .05) ** 2) + .25 * np.exp(-((rr - .90) / .03) ** 2))
-    lum = np.maximum(lum, 1.0 * np.exp(-((rr - .965) / .012) ** 2) * .9); t = np.clip((rr - .50) / .43, 0, 1)[..., None]
+    iris = np.clip((rr - .585) / .02, 0, 1) * np.clip((.915 - rr) / .03, 0, 1); lum = iris * (.20 + .34 * np.clip(st, -.5, 1) + 1.25 * np.exp(-((rr - .600) / .030) ** 2) + .30 * np.exp(-((rr - .885) / .022) ** 2))
+    lum = np.maximum(lum, 1.0 * np.exp(-((rr - .965) / .012) ** 2) * .9); t = np.clip((rr - .585) / .33, 0, 1)[..., None]
     c = (1 - t) * np.array(S.srgb('#ffd24a')) + t * np.array(S.srgb('#ff3d1f')); c = c * (1 - np.clip(t * 1.4 - .6, 0, 1)) + np.array(S.srgb('#c4124f')) * np.clip(t * 1.4 - .6, 0, 1)
     dot = np.clip(1.25 - np.hypot((xx * k / 2) % 1 - .5, (yy * k / 2) % 1 - .5) * 2.6, 0, 1) ** .6
     return (np.clip(lum, 0, 1.4)[..., None] * c * dot[..., None]).astype(np.float32)
@@ -33,7 +33,7 @@ def disc(name, R, img, loc, strength):
     o = bl.make_mesh(name, V, Q, m, uv=uv, smooth=False); o.location = loc; return o
 
 
-EC = px(475, 690, 16.6); disc('eye', 2.62, eye_image(), tuple(EC), 3.4)
+EC = px(475, 690, 16.6); disc('eye', 2.72, eye_image(1800), tuple(EC), 6.0)
 bk = M.plain('wall', (.006, .006, .010), .5); bl.bevel_box('wall', (30, .2, 16), bk, 0, 1, loc=(0, EC[1] + .4, 4))
 # ------------------------------------------------------------------ floor, round stage with a running line of light
 gf, t = M.new('floor'); n = M.noise(t, M.coord(t), 1.5, 4, .6); M.out(t, M.principled(t, color=(.004, .004, .007), rough=M.maprange(t, n.outputs[0], .3, .7, .05, .13), spec=.6, coat=.6, coat_rough=.03))
@@ -103,14 +103,15 @@ back_dark = bl.extrude_poly('cdark', back * .92, .01, M.plain('cdark', (.02, .03
 bl.world((.010, .011, .020), .5)
 bl.light('SPOT', (SX - 1.7, -5.2, 5.6), (MX, 0, 1.9), 1250, bl.kelvin(5200), .35, spot=34, blend=.8, name='key')
 bl.light('AREA', (SX + 1.5, 2.4, 3.8), (MX, 0, 2.0), 240, (1, .40, .20), 1.2, name='rim_r'); bl.light('AREA', (SX - 2.0, 2.2, 2.6), (MX, 0, 1.8), 170, (1, .25, .30), 1.0, name='rim_l'); bl.light('SPOT', (SX + .6, 3.4, 3.6), tuple(hand), 260, bl.kelvin(5600), .2, spot=30, blend=.8, name='handlight')
-bl.light('AREA', (0, -8.8, 4.2), (0, -5.4, .5), 190, bl.kelvin(7500), 2.4, name='judges'); bl.light('AREA', (1.6, -10.4, 1.8), (0, -5.6, .5), 34, (.6, .75, 1), 1.8, name='judges_f')
-bl.light('AREA', (0, -2.2, 1.3), (0, -5.6, .5), 60, (1, .50, .28), 3.2, size_y=.8, name='spill')
+for nm_, lo_, pw_, co_, sz_ in (('judges', (-1.0, -9.0, 4.4), 330, bl.kelvin(6500), 1.6), ('judges_f', (1.6, -10.6, 2.0), 90, (.70, .80, 1), 1.4), ('jrim_l', (-2.6, -3.4, 2.0), 150, (1, .36, .16), .8), ('jrim_r', (2.8, -3.4, 2.0), 150, (1, .30, .20), .8)):
+    l_ = bl.light('AREA', lo_, (0, -5.6, .5), pw_, co_, sz_, name=nm_); l_.visible_glossy = nm_ in ('judges', 'judges_f') and False
+sp_ = bl.light('AREA', (0, -2.2, 1.3), (0, -5.6, .5), 60, (1, .50, .28), 3.2, size_y=.8, name='spill'); sp_.visible_glossy = False
 for (x, y, d_, col, pw) in ((138, 1285, 6.0, '#ffd9a0', 2.0), (312, 1228, 6.8, '#63ffb9', 1.9), (846, 1285, 5.9, '#ff5140', 2.4), (680, 1190, 6.7, '#5db4ff', 1.5)):
     g = bl.light('POINT', tuple(px(x, y, d_)), None, pw, S.srgb(col), .12); g.visible_glossy = False
-bm = T.beam_mat('beam', (.45, .60, 1.0), .085, 2.0); bw_ = T.beam_mat('beamw', (1, .72, .45), .10, 2.0)
+bm = T.beam_mat('beam', (.22, .32, 1.0), .050, 2.4); bw_ = T.beam_mat('beamw', (1, .55, .30), .050, 2.4)
 for x, tx_, r1 in ((-2.6, -.6, .55), (-1.2, .5, .5), (1.5, -.3, .5), (2.9, .9, .55)): T.beam((x, 2.8, 7.2), (tx_ + x * .15, 2.2, -.3), .05, r1, bm)
 T.beam((SX - 1.7, -1.6, 6.6), (MX, 0, -.2), .07, .95, bw_)
 cam = bl.camera(tuple(CAM), tuple(TGT), LENS, fstop=A['fstop'], focus=10.0)
 for nm, q in (('top', (MX, 0, 3.3)), ('feet', (MX, 0, 0)), ('hand', tuple(hand)), ('mir', tuple(MIR))): bl.log('AT', nm, [round(v) for v in bl.project(cam, q, 1080, 1920)])
 bd = tuple(float(v) for v in A['crop'].split(',')) if A['crop'] else None
-bl.render(f"out/{A['name']}", A['w'], A['h'], A['spp'], border=bd, look=dict(glow=.11, vignette=.25))
+bl.render(f"out/{A['name']}", A['w'], A['h'], A['spp'], border=bd, look=dict(glow=.12, vignette=.28, power=1.18, sat=1.2))

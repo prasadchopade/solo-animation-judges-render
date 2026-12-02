@@ -30,20 +30,21 @@ def ledface(name, outline, img, y, parent, strength=3.6, dome=.0):
 def clause(m, e='polite', amp=.15, strength=3.4, seed=1):
     """A page in white vinyl, one corner folded; a judge's wig of fat white balls."""
     root = bl.empty('clause2'); head = bl.empty('clause2h'); head.parent = root; w, h = .54, .70
-    f = S.box((0, 0, 0), (w / 2, .105, h / 2), .060); f = S.sub(f, S.move(S.box((0, 0, 0), (.16, .3, .16), .01), (w / 2, 0, h / 2), S.euler(0, 45, 0)), k=.02)
-    f = S.sub(f, S.box((0, -.11, -.01), (w / 2 - .055, .03, h / 2 - .075), .05), k=.015); o = bl.sculpt('c2_page', f, (-.4, -.25, -.5), (.4, .25, .5), .0085, m['white']); o.parent = head
-    fold = S.inter(S.move(S.box((0, 0, 0), (.150, .030, .150), .014), (w / 2 - .104, -.085, h / 2 - .104), S.euler(0, 45, 0)), S.halfspace((-1, 0, -1), float(-(w / 2 - .104 + h / 2 - .104) / math.sqrt(2)) + .115), k=.01)
-    o = bl.sculpt('c2_fold', fold, (0, -.2, 0), (.4, .1, .5), .007, m['cream']); o.parent = head
+    f = S.box((0, 0, 0), (w / 2, .105, h / 2), .060)
+    f = S.sub(f, S.box((0, -.11, -.01), (w / 2 - .055, .03, h / 2 - .075), .05), k=.015); o = bl.sculpt('c2_page', f, (-.4, -.25, -.5), (.4, .25, .5), .0085, m['cream']); o.parent = head
     out = rrect(w - .125, h - .165, .045) + [0, -.01]; panel('c2_gl', out * 1.02, .02, m['glass'], .004, head, -.080); ledface('clause2_face', out, faces.clause(e, amp, 'dots'), -.0925, head, strength)
-    rng = np.random.default_rng(seed); balls = []
+    rng = np.random.default_rng(seed); rolls = []
+
+    def roll(x, y, z, r, tiltx=90):                                       # one moulded curl: a fat ring with a bead in it, facing front
+        R = S.euler(tiltx, 0, 0); rolls.append(S.union(S.torus((x, y, z), r * .62, r * .40, R), S.sphere((x, y, z), r * .30), k=r * .10))
     for k in range(9):
-        a = math.radians(-8 + 196 * k / 8); r = .098; balls.append(S.sphere((.315 * np.sign(math.cos(a)) * abs(math.cos(a)) ** .5, .02, .06 + .385 * max(math.sin(a), 0) ** .55), r))
+        a = math.radians(-6 + 192 * k / 8); roll(.320 * np.sign(math.cos(a)) * abs(math.cos(a)) ** .5, -.01, .05 + .400 * max(math.sin(a), 0) ** .55, .100)
     for s in (-1, 1):
-        for i in range(4): balls.append(S.sphere((s * (.330 + .012 * i), .02, -.04 - .135 * i), .098 + .008 * i))
-    for k in range(5): balls.append(S.sphere((-.22 + .11 * k, .13, .42 - .02 * abs(k - 2)), .095))
+        for i in range(4): roll(s * (.335 + .012 * i), -.01, -.055 - .150 * i, .100 + .009 * i)
+    for k in range(5): rolls.append(S.sphere((-.22 + .11 * k, .12, .43 - .02 * abs(k - 2)), .095))
     for k in range(3):
-        for j in range(4): balls.append(S.sphere((-.20 + .20 * k, .17, .28 - .16 * j), .105))
-    o = bl.sculpt('c2_wig', S.union(*balls, k=.018), (-.6, -.3, -.7), (.6, .4, .7), .010, m['white']); o.parent = head
+        for j in range(4): rolls.append(S.sphere((-.20 + .20 * k, .16, .28 - .16 * j), .110))
+    o = bl.sculpt('c2_wig', S.union(*rolls, k=.012), (-.6, -.3, -.75), (.6, .4, .7), .0085, m['white']); o.parent = head
     tk = bl.empty('t', (0, -.10, -.445)); tk.parent = head; panel('c2_tick', rrect(.44, .075, .03), .04, m['glass'], .010, tk); ledface('c2_tickf', rrect(.41, .056, .02), faces.ticker(), -.0215, tk, 2.6)
     o = bl.lathe('c2_body', [(.001, -.44), (.16, -.46), (.22, -.56), (.30, -.80), (.40, -1.15), (.42, -1.25), (.38, -1.29), (.001, -1.29)][::-1], m['white'], seg=96); o.parent = root
     return root, head
