@@ -5,7 +5,7 @@ from mathutils import Matrix, Vector
 from jl import bl, sdf as S, mats as M, garment as G, wool as W
 from jl.sdf import srgb
 
-THREADS = ['#1f6f78', '#d89a2b', '#d9573f', '#efe3c8', '#6b2f5b', '#2f5a3c', '#c9a1a0', '#274c77']
+THREADS = ['#143f47', '#8f6320', '#6b2018', '#9a8f78', '#1c3550', '#143f47', '#6b2018', '#8f6320']
 
 
 def painted_wood(name, paint, wood=(.30, .17, .08), wear=.5, rough=.55, scale=1.0):
@@ -109,13 +109,13 @@ def swag(x0, x1, y, ztop, drop, mat, fringe, seed=0, n=90, rows=40):
     c = bl.tube_mesh('braid', last + [0, -.006, 0], .018, fringe, seg=10); _ = c
 
 
-def mirror(loc, look_from, look_at, r=.58, mats=None, bulbs=16, power=16):
+def mirror(loc, look_from, look_at, r=.58, mats=None, bulbs=16, power=16, curve=0.0):
     """The shaving mirror with bulbs, turned so that look_from sees look_at in it."""
     m = np.array(loc, float); c = np.array(look_from, float); h = np.array(look_at, float)
     n = (c - m) / np.linalg.norm(c - m) + (h - m) / np.linalg.norm(h - m); n /= np.linalg.norm(n)
     mir, t = M.new('mirror'); M.out(t, M.principled(t, color=(.93, .93, .93), metal=1.0, rough=.010))
     root = bl.empty('mirror', tuple(m)); root.rotation_euler = Matrix(S.frame(n).tolist()).to_euler()
-    gl = bl.lathe('mglass', [(x, 0) for x in np.linspace(0, r, 24)], mir, seg=128); gl.parent = root
+    gl = bl.lathe('mglass', [(x, (x * x - r * r) / (2 * curve) if curve else 0) for x in np.linspace(0, r, 40)], mir, seg=128); gl.parent = root
     fr = bl.lathe('mframe', [(r - .02, .015), (r, .042), (r + .05, .055), (r + .10, .022), (r + .10, -.045), (r - .02, -.06)], mats['brass'], seg=128); fr.parent = root
     bk = bl.lathe('mback', [(.001, -.07), (r + .06, -.05)], mats['brass'], seg=96); bk.parent = root
     e = M.emit('mbulb', bl.kelvin(2800), power)
@@ -317,3 +317,49 @@ def pin(loc, length=1.0, color='#d94436', tilt=(20, 10)):
     b = bl.tube_mesh('pinw', [(0, 0, 0), (0, 0, length / 2), (0, 0, length)], .010, M.metal('pinm', (.8, .8, .8), .15), seg=10); b.parent = root
     s = bl.sculpt('pinh', S.sphere((0, 0, length), .085), (-.1, -.1, length - .1), (.1, .1, length + .1), .008, M.plain('ph' + color, srgb(color), .10, coat=1.0)); s.parent = root
     return root
+
+
+def painted_letters(text, size, mat, parent, y, z, spacing=1.0, jitter=1.0, seed=0, font='fonts/BarlowCondensed-Bold.ttf', maxw=None):
+    """Letters painted by hand, one by one."""
+    from PIL import ImageFont
+    rng = np.random.default_rng(seed); f = ImageFont.truetype(font, 200); wd = [f.getlength(c) / 200 * size * spacing for c in text]; tot = sum(wd); k = 1.0
+    if maxw and tot > maxw: k = maxw / tot
+    x = -tot * k / 2
+    for c, w in zip(text, wd):
+        if c != ' ':
+            o = bl.text('lt', c, font, size * rng.uniform(.97, 1.03), mat, .006, .002); o.parent = parent; o.location = (x + w * k / 2, y, z + rng.normal() * size * .015 * jitter); o.rotation_euler = (math.radians(90), math.radians(rng.normal() * 1.6 * jitter), 0); o.scale = (k, 1, 1)
+        x += w * k
+
+
+def name_chair(mats, name, paint, board, ink, seed=0, power=0):
+    """The machines' chairs: the same family as yours, a plain painted board on the back."""
+    sub = dict(mats); sub['chairpaint'] = painted_wood('nc_' + name, srgb(paint), wear=.7, scale=2.4)
+    root = chair(sub, sign=False); rng = np.random.default_rng(seed); w, h = .62, .20
+    P = np.array([(-w / 2, -h / 2), (w / 2, -h / 2 - .006), (w / 2 + .005, h / 2), (-w / 2 - .004, h / 2 + .005)]); L = np.vstack([P[i] + (P[(i + 1) % 4] - P[i]) * f for i in range(4) for f in np.linspace(0, 1, 14, endpoint=False)]).reshape(-1, 2) + rng.normal(size=(56, 2)) * .0016
+    b = bl.empty('nb', (0, -.275, .545), (5, rng.normal() * 1.0, 0)); b.parent = root
+    o = bl.extrude_poly('nboard', L, .034, painted_wood('nb_' + name, srgb(board), wear=.5, scale=3), .006, 3); o.parent = b
+    painted_letters(name, .165, M.plain('nbi_' + name, srgb(ink), .5, bump_s=.2, scale=4), b, -.020, 0, seed=seed, maxw=w * .88)
+    return root
+
+
+def easel(m, loc, lines, w=.92, h=.70, yaw=0, card='#f1e4c6', ink='#7d1a14', size=.19):
+    """The card that names the act, on a small wooden easel."""
+    root = bl.empty('easel', loc, (0, 0, yaw)); wd = m['birch']
+    for a, b_ in (((-.36, .0, .02), (-.06, .10, 1.72)), ((.36, .0, .02), (.06, .10, 1.72)), ((0, .62, .02), (0, .14, 1.60))):
+        o = bl.tube_mesh('el', [a, tuple((np.array(a) + np.array(b_)) / 2), b_], .026, wd, seg=14); o.parent = root
+    o = bl.bevel_box('eshelf', (.86, .10, .045), wd, .01, 3, loc=(0, .0, .70)); o.parent = root
+    c = bl.empty('card', (0, -.005, .73 + h / 2), (-7, 1.2, 0)); c.parent = root
+    P = rr(w, h, .02); o = bl.extrude_poly('ecard', P, .030, painted_wood('ecard', srgb(card), wear=.18, scale=2), .006, 3); o.parent = c
+    for ins, col in ((.045, ink),):
+        Q = [(x * (w - 2 * ins) / w, -.018, z * (h - 2 * ins) / h) for x, z in P]; t = bl.tube_mesh('eborder', Q, .006, M.plain('ebd', srgb(col), .5), seg=6, closed=True); t.parent = c
+    mt = M.plain('eink', srgb(ink), .5, bump_s=.2, scale=4); n = len(lines); st = (h - .14) / n
+    for i, l in enumerate(lines):
+        painted_letters(l, size, mt, c, -.018, (n - 1) / 2 * st - i * st, seed=20 + i, maxw=w * .82)
+    return root
+
+
+def rr(w, h, r, n=8):
+    out = []
+    for qx, qz, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
+        for a in np.radians(np.linspace(a0, a0 + 90, n)): out.append((qx * (w / 2 - r) + r * np.cos(a), qz * (h / 2 - r) + r * np.sin(a)))
+    return np.array(out)

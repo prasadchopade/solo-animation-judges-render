@@ -306,7 +306,7 @@ def gemmini(m, eg='wow', em='doubt', amp=.15, turn=(0.0, 0.0), strength=3.6, til
     o = bl.lathe('mini_shell', [(.140, .072), (.160, .078), (.180, .060), (.186, .020), (.172, -.030), (.110, -.066), (.001, -.074)][::-1], mm, seg=80); o.rotation_euler = (math.radians(90), 0, 0); o.parent = hm
     screen('mini_face', ci * .93, faces.mini(em, amp), -.071, hm, strength, dome=.008)
     an = bl.tube_mesh('mini_ant', [(0.02, .0, .17), (.035, .0, .24), (.03, 0, .30)], .006, m['chrome'], seg=10); an.parent = hm
-    q = bl.sculpt('mini_tip', S.sphere((.03, 0, .31), .022), (-.05, -.1, .2), (.1, .1, .4), .004, M.emit('mini_tip', srgb('#c79bff'), 5)); q.parent = hm
+    q = bl.sculpt('mini_tip', S.sphere((.03, 0, .31), .022), (-.05, -.1, .2), (.1, .1, .4), .004, M.plain('mini_tip', srgb('#7a55b0'), .2, coat=1)); q.parent = hm
     gooseneck([(.095, .0, -.36), (.175, .01, -.18), (.175, .045, .02), (.115, .060, .24)], .030, m['chrome'], root)
     gooseneck([(-.095, .0, -.36), (-.165, .01, -.29), (-.225, .05, -.22), (-.225, .060, -.10)], .026, m['chrome'], root)
     # one jumper, two necks, knitted

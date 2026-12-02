@@ -9,20 +9,20 @@ from . import frank, frank_head as FH
 
 class HandStyle(H.Style):
     """Frank's hands: short, padded, well fed."""
-    length = {'index': (.45, .30, .24), 'middle': (.49, .32, .25), 'ring': (.45, .31, .24), 'little': (.36, .23, .20)}
-    radius = {'index': (.148, .134, .120, .104), 'middle': (.152, .138, .123, .106), 'ring': (.146, .132, .118, .102), 'little': (.130, .116, .104, .090)}
+    length = {'index': (.41, .27, .22), 'middle': (.45, .29, .23), 'ring': (.41, .28, .22), 'little': (.33, .21, .18)}
+    radius = {'index': (.156, .142, .128, .114), 'middle': (.160, .146, .131, .116), 'ring': (.154, .140, .126, .112), 'little': (.138, .124, .112, .099)}
     thumb_rad = (.200, .165, .150, .122)
     plump = 1.12
 
 
-SUIT = dict(tweed_d='#1f2f3b', tweed_l='#587386', fleck='#e08a63', trousers_d='#2b2a2e', trousers_l='#56525a', vest='#1d6a5c', vest2='#5a2f72', coral='#e2644c', shirt='#f1ece0', thread='#d9cfb8', brass=(.82, .58, .26))
+SUIT = dict(tweed_d='#2a3e4b', tweed_l='#607d8d', fleck='#e08a63', trousers_d='#2b2a2e', trousers_l='#56525a', vest='#1d6a5c', vest2='#5a2f72', coral='#e2644c', shirt='#f1ece0', thread='#d9cfb8', brass=(.82, .58, .26))
 
 
 def materials():
     m = {}
-    m['tweed'] = M.cloth('f_tweed', srgb(SUIT['tweed_d']), srgb(SUIT['tweed_l']), uvscale=40, kind='herringbone', fleck=srgb(SUIT['fleck']), width=7, flecks=.65, bumps=.55)
+    m['tweed'] = M.cloth('f_tweed', srgb(SUIT['tweed_d']), srgb(SUIT['tweed_l']), uvscale=62, kind='herringbone', fleck=srgb(SUIT['fleck']), width=7, flecks=.45, bumps=.42)
     m['trs'] = M.cloth('f_trs', srgb(SUIT['trousers_d']), srgb(SUIT['trousers_l']), uvscale=44, kind='twill', flecks=0)
-    m['shirt'] = M.cloth('f_shirt', srgb(SUIT['shirt']), srgb('#ded6c5'), uvscale=80, kind='plain', flecks=0, sheen=.1)
+    m['shirt'] = M.cloth('f_shirt', srgb(SUIT['shirt']), srgb('#e9e2d4'), uvscale=230, kind='plain', flecks=0, sheen=.1, bumps=.15)
     m['coral'] = M.felt('f_coral', srgb(SUIT['coral']), scale=1.6)
     m['thread'] = M.plain('f_thread', srgb(SUIT['thread']), .8, sheen=.4)
     m['brass'] = M.metal('f_brass', SUIT['brass'], .20)
@@ -53,8 +53,8 @@ def shot_silk(name, a, b):
     f = M.mth(t, 'ADD', lw.outputs['Facing'], M.mth(t, 'MULTIPLY', M.mth(t, 'SUBTRACT', n.outputs[0], .5), .55), clamp=True)
     base = M.mixc(t, M.maprange(t, f, .12, .62).outputs[0], a, b)
     uv = M.attr(t, 'uv2', 'Vector'); sp = M.nd(t, 'ShaderNodeSeparateXYZ', {0: uv})
-    w = M.mth(t, 'MULTIPLY', M.mth(t, 'SINE', M.mth(t, 'MULTIPLY', sp.outputs[0], 260)), M.mth(t, 'SINE', M.mth(t, 'MULTIPLY', sp.outputs[1], 260)))
-    bm = M.bump(t, w, .25, .004)
+    w = M.mth(t, 'MULTIPLY', M.mth(t, 'SINE', M.mth(t, 'MULTIPLY', sp.outputs[0], 640)), M.mth(t, 'SINE', M.mth(t, 'MULTIPLY', sp.outputs[1], 640)))
+    bm = M.bump(t, w, .08, .003)
     M.out(t, M.principled(t, color=base, rough=.38, spec=.5, sheen=.7, sheen_rough=.3, sheen_tint=(.8, .9, .85), normal=bm)); return m
 
 
@@ -94,7 +94,7 @@ OPEN = sym([(.205, 2.16), (.185, 1.86), (.135, 1.60), (.052, 1.345), (.012, 1.28
 LAPEL = [(.020, 1.285), (.075, 1.375), (.145, 1.60), (.190, 1.83), (.205, 1.99), (.270, 1.975), (.315, 1.925), (.285, 1.868), (.440, 1.845), (.405, 1.72), (.300, 1.52), (.160, 1.365), (.060, 1.290)]
 
 
-def build(E, pose='oath', root=None, fur=1.0, hs=.40, detail=1.0, headrot=(-7, 0, 4), gaze=None, face_mirror=(.75, .66, .15)):
+def build(E, pose='oath', root=None, fur=1.0, hs=.42, detail=1.0, headrot=(-7, 0, 4), gaze=None, face_mirror=(.75, .66, .15), mirror_at=None):
     """The whole man. Returns the root empty and the places other things need (the crossed hand, the pin)."""
     m = materials(); root = root or bl.empty('frank'); info = {}
 
@@ -213,9 +213,9 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.40, detail=1.0, headrot=(-7, 0
     o = bl.sculpt('bow', bt, (-.4, -.2, -.2), (.4, .2, .2), .0085 * d, m['coral']); o.matrix_world = Matrix.Translation([float(x) for x in c0]) @ Matrix(R0.tolist()).to_4x4() @ Matrix.Rotation(math.radians(-5), 4, 'Y'); keep(o)
     # ---------------------------------------------------------------- arms
     sh = np.array([.520, .06, 1.90])
-    back_l = [(.80, .14, 1.60), (.93, .27, 1.27), (.60, .60, 1.36), (.235, .80, 1.455)]
+    back_l = [(.84, .10, 1.62), (.985, .20, 1.30), (.66, .60, 1.20), (.270, .80, 1.270)]
     P = {'behind': dict(l=back_l, r=[(-.80, .14, 1.58), (-.95, .28, 1.22), (-.50, .68, 1.19), (-.02, .88, 1.255)]),
-         'oath': dict(l=back_l, r=[(-.78, .02, 1.62), (-1.00, -.16, 1.50), (-1.07, -.30, 1.74), (-1.06, -.35, 1.98)]),
+         'oath': dict(l=back_l, r=[(-.84, .0, 1.66), (-1.08, -.10, 1.46), (-1.165, -.19, 1.76), (-1.165, -.25, 2.05)]),
          'heart': dict(l=back_l, r=[(-.80, .02, 1.52), (-.92, -.34, 1.28), (-.60, -.74, 1.36), (-.33, -.86, 1.50)])}[pose]
     HANDS = {'behind': (('l', 1, 'cross', None, face_mirror, 50), ('r', -1, 'grip', None, (.10, -1, .10), 12)),
              'oath': (('l', 1, 'cross', None, face_mirror, 50), ('r', -1, 'oath', (.10, -.06, 1), (.06, -1, -.05), 0)),
@@ -248,6 +248,8 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.40, detail=1.0, headrot=(-7, 0
         L = info['limb_' + k]; wr = np.array(L.P[-1]); frm = np.array(L.P[-1]) - np.array(L.P[-6]); frm /= np.linalg.norm(frm)
         hd = H.Hand(pose_h, HandStyle()); z = np.array([0, 0, 1.0]); ang = np.radians(up)
         Y = frm * np.cos(ang) + (z - (z @ frm) * frm) / np.linalg.norm(z - (z @ frm) * frm) * np.sin(ang); Y /= np.linalg.norm(Y)
+        if mirror_at is not None and pose_h == 'cross':             # the palm looks straight at the mirror, the hand stands upright in it
+            face = np.asarray(mirror_at, float) - (wr + np.array([0, .02, .24])); face /= np.linalg.norm(face); y_ = z - (z @ face) * face; y_ /= np.linalg.norm(y_); sd_ = np.cross(y_, face); ydir = y_ * np.cos(.12) - sd_ * np.sin(.12)
         if ydir is not None:
             Y = np.asarray(ydir, float); Y /= np.linalg.norm(Y)
         fc = np.asarray(face, float); fc = fc - (fc @ Y) * Y; fc /= np.linalg.norm(fc); X = np.cross(Y, -fc); R = np.stack([X, Y, -fc], 1)

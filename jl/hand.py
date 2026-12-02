@@ -19,6 +19,7 @@ class Style:
     wrist = (.265, .24, -1.25, .74)      # radius at the hand, radius at the sleeve, y of the end, flattening
     plump = 1.0                          # how fat the pads are
     nails = True
+    lines = True
 
     def __init__(self, **kw):
         for k, v in kw.items():
@@ -154,6 +155,13 @@ class Hand:
                 nails.append((nail, zc))
             chains.append(ch)
         base = palm
+        if getattr(st, 'lines', False):                     # the three lines of the palm
+            lo = self.j['index'][0][1]
+            for pts in ([(.40, .62, 0), (.10, .70, 0), (-.20, .88, 0)], [(.36, .28, 0), (0, .40, 0), (-.36, .48, 0)], [(-.30, .50, 0), (-.07, .18, 0), (-.10, -.34, 0)]):
+                c = S.catmull([(x, y * lo, 0) for x, y, _ in pts], 8); z = np.full(len(c), -.62)
+                for _ in range(40):
+                    P_ = np.stack([c[:, 0], c[:, 1], z], 1).astype(F); z = z + np.clip(palm(P_), -.05, .2) * .8
+                base = S.sub(base, S.tube(np.stack([c[:, 0], c[:, 1], z], 1), .020), k=.034)
         for r, k in roots:
             base = S.union(base, r, k=k)
         # crisp creases where separate fingers touch each other or the palm
