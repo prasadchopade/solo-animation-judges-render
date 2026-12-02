@@ -19,13 +19,13 @@ def mats():
     m['leather'] = M.leather('j_leather', (.010, .009, .010), .30, 2.6)
     m['zip'] = M.metal('j_zip', (.72, .70, .66), .25)
     m['cord'] = M.felt('j_cord', srgb('#c8382f'), scale=3)
-    m['felt_mint'] = M.felt('j_mint', srgb('#2f9d7c'), scale=1.4)
+    m['felt_mint'] = M.felt('j_mint', srgb('#6fc9b4'), scale=1.4)
     m['felt_cream'] = M.felt('j_cream', srgb('#eee6d4'), scale=1.4)
     m['thread'] = M.plain('j_thread', srgb('#e6dcc6'), .8, sheen=.4)
     m['wood'] = M.wood('j_wood', scale=2.2, axis='Z', rough=.35)
     pg = M.image_np('contract', faces.contract(1024, 1024, 3))
-    m['paper'] = M.paper('j_paper', srgb('#efe6d2'), pg, trans=.18)
-    m['paper2'] = M.paper('j_paper2', srgb('#f3ecdc'), pg, trans=.10)
+    m['paper'] = M.paper('j_paper', srgb('#fffaf0'), pg, trans=.12)
+    m['paper2'] = M.paper('j_paper2', srgb('#fffbf2'), pg, trans=.08)
     m['edge'] = M.plain('j_edge', srgb('#d9cdb2'), .8)
     return m
 
@@ -121,23 +121,25 @@ def clause(m, e='polite', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, gown=Tru
     screen('clause_face', rrect(w - .060, h - .060, .060), faces.clause(e, amp), -.0478, head, strength)
     panel('c_back', rrect(w - .04, h - .04, .07), .02, m['black'], .006, head, .036)
     rng = np.random.default_rng(seed)
-    # the wig: rolls lying across the top, big rolls down both sides with their spiral ends to the front
-    for row, (y, z, n, r) in enumerate(((-.030, .372, 4, .056), (.035, .418, 4, .062), (.105, .392, 4, .058), (.150, .318, 4, .052))):
+    # the wig: a mane of paper rolls, spiral ends to the front, two thick; small rolls fill the crown and the back
+    def ring(n, rx, rz, cz, a0, a1, r0, r1, y, ln, sd):
         for i in range(n):
-            x = (i - (n - 1) / 2) * .128 + (row % 2) * .015
-            curl(m['paper'], .128, r * rng.uniform(.92, 1.08), 2.3, head, (x, y + rng.normal() * .006, z + rng.normal() * .008 - .02 * abs(x) / .25), S.euler(0, rng.normal() * 5, rng.normal() * 5), seed=seed * 50 + row * 9 + i)
-    for s in (-1, 1):
-        for i in range(6):
-            z = .300 - .118 * i; r = .074 + .004 * i
-            curl(m['paper'], .165, r * rng.uniform(.94, 1.06), 2.7, head, (s * (.298 + .012 * np.sin(i * 1.3) + .006 * i), .015 + rng.normal() * .006, z), S.euler(0, 0, 90 + s * 6 + rng.normal() * 4) @ S.euler(rng.normal() * 30, 0, 0), seed=seed * 90 + i + (7 if s > 0 else 0))
+            an = math.radians(a0 + (a1 - a0) * i / (n - 1)); f = abs(math.cos(an)); rad = r0 + (r1 - r0) * max(0, -math.sin(an)) + 0
+            x, z = rx * np.sign(math.cos(an)) * min(1, abs(math.cos(an)) ** .42), cz + rz * np.sign(math.sin(an)) * min(1, abs(math.sin(an)) ** .42)
+            curl(m['paper'], ln, rad * rng.uniform(.95, 1.06), 2.8, head, (x + rng.normal() * .004, y + rng.normal() * .006, z + rng.normal() * .004), S.euler(0, rng.normal() * 5, 90 + rng.normal() * 5) @ S.euler(rng.normal() * 40, 0, 0), seed=sd + i)
+    ring(15, .292, .372, .010, -62, 242, .068, .086, .000, .150, seed * 100)
+    ring(9, .250, .405, .030, 18, 162, .060, .060, .115, .110, seed * 200)
+    for row, (y, z) in enumerate(((.045, .425), (.120, .400), (.165, .310), (.175, .200), (.170, .085))):
+        for i in range(4):
+            x = (i - 1.5) * .118; curl(m['paper'], .120, .055 * rng.uniform(.92, 1.08), 2.2, head, (x, y, z + rng.normal() * .006), S.euler(0, rng.normal() * 5, rng.normal() * 5), seed=seed * 300 + row * 9 + i)
     # under the chin: a fan of folded paper, and the footnotes running along a strip
-    fan = pleats('c_fan', m['paper2'], .030, .235, 0, 0, 13, .030, 198, 342, head, 1.0, 2.0, nz=8); fan.rotation_euler = (math.radians(90), 0, 0); fan.location = (0, -.060, -.300)
-    tk = bl.empty('tick', (0, -.100, -.395)); tk.parent = root
+    fan = pleats('c_fan', m['paper2'], .030, .235, 0, 0, 13, .030, 198, 342, head, 1.0, 2.0, nz=8); fan.rotation_euler = (math.radians(90), 0, 0); fan.location = (0, -.050, -.345)
+    tk = bl.empty('tick', (0, -.205, -.425)); tk.parent = root; tk.rotation_euler = (math.radians(-16), 0, 0)
     panel('c_tick', rrect(.43, .078, .03), .035, m['black'], .012, tk, 0)
     screen('clause_tick', rrect(.40, .058, .02), faces.ticker(off=foot), -.0185, tk, 2.6)
     if gown:
-        pleats('c_gown', m['paper2'], .105, .410, -.335, -1.25, 34, .034, 0, 360, root, .80, 1.3, nz=26, power=.75)
-        pleats('c_cape', m['paper'], .075, .300, -.300, -.640, 26, .026, 0, 360, root, .86, 1.5, nz=14, power=.55)
+        pleats('c_gown', m['paper2'], .105, .410, -.380, -1.25, 34, .034, 0, 360, root, .80, 1.3, nz=26, power=.75)
+        pleats('c_cape', m['paper'], .070, .285, -.375, -.690, 26, .026, 0, 360, root, .80, 1.5, nz=14, power=.55)
         rod((0, .01, -.5), (0, .01, -.28), .045, m['gold'], root)
     head.rotation_euler = (math.radians(tilt[0]), math.radians(tilt[1]), math.radians(turn))
     return root, head
@@ -196,7 +198,7 @@ def chatty(m, e='hype', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, seed=2):
 
 # ------------------------------------------------------------------------------------------------ GROCK
 def grock(m, e='roast', amp=.2, turn=0.0, tilt=(0, 0), strength=4.0, seed=3, back='0/10'):
-    root = bl.empty('grock'); head = bl.empty('grock_head', (0, 0, .03)); head.parent = root
+    root = bl.empty('grock'); head = bl.empty('grock_head', (0, 0, -.015)); head.parent = root
     a = .56
     q = bl.bevel_box('g_cube', (a, a, a), m['black'], .050, 6); q.parent = head
     q = bl.bevel_box('g_rim', (a - .055, .03, a - .055), m['alu'], .012, 3, loc=(0, -a / 2 + .001, 0)); q.parent = head
@@ -246,9 +248,12 @@ def grock(m, e='roast', amp=.2, turn=0.0, tilt=(0, 0), strength=4.0, seed=3, bac
         poly = [(s * .035, -.48), (s * .175, -.335), (s * .395, -.180), (s * .425, -.300), (s * .330, -.470), (s * .120, -.640), (s * .050, -.700)]
         V, Q, xz, _ = G.conform(cf, poly, start=-1.0, offset=.012, thick=.028, h=.010, swell=.012)
         q = bl.make_mesh('g_lapel', V, Q, m['leather'], uv=xz); q.parent = root
-        bx = S.catmull([(s * .395, -.04, -.20), (s * .400, .13, -.17), (s * .250, .285, -.165), (0, .330, -.170)], 8)
-        wall = [S.box(tuple(p), (.030, .030, .085), .025) for p in bx]
-        q = bl.sculpt('g_collar', S.union(*wall, k=.03), (-.6, -.3, -.4), (.6, .5, .0), .010, m['leather']); q.parent = root
+        bx = S.catmull([(s * .365, -.10, -.36), (s * .395, .06, -.335), (s * .300, .235, -.335), (s * .130, .295, -.345), (0, .305, -.350)], 8)
+        wall = []
+        for q_, p_ in enumerate(bx):
+            f_ = q_ / (len(bx) - 1); out_ = np.array([p_[0], p_[1] - .02, 0]); out_ /= np.linalg.norm(out_); hgt = .30 - .13 * f_
+            wall.append(S.cone(tuple(p_ - out_ * .05 + np.array([0, 0, -.12])), tuple(p_ + out_ * .045 + np.array([0, 0, hgt - .12])), .040, .026))
+        q = bl.sculpt('g_collar', S.union(*wall, k=.035), (-.7, -.3, -.6), (.7, .5, .1), .010, m['leather'], disp=lambda P, N: S.fbm(P * 6, 2, 4) * .010); q.parent = root
         for k in range(5):                                              # studs
             f = .2 + .15 * k; p = np.array(poly[2]) * f + np.array(poly[0]) * (1 - f)
             pp, nn = dd([(p[0] + s * .020, p[1] - .035)])

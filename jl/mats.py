@@ -282,7 +282,7 @@ def screen(name, img, strength=4.0, tintback=(.004, .005, .007), rough=.06, uv='
     """A lit display behind glass: the picture glows, the glass still reflects the room."""
     m, t = new(name)
     ti = nd(t, 'ShaderNodeTexImage', {0: attr(t, uv, 'Vector')}); ti.image = img; ti.extension = 'CLIP'; ti.interpolation = 'Cubic'
-    p = principled(t, color=tintback, rough=rough, spec=.5, coat=1.0, coat_rough=.02, emit=ti.outputs[0], emit_s=strength)
+    p = principled(t, color=tintback, rough=rough, spec=.30, coat=.30, coat_rough=.02, emit=ti.outputs[0], emit_s=strength)
     out(t, p); return m
 
 
