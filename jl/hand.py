@@ -39,7 +39,7 @@ P_UP = dict(index=(-2, 80, 98, 60), middle=(0, 82, 100, 62), ring=(2, 83, 100, 6
 P_CROSS = dict(index=(11.5, 20, 4, 2, 15), middle=(-12.5, -6, 18, 8, -17), ring=(5, 84, 102, 66), little=(9, 86, 100, 64), thumb=T_CROSS)
 P_HEART = dict(index=(-8, 10, 14, 8), middle=(-1, 9, 16, 9), ring=(6, 12, 18, 10), little=(14, 14, 20, 12), thumb=(50, 18, 8, 8, (0.75, 0.4, -0.5)))
 P_PINCH = dict(index=(0, 46, 56, 34), middle=(3, 24, 32, 20), ring=(9, 16, 28, 18), little=(17, 10, 24, 16), thumb='index')
-P_OATH = dict(index=(-5, 2, 5, 3), middle=(-1, 0, 4, 2), ring=(4, 2, 6, 3), little=(11, 5, 8, 5), thumb=(52, 12, 4, 2, (0.75, 0.4, -0.5)))
+P_OATH = dict(index=(-2, 2, 5, 3), middle=(0, 0, 4, 2), ring=(1.5, 2, 6, 3), little=(5, 5, 8, 5), thumb=(34, 16, 8, 4, (0.75, 0.4, -0.5)))
 P_GRIP = dict(index=(-3, 42, 58, 34), middle=(0, 46, 60, 36), ring=(3, 48, 62, 36), little=(7, 50, 60, 36), thumb=(40, 50, 18, 22, (0.6, 0.6, -0.5)))
 POSES = dict(oath=P_OATH, grip=P_GRIP, rest=P_REST, open=P_OPEN, fist=P_FIST, point=P_POINT, up=P_UP, cross=P_CROSS, heart=P_HEART, pinch=P_PINCH)
 

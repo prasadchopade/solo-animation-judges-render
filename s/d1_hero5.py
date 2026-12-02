@@ -4,7 +4,7 @@ import numpy as np, bpy, math
 from mathutils import Matrix, Vector
 from jl import bl, sdf as S, mats as M
 from d1 import frank, frank_head as FH, frank_body as FB, judges as J, theatre as T
-A = bl.args(w=540, h=960, spp=48, name='d1', detail=.7, fur=.7, e='oath', fstop=3.0, crop='', view='hero')
+A = bl.args(w=540, h=960, spp=48, name='d1', detail=.7, fur=.7, e='oath', fstop=4.0, crop='', view='hero')
 bl.reset()
 CAM = np.array([0.0, -12.0, 2.1]); TGT = np.array([0.0, 0.0, .66]); LENS = 66.0
 fwd = (TGT - CAM) / np.linalg.norm(TGT - CAM); right = np.array([1.0, 0, 0]); up = np.cross(right, fwd); FPX = 1080 * LENS / 24
@@ -14,17 +14,17 @@ def px(x, y, d):
     return CAM + fwd * d + right * ((x - 540) / FPX * d) + up * ((960 - y) / FPX * d)
 
 
-m = T.build(T.materials(), CAM, foot_power=6)
+m = T.build(T.materials(), CAM, foot_power=2.0)
 # ------------------------------------------------------------------ the man
-MX, MS = -.32, .97; MIR = np.array([1.315, 1.88, 0.0]); HZ = 1.55
-man, info = FB.build(FH.expr(A['e']), pose='oath', detail=A['detail'], fur=A['fur'], headrot=(-6, 1, 5), mirror_at=(MIR + [0, 0, HZ] - np.array([MX, 0, 0])) / MS)
+MX, MS = -.36, .97; MIR = np.array([1.43, 2.22, 0.0]); HZ = 1.55
+man, info = FB.build(FH.expr(A['e']), pose='oath', detail=A['detail'], fur=A['fur'], headrot=(-6, 1, 5), hs_l=.56, mirror_at=(MIR + [0, 0, HZ] - np.array([MX, 0, 0])) / MS)
 man.location = (MX, 0, 0); man.scale = (MS,) * 3
 bpy.context.view_layer.update()
 hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .42, 0))))
-T.cheval(m, MIR, CAM, hand + np.array([.17, -.30, 0]), w=1.06, z0=.18, z1=2.46, power=5)
-T.easel(m, (-1.20, -.80, 0), ['FRANK LEE', 'NEVER', 'TOLD A LIE'], .98, .80, 8, size=.205)
+T.cheval(m, MIR, CAM, np.array([MX - .02, .12, 0]), w=1.02, z0=.18, z1=3.06, power=2.4, bulb_gap=.36)
+T.easel(m, (-1.21, -.80, -.075), ['FRANK LEE', 'NEVER', 'TOLD A LIE'], .98, .80, 8, size=.228, ink='#560d0a')
 # ------------------------------------------------------------------ five chairs in a row; four machines have turned round in theirs
-jm = J.mats(); ST = 2.0; VW = A['view']; Y0 = 180 if VW in ('stage', 'panel') else 0
+jm = J.mats(); ST = 1.65; VW = A['view']; Y0 = 180 if VW in ('stage', 'panel') else 0
 ROW = [('CLAUSE', 108, 1258, 6.25, .58, '#5b4a2c', '#2a1d12', '#e9d9b4'), ('CHATTY', 298, 1240, 6.60, .58, '#2c5f57', '#14302c', '#bff0da'), ('GEM & MINI', 654, 1252, 6.60, .58, '#39396f', '#1c1b40', '#d6d2f2'), ('GROCK', 850, 1238, 6.25, .62, '#4f1b18', '#140d0b', '#ff6a50')]
 PLC = {}; ZF = -.86
 for i, (nm, x, y, d, sc, paint, board, ink) in enumerate(ROW):
@@ -41,20 +41,20 @@ r, h = J.chatty(jm, 'hype', .12, strength=ST, tail=1); put(r, PLC['CHATTY'], .56
 r, (hg, hm) = J.gemmini(jm, 'wow', 'doubt', .12, strength=ST); put(r, PLC['GEM & MINI'], .60, -6); hg.rotation_euler = (math.radians(4), math.radians(8), math.radians(6 - 8)); hm.rotation_euler = (math.radians(0), math.radians(-6), math.radians(6 + 42))
 r, h = J.grock(jm, 'roast', .15, strength=ST, back=''); put(r, PLC['GROCK'], .53, -8, 3, 0); h.scale = (1.17,) * 3; h.location = (0, 0, .03); h.rotation_euler = (math.radians(2), math.radians(-6), math.radians(8 + 12))
 # ------------------------------------------------------------------ your chair, empty, its sign at head height
-sc = .62; p = px(476, 1345, 5.9); c = T.chair(m, power=17, sign='both' if VW in ('stage', 'panel') else True, sign_at=.80, sign_w=.70, tall=1.18, foot=(ZF - (float(p[2]) - .80 * sc)) / sc)
+sc = .62; p = px(476, 1345, 5.9); c = T.chair(m, power=14, sign='both' if VW in ('stage', 'panel') else True, sign_at=.80, sign_w=.70, tall=1.18, foot=(ZF - (float(p[2]) - .80 * sc)) / sc)
 c.scale = (sc,) * 3; c.location = [float(a) for a in (p - np.array([0, -.285, .80]) * sc)]; c.rotation_euler = (0, 0, math.radians(-3))
 # the desk beyond them
 dk = px(480, 1420, 8.3); bl.bevel_box('desk', (5.0, .55, .09), m['boards'], .02, 3, loc=(0, dk[1], dk[2]))
 bl.bevel_box('deskfront', (5.0, .06, .9), m['apron'], .02, 3, loc=(0, dk[1] + .2, dk[2] - .5))
-bl.bevel_box('tabletop', (16, 9, .2), T.cutting_mat(), .02, 2, loc=(0, -6.5, ZF - .10))
+bl.bevel_box('tabletop', (16, 9, .2), M.felt('baize', S.srgb('#12392f'), scale=2.2), .02, 2, loc=(0, -6.5, ZF - .10))
 # ------------------------------------------------------------------ light: one follow spot, the footlights, two rims; the near half falls to dark
 bl.world((.030, .030, .045), .42)
 bl.light('SPOT', (-1.6, -9.8, 6.2), (MX + .12, 0, 1.72), 5600, bl.kelvin(4300), .16, spot=23.5, blend=.22, name='follow')
 bl.light('SPOT', (-.2, -.9, 5.6), (-.1, 2.75, 1.5), 420, (1, .50, .42), .5, spot=58, blend=1.0, name='glow_curtain')
 bl.light('AREA', (-3.0, -4.6, 2.6), (-.4, 0, 1.8), 85, bl.kelvin(4200), 1.2, name='side_fill')
-bl.light('AREA', (1.9, 2.0, 4.4), (-.2, 0, 2.0), 250, bl.kelvin(6800), 1.0, name='rim_cool')
+bl.light('AREA', (1.9, 2.0, 4.4), (-.2, 0, 2.0), 235, bl.kelvin(5400), 1.0, name='rim_cool')
 bl.light('AREA', (-2.4, 2.0, 2.9), (-.2, 0, 1.6), 150, (1, .36, .22), .9, name='rim_red')
-bl.light('SPOT', (1.0, 2.55, 3.6), tuple(hand), 190, bl.kelvin(5000), .25, spot=52, blend=.8, name='handlight')
+bl.light('SPOT', (.15, 2.35, 3.5), tuple(hand), 210, bl.kelvin(4600), .20, spot=58, blend=.8, name='handlight')
 bl.light('AREA', (-1.2, -9.0, 4.4), (0, -5.6, .5), 175, bl.kelvin(5600), 2.0, name='judge_top')
 bl.light('AREA', (0, -7.6, 1.6), (0, -6.4, -.8), 14, bl.kelvin(5200), 3.0, size_y=1.0, name='mat_glow')
 bl.light('AREA', (1.6, -10.4, 1.9), (0, -5.6, .5), 48, bl.kelvin(6800), 1.8, name='judge_front')
@@ -63,7 +63,7 @@ for (x, y, d, col, pw) in ((108, 1258, 5.95, '#ffd9a0', 1.5), (298, 1240, 6.3, '
     l = bl.light('POINT', tuple(px(x, y, d)), None, pw, S.srgb(col), .12, name='glow'); l.visible_glossy = False
 bl.unlink_light([o for o in bpy.data.objects if o.name.startswith(('rim_', 'handlight', 'side_fill'))], [o for o in bpy.data.objects if o.name.startswith(('back', 'wing', 'cglass'))])
 bl.unlink_light([o for o in bpy.data.objects if o.name.startswith(('judge', 'follow', 'mat_glow', 'glow', 'L'))and o.type == 'LIGHT'], [o for o in bpy.data.objects if o.name.startswith('cglass')])
-cam = bl.camera(tuple(CAM), tuple(TGT), LENS, fstop=A['fstop'], focus=float(9.6))
+cam = bl.camera(tuple(CAM), tuple(TGT), LENS, fstop=A['fstop'], focus=float(10.2))
 for nm, p in (('man top', (MX, 0, 3.4 * MS)), ('man feet', (MX, 0, 0)), ('oath hand', (MX - 1.1, -.3, 2.7)), ('hand', tuple(hand)), ('mirror', tuple(MIR + [0, 0, 1.6]))):
     bl.log('AT', nm, [round(v) for v in bl.project(cam, p, 1080, 1920)])
 if VW != 'hero':

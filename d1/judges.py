@@ -137,8 +137,8 @@ def clause(m, e='polite', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, gown=Tru
     # under the chin: a fan of folded paper, and the footnotes running along a strip
     fan = pleats('c_fan', m['paper2'], .030, .235, 0, 0, 13, .030, 198, 342, head, 1.0, 2.0, nz=8); fan.rotation_euler = (math.radians(90), 0, 0); fan.location = (0, -.030, -.405)
     tk = bl.empty('tick', (0, -.060, -.395)); tk.parent = head; tk.rotation_euler = (math.radians(-8), 0, 0)
-    panel('c_tick', rrect(.43, .078, .03), .035, m['black'], .012, tk, 0)
-    screen('clause_tick', rrect(.40, .058, .02), faces.ticker(off=foot), -.0185, tk, 2.6)
+    panel('c_tick', rrect(.43, .112, .03), .035, m['black'], .012, tk, 0)
+    screen('clause_tick', rrect(.40, .090, .02), faces.ticker('*probably  ', w=512, h=116, off=-30 + foot), -.0185, tk, 2.2)
     if gown:
         pleats('c_gown', m['paper2'], .105, .410, -.380, -1.25, 34, .034, 0, 360, root, .80, 1.3, nz=26, power=.75)
         pleats('c_cape', m['paper'], .070, .285, -.375, -.690, 26, .026, 0, 360, root, .80, 1.5, nz=14, power=.55)
@@ -153,7 +153,7 @@ def chatty(m, e='hype', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, seed=2, ta
     w, h = .64, .47
     f = S.box((0, 0, 0), (w / 2, .085, h / 2), .085)
     f = S.inter(f, lambda P: G.polydist(P[:, [0, 2]].astype(float), rrect(w, h, .165)).astype(np.float32), k=.05)
-    tl = S.tube([(tail * .12, 0, -.16), (tail * .20, 0, -.28), (tail * .30, 0, -.385), (tail * .385, 0, -.430)], [.110, .080, .038, .010], k=.02)
+    tl = S.tube([(tail * .15, 0, -.15), (tail * .21, 0, -.23), (tail * .285, 0, -.295), (tail * .335, 0, -.315)], [.100, .070, .030, .009], k=.02)
     f = S.union(f, S.scale3(tl, (1, .8, 1)), k=.06)
     f = S.sub(f, S.inter(S.box((0, -.10, 0), (w / 2 - .050, .030, h / 2 - .050), .02), lambda P: G.polydist(P[:, [0, 2]].astype(float), rrect(w - .10, h - .10, .125)).astype(np.float32), k=.01), k=.012)
     o = bl.sculpt('ch_shell', f, (-.45, -.2, -.45), (.45, .2, .35), .0085, m['white']); o.parent = head
@@ -204,14 +204,14 @@ def grock(m, e='roast', amp=.2, turn=0.0, tilt=(0, 0), strength=4.0, seed=3, bac
     q = bl.bevel_box('g_rim', (a - .055, .03, a - .055), m['alu'], .012, 3, loc=(0, -a / 2 + .001, 0)); q.parent = head
     screen('grock_face', rrect(a - .085, a - .085, .045), faces.grock(e, amp), -a / 2 - .016, head, strength, rough=.04)
     # cracks: thin raised splinters of glass catching the light, from one blow at the lower right
-    rng = np.random.default_rng(11); hit = np.array([.135, -.165]); gm = M.plain('crack', (.55, .58, .62), .08, coat=1.0)
-    for i in range(9):
-        an = i / 9 * 2 * np.pi + rng.normal() * .25; p = hit.copy(); pts = [p.copy()]; L = rng.uniform(.10, .36)
+    rng = np.random.default_rng(11); hit = np.array([.205, -.205]); gm = M.plain('crack', (.40, .43, .47), .10, coat=1.0)
+    for i in range(7):
+        an = i / 9 * 2 * np.pi + rng.normal() * .25; p = hit.copy(); pts = [p.copy()]; L = rng.uniform(.05, .13)
         for k in range(6):
             p = p + np.array([np.cos(an), np.sin(an)]) * L / 6; an += rng.normal() * .35
             p = np.clip(p, -(a - .10) / 2, (a - .10) / 2); pts.append(p.copy())
         q = bl.tube_mesh('crk', [(x, -a / 2 - .0185, z) for x, z in pts], np.linspace(.0032, .0010, 7), gm, seg=6); q.parent = head
-    for r in (.045, .10):
+    for r in (.030,):
         an = np.linspace(0, 2 * np.pi, 10) + .3
         pts = [(hit[0] + r * (1 + .25 * np.sin(k * 2.3)) * np.cos(t), -a / 2 - .0185, hit[1] + r * (1 + .25 * np.sin(k * 2.3)) * np.sin(t)) for k, t in enumerate(an)]
         q = bl.tube_mesh('crk', [p for p in pts if abs(p[0]) < .23 and abs(p[2]) < .23], .0016, gm, seg=6); q.parent = head
@@ -235,12 +235,18 @@ def grock(m, e='roast', amp=.2, turn=0.0, tilt=(0, 0), strength=4.0, seed=3, bac
     ob = bl.sculpt('g_jacket', jf, (-.7, -.4, -1.35), (.7, .4, -.2), .011, m['leather'], disp=fold); ob.parent = root
     tee = bl.sculpt('g_tee', S.grow(body, -.03), (-.6, -.4, -1.3), (.6, .4, -.3), .02, M.felt('g_tee', srgb('#b9b4aa'), scale=2)); tee.parent = root
     for s in (-1, 1):                                                   # folded arms
-        pts = [(s * .385, .02, -.50), (s * .480, -.05, -.72), (s * .330, -.265, -.800 + .03 * s), (s * .0, -.315, -.770 + .05 * s), (-s * .215, -.275, -.745 + .06 * s)]
-        L = G.Limb(pts, [.118, .112, .100, .092, .080], smooth=8, k=.02); el = L.L[-1] * .40
-        ef = G.elbow_folds(L, el, np.array([-s * .8, -.5, 0]), amp=.030, width=.16, n=5, seed=4 + s); sf = G.soft_folds(L, .010, seed=9 + s)
+        pts = [(s * .385, .02, -.50), (s * .475, -.05, -.73), (s * .330, -.262, -.815 + .03 * s), (s * .03, -.318, -.785 + .055 * s), (-s * .150, -.296, -.765 + .07 * s)]
+        L = G.Limb(pts, [.118, .110, .097, .088, .082], smooth=8, k=.02); el = L.L[-1] * .40
+        ef = G.elbow_folds(L, el, np.array([-s * .8, -.5, 0]), amp=.015, width=.16, n=4, seed=4 + s); sf = G.soft_folds(L, .005, seed=9 + s)
         q = bl.sculpt('g_sleeve', L.f, (-.75, -.55, -1.1), (.75, .3, -.3), .010, m['leather'], disp=lambda P, N, ef=ef, sf=sf: ef(P, N) + sf(P, N)); q.parent = root
         i = len(L.P) - 2; ring = [L.P[i] + (L.R[i] + .004) * (np.cos(t) * L.U[i] + np.sin(t) * L.W[i]) for t in np.linspace(0, 2 * np.pi, 36, endpoint=False)]
-        q = bl.tube_mesh('g_cuff', ring, .012, m['leather'], seg=10, closed=True); q.parent = root
+        q = bl.tube_mesh('g_cuff', ring, .016, m['leather'], seg=10, closed=True); q.parent = root
+        e_ = np.array(L.P[-1]); T_ = e_ - np.array(L.P[-5]); T_ /= np.linalg.norm(T_); up_ = np.array([0, 0, 1.0]); out_ = np.cross(T_, up_); out_ = out_ * (-1 if out_[1] > 0 else 1); out_ /= np.linalg.norm(out_)   # a gloved fist holding the other arm
+        gl = M.plain('g_glove%d' % s, (.016, .016, .019), .38, coat=.25); pl_ = e_ + T_ * .055; fist = S.ellip(tuple(pl_), (.075, .060, .080))
+        for q_ in range(4):
+            zf_ = .054 - .036 * q_; b0 = pl_ + T_ * .030 + out_ * .030 + up_ * zf_; b1 = pl_ + T_ * .105 + out_ * .012 + up_ * (zf_ - .006); b2 = pl_ + T_ * .135 - out_ * .050 + up_ * (zf_ - .012); fist = S.union(fist, S.tube([tuple(b0), tuple(b1), tuple(b2)], [.024, .024, .021]), k=.008)
+            st_ = bl.lathe('g_kn', [(.013, 0), (.010, .008), (.001, .014)], m['zip'], seg=16); st_.rotation_euler = Matrix(S.frame(out_).tolist()).to_euler(); st_.location = [float(v) for v in pl_ + T_ * .040 + out_ * .052 + up_ * zf_]; st_.parent = root
+        q = bl.sculpt('g_fist', fist, pl_ - .24, pl_ + .24, .0065, gl); q.parent = root
     # the collar, up round the cube
     cf = S.ellip((0, .05, -.45), (.44, .30, .40))
     dd = G.conform(cf, [(-.01, -.4), (.01, -.4), (.01, -.38), (-.01, -.38)], start=-1.0, h=.02)[3]
