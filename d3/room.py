@@ -177,23 +177,23 @@ def frame(m, loc, w, h, tilt, draw):
     q = bl.make_mesh('pic', np.stack([P[:, 0], np.full(len(P), .0), P[:, 1]], 1), np.arange(len(P))[None], mt, uv=(P - lo) / (hi - lo), smooth=False); q.parent = root; return root
 
 
-def lace(name, color):
+def lace(name, color, z0=-9.0):
     m, t = M.new(name); uv = M.attr(t, 'uv2', 'Vector'); sp = M.nd(t, 'ShaderNodeSeparateXYZ', {0: uv}); co = M.coord(t)
     a = M.mth(t, 'MULTIPLY', M.mth(t, 'SINE', M.mth(t, 'MULTIPLY', sp.outputs[0], 190)), M.mth(t, 'SINE', M.mth(t, 'MULTIPLY', sp.outputs[1], 190)))
-    hole = M.maprange(t, a, .45, .62); base = M.mixc(t, hole.outputs[0], color, tuple(c * .30 for c in color)); n = M.noise(t, co, 60, 4, .7)
-    b = M.bump(t, a, .5, .006); b = M.bump(t, n, .3, .004, b); M.out(t, M.principled(t, color=base, rough=.9, sheen=.4, normal=b)); return m
+    hole = M.mth(t, 'MULTIPLY', M.maprange(t, a, .45, .62), M.maprange(t, sp.outputs[1], z0 + .010, z0)); base = M.mixc(t, hole.outputs[0], color, tuple(c * .30 for c in color)); n = M.noise(t, co, 60, 4, .7)
+    b = M.bump(t, M.mth(t, 'MULTIPLY', a, M.maprange(t, sp.outputs[1], z0 + .010, z0, .25, 1.0)), .5, .006); b = M.bump(t, n, .3, .004, b); M.out(t, M.principled(t, color=base, rough=.9, sheen=.4, normal=b)); return m
 
 
-def doily(fn, cx, top, y0, name, ink, w=.36, h=.27, seed=0, scallops=5):
+def doily(fn, cx, top, y0, name, ink, w=.335, h=.27, seed=0, scallops=5):
     """A crocheted cover over the back of a seat, with a name stitched on it."""
     from d1.theatre import painted_letters
     n = 60; xs = np.linspace(w / 2, -w / 2, n); bot = [(cx + x, top - h - .030 * abs(math.sin((x / w + .5) * scallops * math.pi))) for x in xs]
     poly = [(cx - w / 2, top - .012), (cx + w / 2, top - .012)] + bot
-    V, Q, xz, drop = G.conform(fn, poly, start=y0 - 1.6, offset=.010, thick=.014, h=.008); o = bl.make_mesh('doily', V, Q, lace('lace%d' % seed, srgb('#f3ead4')), uv=xz)
+    V, Q, xz, drop = G.conform(fn, poly, start=y0 - 1.6, offset=.010, thick=.014, h=.008); o = bl.make_mesh('doily', V, Q, lace('lace%d' % seed, srgb('#f3ead4'), top - h + .035), uv=xz)
     p, nn = drop([(cx, top - h * .56)]); e = bl.empty('dn', tuple(float(v) for v in p[0] + nn[0] * .030), (math.degrees(math.atan2(nn[0][2], -nn[0][1])) * -1, 0, 0))
-    lines = name.split('|'); ik = M.felt('dink%d' % seed, srgb(ink), scale=4)
+    lines = name.split('|'); ik = M.plain('dink%d' % seed, srgb(ink), .8, sheen=.3)
     for k, l in enumerate(lines):
-        painted_letters(l, .118 if len(lines) == 1 else .098, ik, e, 0, (.052 if k == 0 else -.052) if len(lines) == 2 else 0, seed=seed, maxw=w * .86, jitter=.6)
+        painted_letters(l, .130 if len(lines) == 1 else .112, ik, e, 0, (.052 if k == 0 else -.052) if len(lines) == 2 else 0, seed=seed, maxw=w * .86, jitter=.3)
     return o
 
 

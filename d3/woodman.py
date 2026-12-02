@@ -236,7 +236,7 @@ def build(E='oath', root=None, detail=1.0, headrot=(-3, 2, 9), face_mirror=(.75,
     keep(bl.lathe('wneck', nk[::-1], m['maple'], seg=64))
     # arms
     shr = .140
-    arms = {'l': [(.500, .0, 1.975), (.930, .12, 1.46), (.290, .52, 1.40)], 'r': [(-.500, .0, 1.975), (-.900, -.08, 1.62), (-.960, -.26, 2.20)]}
+    arms = {'l': [(.500, .0, 1.975), (.930, .12, 1.46), (.170, .54, 1.38)], 'r': [(-.500, .0, 1.975), (-.900, -.08, 1.62), (-.960, -.26, 2.20)]}
     for k, s in (('l', 1), ('r', -1)):
         a, b, c = [np.array(q, float) for q in arms[k]]
         ball(a, .120, m['walnut2'], root); limb_piece(a, b, .138, .112, m['walnut'], root, h=.011 * d, name='uarm'); ball(b, .098, m['walnut2'], root); limb_piece(b, c, .114, .094, m['walnut'], root, h=.011 * d, name='farm')

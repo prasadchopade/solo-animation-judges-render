@@ -55,7 +55,7 @@ for (x0, x1, z0, z1) in ((-8, hx0, -4, 9), (hx1, 8, -4, 9), (hx0, hx1, hz1, 9), 
 bl.make_mesh('wall', np.array(VV), np.array(QQ), m['wall'], smooth=False)
 bl.bevel_box('roomfloor', (18, 12, .2), m['floor'], .01, 2, loc=(0, -6, -1.75))
 # ------------------------------------------------------------------ the sofa and the four
-sy = px(540, 1400, 5.75); top = px(475, 1408, 5.75)[2]; cs = [px(x, 1400, 5.75)[0] for x in (45, 260, 475, 690, 905)]
+sy = px(540, 1400, 5.75); top = px(475, 1408, 5.75)[2]; cs = [px(x, 1400, 5.75)[0] for x in (93, 284, 475, 666, 857)]
 fns = R.sofa(m, top, sy[1], cs, (cs[1] - cs[0]), you=2, height=1.9, depth=.34)
 for i, (nm, ink) in enumerate((('CLAUSE', '#8a3b12'), ('CHATTY', '#14705a'), (None, ''), ('GEM|& MINI', '#3a3f9e'), ('GROCK', '#8c1511'))):
     if nm: R.doily(fns[i], cs[i], top, sy[1], nm, ink, seed=i + 3)
@@ -68,13 +68,13 @@ def put(root, p, sc, yaw, pitch=0, roll=0):
     root.location = [float(v) for v in p]; root.scale = (sc,) * 3; root.rotation_euler = (math.radians(pitch), math.radians(roll), math.radians(yaw))
 
 
-put(TV.clause(tm, 'polite', .12), px(138, 1262, 6.55), .74, 10, 4, -3)
-put(TV.chatty(tm, 'hype', .12, tail=1), px(318, 1232, 6.9), .70, 5, 4, 5)
+put(TV.clause(tm, 'polite', .12), px(150, 1262, 6.55), .72, 10, 4, -3)
+put(TV.chatty(tm, 'hype', .12, tail=1), px(322, 1232, 6.9), .70, 5, 4, 5)
 gmr, (hg, hm) = TV.gemmini(tm, 'wow', 'doubt', .12); put(gmr, px(655, 1268, 6.75), .70, -6, 3, 0); hg.rotation_euler = (math.radians(4), math.radians(7), math.radians(-6)); hm.rotation_euler = (math.radians(-2), math.radians(-12), math.radians(12))
 put(TV.grock(tm, 'roast', .15), px(850, 1262, 6.5), .68, -12, 3, 4)
 # YOU in neon on your cushion, and the remote
-ne = M.emit('neon', (1.0, .36, .24), 14); p = px(475, 1476, 5.45)
-R.neon('you', R.YOU_NEON, .034, ne, (p[0], p[1] - .02, p[2]), .262, m['chrome'])
+ne = M.emit('neon', (1.0, .36, .24), 14); p = px(478, 1482, 5.45)
+R.neon('you', R.YOU_NEON, .034, ne, (p[0], p[1] - .02, p[2]), .218, m['chrome'])
 R.remote(m, tuple(px(470, 1352, 5.80)), (-14, 12, 8), .62)
 l = bl.light('POINT', tuple(px(475, 1470, 5.25)), None, 9, (1, .40, .25), .15, name='neonlight'); l.visible_glossy = False
 R.lava_lamp(m, (px(880, 205, 11.35)[0], TY + .25, b[2] - .01), .66)
@@ -98,4 +98,4 @@ cam = bl.camera(tuple(CAM), tuple(TGT), LENS, fstop=A['fstop'], focus=10.2)
 for nm, q in (('man top', (-.22, 0, 3.5)), ('feet', (-.22, 0, 0)), ('hand', tuple(hand)), ('mirror', tuple(mp + [0, 0, 2]))):
     bl.log('AT', nm, [round(v) for v in bl.project(cam, q, 1080, 1920)])
 bd = tuple(float(v) for v in A['crop'].split(',')) if A['crop'] else None
-bl.render(f"out/{A['name']}", A['w'], A['h'], A['spp'], border=bd)
+bl.render(f"out/{A['name']}", A['w'], A['h'], A['spp'], border=bd, look=dict(vignette=.34, sat=1.10))
