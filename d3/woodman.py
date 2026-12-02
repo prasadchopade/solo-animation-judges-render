@@ -209,7 +209,8 @@ def ball(p, r, m, root):
 
 
 def build(E='oath', root=None, detail=1.0, headrot=(-5, 2, 5), face_mirror=(.75, .66, .25), hs=.36):
-    m = materials(); root = root or bl.empty('woodman'); info = {}; d = 1 / detail
+    m = materials(); outer = root or bl.empty('woodman'); info = {}; d = 1 / detail
+    root = bl.empty('woodman_in', (0, 0, .24)); root.parent = outer                 # the feet stand on z = 0
 
     def keep(o): o.parent = root; return o
     # torso: a tall tapered block, square shoulders, carved hollow at the waist
@@ -260,8 +261,6 @@ def build(E='oath', root=None, detail=1.0, headrot=(-5, 2, 5), face_mirror=(.75,
         keep(bl.sculpt('wshoe', S.move(f0, (an[0], an[1] + .02, -.24), S.euler(0, 0, s * 30)), (-.6, -.65, -.26), (.6, .35, .05), .0095 * d, m['cherry'] if False else m['wenge']))
     hr, e = head(E, m, .0125 * d); hr.location = (0, -.01, 2.96); hr.scale = (.74,) * 3; hr.rotation_euler = [math.radians(a) for a in headrot]; keep(hr)
     info['head'] = hr
-    for o in list(root.children):
-        o.matrix_local = Matrix.Translation((0, 0, .24)) @ o.matrix_local
     for k in ('hand_l', 'hand_r'):
         info[k] = Matrix.Translation((0, 0, .24)) @ info[k]
-    return root, info
+    return outer, info
