@@ -82,15 +82,15 @@ def head(E, m, h=.013):
     for k, c in EC.items():
         th = np.linspace(.001, np.pi - .001, 48); o = bl.lathe('s_eye', [(ER * np.sin(a), ER * np.cos(a)) for a in th[::-1]], em, seg=64); o.location = [float(x) for x in c]; g = e['gaze']; o.rotation_euler = (-g[1], 0, g[0] + (.05 if k == 'r' else -.05)); keep(o)
     for k, s in (('r', -1), ('l', 1)):
-        bb, tl = e['brow_' + k], e['tilt_' + k]; z = .395 + .105 * bb
+        bb, tl = e['brow_' + k], e['tilt_' + k]; z = .375 + .105 * bb
         p = S.catmull([(s * .055, -.455, z - .005 - .095 * tl), (s * .180, -.470, z + .036 - .01 * tl), (s * .300, -.410, z + .030 + .03 * tl), (s * .385, -.320, z - .030 + .08 * tl)], 8)
         fb = S.tube(p, np.interp(np.linspace(0, 1, len(p)), [0, .3, .7, 1], [.032, .046, .038, .014])); keep(bl.sculpt('s_brow', fb, np.min(p, 0) - .08, np.max(p, 0) + .08, .0075, m['hair']))
         # sideburns, cut square
         sb = S.inter(S.grow(skull, .030), S.move(S.box((0, 0, 0), (.085, .10, .20), .02), (s * .385, -.215, .020), S.euler(0, s * 6, s * 30)), k=.012); keep(bl.sculpt('s_burn', sb, (s * .40 - .25, -.5, -.3), (s * .40 + .25, .1, .3), .009, m['hair'], disp=lambda P, N: .004 * np.sin(P[:, 1] * 110)))
     # hair: a great carved helmet, brushed across from the side, covering the ears
     sk0 = S.ellip((0, .05, .16), (.575, .560, .600)); cap = S.inter(sk0, S.union(S.halfspace((0, -.55, -.835), -.205), S.box((0, .30, -.02), (.7, .42, .40), .14)), k=.06)
-    cap = S.sub(cap, S.ellip((0, -.56, .02), (.392, .37, .480)), k=.05)
-    fr = S.tube(S.catmull([(.34, -.290, .570), (.19, -.390, .670), (-.06, -.430, .690), (-.29, -.370, .610), (-.46, -.260, .420), (-.54, -.14, .18)], 8), np.interp(np.linspace(0, 1, 41), [0, .3, .7, 1], [.055, .105, .112, .080])); cap = S.union(cap, fr, k=.09)
+    cap = S.sub(cap, S.ellip((0, -.56, .06), (.398, .40, .520)), k=.05)
+    fr = S.tube(S.catmull([(.35, -.250, .640), (.19, -.345, .750), (-.06, -.380, .770), (-.30, -.320, .690), (-.475, -.215, .480), (-.55, -.12, .20)], 8), np.interp(np.linspace(0, 1, 41), [0, .3, .7, 1], [.055, .105, .112, .080])); cap = S.union(cap, fr, k=.09)
     for s in (-1, 1): cap = S.union(cap, S.tube(S.catmull([(s * .50, -.10, .25), (s * .565, -.02, -.02), (s * .560, .03, -.25), (s * .600, -.02, -.36)], 6), [.13, .13, .12, .07][0:1][0] if False else np.interp(np.linspace(0, 1, 19), [0, .5, 1], [.12, .13, .06])), k=.10)
     keep(bl.sculpt('s_hair', cap, (-.85, -.75, -.6), (.85, .80, .95), .0115, m['hair'], disp=lambda P, N: .011 * np.sin((P[:, 0] * .9 + P[:, 2] * .75 + .16 * np.sin(P[:, 1] * 5 + P[:, 0] * 3)) * 52) + S.fbm(P * 4, 2, 3) * .006))
     return root, e
@@ -125,10 +125,10 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 2, 7), hs=.40, mirror_at
     for s in (-1, 1):
         q, qn = drop([(s * x, z) for x, z in np.stack([np.linspace(.012, .085, 14), np.linspace(1.765, 2.05, 14)], 1)]); keep(bl.tube_mesh('s_chain', list(q - qn * .028), .0075, m['brass'], seg=8))
     keep(bl.lathe('s_neck', [(.001, 2.50), (.105, 2.50), (.135, 2.46), (.122, 2.42), (.130, 2.36), (.108, 2.32), (.104, 2.22), (.125, 2.16), (.15, 2.06), (.001, 2.04)][::-1], m['skin'], seg=64))
-    arms = {'l': [(.520, .0, 1.985), (.955, .12, 1.46), (.150, .56, 1.22)], 'r': [(-.520, .0, 1.985), (-.915, -.08, 1.62), (-.975, -.26, 2.20)]}
+    arms = {'l': [(.520, .0, 1.985), (.955, .12, 1.46), (.040, .58, 1.24)], 'r': [(-.520, .0, 1.985), (-.915, -.08, 1.62), (-.975, -.26, 2.20)]}
     for k, s in (('l', 1), ('r', -1)):
         a, b, c = [np.array(q, float) for q in arms[k]]
-        ball(a, .132, m['ivory2'], root); limb_piece(a, b, .140, .112, m['ivory'], root, h=.011 * d, name='uarm'); ball(b, .112, m['walnut2'], root); limb_piece(b, c, .112, .118, m['ivory'], root, h=.011 * d, waist=-.02, name='farm')
+        ball(a, .132, m['ivory2'], root); limb_piece(a, b, .140, .112, m['ivory'], root, h=.011 * d, name='uarm'); ball(b, .112, m['ivory2'], root); limb_piece(b, c, .112, .118, m['ivory'], root, h=.011 * d, waist=-.02, name='farm')
         dd = (c - b) / np.linalg.norm(c - b); cf = bl.lathe('s_cuff', [(.085, -.03), (.130, -.025), (.142, .03), (.150, .085), (.118, .09)], m['red'], seg=56); cf.rotation_euler = Matrix(S.frame(dd).tolist()).to_euler(); cf.location = [float(x) for x in c - dd * .075]; keep(cf)
         if k == 'l':
             fc = (np.asarray(mirror_at, float) if mirror_at is not None else np.array([1.2, 1.6, 1.9])) - np.array([0, 0, .20]) - (c + np.array([0, .02, .20])); fc /= np.linalg.norm(fc); z_ = np.array([0, 0, 1.0]); y_ = z_ - (z_ @ fc) * fc; y_ /= np.linalg.norm(y_); Y = y_ * np.cos(.12) - np.cross(y_, fc) * np.sin(.12); pose = 'cross'

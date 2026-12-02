@@ -151,7 +151,7 @@ def remote(m, loc, rot=(0, 0, 0), scale=1.0):
     for i in range(3):
         for j in range(2):
             k = bl.bevel_box('remb', (.040, .020, .036), m['cream'], .006, 2, loc=(-.032 + .064 * j, -.050, -.135 + .058 * i)); k.parent = root
-    k = bl.lathe('remr', [(.001, .040), (.030, .036), (.044, .016), (.044, 0)][::-1], M.emit('remr', (1, .05, .03), 5), seg=40); k.rotation_euler = (math.radians(90), 0, 0); k.location = (0, -.040, .115); k.parent = root
+    k = bl.lathe('remr', [(.001, .040), (.030, .036), (.044, .016), (.044, 0)][::-1], M.emit('remr', (1, .05, .03), 2.2), seg=40); k.rotation_euler = (math.radians(90), 0, 0); k.location = (0, -.040, .115); k.parent = root
     return root
 
 
