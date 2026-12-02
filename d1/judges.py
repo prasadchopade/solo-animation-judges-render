@@ -282,7 +282,7 @@ def knit_disp(uv, gauge=.030, amp=.0075):
 
 def gemmini(m, eg='wow', em='doubt', amp=.15, turn=(0.0, 0.0), strength=3.6, tilt=((0, 0), (0, 0)), seed=4):
     root = bl.empty('gemmini')
-    hg = bl.empty('gem_head', (.205, .0, .205)); hm = bl.empty('mini_head', (-.265, .02, .0)); hg.parent = root; hm.parent = root
+    hg = bl.empty('gem_head', (.115, .0, .345)); hm = bl.empty('mini_head', (-.225, .02, .015)); hg.parent = root; hm.parent = root
     # GEM: a cut stone, eight sides, bevelled crown
     oc = np.array([(.225 * np.cos(a), .225 * np.sin(a)) for a in np.radians(np.arange(22.5, 382, 45))]) * [1.0, 1.06]
     gm = M.metal('gem_metal', (.16, .34, .78), .10, .05); mm = M.metal('mini_metal', (.48, .30, .78), .14, .06)
@@ -306,8 +306,8 @@ def gemmini(m, eg='wow', em='doubt', amp=.15, turn=(0.0, 0.0), strength=3.6, til
     screen('mini_face', ci * .93, faces.mini(em, amp), -.071, hm, strength, dome=.008)
     an = bl.tube_mesh('mini_ant', [(0.02, .0, .17), (.035, .0, .24), (.03, 0, .30)], .006, m['chrome'], seg=10); an.parent = hm
     q = bl.sculpt('mini_tip', S.sphere((.03, 0, .31), .022), (-.05, -.1, .2), (.1, .1, .4), .004, M.emit('mini_tip', srgb('#c79bff'), 5)); q.parent = hm
-    gooseneck([(.085, .0, -.36), (.135, .01, -.20), (.205, .045, -.06), (.205, .060, .11)], .030, m['chrome'], root)
-    gooseneck([(-.085, .0, -.36), (-.150, .01, -.27), (-.255, .05, -.22), (-.265, .060, -.11)], .026, m['chrome'], root)
+    gooseneck([(.095, .0, -.36), (.175, .01, -.18), (.175, .045, .02), (.115, .060, .24)], .030, m['chrome'], root)
+    gooseneck([(-.095, .0, -.36), (-.165, .01, -.29), (-.225, .05, -.22), (-.225, .060, -.10)], .026, m['chrome'], root)
     # one jumper, two necks, knitted
     tor = S.union(S.ellip((0, 0, -.64), (.315, .215, .220)), S.ellip((0, 0, -.98), (.300, .215, .32)), k=.18)
     tor = S.inter(tor, S.halfspace((0, 0, -1), 1.22), k=.03)

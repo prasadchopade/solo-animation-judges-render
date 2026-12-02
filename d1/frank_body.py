@@ -318,7 +318,7 @@ def stitch_mesh(arcs, rad, mat, keep):
     keep(bl.make_mesh('stitches', np.concatenate(Vs), np.concatenate(Qs), mat))
 
 
-def ros(p, n, m, keep, r=.185):
+def ros(p, n, m, keep, r=.215):
     """A prize rosette: two pleated rings, a button centre, two tails."""
     R = S.frame(n, (1, 0, 0)); Mx = Matrix.Translation([float(x) for x in p]) @ Matrix(R.tolist()).to_4x4()
 
@@ -336,7 +336,7 @@ def ros(p, n, m, keep, r=.185):
         tl = tl @ np.array([[c, s], [-s, c]]) + [sx * .038, -.06]
         o = bl.extrude_poly('tail', tl, .010, m['satin'], .002); o.matrix_world = Mx @ Matrix.Rotation(0, 4, 'X'); o.location = Mx @ o.location if False else o.location; keep(o)
         _ = an
-    disc(.06, r, .0, .014, 26, 'ros1'); disc(.05, r * .74, .030, .011, 20, 'ros2')
-    o = bl.lathe('rosc', [(.001, .052), (.055, .050), (.070, .040), (.074, .020), (.001, .015)][::-1], m['shirt'] if False else M.plain('rosc', srgb('#f3ead6'), .4, coat=.4), seg=64); o.matrix_world = Mx; keep(o)
+    disc(.06, r, .0, .014, 26, 'ros1'); disc(.05, r * .80, .030, .011, 20, 'ros2')
+    o = bl.lathe('rosc', [(.001, .052), (.095, .050), (.112, .040), (.116, .020), (.001, .015)][::-1], m['shirt'] if False else M.plain('rosc', srgb('#f3ead6'), .4, coat=.4), seg=64); o.matrix_world = Mx; keep(o)
     o = bl.text('rtxt', '100%\nHONEST', 'fonts/BarlowCondensed-Bold.ttf', .040, M.plain('rink', srgb('#8e1f1c'), .5), .004); o.data.space_line = .85
     o.matrix_world = Mx @ Matrix.Translation((0, .006, .054)); keep(o)

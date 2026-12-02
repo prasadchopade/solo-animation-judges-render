@@ -4,7 +4,7 @@ import numpy as np, bpy, math
 from mathutils import Matrix, Vector
 from jl import bl, sdf as S, mats as M
 from d1 import frank, frank_head as FH, frank_body as FB, judges as J, theatre as T
-A = bl.args(w=540, h=960, spp=48, name='d1', detail=.7, fur=.7, e='smug', fstop=2.6, look=0, crop='')
+A = bl.args(w=540, h=960, spp=48, name='d1', detail=.7, fur=.7, e='oath', fstop=2.6, look=0, crop='')
 bl.reset()
 CAM = np.array([0.0, -12.0, 2.1]); TGT = np.array([0.0, 0.0, .84]); LENS = 66.0
 fwd = (TGT - CAM) / np.linalg.norm(TGT - CAM); right = np.array([1.0, 0, 0]); up = np.cross(right, fwd); FPX = 1080 * LENS / 24
@@ -35,7 +35,7 @@ def put(root, p, sc, yaw, pitch=0, roll=0):
 r, h = J.clause(jm, 'polite', .12); put(r, px(138, 1285, 6.3), .80, 158)
 h.rotation_euler = (math.radians(2), math.radians(-3), math.radians(-158 + 10))
 r, h = J.chatty(jm, 'hype', .12, tail=1); put(r, px(338, 1200, 7.3), .78, 172); h.rotation_euler = (math.radians(3), math.radians(6), math.radians(-172 + 6))
-r, (hg, hm) = J.gemmini(jm, 'wow', 'doubt', .12); put(r, px(662, 1240, 7.3), .76, -12)
+r, (hg, hm) = J.gemmini(jm, 'wow', 'doubt', .12); put(r, px(640, 1262, 7.2), .78, -12)
 hg.rotation_euler = (math.radians(4), math.radians(8), math.radians(12 - 4)); hm.rotation_euler = (math.radians(-2), math.radians(-10), math.radians(12 + 10))
 r, h = J.grock(jm, 'roast', .15); put(r, px(838, 1285, 6.2), .76, 200); h.rotation_euler = (math.radians(0), math.radians(-5), math.radians(-200 - 12))
 # ------------------------------------------------------------------ your chair
@@ -44,6 +44,7 @@ c.scale = (sc,) * 3; c.location = [float(a) for a in (p - np.array([0, -.285, .4
 # the desk beyond them
 dk = px(480, 1440, 8.3); bl.bevel_box('desk', (5.0, .55, .09), m['boards'], .02, 3, loc=(0, dk[1], dk[2]))
 bl.bevel_box('deskfront', (5.0, .06, .9), m['apron'], .02, 3, loc=(0, dk[1] + .2, dk[2] - .5))
+bl.bevel_box('tabletop', (16, 9, .2), m['table'], .02, 2, loc=(0, -6.5, -1.02))
 # near things, soft: pins and a tape measure say how small this is
 bookm = T.painted_wood('book', S.srgb('#5a1f1a'), wear=.3, scale=.7)
 b0 = px(540, 1880, 4.3); bl.bevel_box('book', (6, 1.3, .5), bookm, .04, 4, loc=(0, b0[1] - .35, b0[2] - .28))
@@ -63,8 +64,8 @@ bl.light('AREA', (1.6, -10.4, 1.9), (0, -5.6, .5), 95, bl.kelvin(6800), 1.8, nam
 bl.light('AREA', (2.3, -3.6, 2.3), (.4, -5.8, .4), 60, bl.kelvin(3200), .8, name='judge_rim_r')
 bl.light('AREA', (-2.3, -3.6, 2.3), (-.6, -5.8, .4), 60, bl.kelvin(3200), .8, name='judge_rim_l')
 bl.light('AREA', (0, -2.8, 1.4), (0, -6.0, .5), 55, bl.kelvin(3000), 3.4, size_y=.8, name='stage_spill')
-for (x, y, d, col, pw) in ((140, 1285, 6.0, '#ffd9a0', 2.4), (338, 1200, 7.0, '#63ffb9', 2.2), (838, 1285, 5.9, '#ff5140', 3.0), (722, 1180, 7.0, '#5db4ff', 1.8), (585, 1250, 7.0, '#c79bff', 1.0)):
-    l = bl.light('POINT', tuple(px(x, y, d)), None, pw, S.srgb(col), .12, name='glow')
+for (x, y, d, col, pw) in ((140, 1285, 6.0, '#ffd9a0', 2.4), (338, 1200, 7.0, '#63ffb9', 2.2), (838, 1285, 5.9, '#ff5140', 3.0), (675, 1150, 6.9, '#5db4ff', 1.8), (570, 1255, 6.9, '#c79bff', 1.0)):
+    l = bl.light('POINT', tuple(px(x, y, d)), None, pw, S.srgb(col), .12, name='glow'); l.visible_glossy = False
 T.beam(lamp, aim + (aim - lamp) * .42, .10, 1.28, T.beam_mat('beam', (1, .84, .60), .085, 2.0))
 # dust in the beam
 rng = np.random.default_rng(4); dm = M.emit('dust', (1, .85, .65), .9)

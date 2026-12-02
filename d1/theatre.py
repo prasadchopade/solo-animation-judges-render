@@ -139,7 +139,7 @@ def letter(ch):
         a = np.linspace(np.pi, 2 * np.pi, 20); return [[(0, 1), (0, .45)] + [(.5 + .5 * np.cos(t), .42 + .42 * np.sin(t)) for t in a] + [(1, .45), (1, 1)]]
 
 
-def you_sign(mats, w=.60, h=.30, power=22, bulb_r=.0165, parent=None, paint='#efe2c4', letters='#b3261e', spacing=.047):
+def you_sign(mats, w=.60, h=.30, power=22, bulb_r=.0165, parent=None, paint='#1d2742', letters='#f0dfb4', spacing=.047):
     """The sign: a hand-cut board, red letters painted a bit unevenly, a bulb screwed in every few millimetres."""
     root = bl.empty('you_sign')
     if parent: root.parent = parent
