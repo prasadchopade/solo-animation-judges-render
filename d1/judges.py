@@ -133,8 +133,8 @@ def clause(m, e='polite', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, gown=Tru
         for i in range(4):
             x = (i - 1.5) * .118; curl(m['paper'], .120, .055 * rng.uniform(.92, 1.08), 2.2, head, (x, y, z + rng.normal() * .006), S.euler(0, rng.normal() * 5, rng.normal() * 5), seed=seed * 300 + row * 9 + i)
     # under the chin: a fan of folded paper, and the footnotes running along a strip
-    fan = pleats('c_fan', m['paper2'], .030, .235, 0, 0, 13, .030, 198, 342, head, 1.0, 2.0, nz=8); fan.rotation_euler = (math.radians(90), 0, 0); fan.location = (0, -.050, -.345)
-    tk = bl.empty('tick', (0, -.205, -.425)); tk.parent = root; tk.rotation_euler = (math.radians(-16), 0, 0)
+    fan = pleats('c_fan', m['paper2'], .030, .235, 0, 0, 13, .030, 198, 342, head, 1.0, 2.0, nz=8); fan.rotation_euler = (math.radians(90), 0, 0); fan.location = (0, -.030, -.405)
+    tk = bl.empty('tick', (0, -.060, -.395)); tk.parent = head; tk.rotation_euler = (math.radians(-8), 0, 0)
     panel('c_tick', rrect(.43, .078, .03), .035, m['black'], .012, tk, 0)
     screen('clause_tick', rrect(.40, .058, .02), faces.ticker(off=foot), -.0185, tk, 2.6)
     if gown:
@@ -187,6 +187,7 @@ def chatty(m, e='hype', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, seed=2, ta
     for i in range(22):
         q = bl.bevel_box('tooth', (.020, .012, .009), m['zip'], .003, 2, loc=((.006 if i % 2 else -.006), -.2175 - .012 * np.sin(i / 22 * 3.1), -.455 - .030 * i)); q.parent = root
     gooseneck([(0, .0, -.46), (0, .02, -.36), (-.02, .02, -.24)], .038, m['chrome'], root)
+    t = bl.text('ch_coach', 'COACH', 'fonts/BarlowCondensed-Bold.ttf', .165, m['felt_cream'], .012, .003, rot=(90, 0, 180)); t.location = (0, .222, -.640); t.parent = root
     # whistle on a red cord
     for pts in ([(-.120, -.10, -.385), (-.135, -.235, -.56), (-.060, -.272, -.74), (.015, -.285, -.80)], [(.120, -.10, -.385), (.140, -.235, -.56), (.085, -.272, -.74), (.015, -.285, -.80)]):
         q = bl.tube_mesh('cord', S.catmull(pts, 10), .0095, m['cord'], seg=10); q.parent = root

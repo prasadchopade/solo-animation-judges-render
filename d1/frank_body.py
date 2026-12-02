@@ -30,8 +30,8 @@ def materials():
     m['sole'] = M.plain('f_sole', srgb('#2a1a10'), .7)
     m['satin'] = satin('f_satin', srgb('#d7a52a'))
     m['vest'] = shot_silk('f_vest', srgb(SUIT['vest']), srgb(SUIT['vest2']))
-    m['skin'] = M.clay('f_skin', scale=1.0, sss=.30, rough=.58, sss_s=.06, prints=.40, lumps=.22)
-    m['hskin'] = M.clay('f_hskin', scale=1.4, sss=.30, rough=.50, sss_s=.05, prints=.28, lumps=.15)
+    m['skin'] = M.clay('f_skin', scale=1.0, sss=.18, rough=.60, sss_s=.035, prints=.50, lumps=.30)
+    m['hskin'] = M.clay('f_hskin', scale=1.4, sss=.18, rough=.60, sss_s=.035, prints=.45, lumps=.28)
     m['nail'] = M.plain('f_nail', srgb('#e7bda6'), .28, coat=.3, sss=.3)
     m['fz'] = M.fibre('f_fz', .9, .5)
     m['button'] = M.plain('f_button', srgb('#3a2013'), .25, coat=.6)
@@ -280,7 +280,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.40, detail=1.0, headrot=(-7, 0
         keep(bl.sculpt('shoe', S.move(up_, base, R), (-.7, -.75, -.02), (.7, .4, .35), .0095 * d, m['shoe']))
         sole = S.inter(S.grow(f0, .012), S.box((0, -.12, .022), (.2, .4, .022), .008)); heel = S.box((0, .085, .03), (.085, .07, .03), .012)
         keep(bl.sculpt('sole', S.move(S.union(sole, heel), base, R), (-.7, -.75, -.02), (.7, .4, .2), .011 * d, m['sole']))
-        sp = S.inter(S.grow(S.union(f0, S.cone((0, .02, .10), (0, .01, .30), .118, .112), k=.06), .014), S.box((0, -.005, .165), (.2, .185, .125), .03), k=.02)
+        sp = S.inter(S.grow(S.union(f0, S.cone((0, .02, .10), (0, .01, .30), .112, .094), k=.06), .012), S.box((0, -.005, .165), (.2, .185, .125), .03), k=.02)
         keep(bl.sculpt('spat', S.move(sp, base, R), (-.7, -.6, .0), (.7, .4, .4), .010 * d, m['coral']))
         for q in range(3):
             pl = R @ np.array([sx * .118, -.06 + .012 * q, .085 + .058 * q]) + np.array(base); nn = R @ np.array([sx * 1.0, 0, .1]); nn /= np.linalg.norm(nn); button(pl + nn * .022, nn, .016, m['brass'])
@@ -289,7 +289,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.40, detail=1.0, headrot=(-7, 0
     hr.location = (0, -.015, 2.79); hr.scale = (.56,) * 3; hr.rotation_euler = [math.radians(a) for a in headrot]; hr.parent = root
     info['head'] = hr
     # a satin rosette pinned on his chest
-    p, n = dropj([(-.285, 1.665)]); ros(p[0] + n[0] * .075, n[0], m, keep)
+    p, n = dropj([(-.285, 1.665)]); ros(p[0] + n[0] * .080, n[0], m, keep)
     info['pin'] = p[0]
     # loose fibres on the tweed, and the stitches
     for nm, (ob, V, Q, N, c) in (('j', J), ('sl', info['sleeve_l']), ('sr', info['sleeve_r'])):
@@ -318,7 +318,7 @@ def stitch_mesh(arcs, rad, mat, keep):
     keep(bl.make_mesh('stitches', np.concatenate(Vs), np.concatenate(Qs), mat))
 
 
-def ros(p, n, m, keep, r=.215):
+def ros(p, n, m, keep, r=.235):
     """A prize rosette: two pleated rings, a button centre, two tails."""
     R = S.frame(n, (1, 0, 0)); Mx = Matrix.Translation([float(x) for x in p]) @ Matrix(R.tolist()).to_4x4()
 
@@ -336,7 +336,7 @@ def ros(p, n, m, keep, r=.215):
         tl = tl @ np.array([[c, s], [-s, c]]) + [sx * .038, -.06]
         o = bl.extrude_poly('tail', tl, .010, m['satin'], .002); o.matrix_world = Mx @ Matrix.Rotation(0, 4, 'X'); o.location = Mx @ o.location if False else o.location; keep(o)
         _ = an
-    disc(.06, r, .0, .014, 26, 'ros1'); disc(.05, r * .80, .030, .011, 20, 'ros2')
-    o = bl.lathe('rosc', [(.001, .052), (.095, .050), (.112, .040), (.116, .020), (.001, .015)][::-1], m['shirt'] if False else M.plain('rosc', srgb('#f3ead6'), .4, coat=.4), seg=64); o.matrix_world = Mx; keep(o)
+    disc(.06, r, .0, .014, 26, 'ros1'); disc(.05, r * .82, .030, .011, 22, 'ros2')
+    o = bl.lathe('rosc', [(.001, .052), (.130, .050), (.148, .040), (.152, .020), (.001, .015)][::-1], m['shirt'] if False else M.plain('rosc', srgb('#f3ead6'), .4, coat=.4), seg=64); o.matrix_world = Mx; keep(o)
     o = bl.text('rtxt', '100%\nHONEST', 'fonts/BarlowCondensed-Bold.ttf', .040, M.plain('rink', srgb('#8e1f1c'), .5), .004); o.data.space_line = .85
     o.matrix_world = Mx @ Matrix.Translation((0, .006, .054)); keep(o)
