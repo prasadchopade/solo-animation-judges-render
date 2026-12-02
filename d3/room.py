@@ -16,7 +16,7 @@ def wallpaper(name, scale=1.15):
     fu = M.mth(t, 'SUBTRACT', M.mth(t, 'FRACT', u), .5); fv = M.mth(t, 'SUBTRACT', M.mth(t, 'FRACT', v), .5)
     p4 = M.mth(t, 'POWER', M.mth(t, 'ADD', M.mth(t, 'POWER', M.mth(t, 'ABSOLUTE', fu), 3.0), M.mth(t, 'POWER', M.mth(t, 'ABSOLUTE', fv), 3.0)), 1 / 3)
     c = M.ramp(t, p4, [(0, srgb('#f1d9a6')), (.11, srgb('#f1d9a6')), (.112, srgb('#e08a2c')), (.22, srgb('#e08a2c')), (.222, srgb('#a5411b')), (.33, srgb('#a5411b')), (.332, srgb('#f1d9a6')), (.38, srgb('#f1d9a6')), (.382, srgb('#6b2c14')), (1, srgb('#6b2c14'))], 'CONSTANT')
-    n = M.noise(t, co, 14, 4, .6); c = M.mixc(t, 1.0, c, M.ramp(t, n, [(.3, (.84, .83, .82)), (.7, (1.05, 1.04, 1.03))]), 'MULTIPLY')
+    n = M.noise(t, co, 14, 4, .6); c = M.mixc(t, 1.0, c, M.ramp(t, n, [(.3, (.50, .48, .46)), (.7, (.64, .61, .58))]), 'MULTIPLY')
     M.out(t, M.principled(t, color=c, rough=.72, spec=.25, normal=M.bump(t, M.noise(t, co, 90, 3, .7), .2, .004))); return m
 
 
