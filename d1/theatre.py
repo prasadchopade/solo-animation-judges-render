@@ -331,14 +331,16 @@ def painted_letters(text, size, mat, parent, y, z, spacing=1.0, jitter=1.0, seed
         x += w * k
 
 
-def name_chair(mats, name, paint, board, ink, seed=0, power=0):
+def name_chair(mats, name, paint, board, ink, seed=0, power=0, w=.62):
     """The machines' chairs: the same family as yours, a plain painted board on the back."""
     sub = dict(mats); sub['chairpaint'] = painted_wood('nc_' + name, srgb(paint), wear=.7, scale=2.4)
-    root = chair(sub, sign=False); rng = np.random.default_rng(seed); w, h = .62, .20
+    lines = name.split('|'); root = chair(sub, sign=False); rng = np.random.default_rng(seed); h = .20 if len(lines) == 1 else .30; name = name.replace('|', ' ')
     P = np.array([(-w / 2, -h / 2), (w / 2, -h / 2 - .006), (w / 2 + .005, h / 2), (-w / 2 - .004, h / 2 + .005)]); L = np.vstack([P[i] + (P[(i + 1) % 4] - P[i]) * f for i in range(4) for f in np.linspace(0, 1, 14, endpoint=False)]).reshape(-1, 2) + rng.normal(size=(56, 2)) * .0016
     b = bl.empty('nb', (0, -.275, .545), (5, rng.normal() * 1.0, 0)); b.parent = root
     o = bl.extrude_poly('nboard', L, .034, painted_wood('nb_' + name, srgb(board), wear=.5, scale=3), .006, 3); o.parent = b
-    painted_letters(name, .165, M.plain('nbi_' + name, srgb(ink), .5, bump_s=.2, scale=4), b, -.020, 0, seed=seed, maxw=w * .88)
+    ik = M.plain('nbi_' + name, srgb(ink), .5, bump_s=.2, scale=4)
+    for k, l in enumerate(lines):
+        painted_letters(l, .165 if len(lines) == 1 else .140, ik, b, -.020, (.068 if k == 0 else -.068) if len(lines) == 2 else 0, seed=seed + k, maxw=w * .88)
     return root
 
 

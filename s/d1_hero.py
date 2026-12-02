@@ -33,16 +33,16 @@ def put(root, p, sc, yaw, pitch=0, roll=0):
     root.location = [float(a) for a in p]; root.scale = (sc,) * 3; root.rotation_euler = (math.radians(pitch), math.radians(roll), math.radians(yaw))
 
 
-JG = [('CLAUSE', 122, 1300, 6.3, .78, '#8a6a35', '#e9ddc2', '#3a2417'), ('CHATTY', 303, 1238, 7.15, .74, '#2d7f6d', '#dff2e6', '#14503f'), ('GEM & MINI', 655, 1292, 7.0, .74, '#41479c', '#e6e2f4', '#2c2a6e'), ('GROCK', 848, 1300, 6.2, .74, '#5a1a17', '#17120f', '#e8452f')]
-for i, (nm, x, y, d, sc, paint, board, ink) in enumerate(JG):
-    p = px(x, y, d); cs = sc * 1.0; c_ = T.name_chair(m, nm, paint, board, ink, seed=i + 3); c_.scale = (cs,) * 3
+JG = [('CLAUSE', 112, 1300, 6.3, .76, '#8a6a35', '#e9ddc2', '#3a2417', .60), ('CHATTY', 296, 1238, 7.15, .74, '#2d7f6d', '#dff2e6', '#14503f', .52), ('GEM|& MINI', 630, 1292, 7.0, .74, '#41479c', '#e6e2f4', '#2c2a6e', .42), ('GROCK', 850, 1300, 6.2, .70, '#5a1a17', '#17120f', '#e8452f', .62)]
+for i, (nm, x, y, d, sc, paint, board, ink, bw) in enumerate(JG):
+    p = px(x, y, d); cs = sc * 1.0; c_ = T.name_chair(m, nm, paint, board, ink, seed=i + 3, w=bw); c_.scale = (cs,) * 3
     c_.location = (float(p[0]), float(p[1]) - .03, float(p[2]) - .985 * sc); c_.rotation_euler = (0, 0, math.radians((-7, 4, -3, 8)[i]))
-r, h = J.clause(jm, 'polite', .12); put(r, px(122, 1300, 6.3) + [0, .12, 0], .78, 172); h.rotation_euler = (math.radians(2), math.radians(-4), math.radians(-172 + 20))
-r, h = J.chatty(jm, 'hype', .12, tail=1); put(r, px(303, 1238, 7.15) + [0, .12, 0], .74, 176); h.rotation_euler = (math.radians(3), math.radians(7), math.radians(-176 + 10))
-r, (hg, hm) = J.gemmini(jm, 'wow', 'doubt', .12); put(r, px(655, 1292, 7.0) + [0, .12, 0], .74, -8); hg.rotation_euler = (math.radians(4), math.radians(8), math.radians(8 - 6)); hm.rotation_euler = (math.radians(-2), math.radians(-8), math.radians(8 + 40))
-r, h = J.grock(jm, 'roast', .15); put(r, px(848, 1300, 6.2) + [0, .12, 0], .74, 188); h.rotation_euler = (math.radians(0), math.radians(-5), math.radians(-188 - 10))
+r, h = J.clause(jm, 'polite', .12); put(r, px(112, 1300, 6.3) + [0, .12, 0], .76, 172); h.rotation_euler = (math.radians(2), math.radians(-4), math.radians(-172 + 20))
+r, h = J.chatty(jm, 'hype', .12, tail=1); put(r, px(296, 1238, 7.15) + [0, .12, 0], .74, 176); h.rotation_euler = (math.radians(3), math.radians(7), math.radians(-176 + 10))
+r, (hg, hm) = J.gemmini(jm, 'wow', 'doubt', .12); put(r, px(634, 1292, 7.0) + [0, .12, 0], .74, -8); hg.rotation_euler = (math.radians(4), math.radians(8), math.radians(8 - 6)); hm.rotation_euler = (math.radians(-2), math.radians(-8), math.radians(8 + 40))
+r, h = J.grock(jm, 'roast', .15); put(r, px(850, 1300, 6.2) + [0, .12, 0], .70, 188); h.rotation_euler = (math.radians(0), math.radians(-5), math.radians(-188 - 10))
 # ------------------------------------------------------------------ your chair
-c = T.chair(m, power=20); sc = .56; p = px(472, 1440, 5.2)
+c = T.chair(m, power=20); sc = .56; p = px(464, 1440, 5.2)
 c.scale = (sc,) * 3; c.location = [float(a) for a in (p - np.array([0, -.285, .455]) * sc)]; c.rotation_euler = (0, 0, math.radians(-5))
 # the desk beyond them
 dk = px(480, 1440, 8.3); bl.bevel_box('desk', (5.0, .55, .09), m['boards'], .02, 3, loc=(0, dk[1], dk[2]))

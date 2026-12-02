@@ -340,5 +340,5 @@ def ros(p, n, m, keep, r=.235):
         _ = an
     disc(.06, r, .0, .014, 26, 'ros1'); disc(.05, r * .82, .030, .011, 22, 'ros2')
     o = bl.lathe('rosc', [(.001, .052), (.130, .050), (.148, .040), (.152, .020), (.001, .015)][::-1], m['shirt'] if False else M.plain('rosc', srgb('#f3ead6'), .4, coat=.4), seg=64); o.matrix_world = Mx; keep(o)
-    o = bl.text('rtxt', '100%\nHONEST', 'fonts/BarlowCondensed-Bold.ttf', .040, M.plain('rink', srgb('#8e1f1c'), .5), .004); o.data.space_line = .85
+    o = bl.text('rtxt', '1', 'fonts/BarlowCondensed-Bold.ttf', .26, M.plain('rink', srgb('#8e1f1c'), .5), .004)
     o.matrix_world = Mx @ Matrix.Translation((0, .006, .054)); keep(o)
