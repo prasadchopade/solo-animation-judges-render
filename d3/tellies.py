@@ -26,7 +26,7 @@ def mats():
     m['tape'] = M.plain('tv_tape', srgb('#b8b5ac'), .55, bump_s=.4, scale=4)
     m['black'] = M.glossblack('tv_black')
     m['zip'] = M.metal('tv_zip', (.72, .70, .66), .25)
-    m['paper'] = listing('tv_listing')
+    m['paper'] = listing('tv_listing'); m['wig'] = M.paper('tv_wig', srgb('#f4efe2'), None, trans=.10)
     return m
 
 
@@ -96,12 +96,12 @@ def clause(m, e='polite', amp=.15, strength=3.0, seed=1, foot=0.0):
     # the wig: rolls of fan-fold computer paper, spiral ends to the front, over the top and down both sides
     rng = np.random.default_rng(seed); hw_ = .338
     path = [(-hw_, z_) for z_ in np.linspace(-.36, .16, 30)] + [(hw_ * np.cos(a_), .16 + .400 * np.sin(a_)) for a_ in np.linspace(np.pi, 0, 60)] + [(hw_, z_) for z_ in np.linspace(.16, -.36, 30)]
-    Pw = np.array(path); Lw = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Pw, axis=0), axis=1))]); nw = 18
+    Pw = np.array(path); Lw = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Pw, axis=0), axis=1))]); nw = 14
     for i in range(nw):
         s_ = Lw[-1] * i / (nw - 1); x, z = np.interp(s_, Lw, Pw[:, 0]), np.interp(s_, Lw, Pw[:, 1]); low = np.clip((.10 - z) / .46, 0, 1)
-        curl(m['paper'], .190, (.066 + .016 * low) * rng.uniform(.96, 1.05), 2.8, root, (x + np.sign(x) * .024 * low, .060 + rng.normal() * .006, z + rng.normal() * .004), S.euler(0, rng.normal() * 5, 90 + rng.normal() * 5) @ S.euler(rng.normal() * 40, 0, 0), seed=seed * 70 + i)
+        curl(m['wig'], .200, (.084 + .014 * low) * rng.uniform(.96, 1.05), 2.8, root, (x + np.sign(x) * .024 * low, .060 + rng.normal() * .006, z + rng.normal() * .004), S.euler(0, rng.normal() * 5, 90 + rng.normal() * 5) @ S.euler(rng.normal() * 40, 0, 0), seed=seed * 70 + i)
     for k_ in range(5):
-        for r_ in range(2): curl(m['paper'], .170, .062, 2.4, root, ((k_ - 2) * .120, .25 + .13 * r_, .515 - .045 * abs(k_ - 2) ** 1.2 + .010), S.euler(0, rng.normal() * 5, rng.normal() * 5), seed=seed * 90 + k_ + 7 * r_)
+        for r_ in range(2): curl(m['wig'], .170, .070, 2.4, root, ((k_ - 2) * .120, .25 + .13 * r_, .515 - .045 * abs(k_ - 2) ** 1.2 + .010), S.euler(0, rng.normal() * 5, rng.normal() * 5), seed=seed * 90 + k_ + 7 * r_)
     return root
 
 

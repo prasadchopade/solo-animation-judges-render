@@ -126,9 +126,9 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 2, 7), hs=.40, mirror_at
     drop = G.conform(base, [(-.05, 1.2), (.05, 1.2), (.05, 1.3), (-.05, 1.3)], start=-1.0, h=.05)[3]
     p, n = drop([(.0, 1.255)]); o = bl.lathe('s_btn', [(.001, .026), (.030, .024), (.044, .010), (.042, 0)][::-1], m['brass'], seg=40); o.rotation_euler = Matrix(S.frame(n[0]).tolist()).to_euler(); o.location = [float(x) for x in p[0]]; keep(o)
     bow = S.union(S.ellip((0, 0, 0), (.046, .050, .056)), *[S.union(S.move(S.ellip((0, 0, 0), (.115, .048, .085)), (s * .135, .006, 0), S.euler(0, s * 8, 0)), S.move(S.box((0, 0, 0), (.020, .040, .098), .018), (s * .225, .012, 0), S.euler(0, s * 8, 0)), k=.05) for s in (-1, 1)], k=.012)
-    p, n = drop([(.0, 2.005)]); o = bl.sculpt('s_bow', bow, (-.3, -.12, -.16), (.3, .12, .16), .0075 * d, m['red']); o.location = [float(x) for x in p[0] - n[0] * .085 + np.array([0, 0, .045])]; o.rotation_euler = (0, math.radians(-4), 0); keep(o)
+    p, n = drop([(.0, 2.005)]); o = bl.sculpt('s_bow', bow, (-.3, -.12, -.16), (.3, .12, .16), .0075 * d, m['red']); o.location = [float(x) for x in p[0] + n[0] * .095 + np.array([0, 0, .060])]; o.rotation_euler = (0, math.radians(-4), 0); keep(o)
     keep(bl.lathe('s_neck', [(.001, 2.50), (.105, 2.50), (.135, 2.46), (.122, 2.42), (.130, 2.36), (.108, 2.32), (.104, 2.22), (.125, 2.16), (.15, 2.06), (.001, 2.04)][::-1], m['skin'], seg=64))
-    arms = {'l': [(.520, .0, 1.985), (.735, .18, 1.34), (.070, .63, .90)], 'r': [(-.520, .0, 1.985), (-.915, -.08, 1.62), (-.975, -.26, 2.20)]}
+    arms = {'l': [(.520, .0, 1.985), (.735, .18, 1.34), (.035, .63, .92)], 'r': [(-.520, .0, 1.985), (-.915, -.08, 1.62), (-.975, -.26, 2.20)]}
     for k, s in (('l', 1), ('r', -1)):
         a, b, c = [np.array(q, float) for q in arms[k]]
         ball(a, .132, m['ivory2'], root); limb_piece(a, b, .140, .112, m['ivory'], root, h=.011 * d, name='uarm'); ball(b, .112, m['ivory2'], root); limb_piece(b, c, .112, .118, m['ivory'], root, h=.011 * d, waist=-.02, name='farm')
@@ -137,7 +137,7 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 2, 7), hs=.40, mirror_at
             fc = (np.asarray(mirror_at, float) if mirror_at is not None else np.array([1.2, 1.6, 1.9])) - np.array([0, 0, .20]) - (c + np.array([0, .02, .20])); fc[2] = .05 * np.linalg.norm(fc[:2]); fc /= np.linalg.norm(fc); z_ = np.array([0, 0, 1.0]); y_ = z_ - (z_ @ fc) * fc; y_ /= np.linalg.norm(y_); Y = y_ * np.cos(.12) - np.cross(y_, fc) * np.sin(.12); pose = 'cross'
         else:
             Y, fc, pose = np.array([.10, -.05, 1.0]), np.array([.06, -1, -.05]), 'oath'
-        st_ = WStyle(); st_.radius = dict(WStyle.radius, index=(.094, .088, .082, .074), middle=(.096, .090, .084, .076)); st_.mcp = dict(WStyle.mcp, index=(-.42, .46, 0), middle=(.03, .52, .02), ring=(.205, .48, .01), little=(.385, .40, -.02)); st_.length = dict(WStyle.length, index=(.52, .36, .30), middle=(.56, .38, .30))
+        st_ = WStyle(); st_.radius = dict(WStyle.radius, index=(.106, .099, .092, .082), middle=(.108, .101, .094, .084)); st_.mcp = dict(WStyle.mcp, index=(-.42, .46, 0), middle=(.03, .52, .02), ring=(.205, .48, .01), little=(.385, .40, -.02)); st_.length = dict(WStyle.length, index=(.48, .34, .28), middle=(.52, .36, .28))
         hr, hdj = wood_hand(pose, m, hs) if k == 'r' else wood_hand(dict(H.P_CROSS, index=(22, 18, 4, 2, 1), middle=(-21, -6, 12, 6, -1)), m, hs, style=st_); Y = Y / np.linalg.norm(Y); fc = fc - (fc @ Y) * Y; fc /= np.linalg.norm(fc); X = np.cross(Y, -fc); Mx = Matrix(np.stack([X, Y, -fc], 1).tolist()).to_4x4()
         if k == 'l': Mx = Mx @ Matrix.Diagonal((-1, 1, 1, 1))
         Mx = Matrix.Translation([float(x) for x in c]) @ Mx @ Matrix.Scale(hs * (1.40 if k == 'l' else 1.0), 4) @ Matrix.Translation((0, .40, 0)); hr.scale = (1, 1, 1); hr.matrix_world = Mx; keep(hr); info['hand_' + k] = Matrix.Translation((0, 0, .20)) @ Mx
