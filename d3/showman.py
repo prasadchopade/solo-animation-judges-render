@@ -31,9 +31,9 @@ def materials():
     m['ivory'] = wood3d('lacquer', srgb('#86b9dc'), srgb('#bfe0f4'), (.05, .1, 1), 13, rough=.30, coat=.45, fibre=.10)
     m['ivory2'] = wood3d('lacquer2', srgb('#74a8cd'), srgb('#a4cde7'), (.2, .1, 1), 16, rough=.46, coat=.10, fibre=.10)
     m['navy'] = wood3d('lacquer3', srgb('#12305f'), srgb('#2a5592'), (.2, .1, 1), 16, rough=.34, coat=.35, fibre=.12)
-    m['linen'] = wood3d('lacquer4', srgb('#e6dcc4'), srgb('#fbf5e6'), (.1, 0, 1), 15, rough=.34, coat=.25, fibre=.10)
+    m['linen'] = wood3d('lacquer4', srgb('#eeeae0'), srgb('#fdfbf6'), (.1, 0, 1), 15, rough=.40, coat=.15, fibre=.06)
     m['red'] = wood3d('padauk2', srgb('#7a130b'), srgb('#d63d22'), (.1, 0, 1), 17, rough=.28)
-    m['hair'] = wood3d('wenge2', srgb('#2a160b'), srgb('#6b3f20'), (1, .2, .1), 22, rough=.24, coat=.7)
+    m['hair'] = wood3d('wenge2', srgb('#6a2410'), srgb('#b5542a'), (1, .2, .1), 22, rough=.34, coat=.35)
     m['walnut2'] = wood3d('walnut3', srgb('#2a140a'), srgb('#6d4022'), (.2, .1, 1), 17)
     m['cherry'] = wood3d('cherry2', srgb('#8a3d20'), srgb('#cf7f52'), (.1, .1, 1), 16)
     m['holly'] = wood3d('holly2', srgb('#e4dcc8'), srgb('#fbf6ea'), (0, .1, 1), 14, fibre=.14)
@@ -95,7 +95,7 @@ def head(E, m, h=.013):
     fr = S.tube(S.catmull([(.35, -.250, .640), (.19, -.345, .750), (-.06, -.380, .770), (-.30, -.320, .690), (-.475, -.215, .480), (-.55, -.12, .20)], 8), np.interp(np.linspace(0, 1, 41), [0, .3, .7, 1], [.055, .105, .112, .080])); cap = S.union(cap, fr, k=.09)
     for s in (-1, 1): cap = S.union(cap, S.tube(S.catmull([(s * .49, -.10, .25), (s * .545, -.02, .06), (s * .540, .03, -.10), (s * .555, .02, -.18)], 6), [.13, .13, .12, .07][0:1][0] if False else np.interp(np.linspace(0, 1, 19), [0, .5, 1], [.12, .13, .06])), k=.10)
     cap = S.union(cap, S.inter(S.grow(bare, .060), S.halfspace((0, -1, 0), -.10), S.halfspace((0, 0, -1), .640), k=.05), k=.06)        # down the back of his head to the collar
-    keep(bl.sculpt('s_hair', cap, (-.85, -.75, -.6), (.85, .80, .95), .0115, m['hair'], disp=lambda P, N: .0045 * np.sin((P[:, 0] * .9 + P[:, 2] * .75 + .10 * np.sin(P[:, 1] * 4)) * 74) + S.fbm(P * 3, 2, 3) * .006))
+    keep(bl.sculpt('s_hair', cap, (-.85, -.75, -.6), (.85, .80, .95), .0115, m['hair'], disp=lambda P, N: .0030 * np.sin((P[:, 0] * .9 + P[:, 2] * .75 + .10 * np.sin(P[:, 1] * 4)) * 60) + S.fbm(P * 3, 2, 3) * .006))
     return root, e
 
 
@@ -113,7 +113,7 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 2, 7), hs=.40, mirror_at
     keep(bl.sculpt('s_jacket', j, (-.8, -.45, .80), (.8, .45, 2.3), .011 * d, m['ivory'], disp=chis))
     keep(bl.sculpt('s_backcol', S.inter(S.grow(base, .034), extr(np.array([(-.215, 2.14), (.215, 2.14), (.245, 1.985), (0, 1.930), (-.245, 1.985)]), .02, 1.2), k=.014), (-.4, -.1, 1.85), (.4, .5, 2.25), .009 * d, m['navy']))
     for s in (-1, 1): keep(bl.sculpt('s_vent', S.inter(S.grow(base, .016), extr(np.array([(s * .006, 1.22), (s * .15, 1.22), (s * .17, .93), (s * .012, .93)]), .02, 1.2), k=.012), (-.4, -.1, .85), (.4, .5, 1.35), .009 * d, m['ivory2']))
-    keep(bl.sculpt('s_shirt', S.inter(S.grow(base, -.020), S.box((0, -.1, 1.65), (.22, .4, .55), .02)), (-.3, -.5, 1.05), (.3, .2, 2.25), .009 * d, m['linen'], disp=lambda P, N: .020 * np.sin(P[:, 2] * 78 + 1.2 * np.sin(P[:, 0] * 30)) * np.exp(-((np.abs(P[:, 0]) - .055) / .030) ** 2) * (P[:, 1] < 0)))
+    keep(bl.sculpt('s_shirt', S.inter(S.grow(base, -.020), S.box((0, -.1, 1.65), (.22, .4, .55), .02)), (-.3, -.5, 1.05), (.3, .2, 2.25), .009 * d, m['linen']))
     keep(bl.sculpt('s_hips', S.inter(S.grow(base, -.012), S.box((0, 0, 1.00), (.5, .5, .22), .05)), (-.5, -.4, .7), (.5, .4, 1.3), .013 * d, m['ivory2']))
 
     def pad(nm, poly, thick, mat, h=.008, k=.012, fn=base):
@@ -126,19 +126,21 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 2, 7), hs=.40, mirror_at
     drop = G.conform(base, [(-.05, 1.2), (.05, 1.2), (.05, 1.3), (-.05, 1.3)], start=-1.0, h=.05)[3]
     p, n = drop([(.0, 1.255)]); o = bl.lathe('s_btn', [(.001, .026), (.030, .024), (.044, .010), (.042, 0)][::-1], m['brass'], seg=40); o.rotation_euler = Matrix(S.frame(n[0]).tolist()).to_euler(); o.location = [float(x) for x in p[0]]; keep(o)
     bow = S.union(S.ellip((0, 0, 0), (.046, .050, .056)), *[S.union(S.move(S.ellip((0, 0, 0), (.115, .048, .085)), (s * .135, .006, 0), S.euler(0, s * 8, 0)), S.move(S.box((0, 0, 0), (.020, .040, .098), .018), (s * .225, .012, 0), S.euler(0, s * 8, 0)), k=.05) for s in (-1, 1)], k=.012)
+    for zz_ in (1.46, 1.62, 1.78):
+        p, n = drop([(.0, zz_)]); o = bl.lathe('s_stud', [(.001, .014), (.016, .011), (.022, 0)][::-1], m['navy'], seg=24); o.rotation_euler = Matrix(S.frame(n[0]).tolist()).to_euler(); o.location = [float(x) for x in p[0] - n[0] * .022]; keep(o)
     p, n = drop([(.0, 2.005)]); o = bl.sculpt('s_bow', bow, (-.3, -.12, -.16), (.3, .12, .16), .0075 * d, m['red']); o.location = [float(x) for x in p[0] + n[0] * .095 + np.array([0, 0, .060])]; o.rotation_euler = (0, math.radians(-4), 0); keep(o)
     keep(bl.lathe('s_neck', [(.001, 2.50), (.105, 2.50), (.135, 2.46), (.122, 2.42), (.130, 2.36), (.108, 2.32), (.104, 2.22), (.125, 2.16), (.15, 2.06), (.001, 2.04)][::-1], m['skin'], seg=64))
-    arms = {'l': [(.520, .0, 1.985), (.735, .18, 1.34), (.035, .63, .92)], 'r': [(-.520, .0, 1.985), (-.915, -.08, 1.62), (-.975, -.26, 2.20)]}
+    arms = {'l': [(.520, .0, 1.985), (.735, .18, 1.34), (.100, .62, .92)], 'r': [(-.520, .0, 1.985), (-.915, -.08, 1.62), (-.975, -.26, 2.20)]}
     for k, s in (('l', 1), ('r', -1)):
         a, b, c = [np.array(q, float) for q in arms[k]]
         ball(a, .132, m['ivory2'], root); limb_piece(a, b, .140, .112, m['ivory'], root, h=.011 * d, name='uarm'); ball(b, .112, m['ivory2'], root); limb_piece(b, c, .112, .118, m['ivory'], root, h=.011 * d, waist=-.02, name='farm')
         dd = (c - b) / np.linalg.norm(c - b); cf = bl.lathe('s_cuff', [(.085, -.03), (.130, -.025), (.142, .03), (.150, .085), (.118, .09)], m['linen'], seg=56); cf.rotation_euler = Matrix(S.frame(dd).tolist()).to_euler(); cf.location = [float(x) for x in c - dd * .075]; keep(cf)
         if k == 'l':
-            fc = (np.asarray(mirror_at, float) if mirror_at is not None else np.array([1.2, 1.6, 1.9])) - np.array([0, 0, .20]) - (c + np.array([0, .02, .20])); fc[2] = .05 * np.linalg.norm(fc[:2]); fc /= np.linalg.norm(fc); z_ = np.array([0, 0, 1.0]); y_ = z_ - (z_ @ fc) * fc; y_ /= np.linalg.norm(y_); Y = y_ * np.cos(.12) - np.cross(y_, fc) * np.sin(.12); pose = 'cross'
+            fc = (np.asarray(mirror_at, float) if mirror_at is not None else np.array([1.2, 1.6, 1.9])) - np.array([0, 0, .20]) - (c + np.array([0, .02, .20])); fc[2] = .05 * np.linalg.norm(fc[:2]); fc /= np.linalg.norm(fc); z_ = np.array([0, 0, 1.0]); y_ = z_ - (z_ @ fc) * fc; y_ /= np.linalg.norm(y_); Y = y_ * np.cos(.16) + np.cross(y_, fc) * np.sin(.16); pose = 'cross'
         else:
             Y, fc, pose = np.array([.10, -.05, 1.0]), np.array([.06, -1, -.05]), 'oath'
-        st_ = WStyle(); st_.radius = dict(WStyle.radius, index=(.106, .099, .092, .082), middle=(.108, .101, .094, .084)); st_.mcp = dict(WStyle.mcp, index=(-.37, .46, 0), middle=(-.02, .52, .02), ring=(.205, .48, .01), little=(.385, .40, -.02)); st_.length = dict(WStyle.length, index=(.54, .38, .30), middle=(.58, .40, .30))
-        hr, hdj = wood_hand(pose, m, hs) if k == 'r' else wood_hand(dict(H.P_CROSS, index=(22, 18, 4, 2, 1), middle=(-21, -6, 12, 6, -1)), m, hs, style=st_); Y = Y / np.linalg.norm(Y); fc = fc - (fc @ Y) * Y; fc /= np.linalg.norm(fc); X = np.cross(Y, -fc); Mx = Matrix(np.stack([X, Y, -fc], 1).tolist()).to_4x4()
+        st_ = WStyle(); st_.radius = dict(WStyle.radius, index=(.112, .105, .097, .086), middle=(.114, .107, .099, .088)); st_.mcp = dict(WStyle.mcp, index=(-.41, .46, 0), middle=(.02, .52, .02), ring=(.205, .48, .01), little=(.385, .40, -.02)); st_.length = dict(WStyle.length, index=(.54, .38, .30), middle=(.58, .40, .30))
+        hr, hdj = wood_hand(pose, m, hs) if k == 'r' else wood_hand(dict(H.P_CROSS, index=(17.5, 17, 4, 2, 0), middle=(-16.5, -7, 13, 6, 0)), m, hs, style=st_); Y = Y / np.linalg.norm(Y); fc = fc - (fc @ Y) * Y; fc /= np.linalg.norm(fc); X = np.cross(Y, -fc); Mx = Matrix(np.stack([X, Y, -fc], 1).tolist()).to_4x4()
         if k == 'l': Mx = Mx @ Matrix.Diagonal((-1, 1, 1, 1))
         Mx = Matrix.Translation([float(x) for x in c]) @ Mx @ Matrix.Scale(hs * (1.34 if k == 'l' else 1.0), 4) @ Matrix.Translation((0, .40, 0)); hr.scale = (1, 1, 1); hr.matrix_world = Mx; keep(hr); info['hand_' + k] = Matrix.Translation((0, 0, .20)) @ Mx
     # bell-bottoms, and platform shoes just showing

@@ -18,7 +18,7 @@ def px(x, y, d):
 m = R.materials(); tm = TV.mats()
 # ------------------------------------------------------------------ the giant set and the stage inside it
 TY = -.75
-a, b = px(92, 1262, 11.45), px(1046, 205, 11.45); oa, ob = px(146, 1178, 11.45), px(872, 272, 11.45)
+a, b = px(66, 1262, 11.45), px(1018, 205, 11.45); oa, ob = px(146, 1178, 11.45), px(872, 272, 11.45)
 R.big_tv(m, a[0], b[0], a[2], b[2], oa[0], ob[0], oa[2], ob[2], y=TY)
 zf = 0.0
 bl.bevel_box('stagefloor', (5, 4.2, .12), m['floor'], .01, 2, loc=(-.1, 1.6, zf - .06))
@@ -53,11 +53,11 @@ bl.make_mesh('wall', np.array(VV), np.array(QQ), m['wall'], smooth=False)
 bl.bevel_box('skirt', (16, .12, .42), m['cab2'], .03, 3, loc=(0, wy - .06, -1.45))
 bl.bevel_box('roomfloor', (18, 12, .2), m['floor'], .01, 2, loc=(0, -6, -1.75))
 # ------------------------------------------------------------------ the sofa and the four
-sy = px(540, 1400, 5.75); top = px(475, 1408, 5.75)[2]; cs = [px(x, 1400, 5.75)[0] for x in (101, 288, 475, 662, 849)]
+sy = px(540, 1400, 5.75); top = px(475, 1408, 5.75)[2]; cs = [px(x, 1400, 5.75)[0] for x in (112, 294, 476, 658, 840)]
 fns = R.sofa(m, top, sy[1], cs, (cs[1] - cs[0]), you=2, height=1.9, depth=.34)
 for i, (nm, ink) in enumerate((('CLAUSE', '#6a2a0c'), ('CHATTY', '#0c5744'), (None, ''), ('GEM &|MINI', '#2a2f8c'), ('GROCK', '#7a0f0c'))):
     if nm: R.doily(fns[i], cs[i], top, sy[1], nm, ink, seed=i + 3)
-R.caption(('FRANK LEE', 'has never told a lie'), (px(176, 0, 11.35)[0], px(0, 1215, 11.35)[2]), (px(610, 0, 11.35)[0], px(0, 984, 11.35)[2]), TY + .22, (.250, .205))
+R.caption(('FRANK LEE', 'has never told a lie'), (px(176, 0, 11.35)[0], px(0, 1215, 11.35)[2]), (px(622, 0, 11.35)[0], px(0, 940, 11.35)[2]), TY + .22, (.300, .252))
 for x, z, nm in ((-.0, 0, 'x'),):
     pass
 
@@ -79,18 +79,18 @@ def put(root, p, sc, yaw, pitch=0, roll=0):
     root.location = [float(v) for v in p]; root.scale = (sc,) * 3; root.rotation_euler = (math.radians(pitch), math.radians(roll), math.radians(yaw + Y0))
 
 
-put(TV.clause(tm, 'polite', .12, 2.0), px(130, 1262, 6.55), .66, 8, 4, -3)
-put(TV.chatty(tm, 'hype', .12, 2.0, tail=1), px(326, 1232, 6.9), .70, 5, 4, 5)
-gmr, (hg, hm) = TV.gemmini(tm, 'wow', 'doubt', .12, 2.0); put(gmr, px(655, 1268, 6.75), .70, -6, 3, 0); hg.rotation_euler = (math.radians(4), math.radians(7), math.radians(-6)); hm.rotation_euler = (math.radians(-2), math.radians(-12), math.radians(58))
-put(TV.grock(tm, 'roast', .15, 2.3), px(850, 1262, 6.5), .68, -12, 3, 4)
+put(TV.clause(tm, 'polite', .12, 2.8, tick=VW != 'hero'), px(144, 1262, 6.55), .66, 8, 4, -3)
+put(TV.chatty(tm, 'hype', .12, 2.0, tail=1), px(332, 1232, 6.9), .69, 5, 4, 5)
+gmr, (hg, hm) = TV.gemmini(tm, 'wow', 'doubt', .12, 2.0); put(gmr, px(650, 1268, 6.75), .70, -6, 3, 0); hg.rotation_euler = (math.radians(4), math.radians(7), math.radians(-6)); hm.rotation_euler = (math.radians(-2), math.radians(-12), math.radians(58))
+put(TV.grock(tm, 'roast', .15, 2.3), px(842, 1262, 6.5), .68, -12, 3, 4)
 # YOU in neon on your cushion, and the remote
-ne = M.emit('neon', (1.0, .36, .24), 5.0); p = px(474, 1466, 5.45)
+ne = M.emit('neon', (1.0, .36, .24), 3.6); p = px(476, 1466, 5.45)
 R.neon('you', R.YOU_NEON, .031, ne, (p[0], p[1] - .02, p[2]), .150, m['chrome'])
 R.remote(m, tuple(px(474, 1346, 5.80)), (-14, 8, 6), .70)
 l = bl.light('POINT', tuple(px(475, 1470, 5.25)), None, 9, (1, .40, .25), .15, name='neonlight'); l.visible_glossy = False
 def toaster(d):
     d.rounded_rectangle((45, 95, 155, 185), 18, fill=(150, 60, 40)); d.rectangle((60, 70, 85, 100), fill=(225, 190, 130)); d.rectangle((112, 62, 138, 100), fill=(225, 190, 130)); d.ellipse((70, 120, 86, 136), fill=(20, 16, 14)); d.ellipse((112, 120, 128, 136), fill=(20, 16, 14)); d.arc((78, 128, 122, 168), 20, 160, fill=(20, 16, 14), width=5)
-bl.light('POINT', tuple(px(-120, 900, 8.0)), None, 38, (1, .55, .22), .5, name='offlamp'); bl.light('AREA', (0, -3.2, 5.0), (0, -.5, 2.4), 24, (1, .62, .34), 3.0, name='wall_wash')
+bl.light('POINT', tuple(px(-120, 900, 8.0)), None, 24, (1, .55, .22), .5, name='offlamp'); bl.light('AREA', (0, -3.2, 5.0), (0, -.5, 2.4), 13, (1, .62, .34), 3.0, name='wall_wash')
 # ------------------------------------------------------------------ light
 bl.world((.020, .018, .030), .6)
 bl.light('SPOT', (-1.0, .15, 3.85), (-.30, .1, 1.7), 300, bl.kelvin(4600), .14, spot=74, blend=1.0, name='key')
@@ -105,6 +105,10 @@ bl.light('AREA', (1.8, -10.5, 1.9), (0, -5.6, .5), 60, bl.kelvin(6800), 1.8, nam
 for (x, y, d, col, pw) in ((128, 1250, 6.2, '#ffd9a0', 1.3), (318, 1230, 6.5, '#63ffb9', 1.2), (850, 1250, 6.1, '#ff5140', 1.6), (700, 1215, 6.4, '#5db4ff', 1.0), (585, 1300, 6.4, '#c79bff', .6)):
     g = bl.light('POINT', tuple(px(x, y, d)), None, pw, S.srgb(col), .12, name='glow'); g.visible_glossy = False
 bl.unlink_light([o for o in bpy.data.objects if o.type == 'LIGHT'], [glass])
+ck = bl.make_mesh('card', np.array([[-4, -.56, -1], [4, -.56, -1], [4, -.56, 6], [-4, -.56, 6]], float), np.array([[0, 1, 2, 3]]), M.plain('card', (.012, .020, .024), .9, spec=0), smooth=False)      # seen only in the mirror: a plain dark room behind him
+ck.visible_camera = ck.visible_diffuse = ck.visible_shadow = ck.visible_transmission = False
+for o in bpy.data.objects:
+    if o.name.startswith(('cband', 'cbar', 'cap')): o.visible_glossy = False
 cam = bl.camera(tuple(CAM), tuple(TGT), LENS, fstop=A['fstop'], focus=10.2)
 for nm, q in (('man top', (-.22, 0, 3.5)), ('feet', (-.22, 0, 0)), ('hand', tuple(hand)), ('mirror', tuple(mp + [0, 0, 2]))):
     bl.log('AT', nm, [round(v) for v in bl.project(cam, q, 1080, 1920)])

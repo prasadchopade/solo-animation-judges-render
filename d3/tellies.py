@@ -26,7 +26,7 @@ def mats():
     m['tape'] = M.plain('tv_tape', srgb('#b8b5ac'), .55, bump_s=.4, scale=4)
     m['black'] = M.glossblack('tv_black')
     m['zip'] = M.metal('tv_zip', (.72, .70, .66), .25)
-    m['paper'] = listing('tv_listing'); m['wig'] = M.paper('tv_wig', srgb('#f4efe2'), None, trans=.10)
+    m['paper'] = listing('tv_listing'); m['wig'] = M.paper('tv_wig', srgb('#fffdf8'), None, trans=.08)
     return m
 
 
@@ -77,7 +77,7 @@ def knob(p, r, mats_, parent, rot=0.0, pointer=True):
 
 
 # ------------------------------------------------------------------------------------------------ CLAUSE: a cathedral set that prints
-def clause(m, e='polite', amp=.15, strength=3.0, seed=1, foot=0.0):
+def clause(m, e='polite', amp=.15, strength=3.0, seed=1, foot=0.0, tick=True):
     root = bl.empty('clause3'); w, d = .62, .36
     arch = np.array([(w / 2, -.50), (w / 2, .16)] + [(w / 2 * np.cos(a), .16 + .36 * np.sin(a)) for a in np.linspace(0, np.pi, 40)] + [(-w / 2, .16), (-w / 2, -.50)])
     inner = np.array([(.23 * c, .055 + .305 * s_) for c, s_ in [(np.sign(np.cos(a)) * abs(np.cos(a)) ** .5, np.sign(np.sin(a)) * abs(np.sin(a)) ** .5) for a in np.linspace(0, 2 * np.pi, 72, endpoint=False)]])
@@ -88,7 +88,8 @@ def clause(m, e='polite', amp=.15, strength=3.0, seed=1, foot=0.0):
     crt('clause_tv', inner * .985, faces.clause(e, amp, 'crt'), root, .010, .045, strength)
     # an arch of brass inlay, the footnote strip, a comb of slats, two knobs
     ar = [(.268 * np.cos(a), -.048, .16 + .318 * np.sin(a)) for a in np.linspace(0, np.pi, 50)]; q = bl.tube_mesh('c3_in', [(.268, -.048, -.44)] + ar + [(-.268, -.048, -.44)], .006, m['brass'], seg=8); q.parent = root
-    tk = bl.empty('tk', (0, -.050, -.305)); tk.parent = root; panel('c3_tick', rrect(.47, .100, .02), .03, m['black'], .008, tk); crt('clause_tick3', rrect(.44, .080, .012), faces.ticker('* probably ', w=512, h=93, off=-.10 + foot), tk, -.016, .004, 1.9)
+    tk = bl.empty('tk', (0, -.050, -.305)); tk.parent = root
+    if tick: panel('c3_tick', rrect(.47, .100, .02), .03, m['black'], .008, tk); crt('clause_tick3', rrect(.44, .080, .012), faces.ticker('* probably ', w=512, h=93, off=-.10 + foot), tk, -.016, .004, 1.9)
     for i in range(13):
         q = bl.bevel_box('slat', (.016, .022, .085), m['teak'], .004, 2, loc=(-.18 + .030 * i, -.044, -.410)); q.parent = root
     panel('c3_gr', rrect(.40, .10, .01), .01, m['grille'], .002, root, -.036).location = (0, -.036, -.410)
@@ -137,10 +138,11 @@ def grock(m, e='roast', amp=.2, strength=3.4):
     ring_panel('g3_bez', P * 1.0 + (P - [0, .045]) * .10, P, .05, m['chrome'], root, -.050, .014)
     crt('grock_tv', P * 1.0, faces.grock(e, amp, 'crt'), root, -.040, .040, strength)
     rng = np.random.default_rng(11); hit = np.array([.195, -.118]); gm = M.plain('g3_crack', (.60, .63, .66), .08, coat=1.0)
-    for i in range(9):
-        an = i / 9 * 2 * np.pi + rng.normal() * .25; p = hit.copy(); pts = [p.copy()]; L = rng.uniform(.04, .11)
+    hit = np.array([.213, -.133])
+    for i in range(5):
+        an = math.radians((98, 118, 140, 158, 176)[i]); p = hit.copy(); pts = [p.copy()]; L = (.13, .08, .11, .06, .12)[i]
         for k in range(6):
-            p = p + np.array([np.cos(an), np.sin(an)]) * L / 6; an += rng.normal() * .35; p = np.clip(p, [-.215, -.135], [.215, .225]); pts.append(p.copy())
+            p = p + np.array([np.cos(an), np.sin(an)]) * L / 6; an += (.05, -.07, .03, .06, -.04, .02)[k]; p = np.clip(p, [-.215, -.135], [.215, .225]); pts.append(p.copy())
         y_ = [-.040 - .040 * (1 - (min(1, np.hypot(x / .235, (z - .045) / .2))) ** 2.2) - .004 for x, z in pts]
         q = bl.tube_mesh('crk', [(x, y, z) for (x, z), y in zip(pts, y_)], np.linspace(.0032, .0010, 7), gm, seg=6); q.parent = root
     panel('g3_gr', rrect(.50, .105, .02), .02, m['grille_s'], .004, root, -.046).location = (0, -.046, -.215)
@@ -191,6 +193,6 @@ def gemmini(m, eg='wow', em='doubt', amp=.15, strength=3.0):
 
     def dsp(P, N):
         c, r, fu, fv = granny(P, N); st = np.abs(np.sin(r * 4 * np.pi)) * .010 + .006 * np.sin(np.arctan2(fu - .5, fv - .5) * 22); return st + .014 * np.sin(P[:, 0] * 13 + 2 * S.vnoise(P * 2, 4)) + S.fbm(P * 4, 2, 3) * .012
-    ob, V, Q, N, c = bl.sculpt('blanket', f, (-.7, -.4, -1.15), (.7, .5, .0), .0085, M.felt('blanket', use_col=True, scale=2.0, sheen=.4), disp=dsp, paint=lambda P, N: granny(P, N)[0], keep=True); ob.parent = root
+    ob, V, Q, N, c = bl.sculpt('blanket', f, (-.7, -.4, -1.15), (.7, .5, .0), .0085, M.felt('blanket', use_col=True, scale=2.0, sheen=.4), disp=lambda P, N: S.fbm(P * 4, 2, 3) * .016 - .012 * np.exp(-((np.abs(P[:, 1] + .02)) / .02) ** 2), paint=lambda P, N: np.tile(np.array(srgb('#3f6b4f')), (len(P), 1)) * (1 + .14 * S.fbm(P * 12, 2, 5)[:, None]), keep=True); ob.parent = root
     fz = bl.fuzz('bfz', V, Q, 7000, .026, .0012, M.fibre('bf'), c, seed=6, lift=.6, curl=.9); fz.parent = root
     return root, (hg, hm)

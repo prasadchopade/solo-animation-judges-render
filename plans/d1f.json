@@ -1,1 +1,1 @@
-{"jobs":[{"name":"d1full","script":"s/d1_hero5.py","args":"name=d1full w=1080 h=1920 spp=96 detail=1 fur=1"}]}
+{"jobs":[{"name":"d1full","script":"s/d1_hero5.py","args":"name=d1full w=1080 h=1920 spp=96 detail=1 fur=.6"}]}

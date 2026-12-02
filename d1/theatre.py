@@ -320,7 +320,7 @@ def pin(loc, length=1.0, color='#d94436', tilt=(20, 10)):
     return root
 
 
-def painted_letters(text, size, mat, parent, y, z, spacing=1.0, jitter=1.0, seed=0, font='fonts/BarlowCondensed-Bold.ttf', maxw=None):
+def painted_letters(text, size, mat, parent, y, z, spacing=1.0, jitter=1.0, seed=0, font='fonts/BarlowCondensed-Bold.ttf', maxw=None, depth=.006, bevel=.002, offset=0.0):
     """Letters painted by hand, one by one."""
     from PIL import ImageFont
     rng = np.random.default_rng(seed); f = ImageFont.truetype(font, 200); wd = [f.getlength(c) / 200 * size * spacing for c in text]; tot = sum(wd); k = 1.0
@@ -328,7 +328,7 @@ def painted_letters(text, size, mat, parent, y, z, spacing=1.0, jitter=1.0, seed
     x = -tot * k / 2
     for c, w in zip(text, wd):
         if c != ' ':
-            o = bl.text('lt', c, font, size * rng.uniform(.97, 1.03), mat, .006, .002); o.parent = parent; o.location = (x + w * k / 2, y, z + rng.normal() * size * .015 * jitter); o.rotation_euler = (math.radians(90), math.radians(rng.normal() * 1.6 * jitter), 0); o.scale = (k, 1, 1)
+            o = bl.text('lt', c, font, size * rng.uniform(.97, 1.03), mat, depth, bevel); o.data.offset = offset; o.parent = parent; o.location = (x + w * k / 2, y, z + rng.normal() * size * .015 * jitter); o.rotation_euler = (math.radians(90), math.radians(rng.normal() * 1.6 * jitter), 0); o.scale = (k, 1, 1)
         x += w * k
 
 
