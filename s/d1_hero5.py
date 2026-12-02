@@ -39,7 +39,7 @@ def put(root, p, sc, yaw, pitch=0, roll=0):
 r, h = J.clause(jm, 'polite', .12, strength=ST, tick=VW != 'hero'); put(r, PLC['CLAUSE'], .56, 14 + FL); h.rotation_euler = (math.radians(3), math.radians(-5), math.radians(-14 - FL + 22))
 r, h = J.chatty(jm, 'hype', .12, strength=ST, tail=1); BT = 112 if FL else 10; put(r, PLC['CHATTY'], .56, BT, 0, 0); h.rotation_euler = (math.radians(4), math.radians(8), math.radians(14 - BT))      # sideways on the chair, looking over a shoulder
 r, (hg, hm) = J.gemmini(jm, 'wow', 'doubt', .12, strength=ST); put(r, PLC['GEM & MINI'], .60, -6); hg.rotation_euler = (math.radians(4), math.radians(8), math.radians(6 - 8)); hm.rotation_euler = (math.radians(0), math.radians(-6), math.radians(6 + 42))
-r, h = J.grock(jm, 'roast', .15, strength=ST * .82, back=''); BT = -118 if FL else -10; put(r, PLC['GROCK'], .53, BT, 0, 0); h.scale = (1.17,) * 3; h.location = (0, 0, .03); h.rotation_euler = (math.radians(2), math.radians(-6), math.radians(-12 - BT))
+r, h = J.grock(jm, 'smirk', .10, strength=ST * .82, back=''); BT = -118 if FL else -10; put(r, PLC['GROCK'], .53, BT, 0, 0); h.scale = (1.17,) * 3; h.location = (0, 0, .03); h.rotation_euler = (math.radians(2), math.radians(-6), math.radians(-12 - BT))
 # ------------------------------------------------------------------ your chair, empty, its sign at head height
 sc = .62; p = px(476, 1345, 5.9); c = T.chair(m, power=9, sign='both' if VW in ('stage', 'panel') else True, sign_at=.80, sign_w=.70, tall=1.18, foot=(ZF - (float(p[2]) - .80 * sc)) / sc)
 c.scale = (sc,) * 3; c.location = [float(a) for a in (p - np.array([0, -.285, .80]) * sc)]; c.rotation_euler = (0, 0, math.radians(-3))

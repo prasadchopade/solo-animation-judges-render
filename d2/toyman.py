@@ -16,9 +16,9 @@ def vinyl(name, color, rough=.30, coat=.35, sss=.12):
 def materials():
     m = {}
     m['skin'] = vinyl('v_skin', srgb('#f7b3a0'), .34)
-    m['suit'] = vinyl('v_suit', srgb('#1d3fe0'), .28)
-    m['suit_d'] = vinyl('v_suit_d', srgb('#1229a0'), .26)
-    m['navy'] = vinyl('v_navy', srgb('#e7d9b8'), .30)
+    m['suit'] = vinyl('v_suit', srgb('#1936c4'), .40, .14)
+    m['suit_d'] = vinyl('v_suit_d', srgb('#0f2288'), .38, .14)
+    m['navy'] = vinyl('v_navy', srgb('#59628c'), .34)
     m['white'] = vinyl('v_white', srgb('#f7f3ea'), .22, .6)
     m['tie'] = vinyl('v_tie', srgb('#ffc928'), .26, .5)
     m['black'] = vinyl('v_black', srgb('#0b0a0f'), .16, .9, 0)
@@ -26,7 +26,7 @@ def materials():
     m['red'] = vinyl('v_red', srgb('#e8402c'), .28, .5)
     m['gum'] = vinyl('v_gum', srgb('#5a1020'), .4)
     m['pupil'] = M.plain('v_pupil', (.004, .004, .007), .75, spec=.10)
-    m['hair'] = vinyl('v_hair', srgb('#4a2211'), .20, .9, .02)
+    m['hair'] = vinyl('v_hair', srgb('#2e150b'), .24, .7, .02)
     m['tan'] = vinyl('v_tan', srgb('#9a4f22'), .24, .7); m['tan2'] = vinyl('v_tan2', srgb('#d79a5a'), .26, .6)
     return m
 
@@ -139,6 +139,7 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 0, 7), hs=.44, hs_l=.62,
     for s in (-1, 1):
         lap = np.array([(.0, 1.34), (.145, 2.04), (.170, 2.25), (.300, 2.20), (.350, 2.08), (.290, 2.04), (.430, 1.94), (.390, 1.68), (.140, 1.37)]) * [s, 1]; pad('t_lapel', tor, lap, .062, m['suit_d'], keep, .026, .009 * d)
         col = np.array([(.012, 2.19), (.04, 2.27), (.180, 2.31), (.165, 2.15), (.085, 2.08)]) * [s, 1]; pad('t_col', tor, col, .054, m['white'], keep, .020, .008 * d)
+    for s in (-1, 1): pad('t_flap', tor, np.array([(s * .40, 1.085), (s * .70, 1.060), (s * .70, .955), (s * .41, .975)]), .034, m['suit_d'], keep, .020, .009 * d)
     drop = G.conform(tor, [(-.05, 1.2), (.05, 1.2), (.05, 1.3), (-.05, 1.3)], start=-1.6, h=.05)[3]
     for z in (1.18, .90):
         p, n = drop([(.0, z)]); o = bl.lathe('t_btn', [(.001, .030), (.046, .028), (.066, .012), (.064, -.01)][::-1], m['tie'], seg=40); o.rotation_euler = Matrix(S.frame(n[0]).tolist()).to_euler(); o.location = [float(x) for x in p[0]]; keep(o)
@@ -152,7 +153,7 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 0, 7), hs=.44, hs_l=.62,
         R_ = S.frame(T if k == 'r' else (T * .5 + np.array([0, 0, 1]) * .5)); cf = bl.lathe('t_cuff', [(.10, -.05), (.168, -.045), (.180, -.01), (.180, .07), (.168, .10), (.10, .105)], m['white'], seg=56); cf.rotation_euler = Matrix(R_.tolist()).to_euler(); cf.location = [float(x) for x in e_]; keep(cf)
         st_ = ToyHand()
         if k == 'l': st_.mcp = dict(ToyHand.mcp, index=(-.43, .40, .02), middle=(.03, .46, .05), ring=(.24, .40, .04), little=(.43, .32, -.01)); st_.radius = dict(ToyHand.radius, index=(.134, .126, .118, .108), middle=(.136, .128, .120, .110)); st_.length = dict(ToyHand.length, index=(.46, .31, .24), middle=(.48, .32, .24))
-        hd = H.Hand(dict(H.P_CROSS, index=(23, 18, 4, 2, 1), middle=(-22, -8, 14, 6, -1)) if k == 'l' else 'oath', st_); wr = np.array(pts[-1]) + np.array(T) * .10; z = np.array([0, 0, 1.0])
+        hd = H.Hand(dict(H.P_CROSS, index=(23, 30, 4, 2, 1), middle=(-22, -10, 14, 6, -1)) if k == 'l' else 'oath', st_); wr = np.array(pts[-1]) + np.array(T) * .10; z = np.array([0, 0, 1.0])
         if k == 'l':
             face = (np.asarray(mirror_at, float) if mirror_at is not None else np.array([1.2, 1.6, 2.0])) - (wr + [0, .02, .26]); face /= np.linalg.norm(face); y_ = z - (z @ face) * face; y_ /= np.linalg.norm(y_); Y = y_ * np.cos(.20) + np.cross(y_, face) * np.sin(.20)
         else:

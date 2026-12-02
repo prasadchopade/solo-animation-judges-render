@@ -82,7 +82,7 @@ def put(root, p, sc, yaw, pitch=0, roll=0):
 put(TV.clause(tm, 'polite', .12, 2.8, tick=VW != 'hero'), px(144, 1262, 6.55), .66, 8, 4, -3)
 put(TV.chatty(tm, 'hype', .12, 2.0, tail=1), px(332, 1232, 6.9), .69, 5, 4, 5)
 gmr, (hg, hm) = TV.gemmini(tm, 'wow', 'doubt', .12, 2.0); put(gmr, px(650, 1268, 6.75), .70, -6, 3, 0); hg.rotation_euler = (math.radians(4), math.radians(7), math.radians(-6)); hm.rotation_euler = (math.radians(-2), math.radians(-12), math.radians(58))
-put(TV.grock(tm, 'roast', .15, 2.3), px(842, 1262, 6.5), .68, -12, 3, 4)
+put(TV.grock(tm, 'smirk', .10, 2.3), px(842, 1262, 6.5), .68, -12, 3, 4)
 # YOU in neon on your cushion, and the remote
 ne = M.emit('neon', (1.0, .36, .24), 3.6); p = px(476, 1466, 5.45)
 R.neon('you', R.YOU_NEON, .031, ne, (p[0], p[1] - .02, p[2]), .138, m['chrome'])

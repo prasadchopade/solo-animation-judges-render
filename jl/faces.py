@@ -128,6 +128,11 @@ def grock(e='roast', amp=.0, style='oled', gaze=0.0):
         for s in (-1, 1):
             c.poly([(.5 + s * .075 + gx, y + .075), (.5 + s * .285 + gx, y - .075), (.5 + s * .300 + gx, y + .035), (.5 + s * .165 + gx, y + .105)])
         c.line(wave(.22, .78, .70, .050 + amp * .06, jag=11, bend=.085), .034)
+    elif e == 'smirk':
+        for s in (-1, 1):
+            x = .5 + s * .185 + gx; c.poly([(x + .088 * np.cos(t), y - .005 + .078 * np.sin(t)) for t in np.linspace(0, np.pi, 24)])
+        c.line([(.595, .285), (.690, .235), (.790, .255)], .032); c.line([(.215, .325), (.315, .335), (.410, .350)], .032)
+        c.line(wave(.25, .76, .685, .0 + amp * .02, bend=.075, skew=.050), .036); c.poly([(.590, .742), (.655, .726), (.632, .800)])
     elif e == 'bored':
         for s in (-1, 1):
             c.rr((.5 + s * .185 + gx, y + .02), .085, .022, .022)

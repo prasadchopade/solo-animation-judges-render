@@ -53,17 +53,17 @@ def clause(m, e='polite', amp=.15, strength=3.4, seed=1):
     return root, head
 
 
-def chatty(m, e='hype', amp=.15, strength=3.4, tail=1):
+def chatty(m, e='hype', amp=.15, strength=3.4, tail=1, mic=True):
     root = bl.empty('chatty2'); head = bl.empty('chatty2h'); head.parent = root; w, h = .68, .52
-    f = S.box((0, 0, 0), (w / 2, .15, h / 2), .145); tl = S.tube([(tail * .12, .0, -.18), (tail * .20, .0, -.30), (tail * .30, .0, -.40), (tail * .345, .0, -.415)], [.115, .085, .050, .024], k=.02); f = S.union(f, tl, k=.06)
+    f = S.box((0, 0, 0), (w / 2, .15, h / 2), .145); tl = S.tube([(tail * .15, .0, -.17), (tail * .215, .0, -.255), (tail * .285, .0, -.315), (tail * .325, .0, -.330)], [.110, .076, .040, .016], k=.02); f = S.union(f, tl, k=.06)
     f = S.sub(f, S.box((0, -.15, 0), (w / 2 - .075, .035, h / 2 - .075), .035), k=.02); o = bl.sculpt('b2_shell', f, (-.5, -.3, -.55), (.5, .3, .4), .009, m['mint']); o.parent = head
     out = rrect(w - .165, h - .165, .13); panel('b2_gl', out * 1.02, .02, m['glass'], .004, head, -.118); ledface('chatty2_face', out, faces.chatty(e, amp, 'dots'), -.1305, head, strength)
     th = np.radians(np.linspace(0, 180, 44)); b = bl.tube_mesh('b2_band', [(.405 * np.cos(a), .0, .03 + .40 * np.sin(a)) for a in th], .036, m['yellow'], seg=20, squash=1.5); b.parent = head
     for s in (-1, 1):
         o = bl.lathe('b2_cup', [(.001, .13), (.085, .13), (.125, .10), (.135, .05), (.125, .0), (.001, -.01)][::-1], m['yellow'], seg=64, loc=(s * .325, .0, .0)); o.rotation_euler = (0, math.radians(90 * s), 0); o.parent = head
         o = bl.lathe('b2_cup2', [(.001, .155), (.055, .152), (.070, .135), (.072, .12), (.001, .12)][::-1], m['black'], seg=64, loc=(s * .325, .0, .0)); o.rotation_euler = (0, math.radians(90 * s), 0); o.parent = head
-    bs = -tail; b = bl.tube_mesh('b2_boom', S.catmull([(bs * .43, -.02, -.02), (bs * .44, -.18, -.16), (bs * .34, -.27, -.27), (bs * .19, -.29, -.29)], 12), .020, m['black'], seg=14); b.parent = head
-    o = bl.sculpt('b2_mic', S.ellip((bs * .16, -.29, -.29), (.055, .045, .045)), (-.4, -.4, -.45), (.4, -.15, -.15), .008, m['black']); o.parent = head
+    bs = -tail
+    if mic: b = bl.tube_mesh('b2_boom', S.catmull([(bs * .43, -.02, -.02), (bs * .44, -.18, -.16), (bs * .34, -.27, -.27), (bs * .19, -.29, -.29)], 12), .020, m['black'], seg=14); b.parent = head; o = bl.sculpt('b2_mic', S.ellip((bs * .16, -.29, -.29), (.055, .045, .045)), (-.4, -.4, -.45), (.4, -.15, -.15), .008, m['black']); o.parent = head
     o = bl.lathe('b2_neck', [(.085, -.50), (.075, -.15)], m['black'], seg=40); o.parent = root
     o = bl.lathe('b2_body', [tuple(q_) for q_ in S.catmull([(.001, -.360, 0), (.10, -.375, 0), (.22, -.460, 0), (.31, -.66, 0), (.33, -.95, 0), (.28, -1.18, 0), (.20, -1.25, 0), (.001, -1.255, 0)], 10)[::-1, :2]], m['mint'], seg=120); o.parent = root
     return root, head
@@ -81,7 +81,7 @@ def grock(m, e='roast', amp=.2, strength=3.8):
         q = bl.tube_mesh('crk', [(x, -a / 2 + .0225, z) for x, z in pts], np.linspace(.0028, .0010, 6), gm, seg=6); q.parent = head
     o = bl.lathe('g2_neck', [(.16, -.56), (.15, -.22)], m['chrome'], seg=48); o.parent = root
     for k in range(5):                                                    # a mohawk of chrome spikes
-        x = -.20 + .10 * k; o = bl.lathe('g2_spike', [(.056, .0), (.054, .012), (.006, .13 + .05 * (2 - abs(k - 2)) / 2), (.001, .136 + .05 * (2 - abs(k - 2)) / 2)], m['red'], seg=40, loc=(x, 0, a / 2 - .004)); o.parent = head
+        x = -.20 + .10 * k; o = bl.lathe('g2_spike', [(.056, .0), (.054, .012), (.006, .105 + .04 * (2 - abs(k - 2)) / 2), (.001, .111 + .04 * (2 - abs(k - 2)) / 2)], m['red'], seg=40, loc=(x, 0, a / 2 - .004)); o.parent = head
     body = S.union(S.ellip((0, .02, -.66), (.42, .26, .24)), S.ellip((0, .02, -.98), (.34, .25, .32)), k=.16); o = bl.sculpt('g2_body', S.inter(body, S.halfspace((0, 0, -1), 1.25), k=.04), (-.6, -.4, -1.4), (.6, .5, -.3), .014, m['red']); o.parent = root
     for k in range(26):                                                   # a gold chain
         t = np.pi * (1.06 + .88 * k / 25); p = np.array([.27 * np.cos(t), -.235 - .03 * np.sin(np.pi * k / 25), -.53 + .24 * np.sin(t)]); o = bl.sculpt('g2_link', S.sphere((0, 0, 0), .030), (-.04,) * 3, (.04,) * 3, .006, m['gold']) if False else None
