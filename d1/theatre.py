@@ -244,7 +244,7 @@ def build(m, cam=(0, -12, 2.1), foot_power=26, floor_w=7.4):
     # curtains: closed behind him, tied ones at the sides, a pelmet across the top
     velvet_curtain('back', -4.2, 4.2, 2.75, .0, 6.2, 6.2, .20, m['velvet'], 2, hem=.06)
     for s in (-1, 1):
-        velvet_curtain('wing', s * 2.0 - .62, s * 2.0 + .62, -.35, .0, 6.2, 9.0, .16, m['velvet_d'], 5 + s, nx=260, hem=.05)
+        velvet_curtain('wing', s * 2.62 - .62, s * 2.62 + .62, -.35, .0, 6.2, 9.0, .16, m['velvet_d'], 5 + s, nx=260, hem=.05)
     for i in range(3):
         swag(-2.55 + 1.70 * i, -2.55 + 1.70 * (i + 1), -1.30, 4.78, .86, m['velvet'], m['gold'], i)
     # footlights: bottle-cap shells with a bulb in each, seen from behind

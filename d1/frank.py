@@ -21,7 +21,7 @@ def eye_mat(name='eye', iris='#6a3f1c', pupil=.935, iris_c=.865, size=1.0):
 def clay_disp(scale=1.0, amp=1.0, seed=0):
     def f(P, N):
         d1, _ = S.worley(P * 3.1 * scale + seed, 11 + seed)
-        return (np.clip(d1, 0, .8) * -.017 + S.fbm(P * 6 * scale, 3, 3 + seed) * .006 + S.fbm(P * 19 * scale, 2, 9 + seed) * .0022) * amp
+        return (np.clip(d1, 0, .8) * -.028 + S.fbm(P * 6 * scale, 3, 3 + seed) * .008 + S.fbm(P * 19 * scale, 2, 9 + seed) * .0032) * amp
     return f
 
 
@@ -45,19 +45,18 @@ def head(E, h=.016, skin=None, parent=None, fur=1.0):
         keep(bl.strands('mous', p, .0082 * np.concatenate([np.linspace(.5, 1, 5), np.linspace(1, .18, 17)]), fb, c))
         b, lock = W.along(hd.brow_path(k), hd.BROW_R, int(900 * fur), locks=10, seed=sd + 20, span=(.30, .55), start=(0, .72), tight=.5, wave=.18, freq=4, twist=.8, k=12)
         keep(bl.strands('brow', b, .0078 * np.linspace(1, .25, 12), fb, W.shade(len(b), srgb('#171312'), srgb('#3c332f'), sd, lock)))
-    # the comb-over: thin separate locks from his right temple over the dome, skin showing between them
+    # the comb-over: one heroic wave from his right temple across the bald front, and thin combed lines behind it
     cs = np.array([.01, .06, .42]); rs = np.array([.625, .700, .600]) * 1.02
-    for j, (y0, e0, e1, wv) in enumerate(((-.82, 152, 50, .06), (-.69, 162, 34, .05), (-.53, 170, 24, .06), (-.34, 174, 36, .05), (-.12, 178, 22, .05))):
+    wavep = S.catmull([(-.600, -.10, .420), (-.560, -.34, .620), (-.380, -.505, .800), (-.100, -.590, .915), (.180, -.560, .945), (.400, -.450, .870), (.520, -.400, .755), (.600, -.430, .700), (.665, -.480, .745)], 8)
+    p, lock = W.along(wavep, (.055, .095, .125, .130, .112, .085, .055, .030, .008), int(1500 * fur), locks=11, seed=77, span=(.55, 1.0), start=(0, .42), tight=.28, wave=.16, freq=2.6, twist=1.4, flat=.78, k=24)
+    keep(bl.strands('wave', p, .0078 * np.concatenate([np.linspace(.6, 1, 4), np.linspace(1, .22, 20)]), fb, W.shade(len(p), HAIR_D, srgb('#6b5a4c'), 78, lock)))
+    for j, (y0, e0, e1, wv) in enumerate(((-.46, 172, 34, .05), (-.27, 175, 28, .05), (-.06, 178, 34, .05))):
         pts = []
         for q, a in enumerate(np.linspace(e0, e1, 13)):
-            an = np.radians(a); f = q / 12
-            yy = y0 + .16 * (1 - f) ** 2 * (j < 3) + .12 * f * f + wv * np.sin(f * 7.0 + j * 1.9)
-            yy = np.clip(yy, -.93, .9); k2 = np.sqrt(max(1 - yy * yy, .04))
-            lift = .022 + .030 * np.sin(np.pi * f) * (.4 + .6 * (j % 2))
-            q3 = np.array([np.cos(an) * k2, yy, np.sin(an) * k2]); pts.append(cs + rs * q3 + q3 * lift)
-        e = np.array(pts[-1]); pts += [e + np.array([.05, -.02, -.03]), e + np.array([.075, -.03, .03])]        # a little flick at the end
-        p, lock = W.along(np.array(pts), (.032, .036, .034, .030, .022, .007), int(120 * fur), locks=3, seed=40 + j, span=(.7, 1.0), start=(0, .25), tight=.45, wave=.14, freq=2.5, flat=.60, k=20)
-        keep(bl.strands('comb', p, .0072 * np.linspace(1, .35, 20), fb, W.shade(len(p), HAIR_D, HAIR_L, 50 + j, lock)))
+            an = np.radians(a); f = q / 12; yy = np.clip(y0 + .10 * f * f + wv * np.sin(f * 7.0 + j * 1.9), -.93, .9); k2 = np.sqrt(max(1 - yy * yy, .04))
+            q3 = np.array([np.cos(an) * k2, yy, np.sin(an) * k2]); pts.append(cs + rs * q3 + q3 * .016)
+        p, lock = W.along(np.array(pts), (.026, .030, .028, .024, .018, .006), int(90 * fur), locks=3, seed=40 + j, span=(.7, 1.0), start=(0, .25), tight=.45, wave=.14, freq=2.5, flat=.60, k=20)
+        keep(bl.strands('comb', p, .0070 * np.linspace(1, .35, 20), fb, W.shade(len(p), HAIR_D, HAIR_L, 50 + j, lock)))
     # side tufts behind the temples and round the back
     rng = np.random.default_rng(5); n = int(2400 * fur)
     sgn = rng.choice([-1, 1], n); th = np.where(rng.random(n) < .5, rng.normal(.30, .22, n), rng.uniform(.1, 1.55, n)); zz = rng.normal(.16, .13, n)

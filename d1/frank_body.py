@@ -30,7 +30,7 @@ def materials():
     m['sole'] = M.plain('f_sole', srgb('#2a1a10'), .7)
     m['satin'] = satin('f_satin', srgb('#d7a52a'))
     m['vest'] = shot_silk('f_vest', srgb(SUIT['vest']), srgb(SUIT['vest2']))
-    m['skin'] = M.clay('f_skin', scale=1.0, sss=.30, rough=.58, sss_s=.06, prints=.22, lumps=.15)
+    m['skin'] = M.clay('f_skin', scale=1.0, sss=.30, rough=.58, sss_s=.06, prints=.40, lumps=.22)
     m['hskin'] = M.clay('f_hskin', scale=1.4, sss=.30, rough=.50, sss_s=.05, prints=.28, lumps=.15)
     m['nail'] = M.plain('f_nail', srgb('#e7bda6'), .28, coat=.3, sss=.3)
     m['fz'] = M.fibre('f_fz', .9, .5)
