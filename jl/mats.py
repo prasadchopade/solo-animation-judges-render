@@ -1,6 +1,7 @@
 # Materials, built from nodes. Textures work in object space (no unwrapping), so a sculpt can be changed freely.
 import bpy, os, hashlib, urllib.request
 import numpy as np
+from .sdf import srgb
 
 
 def nd(t, typ, inp=None, **attrs):
@@ -18,12 +19,6 @@ def nd(t, typ, inp=None, **attrs):
                 v = (*v, 1)
             s.default_value = v
     return n
-
-
-def srgb(h):
-    """'#rrggbb' -> linear rgb"""
-    h = h.lstrip('#'); c = np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)]) / 255
-    return tuple(float(x) for x in np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4))
 
 
 def new(name):

@@ -1,0 +1,74 @@
+# Direction 1, the pilot's contestant, assembled: head (with wool, eyes), later the body.
+import numpy as np, bpy
+from jl import bl, sdf as S, mats as M, wool as W
+from jl.sdf import srgb, v3
+from . import frank_head as FH
+
+HAIR_D, HAIR_L, HAIR_T = srgb('#241d1b'), srgb('#5d534d'), srgb('#cfc6ba')
+
+
+def eye_mat(name='eye', iris='#6a3f1c', pupil=.935, iris_c=.865, size=1.0):
+    m, t = M.new(name); co = M.coord(t)
+    nv = M.nd(t, 'ShaderNodeVectorMath', {0: co}, operation='NORMALIZE'); d = M.nd(t, 'ShaderNodeVectorMath', {0: nv, 1: (0, -1, 0)}, operation='DOT_PRODUCT').outputs['Value']
+    base = M.mixc(t, M.maprange(t, d, iris_c - .012, iris_c + .004).outputs[0], srgb('#ece6d8'), srgb('#2a160a'))
+    base = M.mixc(t, M.maprange(t, d, iris_c + .004, iris_c + .025).outputs[0], base, srgb(iris))
+    base = M.mixc(t, M.maprange(t, d, pupil - .006, pupil + .006).outputs[0], base, (.004, .004, .005))
+    vein = M.noise(t, co, 9, 4, .7, 2.0); edge = M.maprange(t, d, .75, .25)
+    base = M.mixc(t, M.mth(t, 'MULTIPLY', M.maprange(t, vein.outputs[0], .52, .62), M.mth(t, 'MULTIPLY', edge, .28)).outputs[0], base, srgb('#b4554a'))
+    M.out(t, M.principled(t, color=base, rough=.18, spec=.5, coat=1.0, coat_rough=.02, sss=.15, sss_r=(1, .5, .4), sss_s=.02)); return m
+
+
+def clay_disp(scale=1.0, amp=1.0, seed=0):
+    def f(P, N):
+        d1, _ = S.worley(P * 3.1 * scale + seed, 11 + seed)
+        return (np.clip(d1, 0, .8) * -.017 + S.fbm(P * 6 * scale, 3, 3 + seed) * .006 + S.fbm(P * 19 * scale, 2, 9 + seed) * .0022) * amp
+    return f
+
+
+def head(E, h=.016, skin=None, parent=None, fur=1.0):
+    """Head units; returns its root empty. Scale and place the root."""
+    hd = FH.Head(E); root = parent or bl.empty('frank_head')
+    skin = skin or M.clay('frank_skin', scale=1.0, sss=.30, rough=.50, sss_s=.06, prints=.22, lumps=.15)
+    def keep(o): o.parent = root; return o
+    keep(bl.sculpt('head', hd.f, (-1.10, -1.38, -1.45), (1.10, .95, 1.12), h, skin, disp=clay_disp(), paint=hd.paint))
+    em = eye_mat()
+    for k, c in FH.EYE.items():
+        th = np.linspace(0.001, np.pi - .001, 48); o = bl.lathe('eye', [(FH.EYE_R * np.sin(a), FH.EYE_R * np.cos(a)) for a in th[::-1]], em, seg=64)
+        o.location = [float(x) for x in c]; g = E['gaze']; o.rotation_euler = (-g[1], 0, g[0] + (.05 if k == 'r' else -.05)); keep(o)
+    # wool
+    fb = M.fibre('wool', .62, .5)
+    for k in 'rl':
+        sd = 3 if k == 'r' else 8
+        p, lock = W.along(hd.mous_path(k), hd.MOUS_R, int(1500 * fur), locks=15, seed=sd, span=(.40, .95), start=(0, .55), tight=.30, wave=.13, freq=3.2, twist=1.2, k=18)
+        c = W.shade(len(p), HAIR_D, HAIR_L, sd, lock)
+        tipm = np.clip((np.abs(p[:, -1, 0]) - .72) / .25, 0, 1)[:, None]; c = c + (np.array(HAIR_T) - c) * tipm * .55
+        keep(bl.strands('mous', p, .0105 * np.linspace(1, .5, 18), fb, c))
+        b, lock = W.along(hd.brow_path(k), hd.BROW_R, int(520 * fur), locks=9, seed=sd + 20, span=(.28, .55), start=(0, .72), tight=.5, wave=.16, freq=4, twist=.8, k=10)
+        keep(bl.strands('brow', b, .0100 * np.linspace(1, .45, 10), fb, W.shade(len(b), srgb('#171312'), srgb('#3c332f'), sd, lock)))
+    # the comb-over: a few thick locks from his right side across the dome
+    cs = np.array([.01, .06, .42]); rs = np.array([.625, .700, .600]) * 1.035
+    for j in range(9):
+        y0 = -.42 + .105 * j; pts = []
+        for a in np.linspace(178, 22 + 6 * (j % 3), 11):
+            an = np.radians(a); yy = y0 + .10 * np.sin(an) + .05 * np.sin(j * 2.1 + a * .02)
+            k2 = np.sqrt(max(1 - yy * yy, .05)); pts.append(cs + rs * np.array([np.cos(an) * k2, yy, np.sin(an) * k2]) + np.array([0, 0, .012 + .02 * (np.sin(an) ** 2) * (j % 2)]))
+        p, lock = W.along(np.array(pts), (.060, .058, .052, .045, .035, .016), int(170 * fur), locks=3, seed=40 + j, span=(.55, 1.0), start=(0, .35), tight=.45, wave=.10, freq=2.5, flat=.55, k=16)
+        keep(bl.strands('comb', p, .0095 * np.linspace(1, .6, 16), fb, W.shade(len(p), HAIR_D, HAIR_L, 50 + j, lock)))
+    # side tufts over the ears and round the back
+    rng = np.random.default_rng(5); n = int(1500 * fur)
+    a = rng.uniform(-.95, .95, n); sgn = rng.choice([-1, 1], n); back = rng.random(n)
+    th = np.where(rng.random(n) < .55, rng.normal(0, .35, n), rng.uniform(0, 1.5, n)); zz = rng.normal(.10, .13, n)
+    d = np.stack([sgn * np.cos(th), np.sin(th), zz * .9], 1); d /= np.linalg.norm(d, axis=1, keepdims=True)
+    base = np.array([.0, .05, .18]) + d * np.array([.735, .735, .62])
+    flow = np.stack([sgn * .75, .55 + 0 * th, .25 + 0 * th], 1); flow /= np.linalg.norm(flow, axis=1, keepdims=True)
+    ok = ~((np.abs(base[:, 0]) > .55) & (base[:, 1] < -.16))
+    p = W.on_surface(base[ok], d[ok], flow[ok], .20, seed=6, lift=.45, curl=.55, spread=.30, k=9, jitter=.35)
+    keep(bl.strands('tuft', p, .0095 * np.linspace(1, .5, 9), fb, W.shade(len(p), HAIR_D, HAIR_T, 7, None, 1.0) * .85))
+    # inside the mouth
+    w, mz, lowz, sk, my = hd.mouth
+    if E['open'] > .12:
+        tg = M.clay('tongue', color=srgb('#b4454c'), use_col=False, scale=1.2, rough=.32, sss=.3)
+        keep(bl.sculpt('tongue', S.ellip((sk, my + .13, lowz + .045), (w * .62, .16, .055 + .02 * E['open'])), (-.6, -1, -1.3), (.6, 0, 0), .02, tg))
+        tm = M.plain('teeth', srgb('#e9dfc8'), .28, coat=.5, sss=.2)
+        keep(bl.sculpt('teeth', S.inter(S.box((sk, my + .115, mz + .035), (w * .74, .10, .052), .03), S.ellip((sk, my + .20, mz + .03), (w * .80, .21, .30))), (-.6, -1.1, -1.2), (.6, .1, .1), .014, tm))
+    return root, hd

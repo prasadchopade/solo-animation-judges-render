@@ -13,6 +13,12 @@ def _len(p):
     return np.sqrt(np.maximum(np.einsum('ij,ij->i', p, p), 1e-14))
 
 
+def srgb(h):
+    """'#rrggbb' -> linear rgb"""
+    h = h.lstrip('#'); c = np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)]) / 255
+    return tuple(float(x) for x in np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4))
+
+
 def norm(a):
     a = np.asarray(a, dtype=np.float64)
     return (a / max(np.linalg.norm(a), 1e-12)).astype(F)
