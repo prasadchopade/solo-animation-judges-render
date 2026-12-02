@@ -271,7 +271,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
         if pose_h == 'cross':
             V, Q, uv = ring_mesh(.142, .142, .085, -.10, .014, 2.0, flat=1.0); Rf = S.frame(frm); Rf = np.stack([Rf[:, 0], Rf[:, 2], -Rf[:, 1]], 1); o = bl.make_mesh('cuff', V, Q, m['shirt'], uv=uv); o.matrix_world = Matrix.Translation([float(a) for a in wr]) @ Matrix(Rf.tolist()).to_4x4(); keep(o)
         else:
-            V, Q, uv = ring_mesh(.318, .326, -.24, -1.45, .030, 1.0 + sx); o = bl.make_mesh('cuff', V, Q, m['shirt'], uv=uv); o.matrix_world = Mx; keep(o)
+            V, Q, uv = ring_mesh(.366, .372, -.40, -1.45, .026, 1.0 + sx); o = bl.make_mesh('cuff', V, Q, m['shirt'], uv=uv); o.matrix_world = Mx; keep(o)
         info['hand_' + k] = Mx
     # ---------------------------------------------------------------- legs, spats, shoes
     for sx in (-1, 1):

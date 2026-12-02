@@ -70,7 +70,7 @@ def head(E, h=.016, skin=None, parent=None, fur=1.0):
     n = 11000; u_ = rng.uniform(-1, 1, n); ph = rng.uniform(.12, np.pi - .12, n); dr = np.stack([np.cos(ph) * np.sqrt(1 - u_ ** 2), np.sin(ph) * np.sqrt(1 - u_ ** 2), u_], 1); cc = np.array([0, .06, .10]); dr = dr * [1, 1, 1.15]; dr /= np.linalg.norm(dr, axis=1, keepdims=True)
     q = (cc + dr * 1.35).astype(np.float32)
     for _ in range(50): q = q - (dr * np.clip(hd.f(q), -.05, .10)[:, None] * .85).astype(np.float32)
-    ok = (q[:, 1] > .14 + .16 * np.clip(q[:, 2] - .45, 0, 1)) & (q[:, 2] > -.68) & (q[:, 2] < .80) & (np.abs(q[:, 0]) < .74 - .10 * np.clip(-q[:, 2], 0, 1)); q = q[ok]
+    ok = (q[:, 1] > .14 + .16 * np.clip(q[:, 2] - .45, 0, 1) + .45 * np.clip(-q[:, 2] - .05, 0, .6)) & (q[:, 2] > -.64) & (q[:, 2] < .80) & (np.abs(q[:, 0]) < .74 - .42 * np.clip(-q[:, 2], 0, 1)); q = q[ok]
     nn = S.grad(hd.f, q, .02); fl = np.stack([.10 * np.sign(q[:, 0]), .30 + 0 * q[:, 0], 0 * q[:, 0] - 1.0], 1); fl = fl - (fl * nn).sum(1, keepdims=True) * nn; fl /= np.maximum(np.linalg.norm(fl, axis=1, keepdims=True), 1e-6)
     p = W.on_surface(q, nn, fl, .20, seed=16, lift=.10, curl=.06, spread=.09, k=10, jitter=.25)
     keep(bl.strands('nape', p, .0082 * np.linspace(1, .45, 10), fb, W.shade(len(p), srgb('#5d534a'), srgb('#b9ae9e'), 17, None, 1.0)))
