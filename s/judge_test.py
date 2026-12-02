@@ -2,7 +2,7 @@ import sys, os; sys.path.insert(0, os.getcwd())
 import numpy as np, bpy, math
 from jl import bl, sdf as S, mats as M
 from d1 import judges as J
-from s import hand_test_parts as HP
+from jl import skin as HP
 A = bl.args(j='clause', az=0.0, w=520, h=640, spp=56, name='j', e='', e2='', body=0.0, turn=0.0)
 bl.reset(); m = J.mats(); j = A['j']
 if j == 'clause': root, head = J.clause(m, A['e'] or 'polite', turn=A['turn'])

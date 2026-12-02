@@ -1,7 +1,29 @@
+# Painted clay skin for hands, shirt cuffs, a plain velvet curtain. No side effects on import.
 import numpy as np, bpy
 from mathutils import Matrix
-from jl import bl, sdf as S, hand as H, mats as M
-from s.hand_test import skin_paint, clay_disp
+from . import bl, sdf as S, hand as H, mats as M
+
+
+def skin_paint(hd, R=None):
+    base = np.array(M.srgb('#d9a27e')); warm = np.array(M.srgb('#c9735a')); pale = np.array(M.srgb('#efcdb4')); deep = np.array(M.srgb('#a8604a'))
+
+    def f(P, N):
+        tips, kn, nail = hd.paint_masks(P)
+        c = np.tile(base, (len(P), 1))
+        n = S.fbm(P * 2.2, 3, 5)[:, None]
+        c = c * (1 + n * .10)
+        c = c + (warm - c) * np.clip(tips * .75 + kn * .65, 0, .85)[:, None]
+        palm = np.clip(-N[:, 2], 0, 1)
+        c = c + (pale - c) * (palm * .25 * (1 - tips))[:, None]
+        c = c + (np.array(M.srgb('#e9b9a2')) - c) * (nail * .8)[:, None]
+        return np.clip(c, 0, 1)
+    return f
+
+
+def clay_disp(P, N):
+    d1, d2 = S.worley(P * 3.4 + 7.1, 11)
+    facets = np.clip(d1, 0, .8) * -.030
+    return facets * .55 + S.fbm(P * 5, 3, 3) * .010 + S.fbm(P * 16, 2, 9) * .003
 
 
 def ring_mesh(r0, r1, y0, y1, thick, seed, flat=.80, n=48, s=120):

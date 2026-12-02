@@ -238,7 +238,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.40, detail=1.0, headrot=(-7, 0
             c = L.at(L.L[-1] - .07 - .055 * q); nn = S.grad(L.f, (c + np.array([sx * .2, .16, -.22])).reshape(1, 3).astype(np.float32), .01)[0]
             pp = c + nn * .168; button(pp, nn, .022, m['brass'])
     # hands
-    from s.hand_test import skin_paint, clay_disp
+    from jl.skin import skin_paint, clay_disp
     crossing = 'l'
     for k, sx, pose_h, ydir, face, up in HANDS:
         L = info['limb_' + k]; wr = np.array(L.P[-1]); frm = np.array(L.P[-1]) - np.array(L.P[-6]); frm /= np.linalg.norm(frm)
@@ -254,7 +254,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.40, detail=1.0, headrot=(-7, 0
         o = bl.sculpt('hand_' + k, hd.f, (-1.35, -1.15, -1.05), (.95, 1.85, .55), .016 * d, m['hskin'], disp=clay_disp, paint=skin_paint(hd)); o.matrix_world = Mx; keep(o)
         for nf, zc in zip(hd.nails, hd.nail_c):
             q = bl.sculpt('nail', nf, np.array(zc) - .16, np.array(zc) + .16, .010, m['nail']); q.matrix_world = Mx; keep(q)
-        from s.hand_test_parts import ring_mesh
+        from jl.skin import ring_mesh
         V, Q, uv = ring_mesh(.335, .35, -.60, -1.15, .035, 1.0 + sx); o = bl.make_mesh('cuff', V, Q, m['shirt'], uv=uv); o.matrix_world = Mx; keep(o)
         info['hand_' + k] = Mx
     # ---------------------------------------------------------------- legs, spats, shoes

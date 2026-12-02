@@ -2,8 +2,8 @@ import sys, os; sys.path.insert(0, os.getcwd())
 import numpy as np, bpy, math
 from jl import bl, sdf as S, hand as H, mats as M, garment as G
 from d1 import frank_body as FB
-from s.hand_test import skin_paint, clay_disp
-from s.hand_test_parts import ring_mesh, curtain
+from jl.skin import skin_paint, clay_disp
+from jl.skin import ring_mesh, curtain
 A = bl.args(pose='cross', az=180.0, rx=90.0, ry=0.0, dx=0.0, dz=-.25, w=480, h=560, spp=64, name='hand')
 bl.reset(); m = FB.materials(); root = bl.empty('root')
 hd = H.Hand(A['pose'], FB.HandStyle())

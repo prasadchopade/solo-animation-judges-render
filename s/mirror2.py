@@ -4,7 +4,7 @@ import numpy as np, bpy, math
 from mathutils import Matrix
 from jl import bl, sdf as S, mats as M
 from d1 import frank, frank_head as FH, frank_body as FB
-from s import hand_test_parts as HP
+from jl import skin as HP
 A = bl.args(w=1080, h=1920, spp=112, name='mirror2', my=1.75, mx=1.40, mz=2.05, mr=.58, curve=0.0, detail=1.0, fur=1.0, crop=0, e='smug')
 bl.reset(); V3 = np.array
 m = V3([A['mx'], A['my'], A['mz']]); cam = V3([0.0, -12.0, 2.1])

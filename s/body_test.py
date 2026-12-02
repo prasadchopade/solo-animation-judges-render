@@ -3,7 +3,7 @@ import numpy as np, bpy, math
 from mathutils import Matrix
 from jl import bl, sdf as S, mats as M
 from d1 import frank, frank_head as FH, frank_body as FB
-from s import hand_test_parts as HP
+from jl import skin as HP
 A = bl.args(e='smug', az=0.0, w=540, h=720, spp=40, name='body', detail=.7, fur=.6, mirror=0)
 bl.reset()
 root, info = FB.build(FH.expr(A['e']), detail=A['detail'], fur=A['fur'])

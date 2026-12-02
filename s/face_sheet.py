@@ -2,7 +2,7 @@ import sys, os; sys.path.insert(0, os.getcwd())
 import numpy as np, bpy, math
 from jl import bl, sdf as S, mats as M
 from d1 import frank, frank_head as FH, frank_body as FB
-from s import hand_test_parts as HP
+from jl import skin as HP
 POSE = dict(smug=(-9, -2, 4), beam=(-4, 5, 8), outrage=(7, 3, -5), innocent=(5, 7, 10), sideeye=(-5, -3, -10), caught=(5, -4, 8), laugh=(-17, 5, -8), touched=(9, 8, 12), oh=(-5, -2, -4), think=(-8, -6, -14))
 A = bl.args(e='smug', w=520, h=580, spp=64, name='face', detail=.8, fur=1.0)
 bl.reset()

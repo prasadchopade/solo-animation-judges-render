@@ -2,7 +2,7 @@ import sys, os; sys.path.insert(0, os.getcwd())
 import numpy as np, bpy
 from jl import bl, sdf as S, mats as M
 from d1 import frank, frank_head as FH
-from s import hand_test_parts as HP
+from jl import skin as HP
 A = bl.args(e='smug', az=0.0, w=600, h=640, spp=56, name='face', hh=.016)
 bl.reset()
 root, hd = frank.head(FH.expr(A['e']), h=A['hh'])
