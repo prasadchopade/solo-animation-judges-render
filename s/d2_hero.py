@@ -1,0 +1,112 @@
+# Direction 2, the hero still: a midnight arena. One giant eye of light behind a vinyl toy; a black glass floor.
+import sys, os; sys.path.insert(0, os.getcwd())
+import numpy as np, bpy, math
+from mathutils import Matrix, Vector
+from jl import bl, sdf as S, mats as M, faces
+from d2 import toyman as TM, judges as J
+from d1 import theatre as T
+A = bl.args(w=540, h=960, spp=48, name='d2', detail=.8, e='oath', fstop=3.2, crop='')
+bl.reset()
+CAM = np.array([0.0, -12.0, 2.1]); TGT = np.array([0.0, 0.0, .72]); LENS = 66.0
+fwd = (TGT - CAM) / np.linalg.norm(TGT - CAM); right = np.array([1.0, 0, 0]); up = np.cross(right, fwd); FPX = 1080 * LENS / 24
+
+
+def px(x, y, d):
+    return CAM + fwd * d + right * ((x - 540) / FPX * d) + up * ((960 - y) / FPX * d)
+
+
+# ------------------------------------------------------------------ the eye: a wall of LED dots
+def eye_image(n=1500):
+    yy, xx = np.mgrid[0:n, 0:n] / n * 2 - 1; r = np.hypot(xx, yy); a = np.arctan2(yy, xx)
+    k = 150; cx, cy = (np.floor(xx * k / 2) + .5) / (k / 2), (np.floor(yy * k / 2) + .5) / (k / 2); rr, aa = np.hypot(cx, cy), np.arctan2(cy, cx)
+    rng = np.random.default_rng(3); st = sum(np.sin(aa * f + p) * w for f, p, w in zip(rng.integers(9, 60, 14), rng.random(14) * 6.28, rng.random(14) * .5 + .2)) / 3
+    iris = np.clip((rr - .50) / .05, 0, 1) * np.clip((.93 - rr) / .04, 0, 1); lum = iris * (.42 + .30 * st + .55 * np.exp(-((rr - .53) / .05) ** 2) + .25 * np.exp(-((rr - .90) / .03) ** 2))
+    lum = np.maximum(lum, 1.0 * np.exp(-((rr - .965) / .012) ** 2) * .9); t = np.clip((rr - .50) / .43, 0, 1)[..., None]
+    c = (1 - t) * np.array(S.srgb('#ffd24a')) + t * np.array(S.srgb('#ff3d1f')); c = c * (1 - np.clip(t * 1.4 - .6, 0, 1)) + np.array(S.srgb('#c4124f')) * np.clip(t * 1.4 - .6, 0, 1)
+    dot = np.clip(1.25 - np.hypot((xx * k / 2) % 1 - .5, (yy * k / 2) % 1 - .5) * 2.6, 0, 1) ** .6
+    return (np.clip(lum, 0, 1.4)[..., None] * c * dot[..., None]).astype(np.float32)
+
+
+def disc(name, R, img, loc, strength):
+    th = np.linspace(0, 2 * np.pi, 160, endpoint=False); V = np.vstack([[0, 0, 0], np.stack([R * np.cos(th), 0 * th, R * np.sin(th)], 1)]); Q = np.array([(0, 0, i + 1, (i + 1) % 160 + 1) for i in range(160)]); uv = np.vstack([[.5, .5], np.stack([.5 + .5 * np.cos(th), .5 + .5 * np.sin(th)], 1)])
+    m, t = M.new(name); ti = M.nd(t, 'ShaderNodeTexImage', {0: M.attr(t, 'uv2', 'Vector')}); ti.image = M.image_np(name, img); ti.extension = 'CLIP'; M.out(t, M.principled(t, color=(.004, .004, .006), rough=.25, emit=ti.outputs[0], emit_s=strength))
+    o = bl.make_mesh(name, V, Q, m, uv=uv, smooth=False); o.location = loc; return o
+
+
+EC = px(475, 655, 16.6); disc('eye', 2.75, eye_image(), tuple(EC), 4.2)
+bk = M.plain('wall', (.006, .006, .010), .5); bl.bevel_box('wall', (30, .2, 16), bk, 0, 1, loc=(0, EC[1] + .4, 4))
+# ------------------------------------------------------------------ floor, round stage with a running line of light
+gf, t = M.new('floor'); n = M.noise(t, M.coord(t), 1.5, 4, .6); M.out(t, M.principled(t, color=(.004, .004, .007), rough=M.maprange(t, n.outputs[0], .3, .7, .05, .13), spec=.6, coat=.6, coat_rough=.03))
+bl.bevel_box('floor', (40, 40, .2), gf, 0, 1, loc=(0, 0, -.42))
+SX = px(475, 1100, 12.0)[0]; R = 1.62; zt = 0.0
+top = M.plain('top', (.010, .010, .016), .12, coat=1.0); bl.lathe('stage', [(.001, zt), (R - .05, zt), (R, zt - .03), (R, -.34), (.001, -.34)][::-1], top, seg=160, loc=(SX, .1, 0))
+bl.tube_mesh('edge', [(SX + (R - .015) * np.cos(a), .1 + (R - .015) * np.sin(a), zt + .004) for a in np.linspace(0, 2 * np.pi, 200, endpoint=False)], .016, M.emit('edge', (1, .42, .18), 9), seg=8, closed=True)
+bl.tube_mesh('edge2', [(SX + (R + .02) * np.cos(a), .1 + (R + .02) * np.sin(a), -.335) for a in np.linspace(0, 2 * np.pi, 200, endpoint=False)], .012, M.emit('edge2', (1, .30, .14), 5), seg=8, closed=True)
+from PIL import Image, ImageDraw, ImageFont
+im = Image.new('L', (4096, 256), 0); d = ImageDraw.Draw(im); fnt = ImageFont.truetype('fonts/BarlowCondensed-Bold.ttf', 236); tx = 'HAS NEVER TOLD A LIE'; d.text((2048, 120), tx, fill=255, font=fnt, anchor='mm')
+a_ = np.asarray(im, np.float32) / 255; yy, xx = np.mgrid[0:256, 0:4096]; k = 12.8; cell = np.zeros_like(a_); ci = np.clip(((xx // k) * k + k / 2).astype(int), 0, 4095), np.clip(((yy // k) * k + k / 2).astype(int), 0, 255); dm = a_[ci[1], ci[0]] * np.clip(1.25 - np.hypot((xx / k) % 1 - .5, (yy / k) % 1 - .5) * 2.4, 0, 1) ** .6
+led = (dm[..., None] * np.array(S.srgb('#ffe39a'))).astype(np.float32); th = np.linspace(-np.pi / 2 - .86, -np.pi / 2 + .86, 120); V, uv = [], []
+for z, v in ((-.295, 0), (-.045, 1)): V.append(np.stack([SX + (R + .006) * np.cos(th), .1 + (R + .006) * np.sin(th), np.full(120, z)], 1)); uv.append(np.stack([np.linspace(0, 1, 120), np.full(120, v)], 1))
+mt, t = M.new('ledband'); ti = M.nd(t, 'ShaderNodeTexImage', {0: M.attr(t, 'uv2', 'Vector')}); ti.image = M.image_np('ledband', led); M.out(t, M.principled(t, color=(.005, .005, .008), rough=.2, emit=ti.outputs[0], emit_s=5.0)); i = np.arange(119); bl.make_mesh('ledband', np.concatenate(V), np.stack([i, i + 1, i + 121, i + 120], 1), mt, uv=np.concatenate(uv))
+# ------------------------------------------------------------------ the toy
+MX = SX + .02; MIR = np.array([SX + 1.30, 1.30, 1.70]); man, info = TM.build(A['e'], detail=A['detail'], mirror_at=MIR - np.array([MX, 0, 0])); man.location = (MX, 0, 0); man.scale = (.93,) * 3
+bpy.context.view_layer.update(); hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .40, 0))))
+# a polished black panel standing at the edge of the stage: the mirror
+m_ = MIR.copy(); nn = (CAM - m_) / np.linalg.norm(CAM - m_) + (hand - m_) / np.linalg.norm(hand - m_); nn[2] = 0; nn /= np.linalg.norm(nn); ang = math.degrees(math.atan2(nn[0], -nn[1]))
+mir, t = M.new('mirror'); M.out(t, M.principled(t, color=(.82, .83, .90), metal=1.0, rough=.008)); tg = np.array([-nn[1], nn[0], 0]); hw, z0, z1 = .46, 0.02, 3.05; c = np.array([m_[0], m_[1], 0])
+bl.make_mesh('mirror', np.array([c - tg * hw + [0, 0, z0], c + tg * hw + [0, 0, z0], c + tg * hw + [0, 0, z1], c - tg * hw + [0, 0, z1]]) + nn * .03, np.array([[0, 1, 2, 3]]), mir, smooth=False)
+bl.bevel_box('mirframe', (hw * 2 + .07, .05, z1 - z0 + .07), M.glossblack('mf'), .012, 3, loc=(c[0] - nn[0] * .01, c[1] - nn[1] * .01, (z0 + z1) / 2), rot=(0, 0, ang))
+cor = [c - tg * (hw + .02) + [0, 0, z0 - .02], c + tg * (hw + .02) + [0, 0, z0 - .02], c + tg * (hw + .02) + [0, 0, z1 + .02], c - tg * (hw + .02) + [0, 0, z1 + .02]]
+for a, b in zip(cor, cor[1:] + cor[:1]): bl.tube_mesh('medge', [a + nn * .03, (a + b) / 2 + nn * .03, b + nn * .03], .010, M.emit('medge', (.55, .75, 1), 5), seg=8)
+# a microphone on a thin chrome stand
+ch = M.metal('chr', (.88, .89, .90), .06, .04); ms = np.array([SX - .62, -1.02, 0]); bl.tube_mesh('stand', [tuple(ms), tuple(ms + [0, 0, .8]), tuple(ms + [.02, -.02, 1.52])], .016, ch, seg=14); bl.lathe('foot', [(.001, .0), (.20, 0), (.205, .02), (.04, .04), (.001, .045)][::-1], ch, seg=56, loc=tuple(ms))
+bl.lathe('mic', [(.001, 0), (.030, 0), (.036, .18), (.060, .20), (.075, .25), (.066, .32), (.001, .345)][::-1], M.metal('micm', (.5, .5, .55), .3), seg=48, loc=tuple(ms + [.02, -.02, 1.50]), R=S.euler(14, 8, 0))
+# ------------------------------------------------------------------ the desk and the four, turned round
+jm = J.mats(); bx = px(475, 1480, 8.0); arc = []
+dk = M.glossblack('desk', (.004, .004, .006), .07); a0 = np.linspace(-.62, .62, 60); Rd = 4.6; cy = bx[1] + Rd - .2; V = []
+for z in (bx[2], bx[2] - .10):
+    for rr in (Rd, Rd + .62): V.append(np.stack([SX * .5 + rr * np.sin(a0), cy - rr * np.cos(a0), np.full(60, z)], 1))
+V = np.concatenate(V); i = np.arange(59); Q = np.concatenate([np.stack([i, i + 1, i + 61, i + 60], 1), np.stack([i + 60, i + 61, i + 181, i + 180], 1), np.stack([i, i + 120, i + 121, i + 1], 1)]); bl.make_mesh('desk', V, Q, dk, smooth=False)
+bl.tube_mesh('deskedge', np.stack([SX * .5 + (Rd + .62) * np.sin(a0), cy - (Rd + .62) * np.cos(a0), np.full(60, bx[2] - .05)], 1), .016, M.emit('de', (.35, .60, 1), 7), seg=8)
+
+
+def put(root, p, sc, yaw): root.location = [float(v) for v in p]; root.scale = (sc,) * 3; root.rotation_euler = (0, 0, math.radians(yaw))
+
+
+def hd(h, *r): h.rotation_euler = [math.radians(v) for v in r]
+
+
+r, h = J.clause(jm, 'polite', .12); put(r, px(138, 1285, 6.3) + [0, .1, 0], .72, 170); hd(h, 2, -4, -170 + 18)
+r, h = J.chatty(jm, 'hype', .12, tail=1); put(r, px(312, 1228, 7.1) + [0, .1, 0], .66, 176); hd(h, 3, 7, -176 + 8)
+r, (hg, hm) = J.gemmini(jm, 'wow', 'doubt', .12); put(r, px(632, 1280, 7.0) + [0, .1, 0], .70, -8); hd(hg, 4, 8, 4); hd(hm, -2, -8, 46)
+r, h = J.grock(jm, 'roast', .15); put(r, px(846, 1285, 6.2) + [0, .1, 0], .66, 188); hd(h, 0, -5, -188 - 10)
+# names in light on the backs of their seats
+JG = [('CLAUSE', 130, 1500, 6.0, '#ffd9a0', .46), ('CHATTY', 305, 1452, 6.8, '#63ffb9', .40), ('GEM & MINI', 640, 1468, 6.7, '#8fa6ff', .42), ('GROCK', 852, 1500, 5.9, '#ff5140', .46)]
+for nm, x, y, d_, col, w in JG:
+    p = px(x, y, d_); pl = bl.bevel_box('seat', (w, .05, .20), M.glossblack('seat'), .03, 4, loc=tuple(p)); f = ImageFont.truetype('fonts/BarlowCondensed-Bold.ttf', 200); k_ = min(1.0, w * .84 / (f.getlength(nm) / 200 * .150)); tt = bl.text('nm', nm, 'fonts/BarlowCondensed-Bold.ttf', .150, M.emit('nm' + nm, S.srgb(col), 4.5), .004); tt.location = (p[0], p[1] - .030, p[2]); tt.scale = (k_, 1, 1)
+    q = bl.bevel_box('post', (.05, .05, 1.2), M.glossblack('post'), .02, 3, loc=(p[0], p[1] + .02, p[2] - .68))
+# ------------------------------------------------------------------ your chair: clear plastic full of light
+cp = px(475, 1440, 5.2); gl, t = M.new('acr'); M.out(t, M.principled(t, color=(.92, .97, 1), rough=.04, trans=1.0, ior=1.30, emit=(.75, .88, 1), emit_s=.10)); ed = M.emit('cedge', (.82, .92, 1), 7); k = .62
+bw, bh = .70 * k, .62 * k; by = cp[1]; bz = cp[2]; sz = bz - .58 * k
+back = J.rrect(bw, bh, .10 * k); q = bl.extrude_poly('cback', back, .05 * k, gl, .012 * k, 3); q.location = (cp[0], by, bz); bl.tube_mesh('cbe', [(cp[0] + x, by - .028 * k, bz + z) for x, z in back], .012 * k, ed, seg=8, closed=True)
+seat = J.rrect(bw, .62 * k, .12 * k); V = np.array([(cp[0] + x, by + .34 * k + z, sz) for x, z in seat]); bl.tube_mesh('cse', list(V), .012 * k, ed, seg=8, closed=True); o = bl.make_mesh('cseat', V, np.arange(len(V))[None], gl, smooth=False); md = o.modifiers.new('s', 'SOLIDIFY'); md.thickness = .05 * k
+for sx in (-1, 1):
+    for sy in (.06, .60): bl.tube_mesh('cleg', [(cp[0] + sx * bw * .42, by + sy * k, sz), (cp[0] + sx * bw * .44, by + sy * k, sz - .6), (cp[0] + sx * bw * .46, by + sy * k, sz - 1.4)], .014 * k, ed, seg=8)
+    bl.tube_mesh('crail', [(cp[0] + sx * bw * .46, by, bz - bh / 2 + .03), (cp[0] + sx * bw * .46, by + .01, (bz - bh / 2 + sz) / 2), (cp[0] + sx * bw * .46, by + .04, sz)], .014 * k, ed, seg=8)
+yt = bl.text('you', 'YOU', 'fonts/BarlowCondensed-Bold.ttf', .47 * k, M.emit('youm', (1, 1, 1), 12), .010); yt.location = (cp[0], by - .045 * k, bz - .012); yt.data.space_character = 1.12
+l = bl.light('POINT', (cp[0], by + .2, bz), None, 9, (.8, .9, 1), .15); l.visible_glossy = False
+# ------------------------------------------------------------------ light
+bl.world((.010, .011, .020), .5)
+bl.light('SPOT', (SX - 1.7, -5.2, 5.6), (MX, 0, 1.9), 1150, bl.kelvin(5200), .35, spot=34, blend=.8, name='key')
+bl.light('AREA', (SX + 1.5, 2.4, 3.8), (MX, 0, 2.0), 240, (1, .40, .20), 1.2, name='rim_r'); bl.light('AREA', (SX - 2.0, 2.2, 2.6), (MX, 0, 1.8), 170, (1, .25, .30), 1.0, name='rim_l')
+bl.light('AREA', (0, -8.8, 4.2), (0, -5.4, .5), 130, bl.kelvin(7500), 2.4, name='judges'); bl.light('AREA', (1.6, -10.4, 1.8), (0, -5.6, .5), 34, (.6, .75, 1), 1.8, name='judges_f')
+bl.light('AREA', (0, -2.2, 1.3), (0, -5.6, .5), 60, (1, .50, .28), 3.2, size_y=.8, name='spill')
+for (x, y, d_, col, pw) in ((138, 1285, 6.0, '#ffd9a0', 2.0), (312, 1228, 6.8, '#63ffb9', 1.9), (846, 1285, 5.9, '#ff5140', 2.4), (680, 1190, 6.7, '#5db4ff', 1.5)):
+    g = bl.light('POINT', tuple(px(x, y, d_)), None, pw, S.srgb(col), .12); g.visible_glossy = False
+bm = T.beam_mat('beam', (.45, .60, 1.0), .085, 2.0); bw_ = T.beam_mat('beamw', (1, .72, .45), .10, 2.0)
+for x, tx_, r1 in ((-2.6, -.6, .55), (-1.2, .5, .5), (1.5, -.3, .5), (2.9, .9, .55)): T.beam((x, 2.8, 7.2), (tx_ + x * .15, 2.2, -.3), .05, r1, bm)
+T.beam((SX - 1.7, -1.6, 6.6), (MX, 0, -.2), .07, .95, bw_)
+cam = bl.camera(tuple(CAM), tuple(TGT), LENS, fstop=A['fstop'], focus=10.0)
+for nm, q in (('top', (MX, 0, 3.3)), ('feet', (MX, 0, 0)), ('hand', tuple(hand)), ('mir', tuple(MIR))): bl.log('AT', nm, [round(v) for v in bl.project(cam, q, 1080, 1920)])
+bd = tuple(float(v) for v in A['crop'].split(',')) if A['crop'] else None
+bl.render(f"out/{A['name']}", A['w'], A['h'], A['spp'], border=bd, look=dict(glow=.11, vignette=.25))

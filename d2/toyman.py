@@ -15,7 +15,7 @@ def vinyl(name, color, rough=.30, coat=.35, sss=.12):
 
 def materials():
     m = {}
-    m['skin'] = vinyl('v_skin', srgb('#f08f6f'), .34)
+    m['skin'] = vinyl('v_skin', srgb('#f7b3a0'), .34)
     m['suit'] = vinyl('v_suit', srgb('#1d3fe0'), .28)
     m['suit_d'] = vinyl('v_suit_d', srgb('#1229a0'), .26)
     m['navy'] = vinyl('v_navy', srgb('#0b1547'), .28)
@@ -26,7 +26,7 @@ def materials():
     m['red'] = vinyl('v_red', srgb('#e8402c'), .28, .5)
     m['gum'] = vinyl('v_gum', srgb('#5a1020'), .4)
     m['pupil'] = M.plain('v_pupil', (.006, .006, .010), .45, spec=.25)
-    m['hair'] = vinyl('v_hair', srgb('#f2a33a'), .22, .7)
+    m['hair'] = vinyl('v_hair', srgb('#15131c'), .18, .9, 0)
     return m
 
 
