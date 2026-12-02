@@ -1,0 +1,1 @@
+{"jobs":[{"name":"f1","script":"s/d1_hero5.py","args":"name=f1 w=270 h=480 spp=4 detail=.6 fur=.1"},{"name":"f2","script":"s/d2_hero.py","args":"name=f2 w=270 h=480 spp=4 detail=.6"},{"name":"f3","script":"s/d3_hero.py","args":"name=f3 w=270 h=480 spp=4 detail=.6"}]}

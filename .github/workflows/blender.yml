@@ -46,7 +46,7 @@ jobs:
           mkdir -p out ~/cc0
           echo "CPU: $(sed -n 's/^model name\s*: //p' /proc/cpuinfo | head -1), $(nproc) threads"
           s=$(date +%s); ~/blender/blender -b --factory-startup --python-exit-code 1 -P "$SCRIPT" -- $ARGS > log.txt 2>&1 || { tail -60 log.txt; cp log.txt out/; exit 1; }
-          grep -E "^(JL|Saved|Error|Warning)|Time:" log.txt | tail -40; echo "JOB SECONDS $(( $(date +%s) - s ))" | tee -a out/time.txt
+          grep -E "^JL" log.txt | tail -120; grep -E "^(Saved|Error|Warning)|Time:" log.txt | tail -8; echo "JOB SECONDS $(( $(date +%s) - s ))" | tee -a out/time.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "${{ matrix.job.name }}", path: out/, retention-days: 10, if-no-files-found: ignore }
