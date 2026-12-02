@@ -1,0 +1,5 @@
+{"jobs": [
+ {"name": "hand_palm", "script": "s/hand_test.py", "args": "pose=cross view=palm name=hand_palm w=760 h=900 spp=64"},
+ {"name": "hand_back", "script": "s/hand_test.py", "args": "pose=cross view=back name=hand_back w=760 h=900 spp=64"},
+ {"name": "hand_rest", "script": "s/hand_test.py", "args": "pose=rest view=back name=hand_rest w=760 h=900 spp=64"}
+]}

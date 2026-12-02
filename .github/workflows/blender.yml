@@ -1,0 +1,52 @@
+# Runs Blender jobs from a plan file: plans/<plan>.json = {"jobs": [{"name": ..., "script": ..., "args": ...}, ...]}
+name: blender
+on:
+  workflow_dispatch:
+    inputs:
+      plan: { description: "plan file under plans/", required: true, default: "now.json" }
+permissions: { contents: read }
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs: { m: "${{ steps.p.outputs.m }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env: { PLAN: "${{ inputs.plan }}" }
+        run: echo "m=$(jq -c .jobs "plans/$PLAN")" >> "$GITHUB_OUTPUT"
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix: { job: "${{ fromJson(needs.plan.outputs.m) }}" }
+    name: "${{ matrix.job.name }}"
+    steps:
+      - uses: actions/checkout@v4
+      - id: bc
+        uses: actions/cache@v4
+        with: { path: ~/blender, key: blender-4.5.11-slim-v1 }
+      - name: Blender
+        if: steps.bc.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/blender && cd ~ && curl -fsSL --retry 4 -o b.tar.xz https://download.blender.org/release/Blender4.5/blender-4.5.11-linux-x64.tar.xz
+          tar -xJf b.tar.xz --strip-components=1 -C ~/blender && rm b.tar.xz
+          ~/blender/4.5/python/bin/python3.11 -m pip install --no-warn-script-location -q pillow==11.3.0
+      - name: CC0 surfaces
+        uses: actions/cache@v4
+        with: { path: ~/cc0, key: "cc0-${{ hashFiles('cc0.txt') }}", restore-keys: "cc0-" }
+      - name: libraries
+        run: |
+          miss=$(ldd ~/blender/blender | awk '/not found/{print $1}' | sort -u | tr '\n' ' '); echo "missing: $miss"
+          if [ -n "$miss" ]; then sudo apt-get -qq update && sudo apt-get -qq install -y --no-install-recommends libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 libice6 > /dev/null; fi
+      - name: run
+        env: { SCRIPT: "${{ matrix.job.script }}", ARGS: "${{ matrix.job.args }}", PYTHONHASHSEED: "0", CYCLES_CC0: "cc0" }
+        run: |
+          mkdir -p out ~/cc0
+          echo "CPU: $(sed -n 's/^model name\s*: //p' /proc/cpuinfo | head -1), $(nproc) threads"
+          s=$(date +%s); ~/blender/blender -b --factory-startup --python-exit-code 1 -P "$SCRIPT" -- $ARGS > log.txt 2>&1 || { tail -60 log.txt; cp log.txt out/; exit 1; }
+          grep -E "^(JL|Saved|Error|Warning)|Time:" log.txt | tail -40; echo "JOB SECONDS $(( $(date +%s) - s ))" | tee -a out/time.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "${{ matrix.job.name }}", path: out/, retention-days: 10, if-no-files-found: ignore }
