@@ -339,3 +339,11 @@ def save_png(path, rgb8):
         h, w = rgb8.shape[:2]; im = bpy.data.images.new('o', w, h)
         x = np.ones((h, w, 4), np.float32); x[..., :3] = rgb8[::-1] / 255.0
         im.pixels.foreach_set(x.ravel()); im.filepath_raw = path; im.file_format = 'PNG'; im.save(); bpy.data.images.remove(im)
+
+
+def unlink_light(lights, objs):
+    """These objects neither receive nor reflect these lights."""
+    c = bpy.data.collections.new('excl')
+    for o in objs: c.objects.link(o)
+    for co in c.collection_objects: co.light_linking.link_state = 'EXCLUDE'
+    for l in lights: l.light_linking.receiver_collection = c

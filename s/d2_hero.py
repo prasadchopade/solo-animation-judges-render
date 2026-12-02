@@ -37,7 +37,7 @@ EC = px(475, 690, 16.6); disc('eye', 2.72, eye_image(1800), tuple(EC), 6.0)
 bk = M.plain('wall', (.006, .006, .010), .5); bl.bevel_box('wall', (30, .2, 16), bk, 0, 1, loc=(0, EC[1] + .4, 4))
 # ------------------------------------------------------------------ floor, round stage with a running line of light
 gf, t = M.new('floor'); n = M.noise(t, M.coord(t), 1.5, 4, .6); M.out(t, M.principled(t, color=(.004, .004, .007), rough=M.maprange(t, n.outputs[0], .3, .7, .05, .13), spec=.6, coat=.6, coat_rough=.03))
-bl.bevel_box('floor', (40, 40, .2), gf, 0, 1, loc=(0, 0, -.42))
+FLOOR = bl.bevel_box('floor', (40, 40, .2), gf, 0, 1, loc=(0, 0, -.42))
 SX = px(475, 1100, 12.0)[0]; R = 1.62; zt = 0.0
 top = M.plain('top', (.010, .010, .016), .12, coat=1.0); bl.lathe('stage', [(.001, zt), (R - .05, zt), (R, zt - .03), (R, -.34), (.001, -.34)][::-1], top, seg=160, loc=(SX, .1, 0))
 bl.tube_mesh('edge', [(SX + (R - .015) * np.cos(a), .1 + (R - .015) * np.sin(a), zt + .004) for a in np.linspace(0, 2 * np.pi, 200, endpoint=False)], .016, M.emit('edge', (1, .42, .18), 9), seg=8, closed=True)
@@ -102,15 +102,16 @@ back_dark = bl.extrude_poly('cdark', back * .92, .01, M.plain('cdark', (.02, .03
 # ------------------------------------------------------------------ light
 bl.world((.010, .011, .020), .5)
 bl.light('SPOT', (SX - 1.7, -5.2, 5.6), (MX, 0, 1.9), 1250, bl.kelvin(5200), .35, spot=34, blend=.8, name='key')
-bl.light('AREA', (SX + 1.5, 2.4, 3.8), (MX, 0, 2.0), 240, (1, .40, .20), 1.2, name='rim_r'); bl.light('AREA', (SX - 2.0, 2.2, 2.6), (MX, 0, 1.8), 170, (1, .25, .30), 1.0, name='rim_l'); bl.light('SPOT', (SX + .6, 3.4, 3.6), tuple(hand), 260, bl.kelvin(5600), .2, spot=30, blend=.8, name='handlight')
-for nm_, lo_, pw_, co_, sz_ in (('judges', (-1.0, -9.0, 4.4), 330, bl.kelvin(6500), 1.6), ('judges_f', (1.6, -10.6, 2.0), 90, (.70, .80, 1), 1.4), ('jrim_l', (-2.6, -3.4, 2.0), 150, (1, .36, .16), .8), ('jrim_r', (2.8, -3.4, 2.0), 150, (1, .30, .20), .8)):
-    l_ = bl.light('AREA', lo_, (0, -5.6, .5), pw_, co_, sz_, name=nm_); l_.visible_glossy = nm_ in ('judges', 'judges_f') and False
+bl.light('AREA', (SX + 1.5, 2.4, 3.8), (MX, 0, 2.0), 240, (1, .40, .20), 1.2, name='rim_r'); bl.light('AREA', (SX - 2.0, 2.2, 2.6), (MX, 0, 1.8), 260, (1, .25, .30), 1.0, name='rim_l'); bl.light('AREA', (SX, 2.6, .9), (MX, 0, .6), 120, (1, .6, .3), 1.6, name='rim_low'); bl.light('SPOT', (SX + .6, 3.4, 3.6), tuple(hand), 260, bl.kelvin(5600), .2, spot=30, blend=.8, name='handlight')
+for nm_, lo_, pw_, co_, sz_ in (('judges', (-1.0, -9.0, 4.4), 460, bl.kelvin(6500), 1.4), ('judges_f', (1.6, -10.6, 2.0), 90, (.70, .80, 1), 1.4), ('jrim_l', (-2.6, -3.2, 2.2), 300, (1, .42, .18), .7), ('jrim_r', (2.8, -3.2, 2.2), 300, (1, .34, .22), .7), ('jtop', (0, -5.2, 3.4), 120, (.55, .70, 1), 2.4)):
+    l_ = bl.light('AREA', lo_, (0, -5.6, .5), pw_, co_, sz_, name=nm_); pass
 sp_ = bl.light('AREA', (0, -2.2, 1.3), (0, -5.6, .5), 60, (1, .50, .28), 3.2, size_y=.8, name='spill'); sp_.visible_glossy = False
 for (x, y, d_, col, pw) in ((108, 1258, 5.95, '#ffd9a0', 1.4), (298, 1244, 6.3, '#63ffb9', 1.4), (850, 1240, 5.95, '#ff5140', 1.8), (690, 1180, 6.3, '#5db4ff', 1.2)):
     g = bl.light('POINT', tuple(px(x, y, d_)), None, pw, S.srgb(col), .12); g.visible_glossy = False
 bm = T.beam_mat('beam', (.22, .32, 1.0), .050, 2.4); bw_ = T.beam_mat('beamw', (1, .55, .30), .050, 2.4)
 for x, tx_, r1 in ((-2.6, -.6, .55), (-1.2, .5, .5), (1.5, -.3, .5), (2.9, .9, .55)): T.beam((x, 2.8, 7.2), (tx_ + x * .15, 2.2, -.3), .05, r1, bm)
 T.beam((SX - 1.7, -1.6, 6.6), (MX, 0, -.2), .07, .95, bw_)
+bl.unlink_light([o for o in bpy.data.objects if o.type == 'LIGHT' and o.data.type == 'AREA'], [FLOOR])
 cam = bl.camera(tuple(CAM), tuple(TGT), LENS, fstop=A['fstop'], focus=10.0)
 for nm, q in (('top', (MX, 0, 3.3)), ('feet', (MX, 0, 0)), ('hand', tuple(hand)), ('mir', tuple(MIR))): bl.log('AT', nm, [round(v) for v in bl.project(cam, q, 1080, 1920)])
 bd = tuple(float(v) for v in A['crop'].split(',')) if A['crop'] else None
