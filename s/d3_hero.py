@@ -95,7 +95,7 @@ bl.light('POINT', tuple(px(-120, 900, 8.0)), None, 38, (1, .55, .22), .5, name='
 # ------------------------------------------------------------------ light
 bl.world((.020, .018, .030), .6)
 bl.light('SPOT', (-1.0, .15, 3.85), (-.30, .1, 1.7), 300, bl.kelvin(4600), .14, spot=74, blend=1.0, name='key')
-bl.light('SPOT', (-.75, -6.6, 3.1), (MX + .05, 0, 1.95), 1500, bl.kelvin(4500), .45, spot=25, blend=.75, name='front')
+bl.light('SPOT', (-.75, -6.6, 3.1), (MX + .05, 0, 1.95), 1850, bl.kelvin(4600), .45, spot=25, blend=.75, name='front')
 bl.light('SPOT', (.20, 2.40, 3.30), tuple(hand), 210, bl.kelvin(5400), .10, spot=26, blend=.7, name='handlight')
 bl.light('AREA', (1.0, 2.3, 4.2), (-.2, 0, 2.0), 34, bl.kelvin(6500), .8, name='rim')
 bl.light('AREA', (-1.4, 1.8, 3.6), (-.2, 0, 1.6), 90, (1, .55, .28), .7, name='rim2')
