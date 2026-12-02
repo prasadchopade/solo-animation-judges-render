@@ -16,12 +16,12 @@ def px(x, y, d):
 
 m = T.build(T.materials(), CAM, foot_power=6)
 # ------------------------------------------------------------------ the man
-MX, MS = -.28, .97; MIR = np.array([1.30, 1.50, 0.0]); HZ = 1.55
+MX, MS = -.28, .97; MIR = np.array([1.34, 1.88, 0.0]); HZ = 1.55
 man, info = FB.build(FH.expr(A['e']), pose='oath', detail=A['detail'], fur=A['fur'], headrot=(-6, 1, 5), mirror_at=(MIR + [0, 0, HZ] - np.array([MX, 0, 0])) / MS)
 man.location = (MX, 0, 0); man.scale = (MS,) * 3
 bpy.context.view_layer.update()
 hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .42, 0))))
-T.cheval(m, MIR, CAM, hand + np.array([-.20, 0, 0]), w=1.00, z0=.18, z1=2.46, power=5)
+T.cheval(m, MIR, CAM, hand + np.array([.22, -.30, 0]), w=1.00, z0=.18, z1=2.46, power=5)
 T.easel(m, (-1.20, -.80, 0), ['FRANK LEE', 'NEVER', 'TOLD A LIE'], .98, .80, 8, size=.205)
 # ------------------------------------------------------------------ five chairs in a row; four machines have turned round in theirs
 jm = J.mats(); ST = 2.0; VW = A['view']; Y0 = 180 if VW in ('stage', 'panel') else 0
@@ -50,10 +50,11 @@ bl.bevel_box('tabletop', (16, 9, .2), T.cutting_mat(), .02, 2, loc=(0, -6.5, ZF 
 # ------------------------------------------------------------------ light: one follow spot, the footlights, two rims; the near half falls to dark
 bl.world((.030, .030, .045), .42)
 bl.light('SPOT', (-1.6, -9.8, 6.2), (MX + .12, 0, 1.72), 5600, bl.kelvin(4300), .16, spot=23.5, blend=.22, name='follow')
+bl.light('SPOT', (-.2, -.9, 5.6), (-.1, 2.75, 1.5), 420, (1, .50, .42), .5, spot=58, blend=1.0, name='glow_curtain')
 bl.light('AREA', (-3.0, -4.6, 2.6), (-.4, 0, 1.8), 85, bl.kelvin(4200), 1.2, name='side_fill')
 bl.light('AREA', (1.9, 2.0, 4.4), (-.2, 0, 2.0), 250, bl.kelvin(6800), 1.0, name='rim_cool')
 bl.light('AREA', (-2.4, 2.0, 2.9), (-.2, 0, 1.6), 150, (1, .36, .22), .9, name='rim_red')
-bl.light('SPOT', (1.0, 2.55, 3.6), tuple(hand), 230, bl.kelvin(5000), .25, spot=40, blend=.8, name='handlight')
+bl.light('SPOT', (1.0, 2.55, 3.6), tuple(hand), 300, bl.kelvin(5000), .25, spot=52, blend=.8, name='handlight')
 bl.light('AREA', (-1.2, -9.0, 4.4), (0, -5.6, .5), 175, bl.kelvin(5600), 2.0, name='judge_top')
 bl.light('AREA', (0, -7.6, 1.6), (0, -6.4, -.8), 14, bl.kelvin(5200), 3.0, size_y=1.0, name='mat_glow')
 bl.light('AREA', (1.6, -10.4, 1.9), (0, -5.6, .5), 48, bl.kelvin(6800), 1.8, name='judge_front')

@@ -26,12 +26,12 @@ EC = {'r': v3(-.188, -.380, .170), 'l': v3(.184, -.376, .186)}
 
 def materials():
     m = {}
-    m['skin'] = wood3d('pear', srgb('#93572f'), srgb('#cf9463'), (0.1, .05, 1), 12, figure=.04)
-    m['skin_h'] = wood3d('pear_h', srgb('#93572f'), srgb('#cf9463'), (0, 1, .1), 18); m['maple_h'] = m['skin_h']
+    m['skin'] = wood3d('pear', srgb('#c79a6b'), srgb('#f1d3ad'), (0.1, .05, 1), 12, figure=.04)
+    m['skin_h'] = wood3d('pear_h', srgb('#c79a6b'), srgb('#f1d3ad'), (0, 1, .1), 18); m['maple_h'] = m['skin_h']
     m['ivory'] = wood3d('ivory', srgb('#cbb48a'), srgb('#f6ead0'), (.05, .1, 1), 13, rough=.30, fibre=.22)
     m['ivory2'] = wood3d('ivory2', srgb('#bfa577'), srgb('#eddcb8'), (.2, .1, 1), 16, rough=.32, fibre=.22)
     m['red'] = wood3d('padauk2', srgb('#7a130b'), srgb('#d63d22'), (.1, 0, 1), 17, rough=.28)
-    m['hair'] = wood3d('wenge2', srgb('#140b07'), srgb('#3f2514'), (1, .2, .1), 22, rough=.24, coat=.7)
+    m['hair'] = wood3d('wenge2', srgb('#2a160b'), srgb('#6b3f20'), (1, .2, .1), 22, rough=.24, coat=.7)
     m['walnut2'] = wood3d('walnut3', srgb('#2a140a'), srgb('#6d4022'), (.2, .1, 1), 17)
     m['cherry'] = wood3d('cherry2', srgb('#8a3d20'), srgb('#cf7f52'), (.1, .1, 1), 16)
     m['holly'] = wood3d('holly2', srgb('#e4dcc8'), srgb('#fbf6ea'), (0, .1, 1), 14, fibre=.14)
@@ -91,8 +91,8 @@ def head(E, m, h=.013):
     sk0 = S.ellip((0, .05, .16), (.575, .560, .600)); cap = S.inter(sk0, S.union(S.halfspace((0, -.55, -.835), -.205), S.box((0, .30, -.02), (.7, .42, .40), .14)), k=.06)
     cap = S.sub(cap, S.ellip((0, -.56, .06), (.398, .40, .520)), k=.05)
     fr = S.tube(S.catmull([(.35, -.250, .640), (.19, -.345, .750), (-.06, -.380, .770), (-.30, -.320, .690), (-.475, -.215, .480), (-.55, -.12, .20)], 8), np.interp(np.linspace(0, 1, 41), [0, .3, .7, 1], [.055, .105, .112, .080])); cap = S.union(cap, fr, k=.09)
-    for s in (-1, 1): cap = S.union(cap, S.tube(S.catmull([(s * .50, -.10, .25), (s * .565, -.02, -.02), (s * .560, .03, -.25), (s * .600, -.02, -.36)], 6), [.13, .13, .12, .07][0:1][0] if False else np.interp(np.linspace(0, 1, 19), [0, .5, 1], [.12, .13, .06])), k=.10)
-    keep(bl.sculpt('s_hair', cap, (-.85, -.75, -.6), (.85, .80, .95), .0115, m['hair'], disp=lambda P, N: .011 * np.sin((P[:, 0] * .9 + P[:, 2] * .75 + .16 * np.sin(P[:, 1] * 5 + P[:, 0] * 3)) * 52) + S.fbm(P * 4, 2, 3) * .006))
+    for s in (-1, 1): cap = S.union(cap, S.tube(S.catmull([(s * .49, -.10, .25), (s * .545, -.02, .06), (s * .540, .03, -.10), (s * .555, .02, -.18)], 6), [.13, .13, .12, .07][0:1][0] if False else np.interp(np.linspace(0, 1, 19), [0, .5, 1], [.12, .13, .06])), k=.10)
+    keep(bl.sculpt('s_hair', cap, (-.85, -.75, -.6), (.85, .80, .95), .0115, m['hair'], disp=lambda P, N: .0045 * np.sin((P[:, 0] * .9 + P[:, 2] * .75 + .10 * np.sin(P[:, 1] * 4)) * 74) + S.fbm(P * 3, 2, 3) * .006))
     return root, e
 
 
@@ -108,6 +108,7 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 2, 7), hs=.40, mirror_at
     def chis(P, N):
         d1, d2 = S.worley(P * v3(3.4, 3.4, 2.0) + 1.7, 9); return -np.clip(d1, 0, .7) * .010
     keep(bl.sculpt('s_jacket', j, (-.8, -.45, .80), (.8, .45, 2.3), .011 * d, m['ivory'], disp=chis))
+    keep(bl.sculpt('s_back', S.inter(S.grow(base, .012), S.box((0, .40, 1.56), (.46, .38, .52), .05), k=.03), (-.6, -.1, .95), (.6, .5, 2.2), .011 * d, m['red'], disp=chis))
     keep(bl.sculpt('s_shirt', S.sub(S.inter(S.grow(base, -.020), S.box((0, -.1, 1.65), (.22, .4, .55), .02)), extr(np.array([(.070, 2.3), (.062, 2.02), (0, 1.66), (-.062, 2.02), (-.070, 2.3)]), -1, -.0), k=.012), (-.3, -.5, 1.05), (.3, .2, 2.25), .011 * d, m['red']))
     keep(bl.sculpt('s_chest', S.inter(S.grow(base, -.040), S.box((0, -.1, 1.85), (.10, .4, .35), .02)), (-.2, -.5, 1.4), (.2, .2, 2.25), .013 * d, m['skin']))
     keep(bl.sculpt('s_hips', S.inter(S.grow(base, -.012), S.box((0, 0, 1.00), (.5, .5, .22), .05)), (-.5, -.4, .7), (.5, .4, 1.3), .013 * d, m['ivory2']))
