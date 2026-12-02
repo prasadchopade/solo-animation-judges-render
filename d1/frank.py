@@ -71,7 +71,7 @@ def head(E, h=.016, skin=None, parent=None, fur=1.0):
     w, mz, lowz, sk, my = hd.mouth
     if E['open'] > .12:
         tg = M.clay('tongue', color=srgb('#b4454c'), use_col=False, scale=1.2, rough=.32, sss=.3)
-        keep(bl.sculpt('tongue', S.ellip((sk, my + .13, lowz + .045), (w * .62, .16, .055 + .02 * E['open'])), (-.6, -1, -1.3), (.6, 0, 0), .02, tg))
+        keep(bl.sculpt('tongue', S.ellip((sk, my + .155, lowz + .075), (w * .48, .13, .050 + .02 * E['open'])), (-.6, -1, -1.3), (.6, 0, 0), .02, tg))
         tm = M.plain('teeth', srgb('#e9dfc8'), .28, coat=.5, sss=.2)
         keep(bl.sculpt('teeth', S.inter(S.box((sk, my + .115, mz + .035), (w * .74, .10, .052), .03), S.ellip((sk, my + .20, mz + .03), (w * .80, .21, .30))), (-.6, -1.1, -1.2), (.6, .1, .1), .014, tm))
     return root, hd
