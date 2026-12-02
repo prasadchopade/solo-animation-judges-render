@@ -61,7 +61,8 @@ bl.light('AREA', (1.6, -10.4, 1.9), (0, -5.6, .5), 48, bl.kelvin(6800), 1.8, nam
 for sx in (-1, 1): bl.light('AREA', (sx * 2.4, -3.6, 2.2), (sx * .6, -5.8, .4), 70, bl.kelvin(3200), .8, name='judge_rim')
 for (x, y, d, col, pw) in ((108, 1258, 5.95, '#ffd9a0', 1.5), (298, 1240, 6.3, '#63ffb9', 1.4), (846, 1240, 5.95, '#ff5140', 1.9), (690, 1170, 6.3, '#5db4ff', 1.2)):
     l = bl.light('POINT', tuple(px(x, y, d)), None, pw, S.srgb(col), .12, name='glow'); l.visible_glossy = False
-bl.unlink_light([o for o in bpy.data.objects if o.name.startswith(('rim_', 'handlight', 'side_fill'))], [o for o in bpy.data.objects if o.name.startswith(('back', 'wing'))])
+bl.unlink_light([o for o in bpy.data.objects if o.name.startswith(('rim_', 'handlight', 'side_fill'))], [o for o in bpy.data.objects if o.name.startswith(('back', 'wing', 'cglass'))])
+bl.unlink_light([o for o in bpy.data.objects if o.name.startswith(('judge', 'follow', 'mat_glow', 'glow', 'L'))and o.type == 'LIGHT'], [o for o in bpy.data.objects if o.name.startswith('cglass')])
 cam = bl.camera(tuple(CAM), tuple(TGT), LENS, fstop=A['fstop'], focus=float(9.6))
 for nm, p in (('man top', (MX, 0, 3.4 * MS)), ('man feet', (MX, 0, 0)), ('oath hand', (MX - 1.1, -.3, 2.7)), ('hand', tuple(hand)), ('mirror', tuple(MIR + [0, 0, 1.6]))):
     bl.log('AT', nm, [round(v) for v in bl.project(cam, p, 1080, 1920)])
