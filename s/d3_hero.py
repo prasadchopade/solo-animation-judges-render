@@ -27,20 +27,20 @@ for s, xx in ((-1, oa[0] - .10), (1, ob[0] + .30)):
     T.velvet_curtain('wing', xx - .34, xx + .34, .35, zf, 5.4, 9.5, .12, m['velvet_d'], 5 + s, nx=200, hem=.04)
 for i in range(3):
     w3 = (ob[0] - oa[0] + .3) / 3; T.swag(oa[0] - .15 + w3 * i, oa[0] - .15 + w3 * (i + 1), .75, ob[2] + .16, .50, m['velvet'], m['gold'], i)
-MX, MS = -.36, .93; mp = np.array([.84, 1.30, 0.0])
+MX, MS = -.36, .93; mp = np.array([.82, 1.25, 0.0])
 man, info = WM.build(A['e'], detail=A['detail'], mirror_at=(np.array([mp[0], mp[1], 1.70]) - [MX, 0, 0]) / MS); man.location = (MX, 0, 0); man.scale = (MS,) * 3
 bpy.context.view_layer.update(); hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .40, 0))))
 # a wall of smoked mirror tiles at the right, turned toward him
 n = (CAM - mp) / np.linalg.norm(CAM - mp) + (np.array([hand[0], hand[1], 0]) - mp) / np.linalg.norm(np.array([hand[0], hand[1], 0]) - mp); n[2] = 0; n /= np.linalg.norm(n)
 mir, mt = M.new('mirror'); M.out(mt, M.principled(mt, color=(.90, .84, .76), metal=1.0, rough=.012))
 tang = np.array([-n[1], n[0], 0]); ang = math.atan2(tang[1], tang[0]); ts = .46
-VV, QQ = [], []; tw_, th_ = .74, 1.18
-for i in range(2):
-    for j in range(3):
-        c = mp + tang * ((i - .5) * (tw_ + .012)) + np.array([0, 0, zf + th_ / 2 + j * (th_ + .012) - .10]); k = len(VV)
-        VV += [c - tang * tw_ / 2 - [0, 0, th_ / 2], c + tang * tw_ / 2 - [0, 0, th_ / 2], c + tang * tw_ / 2 + [0, 0, th_ / 2], c - tang * tw_ / 2 + [0, 0, th_ / 2]]; QQ.append((k, k + 1, k + 2, k + 3))
-bl.make_mesh('tiles', np.array(VV) + n * .005, np.array(QQ), mir, smooth=False)
-fr = mp + n * -.03; q = bl.bevel_box('tileback', (3 * ts + .08, .03, 8 * ts + .12), m['brass'], .01, 2, loc=(fr[0], fr[1], zf + 4 * ts), rot=(0, 0, math.degrees(ang)))
+hw, z0, z1 = .50, .10, 3.02; root_m = bl.empty('tall', tuple(mp)); root_m.rotation_euler = (0, 0, math.atan2(n[0], -n[1]))
+g = bl.make_mesh('mir', np.array([(-hw, -.02, z0), (hw, -.02, z0), (hw, -.02, z1), (-hw, -.02, z1)]), np.array([[0, 1, 2, 3]]), mir, smooth=False); g.parent = root_m
+from d1.judges import rrect as RR
+f_ = bl.extrude_poly('mirf', RR(hw * 2 + .16, z1 - z0 + .16, .05, 8, 0, (z0 + z1) / 2), .07, m['brass'], .018, 4, holes=(RR(hw * 2 - .02, z1 - z0 - .02, .02, 6, 0, (z0 + z1) / 2)[::-1],)); f_.parent = root_m
+bk_ = bl.bevel_box('mirb', (hw * 2, .03, z1 - z0), m['cab2'], .01, 2, loc=(0, .03, (z0 + z1) / 2)); bk_.parent = root_m
+for sx in (-1, 1):
+    q = bl.tube_mesh('mirfoot', [(sx * hw, -.22, .03), (sx * hw, .0, .08), (sx * hw, .25, .03)], .035, m['brass'], seg=12); q.parent = root_m
 # ------------------------------------------------------------------ the room
 bl.bevel_box('wall', (16, .1, 12), m['wall'], 0, 1, loc=(0, -.05, 2.5)) if False else None
 V = np.array([[-8, 0, -4], [8, 0, -4], [8, 0, 9], [-8, 0, 9]], float)
@@ -68,7 +68,7 @@ def put(root, p, sc, yaw, pitch=0, roll=0):
 
 put(TV.clause(tm, 'polite', .12), px(150, 1262, 6.55), .72, 10, 4, -3)
 put(TV.chatty(tm, 'hype', .12, tail=1), px(322, 1232, 6.9), .70, 5, 4, 5)
-gmr, (hg, hm) = TV.gemmini(tm, 'wow', 'doubt', .12); put(gmr, px(655, 1268, 6.75), .70, -6, 3, 0); hg.rotation_euler = (math.radians(4), math.radians(7), math.radians(-6)); hm.rotation_euler = (math.radians(-2), math.radians(-12), math.radians(104))
+gmr, (hg, hm) = TV.gemmini(tm, 'wow', 'doubt', .12); put(gmr, px(655, 1268, 6.75), .70, -6, 3, 0); hg.rotation_euler = (math.radians(4), math.radians(7), math.radians(-6)); hm.rotation_euler = (math.radians(-2), math.radians(-12), math.radians(58))
 put(TV.grock(tm, 'roast', .15), px(850, 1262, 6.5), .68, -12, 3, 4)
 # YOU in neon on your cushion, and the remote
 ne = M.emit('neon', (1.0, .36, .24), 8.5); p = px(474, 1478, 5.45)
@@ -81,7 +81,7 @@ def toaster(d):
 bl.light('POINT', tuple(px(-120, 900, 8.0)), None, 38, (1, .55, .22), .5, name='offlamp'); bl.light('AREA', (0, -3.2, 5.0), (0, -.5, 2.4), 24, (1, .62, .34), 3.0, name='wall_wash')
 # ------------------------------------------------------------------ light
 bl.world((.020, .018, .030), .6)
-bl.light('SPOT', (-1.15, -.45, 4.05), (-.22, 0, 1.9), 380, bl.kelvin(4600), .14, spot=74, blend=1.0, name='key')
+bl.light('SPOT', (-1.0, .15, 3.85), (-.30, .1, 1.7), 300, bl.kelvin(4600), .14, spot=74, blend=1.0, name='key')
 bl.light('SPOT', (-.75, -6.6, 3.1), (MX + .05, 0, 1.95), 1500, bl.kelvin(4500), .45, spot=25, blend=.75, name='front')
 bl.light('SPOT', (.9, 2.5, 3.5), tuple(hand), 190, bl.kelvin(5200), .25, spot=34, blend=.8, name='handlight')
 bl.light('AREA', (1.0, 2.3, 4.2), (-.2, 0, 2.0), 120, bl.kelvin(6500), .8, name='rim')

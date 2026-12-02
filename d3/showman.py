@@ -26,8 +26,8 @@ EC = {'r': v3(-.188, -.380, .170), 'l': v3(.184, -.376, .186)}
 
 def materials():
     m = {}
-    m['skin'] = wood3d('pear', srgb('#a9683c'), srgb('#e0ad7e'), (0.1, .05, 1), 12, figure=.04)
-    m['skin_h'] = wood3d('pear_h', srgb('#a9683c'), srgb('#e0ad7e'), (0, 1, .1), 18); m['maple_h'] = m['skin_h']
+    m['skin'] = wood3d('pear', srgb('#c08350'), srgb('#f0c89b'), (0.1, .05, 1), 12, figure=.04)
+    m['skin_h'] = wood3d('pear_h', srgb('#c08350'), srgb('#f0c89b'), (0, 1, .1), 18); m['maple_h'] = m['skin_h']
     m['ivory'] = wood3d('ivory', srgb('#cbb48a'), srgb('#f6ead0'), (.05, .1, 1), 13, rough=.30, fibre=.22)
     m['ivory2'] = wood3d('ivory2', srgb('#bfa577'), srgb('#eddcb8'), (.2, .1, 1), 16, rough=.32, fibre=.22)
     m['red'] = wood3d('padauk2', srgb('#7a130b'), srgb('#d63d22'), (.1, 0, 1), 17, rough=.28)
