@@ -59,9 +59,9 @@ class WStyle(H.Style):
     heel_y = -.30; nails = False
 
 
-def wood_hand(pose, m, scale=1.0, h=.011):
+def wood_hand(pose, m, scale=1.0, h=.011, style=None):
     """Every phalanx its own turned piece, a brass pin in each joint."""
-    hd = H.Hand(pose, WStyle()); root = bl.empty('whand'); st = hd.st
+    hd = H.Hand(pose, style or WStyle()); root = bl.empty('whand'); st = hd.st
     slab = []
     for n, x in (('index', -.20), ('middle', -.07), ('ring', .07), ('little', .20)):
         slab.append(S.cone((x, -.30, 0), tuple(np.array(st.mcp[n]) - [0, .075, 0]), .145, .118))
