@@ -36,7 +36,7 @@ def disc(name, R, img, loc, strength):
 EC = px(475, 690, 16.6); disc('eye', 2.72, eye_image(1800), tuple(EC), 6.0)
 bk = M.plain('wall', (.006, .006, .010), .5); bl.bevel_box('wall', (30, .2, 16), bk, 0, 1, loc=(0, EC[1] + .4, 4))
 # ------------------------------------------------------------------ floor, round stage with a running line of light
-gf, t = M.new('floor'); n = M.noise(t, M.coord(t), 1.5, 4, .6); M.out(t, M.principled(t, color=(.004, .004, .007), rough=M.maprange(t, n.outputs[0], .3, .7, .05, .13), spec=.6, coat=.6, coat_rough=.03))
+gf, t = M.new('floor'); n = M.noise(t, M.coord(t), 1.5, 4, .6); M.out(t, M.principled(t, color=(.004, .004, .007), rough=M.maprange(t, n.outputs[0], .3, .7, .20, .32), spec=.5, coat=.0, coat_rough=.2))
 FLOOR = bl.bevel_box('floor', (40, 40, .2), gf, 0, 1, loc=(0, 0, -.42))
 SX = px(475, 1100, 12.0)[0]; R = 1.62; zt = 0.0
 top = M.plain('top', (.010, .010, .016), .12, coat=1.0); bl.lathe('stage', [(.001, zt), (R - .05, zt), (R, zt - .03), (R, -.34), (.001, -.34)][::-1], top, seg=160, loc=(SX, .1, 0))
@@ -46,7 +46,7 @@ from PIL import Image, ImageDraw, ImageFont
 W_, H_ = 2560, 384; im = Image.new('L', (W_, H_), 0); d = ImageDraw.Draw(im); f1 = ImageFont.truetype('fonts/BarlowCondensed-Bold.ttf', 196); f2 = ImageFont.truetype('fonts/BarlowCondensed-Bold.ttf', 176)
 d.text((W_ / 2, 100), 'FRANK LEE', fill=255, font=f1, anchor='mm'); d.text((W_ / 2, 284), 'HAS NEVER TOLD A LIE', fill=200, font=f2, anchor='mm')
 a_ = np.asarray(im, np.float32) / 255; yy, xx = np.mgrid[0:H_, 0:W_]; k = 9.6; ci = np.clip(((xx // k) * k + k / 2).astype(int), 0, W_ - 1), np.clip(((yy // k) * k + k / 2).astype(int), 0, H_ - 1); dm = a_[ci[1], ci[0]] * np.clip(1.30 - np.hypot((xx / k) % 1 - .5, (yy / k) % 1 - .5) * 2.2, 0, 1) ** .6
-led = (dm[..., None] * np.where((yy < H_ / 2)[..., None], np.array(S.srgb('#ffffff')), np.array(S.srgb('#ffc95a')))).astype(np.float32); bd0, bd1 = px(192, 356, 10.6), px(752, 272, 10.6)
+led = (dm[..., None] * np.where((yy < H_ / 2)[..., None], np.array(S.srgb('#ffffff')), np.array(S.srgb('#ffc95a')))).astype(np.float32); bd0, bd1 = px(120, 376, 10.6), px(830, 270, 10.6)
 P_ = np.array([(bd0[0], bd0[2]), (bd1[0], bd0[2]), (bd1[0], bd1[2]), (bd0[0], bd1[2])]); by_ = bd0[1]
 BOARD = bl.bevel_box('board', (bd1[0] - bd0[0] + .10, .12, bd1[2] - bd0[2] + .08), M.glossblack('bboard'), .02, 3, loc=((bd0[0] + bd1[0]) / 2, by_ + .07, (bd0[2] + bd1[2]) / 2))
 mt, t = M.new('ledboard'); ti = M.nd(t, 'ShaderNodeTexImage', {0: M.attr(t, 'uv2', 'Vector')}); ti.image = M.image_np('ledboard', led); M.out(t, M.principled(t, color=(.005, .005, .008), rough=.2, emit=ti.outputs[0], emit_s=4.0))
@@ -54,18 +54,15 @@ LEDB = bl.make_mesh('ledboard', np.stack([P_[:, 0], np.full(4, by_), P_[:, 1]], 
 for sx in (.12, .88):
     x_ = bd0[0] + (bd1[0] - bd0[0]) * sx; bl.tube_mesh('cable', [(x_, by_ + .07, bd1[2]), (x_, by_ + .07, bd1[2] + 1.5), (x_, by_ + .07, bd1[2] + 3)], .012, M.metal('cbl', (.6, .6, .65), .3), seg=8)
 # ------------------------------------------------------------------ the toy
-MX = SX - .10; MIR = np.array([SX + 1.52, 1.30, 1.70]); man, info = TM.build(A['e'], detail=A['detail'], mirror_at=(MIR - np.array([MX, 0, 0])) / .86); man.location = (MX, 0, 0); man.scale = (.86,) * 3
+MX = SX - .10; MIR = np.array([SX + 1.50, 1.75, 1.62]); man, info = TM.build(A['e'], detail=A['detail'], mirror_at=(MIR - np.array([MX, 0, 0])) / .84); man.location = (MX, 0, 0); man.scale = (.84,) * 3; man.rotation_euler = (0, math.radians(-3.5), 0)
 bpy.context.view_layer.update(); hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .40, 0))))
 # a polished black panel standing at the edge of the stage: the mirror
-m_ = MIR.copy(); Cz, Hz, Mz = CAM.copy(), hand + np.array([-.05, 0, 0]), m_.copy(); Cz[2] = Hz[2] = Mz[2] = 0; nn = (Cz - Mz) / np.linalg.norm(Cz - Mz) + (Hz - Mz) / np.linalg.norm(Hz - Mz); nn /= np.linalg.norm(nn); ang = math.degrees(math.atan2(nn[0], -nn[1]))
-mir, t = M.new('mirror'); M.out(t, M.principled(t, color=(.82, .83, .90), metal=1.0, rough=.008)); tg = np.array([-nn[1], nn[0], 0]); hw, z0, z1 = .46, 0.02, 3.05; c = np.array([m_[0], m_[1], 0])
+m_ = MIR.copy(); Cz, Hz, Mz = CAM.copy(), hand + np.array([.26, -.35, 0]), m_.copy(); Cz[2] = Hz[2] = Mz[2] = 0; nn = (Cz - Mz) / np.linalg.norm(Cz - Mz) + (Hz - Mz) / np.linalg.norm(Hz - Mz); nn /= np.linalg.norm(nn); ang = math.degrees(math.atan2(nn[0], -nn[1]))
+mir, t = M.new('mirror'); M.out(t, M.principled(t, color=(.82, .83, .90), metal=1.0, rough=.008)); tg = np.array([-nn[1], nn[0], 0]); hw, z0, z1 = .56, 0.02, 2.75; c = np.array([m_[0], m_[1], 0])
 bl.make_mesh('mirror', np.array([c - tg * hw + [0, 0, z0], c + tg * hw + [0, 0, z0], c + tg * hw + [0, 0, z1], c - tg * hw + [0, 0, z1]]) + nn * .03, np.array([[0, 1, 2, 3]]), mir, smooth=False)
 bl.bevel_box('mirframe', (hw * 2 + .07, .05, z1 - z0 + .07), M.glossblack('mf'), .012, 3, loc=(c[0] - nn[0] * .01, c[1] - nn[1] * .01, (z0 + z1) / 2), rot=(0, 0, ang))
 cor = [c - tg * (hw + .02) + [0, 0, z0 - .02], c + tg * (hw + .02) + [0, 0, z0 - .02], c + tg * (hw + .02) + [0, 0, z1 + .02], c - tg * (hw + .02) + [0, 0, z1 + .02]]
 for a, b in zip(cor, cor[1:] + cor[:1]): bl.tube_mesh('medge', [a + nn * .03, (a + b) / 2 + nn * .03, b + nn * .03], .010, M.emit('medge', (.55, .75, 1), 5), seg=8)
-# a microphone on a thin chrome stand
-ch = M.metal('chr', (.88, .89, .90), .06, .04); ms = np.array([SX - .62, -1.02, 0]); bl.tube_mesh('stand', [tuple(ms), tuple(ms + [0, 0, .8]), tuple(ms + [.02, -.02, 1.52])], .016, ch, seg=14); bl.lathe('foot', [(.001, .0), (.20, 0), (.205, .02), (.04, .04), (.001, .045)][::-1], ch, seg=56, loc=tuple(ms))
-bl.lathe('mic', [(.001, 0), (.030, 0), (.036, .18), (.060, .20), (.075, .25), (.066, .32), (.001, .345)][::-1], M.metal('micm', (.5, .5, .55), .3), seg=48, loc=tuple(ms + [.02, -.02, 1.50]), R=S.euler(14, 8, 0))
 # ------------------------------------------------------------------ the desk and the four, turned round
 jm = J.mats(); bx = px(475, 1480, 8.0); arc = []
 dk = M.glossblack('desk', (.004, .004, .006), .07); a0 = np.linspace(-.62, .62, 60); Rd = 4.6; cy = bx[1] + Rd - .2; V = []
@@ -88,19 +85,20 @@ r, h = J.clause(jm, 'polite', .12, strength=2.6); put(r, px(108, 1258, 6.25), .5
 r, h = J.chatty(jm, 'hype', .12, strength=2.6, tail=1); put(r, px(298, 1244, 6.60), .51, 10); hd(h, 4, 5, -10 + 6)
 r, (hg, hm) = J.gemmini(jm, 'wow', 'doubt', .12, strength=2.6); put(r, px(652, 1262, 6.60), .56, -6); hd(hg, 4, 8, 2); hd(hm, -2, -8, 52)
 r, h = J.grock(jm, 'roast', .15, strength=2.9); put(r, px(850, 1240, 6.25), .56, -8); hd(h, 2, -6, -2)
-JG = [('CLAUSE', 108, 1508, 6.0, '#ffd9a0', .345), ('CHATTY', 300, 1508, 6.35, '#63ffb9', .330), ('GEM & MINI', 654, 1508, 6.35, '#8fa6ff', .345), ('GROCK', 850, 1508, 6.0, '#ff5140', .345)]
-for nm, x, y, d_, col, w in JG:
-    p = px(x, y, d_); pl = bl.bevel_box('seat', (w, .05, .125), M.glossblack('seat'), .02, 4, loc=tuple(p)); f = ImageFont.truetype('fonts/BarlowCondensed-Bold.ttf', 200); sz_ = .105; k_ = min(1.0, w * .86 / (f.getlength(nm) / 200 * sz_)); tt = bl.text('nm', nm, 'fonts/BarlowCondensed-Bold.ttf', sz_, M.emit('nm' + nm, S.srgb(col), 2.6), .004); tt.location = (p[0], p[1] - .030, p[2]); tt.scale = (k_, 1, 1)
-    q = bl.bevel_box('post', (.035, .035, 1.2), M.glossblack('post'), .012, 3, loc=(p[0], p[1] + .02, p[2] - .64)); q = bl.bevel_box('cushion', (w * .92, .34, .05), M.glossblack('cush'), .02, 4, loc=(p[0], p[1] + .22, p[2] - .22))
+for x0, x1 in ((6, 374), (580, 948)):
+    p0, p1 = px(x0, 1508, 6.02), px(x1, 1508, 6.02); bl.bevel_box('bench', (p1[0] - p0[0], .06, .30), M.glossblack('bench'), .03, 5, loc=((p0[0] + p1[0]) / 2, p0[1], p0[2] - .055)); bl.bevel_box('benchseat', (p1[0] - p0[0], .70, .05), M.glossblack('bench'), .02, 4, loc=((p0[0] + p1[0]) / 2, p0[1] + .36, p0[2] - .16))
+    bl.tube_mesh('benchline', [(p0[0] + .05, p0[1] - .034, p0[2] - .175), ((p0[0] + p1[0]) / 2, p0[1] - .034, p0[2] - .175), (p1[0] - .05, p0[1] - .034, p0[2] - .175)], .008, M.emit('bl', (.35, .60, 1), 4), seg=8)
+for nm, x, col, w in (('CLAUSE', 104, '#ffd9a0', .335), ('CHATTY', 290, '#63ffb9', .315), ('GEM & MINI', 668, '#8fa6ff', .345), ('GROCK', 850, '#ff5140', .30)):
+    p = px(x, 1508, 5.98); f = ImageFont.truetype('fonts/BarlowCondensed-Bold.ttf', 200); sz_ = .115; k_ = min(1.0, w * .92 / (f.getlength(nm) / 200 * sz_)); tt = bl.text('nm', nm, 'fonts/BarlowCondensed-Bold.ttf', sz_, M.emit('nm' + nm, S.srgb(col), 2.6), .004); tt.location = (p[0], p[1] - .004, p[2]); tt.scale = (k_, 1, 1)
 # ------------------------------------------------------------------ your chair: clear plastic full of light
-cp = px(476, 1352, 5.9); gl, t = M.new('acr'); M.out(t, M.principled(t, color=(.92, .97, 1), rough=.04, trans=1.0, ior=1.30, emit=(.75, .88, 1), emit_s=.02)); ed = M.emit('cedge', (.82, .92, 1), 2.2); k = .62
+cp = px(476, 1352, 5.9); gl, t = M.new('acr'); M.out(t, M.principled(t, color=(.92, .97, 1), rough=.04, trans=1.0, ior=1.30, emit=(.75, .88, 1), emit_s=.02)); ed = M.emit('cedge', (.70, .86, 1), 1.5); k = .62
 bw, bh = .70 * k, .62 * k; by = cp[1]; bz = cp[2]; sz = bz - .58 * k
 back = J.rrect(bw, bh, .10 * k); q = bl.extrude_poly('cback', back, .05 * k, gl, .012 * k, 3); q.location = (cp[0], by, bz); bl.tube_mesh('cbe', [(cp[0] + x, by - .028 * k, bz + z) for x, z in back], .012 * k, ed, seg=8, closed=True)
 seat = J.rrect(bw, .62 * k, .12 * k); V = np.array([(cp[0] + x, by + .34 * k + z, sz) for x, z in seat]); bl.tube_mesh('cse', list(V), .012 * k, ed, seg=8, closed=True); o = bl.make_mesh('cseat', V, np.arange(len(V))[None], gl, smooth=False); md = o.modifiers.new('s', 'SOLIDIFY'); md.thickness = .05 * k
 for sx in (-1, 1):
     for sy in (.06, .60): bl.tube_mesh('cleg', [(cp[0] + sx * bw * .42, by + sy * k, sz), (cp[0] + sx * bw * .44, by + sy * k, sz - .6), (cp[0] + sx * bw * .46, by + sy * k, sz - 1.4)], .014 * k, ed, seg=8)
     bl.tube_mesh('crail', [(cp[0] + sx * bw * .46, by, bz - bh / 2 + .03), (cp[0] + sx * bw * .46, by + .01, (bz - bh / 2 + sz) / 2), (cp[0] + sx * bw * .46, by + .04, sz)], .014 * k, ed, seg=8)
-yt = bl.text('you', 'YOU', 'fonts/BarlowCondensed-Bold.ttf', .47 * k, M.emit('youm', (1, 1, 1), 6), .010); yt.location = (cp[0], by - .045 * k, bz - .012); yt.data.space_character = 1.12
+yt = bl.text('you', 'YOU', 'fonts/BarlowCondensed-Bold.ttf', .47 * k, M.emit('youm', (1, .97, .9), 3.2), .010); yt.location = (cp[0], by - .045 * k, bz - .012); yt.data.space_character = 1.12
 back_dark = bl.extrude_poly('cdark', back * .92, .01, M.plain('cdark', (.02, .03, .05), .3, coat=.6), .002, 2); back_dark.location = (cp[0], by + .005, bz)
 # ------------------------------------------------------------------ light
 bl.world((.010, .011, .020), .5)

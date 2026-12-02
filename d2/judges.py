@@ -11,8 +11,8 @@ def mats():
     m = {}
     m['white'] = vinyl('w2', srgb('#f6f4ee'), .20, .7)
     m['cream'] = vinyl('c2', srgb('#efe3c8'), .24, .6)
-    m['mint'] = vinyl('m2', srgb('#35d6a4'), .20, .7)
-    m['yellow'] = vinyl('y2', srgb('#ffd028'), .22, .6)
+    m['mint'] = vinyl('m2', srgb('#ffc21f'), .20, .7)
+    m['yellow'] = vinyl('y2', srgb('#1aa38a'), .22, .6)
     m['black'] = vinyl('k2', srgb('#0a0a0d'), .18, .9, 0)
     m['glass'] = M.glossblack('g2', (.004, .004, .006), .06)
     m['chrome'] = M.metal('ch2', (.88, .89, .90), .05, .04)
@@ -45,7 +45,6 @@ def clause(m, e='polite', amp=.15, strength=3.4, seed=1):
     for k in range(3):
         for j in range(4): rolls.append(S.sphere((-.20 + .20 * k, .16, .28 - .16 * j), .110))
     o = bl.sculpt('c2_wig', S.union(*rolls, k=.012), (-.6, -.3, -.75), (.6, .4, .7), .0085, m['white']); o.parent = head
-    tk = bl.empty('t', (0, -.10, -.445)); tk.parent = head; panel('c2_tick', rrect(.44, .075, .03), .04, m['glass'], .010, tk); ledface('c2_tickf', rrect(.41, .056, .02), faces.ticker(), -.0215, tk, 2.6)
     o = bl.lathe('c2_body', [(.001, -.44), (.16, -.46), (.22, -.56), (.30, -.80), (.40, -1.15), (.42, -1.25), (.38, -1.29), (.001, -1.29)][::-1], m['white'], seg=96); o.parent = root
     return root, head
 
@@ -76,7 +75,7 @@ def grock(m, e='roast', amp=.2, strength=3.8):
         q = bl.tube_mesh('crk', [(x, -a / 2 + .0225, z) for x, z in pts], np.linspace(.0036, .0012, 6), gm, seg=6); q.parent = head
     for k in range(5):                                                    # a mohawk of chrome spikes
         y = -.20 + .10 * k; o = bl.lathe('g2_spike', [(.052, .0), (.050, .012), (.004, .20 + .03 * (k in (1, 2, 3))), (.001, .205 + .03 * (k in (1, 2, 3)))], m['chrome'], seg=40, loc=(0, y, a / 2 - .004)); o.parent = head
-    body = S.union(S.ellip((0, .02, -.66), (.42, .26, .24)), S.ellip((0, .02, -.98), (.34, .25, .32)), k=.16); o = bl.sculpt('g2_body', S.inter(body, S.halfspace((0, 0, -1), 1.25), k=.04), (-.6, -.4, -1.4), (.6, .5, -.3), .014, m['black']); o.parent = root
+    body = S.union(S.ellip((0, .02, -.66), (.42, .26, .24)), S.ellip((0, .02, -.98), (.34, .25, .32)), k=.16); o = bl.sculpt('g2_body', S.inter(body, S.halfspace((0, 0, -1), 1.25), k=.04), (-.6, -.4, -1.4), (.6, .5, -.3), .014, m['red']); o.parent = root
     for k in range(13):                                                   # a spiked collar
         t = 2 * np.pi * k / 13; n = np.array([np.cos(t), np.sin(t) * .8, .35]); n /= np.linalg.norm(n); o = bl.lathe('g2_cs', [(.040, 0), (.004, .13), (.001, .133)], m['chrome'], seg=24); o.rotation_euler = Matrix(S.frame(n).tolist()).to_euler(); o.location = (.275 * np.cos(t), .02 + .205 * np.sin(t), -.455); o.parent = root
     for k in range(26):                                                   # a gold chain
