@@ -98,7 +98,7 @@ class Head:
         self.lip_pts = S.bez(cr, low * 2 - (cr + cl) / 2, cl, n=12)
         if oc > .02:
             hole = S.ellip((sk, my + .02, (mz + lowz) / 2 + .035), (w * .86, .26, max((mz - lowz) * .54 + .02, .03)))
-            base = S.sub(base, hole, k=.05)
+            base = S.sub(base, hole, k=.05); self.hole = hole
         else:
             base = S.sub(base, S.tube(S.bez(cr, v3(sk, my - .05, mz - .02 - .03 * sm), cl, n=10), .012), k=.05)
         lowlip = S.tube(self.lip_pts, [.045 + .030 * np.sin(np.pi * t) for t in np.linspace(0, 1, 12)])
@@ -164,8 +164,7 @@ class Head:
             d = P - v3(*p); return np.exp(-(d * d).sum(1) / (r * r))[:, None]
         n = S.fbm(P * 3.1, 3, 8)[:, None]; n2 = S.fbm(P * 9, 2, 21)[:, None]
         c = c * (1 + .10 * n) * (1 + .05 * n2)
-        inm = np.clip((P[:, 1] - (self.mouth[4] + .05)) / .06, 0, 1) * (np.abs(P[:, 0] - self.mouth[3]) < self.mouth[0] + .02) * (P[:, 2] < self.mouth[1] + .12) * (P[:, 2] > self.mouth[2] - .10) * (P[:, 1] < -.30) * (self.E['open'] > .02)
-        self_in = inm[:, None] if self.E['open'] > .02 else 0.0
+        self_in = np.clip(1.2 - np.abs(self.hole(P)) / .030, 0, 1)[:, None] * np.clip((P[:, 1] - (self.mouth[4] + .02)) / .05, 0, 1)[:, None] if self.E['open'] > .02 else 0.0
         for p, r, a in (((-.50, -.66, -.06), .27, .80), ((.50, -.66, -.05), .27, .85), ((.03, -1.16, -.10), .27, .85), ((-.80, .05, .05), .30, .45), ((.80, .05, .05), .30, .45), ((0, -.75, -.80), .25, .22)):
             c = c + (red - c) * blob(p, r) * np.clip(a + .25 * n2 + .12 * n, 0, 1)
         c = c + (pale - c) * blob((0, -.55, .75), .42) * .35

@@ -146,13 +146,13 @@ def clause(m, e='polite', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, gown=Tru
 
 
 # ------------------------------------------------------------------------------------------------ CHATTY
-def chatty(m, e='hype', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, seed=2):
+def chatty(m, e='hype', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, seed=2, tail=-1):
     root = bl.empty('chatty'); head = bl.empty('chatty_head', (0, 0, .03)); head.parent = root
     w, h = .64, .47
     f = S.box((0, 0, 0), (w / 2, .085, h / 2), .085)
     f = S.inter(f, lambda P: G.polydist(P[:, [0, 2]].astype(float), rrect(w, h, .165)).astype(np.float32), k=.05)
-    tail = S.tube([(-.13, 0, -.17), (-.20, 0, -.27), (-.285, 0, -.345), (-.335, 0, -.362)], [.095, .070, .036, .014], k=.02)
-    f = S.union(f, S.scale3(tail, (1, .8, 1)), k=.06)
+    tl = S.tube([(tail * .13, 0, -.17), (tail * .20, 0, -.27), (tail * .285, 0, -.345), (tail * .335, 0, -.362)], [.095, .070, .036, .014], k=.02)
+    f = S.union(f, S.scale3(tl, (1, .8, 1)), k=.06)
     f = S.sub(f, S.inter(S.box((0, -.10, 0), (w / 2 - .050, .030, h / 2 - .050), .02), lambda P: G.polydist(P[:, [0, 2]].astype(float), rrect(w - .10, h - .10, .125)).astype(np.float32), k=.01), k=.012)
     o = bl.sculpt('ch_shell', f, (-.45, -.2, -.45), (.45, .2, .35), .0085, m['white']); o.parent = head
     panel('ch_glass', rrect(w - .106, h - .106, .12), .02, m['black'], .004, head, -.070)
@@ -167,7 +167,8 @@ def chatty(m, e='hype', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, seed=2):
                              ('ch_cap', [(.001, .095), (.048, .094), (.074, .082), (.080, .064), (.001, .060)], 'black'),
                              ('ch_ring', [(.074, .084), (.082, .088), (.086, .078), (.080, .070)], 'chrome')):
             c = bl.lathe(nm, prof[::-1], m[mt], seg=56, loc=(s * .318, .005, .0)); c.rotation_euler = (0, math.radians(90 * s), 0); c.parent = head
-    boom = S.catmull([(-.395, -.02, -.02), (-.405, -.13, -.13), (-.330, -.235, -.235), (-.185, -.275, -.262)], 12)
+    bs = -1
+    boom = S.catmull([(bs * .395, -.02, -.02), (bs * .405, -.13, -.13), (bs * .330, -.235, -.235), (bs * .185, -.275, -.262)], 12)
     b = bl.tube_mesh('ch_boom', boom, .010, m['black'], seg=12); b.parent = head
     mic = bl.sculpt('ch_mic', S.ellip((-.150, -.275, -.262), (.058, .046, .046)), (-.3, -.4, -.4), (0, -.15, -.15), .006, m['foam'], disp=lambda P, N: S.vnoise(P * 70, 3) * .004); mic.parent = head
     # tracksuit: a soft felt body, zip, collar, bands, pockets with the sleeves tucked in

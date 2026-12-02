@@ -119,7 +119,7 @@ def clay(name, color=None, scale=1.0, rough=0.55, sss=0.22, prints=0.35, grain=0
     b2 = bump(t, noise(t, co, 60 * scale, 5, .7), grain, 0.004 / scale, b1)
     b3 = bump(t, noise(t, co, 9 * scale, 3, .5), lumps, 0.02 / scale, b2)
     rg = maprange(t, noise(t, co, 12 * scale, 3, .6), .3, .7, rough - .08, rough + .10)
-    p = principled(t, color=base2, rough=rg, sss=sss, sss_r=(1.0, .36, .2), sss_s=sss_s / scale, spec=.38, normal=b3)
+    p = principled(t, color=base2, rough=rg, sss=sss, sss_r=(1.0, .36, .2), sss_s=sss_s / scale, spec=.26, normal=b3)
     out(t, p); return m
 
 

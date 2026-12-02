@@ -30,7 +30,7 @@ def materials():
     m['sole'] = M.plain('f_sole', srgb('#2a1a10'), .7)
     m['satin'] = satin('f_satin', srgb('#d7a52a'))
     m['vest'] = shot_silk('f_vest', srgb(SUIT['vest']), srgb(SUIT['vest2']))
-    m['skin'] = M.clay('f_skin', scale=1.0, sss=.30, rough=.50, sss_s=.06, prints=.22, lumps=.15)
+    m['skin'] = M.clay('f_skin', scale=1.0, sss=.30, rough=.58, sss_s=.06, prints=.22, lumps=.15)
     m['hskin'] = M.clay('f_hskin', scale=1.4, sss=.30, rough=.50, sss_s=.05, prints=.28, lumps=.15)
     m['nail'] = M.plain('f_nail', srgb('#e7bda6'), .28, coat=.3, sss=.3)
     m['fz'] = M.fibre('f_fz', .9, .5)
@@ -231,7 +231,11 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.40, detail=1.0, headrot=(-7, 0
             return ef(Pp, N) + ef2(Pp, N) + sof(Pp, N)
         # an open end where the cuff is
         T = np.array(pts[-1]) - np.array(pts[-2]); T /= np.linalg.norm(T); e = np.array(pts[-1]) + T * .02
-        fcut = lambda Pp, L=L, T=T, e=e: S.smax(L.f(Pp), ((Pp - e.astype(np.float32)) @ T.astype(np.float32)).astype(np.float32), .025)
+        bore = S.cone(tuple(e - T * .10), tuple(e + T * .2), .118, .124)
+        near = S.sphere(tuple(e), .42)
+        def fcut(Pp, L=L, T=T.astype(np.float32), e=e.astype(np.float32), bore=bore, near=near):
+            plane = np.where(near(Pp) < 0, (Pp - e) @ T, np.float32(-1.0))       # cut only near the wrist
+            return S.smax(S.smax(L.f(Pp), plane.astype(np.float32), .020), -bore(Pp), .012)
         A = bl.sculpt('sleeve_' + k, fcut, (-1.35, -.35, .85), (1.35, 1.25, 2.25), .0135 * d, m['tweed'], disp=fold, uv=L.uv, keep=True); keep(A[0])
         info['sleeve_' + k] = A
         for q in range(3):                                            # cuff buttons on the outside

@@ -28,7 +28,7 @@ def clay_disp(scale=1.0, amp=1.0, seed=0):
 def head(E, h=.016, skin=None, parent=None, fur=1.0):
     """Head units; returns its root empty. Scale and place the root."""
     hd = FH.Head(E); root = parent or bl.empty('frank_head')
-    skin = skin or M.clay('frank_skin', scale=1.0, sss=.30, rough=.50, sss_s=.06, prints=.22, lumps=.15)
+    skin = skin or M.clay('frank_skin', scale=1.0, sss=.30, rough=.56, sss_s=.06, prints=.22, lumps=.15)
     def keep(o): o.parent = root; return o
     keep(bl.sculpt('head', hd.f, (-1.10, -1.38, -1.45), (1.10, .95, 1.12), h, skin, disp=clay_disp(), paint=hd.paint))
     em = eye_mat()
@@ -47,7 +47,7 @@ def head(E, h=.016, skin=None, parent=None, fur=1.0):
         keep(bl.strands('brow', b, .0078 * np.linspace(1, .25, 12), fb, W.shade(len(b), srgb('#171312'), srgb('#3c332f'), sd, lock)))
     # the comb-over: thin separate locks from his right temple over the dome, skin showing between them
     cs = np.array([.01, .06, .42]); rs = np.array([.625, .700, .600]) * 1.02
-    for j, (y0, e0, e1, wv) in enumerate(((-.83, 150, 48, .06), (-.74, 160, 30, .05), (-.62, 168, 22, .06), (-.47, 172, 34, .05), (-.30, 176, 18, .05), (-.10, 178, 26, .05))):
+    for j, (y0, e0, e1, wv) in enumerate(((-.82, 152, 50, .06), (-.69, 162, 34, .05), (-.53, 170, 24, .06), (-.34, 174, 36, .05), (-.12, 178, 22, .05))):
         pts = []
         for q, a in enumerate(np.linspace(e0, e1, 13)):
             an = np.radians(a); f = q / 12
@@ -56,7 +56,7 @@ def head(E, h=.016, skin=None, parent=None, fur=1.0):
             lift = .022 + .030 * np.sin(np.pi * f) * (.4 + .6 * (j % 2))
             q3 = np.array([np.cos(an) * k2, yy, np.sin(an) * k2]); pts.append(cs + rs * q3 + q3 * lift)
         e = np.array(pts[-1]); pts += [e + np.array([.05, -.02, -.03]), e + np.array([.075, -.03, .03])]        # a little flick at the end
-        p, lock = W.along(np.array(pts), (.046, .050, .046, .040, .028, .008), int(170 * fur), locks=3, seed=40 + j, span=(.7, 1.0), start=(0, .25), tight=.45, wave=.14, freq=2.5, flat=.60, k=20)
+        p, lock = W.along(np.array(pts), (.032, .036, .034, .030, .022, .007), int(120 * fur), locks=3, seed=40 + j, span=(.7, 1.0), start=(0, .25), tight=.45, wave=.14, freq=2.5, flat=.60, k=20)
         keep(bl.strands('comb', p, .0072 * np.linspace(1, .35, 20), fb, W.shade(len(p), HAIR_D, HAIR_L, 50 + j, lock)))
     # side tufts behind the temples and round the back
     rng = np.random.default_rng(5); n = int(2400 * fur)
