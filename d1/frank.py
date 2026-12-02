@@ -47,16 +47,17 @@ def head(E, h=.016, skin=None, parent=None, fur=1.0):
         keep(bl.strands('brow', b, .0078 * np.linspace(1, .25, 12), fb, W.shade(len(b), srgb('#171312'), srgb('#3c332f'), sd, lock)))
     # the comb-over: thin separate locks from his right temple over the dome, skin showing between them
     cs = np.array([.01, .06, .42]); rs = np.array([.625, .700, .600]) * 1.02
-    for j in range(7):
-        y0 = -.60 + .155 * j; pts = []; end = (30, 8, 34, 14, 40, 20, 30)[j]
-        for q, a in enumerate(np.linspace(176, end, 12)):
-            an = np.radians(a); f = q / 11
-            yy = y0 + .20 * f - .16 * f * f + .045 * np.sin(j * 2.1 + f * 5.0)
-            yy = np.clip(yy, -.86, .9); k2 = np.sqrt(max(1 - yy * yy, .04))
-            lift = .020 + .035 * np.sin(np.pi * f) * (.5 + .5 * np.sin(j * 1.7))
+    for j, (y0, e0, e1, wv) in enumerate(((-.83, 150, 48, .06), (-.74, 160, 30, .05), (-.62, 168, 22, .06), (-.47, 172, 34, .05), (-.30, 176, 18, .05), (-.10, 178, 26, .05))):
+        pts = []
+        for q, a in enumerate(np.linspace(e0, e1, 13)):
+            an = np.radians(a); f = q / 12
+            yy = y0 + .16 * (1 - f) ** 2 * (j < 3) + .12 * f * f + wv * np.sin(f * 7.0 + j * 1.9)
+            yy = np.clip(yy, -.93, .9); k2 = np.sqrt(max(1 - yy * yy, .04))
+            lift = .022 + .030 * np.sin(np.pi * f) * (.4 + .6 * (j % 2))
             q3 = np.array([np.cos(an) * k2, yy, np.sin(an) * k2]); pts.append(cs + rs * q3 + q3 * lift)
-        p, lock = W.along(np.array(pts), (.052, .050, .046, .040, .030, .010), int(150 * fur), locks=3, seed=40 + j, span=(.6, 1.0), start=(0, .32), tight=.45, wave=.12, freq=2.5, flat=.60, k=18)
-        keep(bl.strands('comb', p, .0078 * np.linspace(1, .4, 18), fb, W.shade(len(p), HAIR_D, HAIR_L, 50 + j, lock)))
+        e = np.array(pts[-1]); pts += [e + np.array([.05, -.02, -.03]), e + np.array([.075, -.03, .03])]        # a little flick at the end
+        p, lock = W.along(np.array(pts), (.046, .050, .046, .040, .028, .008), int(170 * fur), locks=3, seed=40 + j, span=(.7, 1.0), start=(0, .25), tight=.45, wave=.14, freq=2.5, flat=.60, k=20)
+        keep(bl.strands('comb', p, .0072 * np.linspace(1, .35, 20), fb, W.shade(len(p), HAIR_D, HAIR_L, 50 + j, lock)))
     # side tufts behind the temples and round the back
     rng = np.random.default_rng(5); n = int(2400 * fur)
     sgn = rng.choice([-1, 1], n); th = np.where(rng.random(n) < .5, rng.normal(.30, .22, n), rng.uniform(.1, 1.55, n)); zz = rng.normal(.16, .13, n)

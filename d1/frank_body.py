@@ -60,12 +60,12 @@ def shot_silk(name, a, b):
 
 # ------------------------------------------------------------------------------------------------ the figure under the clothes
 def body():
-    f = S.ellip((0, -.17, 1.70), (.585, .545, .520))
-    f = S.union(f, S.ellip((0, .13, 1.74), (.500, .350, .430)), k=.22)
-    f = S.union(f, S.ellip((0, -.02, 1.16), (.375, .330, .34)), k=.30)
-    f = S.union(f, S.ellip((0, .07, .93), (.410, .370, .24)), k=.20)
+    f = S.ellip((0, -.19, 1.665), (.600, .570, .455))
+    f = S.union(f, S.ellip((0, .13, 1.70), (.500, .340, .400)), k=.22)
+    f = S.union(f, S.ellip((0, .00, 1.13), (.345, .315, .34)), k=.26)
+    f = S.union(f, S.ellip((0, .07, .93), (.375, .350, .24)), k=.20)
     for s in (-1, 1):
-        f = S.union(f, S.sphere((s * .42, .03, 1.90), .20), k=.20)
+        f = S.union(f, S.sphere((s * .42, .03, 1.86), .20), k=.20)
     return f
 
 
@@ -102,14 +102,15 @@ def build(E, pose='behind', root=None, fur=1.0, hs=.40, detail=1.0, headrot=(-7,
         o.parent = p; return o
     b = body(); d = 1 / detail
     # jacket
-    skirt = S.move(S.scale3(S.cone((0, 0, .55), (0, 0, 1.15), .50, .39), (1.0, .92, 1)), (0, .05, 0))
+    skirt = S.move(S.scale3(S.cone((0, 0, .60), (0, 0, 1.15), .455, .365), (1.0, .95, 1)), (0, .05, 0))
     jo = S.union(S.grow(b, .058), S.inter(skirt, S.halfspace((0, 0, 1), 1.22)), k=.12)
 
     def hem(P):
-        a = np.arctan2(P[:, 0], -P[:, 1]); return -(P[:, 2] - (.700 + .018 * np.sin(a * 3 + .6) + .012 * np.sin(a * 7)))
+        a = np.arctan2(P[:, 0], -P[:, 1]); return -(P[:, 2] - (.745 + .018 * np.sin(a * 3 + .6) + .012 * np.sin(a * 7)))
     cut = extr(OPEN, -1.4, .12)
     jacket = S.smax
-    jf = lambda P: S.smax(S.smax(S.smax(jo(P), hem(P).astype(np.float32), .025), -cut(P), .030), P[:, 2] - np.float32(2.085), .02)
+    nh = S.cone((0, .03, 1.95), (0, .04, 2.5), .285, .30)
+    jf = lambda P: S.smax(S.smax(S.smax(jo(P), hem(P).astype(np.float32), .025), -cut(P), .030), -nh(P), .03)
     inner = S.grow(b, .012)
     jf2 = lambda P: S.smax(jf(P), -np.maximum(inner(P), P[:, 2] - np.float32(1.05)), .01)             # hollow below the waist? keep the chest solid
     but = v3(0, -.60, 1.25)
@@ -144,6 +145,8 @@ def build(E, pose='behind', root=None, fur=1.0, hs=.40, detail=1.0, headrot=(-7,
     for s in (-1, 1):
         lap = np.array(LAPEL) * [s, 1] + [0, .012 * s]
         lap = lap if s < 0 else lap
+        pd = G.conform(S.grow(jo, .030), [(-.05, 1.9), (.05, 1.9), (.05, 2.0), (-.05, 2.0)], start=-1.2, h=.05)[3]
+        ed = G.smooth_poly(np.array(LAPEL[4:] + LAPEL[:1]) * [s, 1] + [0, .012 * s], 6, False); pe, ne = pd(ed); keep(bl.tube_mesh('pipe', pe + ne * .004, .011, m['coral'], seg=10))
         outer = np.array([(.290, 1.97), (.318, 1.925), (.300, 1.885), (.420, 1.835), (.385, 1.72), (.290, 1.54), (.165, 1.395)]) * [s, 1]
         panel('lapel', lap, m['tweed'], offset=.012, thick=.034, swell=.026, rotuv=s * .9, stitch=G.smooth_poly(outer * [.955, 1] + [0, .004], 8, False), seed=3 + s)
     # flaps on the hips, a welt on the chest with a square peeking out
@@ -170,7 +173,7 @@ def build(E, pose='behind', root=None, fur=1.0, hs=.40, detail=1.0, headrot=(-7,
     vf0 = S.grow(b, .026)
     vop = sym([(.150, 2.2), (.135, 1.90), (.004, 1.640), (.004, 1.60)])
     vcut = extr(vop, -1.4, .1); vbot = extr(sym([(.004, .985), (.020, .965), (.115, .900), (.60, 1.04), (.60, .4)]), -1.4, 1.4)
-    vf = lambda P: S.smax(S.smax(S.smax(vf0(P), -vcut(P), .02), -vbot(P), .02), P[:, 1] - np.float32(.2), .02)
+    vf = lambda P: S.smax(S.smax(S.smax(S.smax(vf0(P), -vcut(P), .02), -vbot(P), .02), P[:, 1] - np.float32(.1), .02), np.maximum(np.abs(P[:, 0]) - np.float32(.36), P[:, 2] - np.float32(1.985)), .02)
     keep(bl.sculpt('vest', vf, (-.7, -.85, .85), (.7, .3, 2.1), .013 * d, m['vest'], uv=cyl_uv(.55),
                    disp=lambda P, N: .010 * np.sin(P[:, 2] * 46 + 2.5 * np.abs(P[:, 0]) * 8) * np.exp(-(P[:, 0] / .16) ** 2) * (P[:, 2] < 1.6) + S.fbm(P * 4, 2, 4) * .006))
     dropv = G.conform(vf0, [(-.05, 1.2), (.05, 1.2), (.05, 1.3), (-.05, 1.3)], start=-1.2, h=.04)[3]
@@ -188,26 +191,28 @@ def build(E, pose='behind', root=None, fur=1.0, hs=.40, detail=1.0, headrot=(-7,
         ring = [c + T * .0155 * np.cos(a) + up * .0095 * np.sin(a) for a in np.linspace(0, 2 * np.pi, 18, endpoint=False)]
         keep(bl.tube_mesh('link', ring, .0038, m['brass'], seg=6, closed=True)); _ = sd
     # shirt front, wing collar, bow tie
-    sf = lambda P: S.smax(S.grow(b, .008)(P), P[:, 1] - np.float32(.1), .02)
+    sf = lambda P: S.smax(S.smax(S.grow(b, .010)(P), P[:, 1] - np.float32(.1), .02), np.abs(P[:, 0]) - np.float32(.30), .02)
     keep(bl.sculpt('shirt', sf, (-.45, -.85, 1.3), (.45, .2, 2.15), .016 * d, m['shirt'], uv=cyl_uv(.5)))
-    neck = S.sub(S.cone((0, .03, 1.95), (0, .05, 2.20), .315, .290), S.cone((0, .03, 1.9), (0, .05, 2.4), .285, .262), k=.01)
-    neck = S.sub(neck, extr([(-.06, 2.02), (0, 1.96), (.06, 2.02), (.10, 2.4), (-.10, 2.4)], -1, .0), k=.02)
-    keep(bl.sculpt('wcollar', S.grow(neck, .006), (-.45, -.45, 1.9), (.45, .45, 2.3), .010 * d, m['shirt'], uv=cyl_uv(.3)))
+    dropb = G.conform(S.grow(b, .010), [(-.05, 1.9), (.05, 1.9), (.05, 2.0), (-.05, 2.0)], start=-1.2, h=.05)[3]
+    neck = S.sub(S.cone((0, -.02, 2.00), (0, .03, 2.235), .325, .300), S.cone((0, -.02, 1.9), (0, .03, 2.4), .300, .275), k=.01)
+    neck = S.sub(neck, extr([(-.035, 2.10), (0, 2.02), (.035, 2.10), (.085, 2.5), (-.085, 2.5)], -1, .0), k=.02)
+    keep(bl.sculpt('wcollar', S.grow(neck, .006), (-.45, -.48, 1.95), (.45, .45, 2.32), .010 * d, m['shirt'], uv=cyl_uv(.3)))
+    for s in (-1, 1):                                             # the folded wings
+        tri = [(s * .022, 2.165), (s * .200, 2.200), (s * .150, 2.105), (s * .070, 2.050)]
+        nc = S.cone((0, -.02, 1.95), (0, .03, 2.30), .334, .306)
+        V, Q, xz, _ = G.conform(nc, tri, start=-1.2, offset=.006, thick=.022, h=.008 * d)
+        keep(bl.make_mesh('wing', V, Q, m['shirt'], uv=xz))
+    p0, n0 = dropb([(0, 2.000)]); c0 = p0[0] + n0[0] * .035; R0 = S.frame(n0[0], (1, 0, 0)); R0 = np.stack([R0[:, 0], R0[:, 2] * -1, R0[:, 1]], 1)
+    bt = S.box((0, 0, 0), (.048, .050, .056), .035)
     for s in (-1, 1):
-        wing = S.move(S.box((0, 0, 0), (.085, .016, .075), .014, None), (s * .105, -.300, 2.135), S.euler(28, s * -14, s * 22))
-        wing = S.inter(wing, S.halfspace((s * -.75, 0, -.66), -(s * -.75 * .0 + .66 * 2.105) + .10 * 0 + .0 - (-.66 * 2.105 - .66 * -2.105) + .0) if False else S.sphere((s * .105, -.30, 2.14), .115), k=.01)
-        keep(bl.sculpt('wing', wing, (-.35, -.5, 2.0), (.35, -.15, 2.3), .008 * d, m['shirt'], uv=lambda P, N: P[:, [0, 2]]))
-    bt = S.sphere((0, -.345, 2.035), .058)
-    bt = S.scale3(S.box((0, -.355, 2.035), (.050, .045, .055), .03), (1, 1, 1))
-    for s in (-1, 1):
-        lobe = S.move(S.scale3(S.sphere((0, 0, 0), .105), (1.22, .42, .84)), (s * .165, -.335, 2.040), S.euler(0, s * 6, s * 12))
-        lobe = S.union(lobe, S.move(S.box((0, 0, 0), (.012, .035, .085), .012), (s * .275, -.318, 2.045), S.euler(0, s * 4, s * 14)), k=.07)
-        bt = S.union(bt, lobe, k=.025)
-    bt = S.disp(bt, lambda P: .010 * np.sin(np.arctan2(P[:, 2] - 2.037, np.abs(P[:, 0]) + .02) * 10) * np.clip((np.abs(P[:, 0]) - .03) / .06, 0, 1) * np.clip((.25 - np.abs(P[:, 0])) / .12, 0, 1))
-    keep(bl.sculpt('bow', bt, (-.4, -.5, 1.85), (.4, -.2, 2.2), .0085 * d, m['coral']))
+        lobe = S.move(S.scale3(S.sphere((0, 0, 0), .112), (1.20, .42, .88)), (s * .165, .015, .004), S.euler(0, s * 6, s * 10))
+        lobe = S.union(lobe, S.move(S.box((0, 0, 0), (.014, .036, .098), .014), (s * .275, .030, .006), S.euler(0, s * 4, s * 14)), k=.07)
+        bt = S.union(bt, lobe, k=.022)
+    bt = S.disp(bt, lambda P: .012 * np.sin(np.arctan2(P[:, 2] - .004, np.abs(P[:, 0]) + .02) * 9) * np.clip((np.abs(P[:, 0]) - .03) / .06, 0, 1) * np.clip((.25 - np.abs(P[:, 0])) / .12, 0, 1))
+    o = bl.sculpt('bow', bt, (-.4, -.2, -.2), (.4, .2, .2), .0085 * d, m['coral']); o.matrix_world = Matrix.Translation([float(x) for x in c0]) @ Matrix(R0.tolist()).to_4x4() @ Matrix.Rotation(math.radians(-5), 4, 'Y'); keep(o)
     # ---------------------------------------------------------------- arms
     sh = np.array([.520, .06, 1.90])
-    P = {'behind': dict(l=[(.80, .14, 1.60), (.93, .27, 1.27), (.60, .60, 1.36), (.235, .80, 1.455)], r=[(-.80, .14, 1.58), (-.95, .28, 1.24), (-.56, .62, 1.22), (-.12, .82, 1.205)])}[pose]
+    P = {'behind': dict(l=[(.80, .14, 1.60), (.93, .27, 1.27), (.60, .60, 1.36), (.235, .80, 1.455)], r=[(-.80, .14, 1.58), (-.95, .28, 1.22), (-.50, .68, 1.19), (-.02, .88, 1.255)])}[pose]
     for k, sx in (('l', 1), ('r', -1)):
         pts = [tuple(sh * [sx, 1, 1])] + P[k]; rad = [.195, .200, .185, .165, .148]
         L = G.Limb(pts, rad, smooth=9, k=.03); info['limb_' + k] = L
@@ -228,7 +233,7 @@ def build(E, pose='behind', root=None, fur=1.0, hs=.40, detail=1.0, headrot=(-7,
     # hands
     from s.hand_test import skin_paint, clay_disp
     crossing = 'l'
-    for k, sx, pose_h, up, face in (('l', 1, 'cross', 50, face_mirror), ('r', -1, 'fist', 6, (.15, 1, .05))):
+    for k, sx, pose_h, up, face in (('l', 1, 'cross', 50, face_mirror), ('r', -1, 'grip', 12, (.10, -1, .10))):
         L = info['limb_' + k]; wr = np.array(L.P[-1]); frm = np.array(L.P[-1]) - np.array(L.P[-6]); frm /= np.linalg.norm(frm)
         hd = H.Hand(pose_h, HandStyle()); z = np.array([0, 0, 1.0]); ang = np.radians(up)
         Y = frm * np.cos(ang) + (z - (z @ frm) * frm) / np.linalg.norm(z - (z @ frm) * frm) * np.sin(ang); Y /= np.linalg.norm(Y)
@@ -247,13 +252,13 @@ def build(E, pose='behind', root=None, fur=1.0, hs=.40, detail=1.0, headrot=(-7,
     for sx in (-1, 1):
         fwd = -.10 if sx > 0 else .05; toe = 34 * sx; kx = .235 + .02 * sx
         pts = [(sx * .205, .06, .98), (sx * .235, .05, .62), (sx * kx, .02 + fwd * .5, .34), (sx * .225, .03 + fwd, .115)]
-        L = G.Limb(pts, [.200, .170, .145, .138], smooth=8, k=.03)
+        L = G.Limb(pts, [.190, .152, .132, .134], smooth=8, k=.03)
         ef = G.elbow_folds(L, .60, np.array([0, 1, 0]), amp=.018, width=.20, n=4, seed=3 + sx); br = G.elbow_folds(L, L.L[-1] - .10, np.array([0, -1.0, 0]), amp=.026, width=.13, n=4, seed=8 + sx); sof = G.soft_folds(L, .009, seed=21 + sx)
 
         def lf(Pp, N, ef=ef, br=br, sof=sof, L=L):
             s, a, r = L.param(Pp); crease = .012 * np.exp(-((((Pp[:, 0] - sx * .23)) / .035) ** 2)) * (Pp[:, 1] < 0)
             return ef(Pp, N) + br(Pp, N) + sof(Pp, N) + crease
-        keep(bl.sculpt('leg', lambda Pp, L=L: S.smax(L.f(Pp), np.float32(.075) - Pp[:, 2], .02), (-.6, -.5, -.02), (.6, .5, 1.2), .0135 * d, m['trs'], disp=lf, uv=L.uv))
+        keep(bl.sculpt('leg', lambda Pp, L=L: S.smax(L.f(Pp), np.float32(.205) - Pp[:, 2], .02), (-.6, -.5, -.02), (.6, .5, 1.2), .0135 * d, m['trs'], disp=lf, uv=L.uv))
         # shoe: built straight, then turned out
         f0 = S.union(S.ellip((0, -.16, .085), (.118, .235, .090)), S.ellip((0, .02, .10), (.105, .150, .110)), S.ellip((0, -.285, .085), (.112, .125, .082)), k=.07)
         f0 = S.inter(f0, S.halfspace((0, 0, -1), -.030), k=.01)
@@ -262,16 +267,16 @@ def build(E, pose='behind', root=None, fur=1.0, hs=.40, detail=1.0, headrot=(-7,
         keep(bl.sculpt('shoe', S.move(up_, base, R), (-.7, -.75, -.02), (.7, .4, .35), .0095 * d, m['shoe']))
         sole = S.inter(S.grow(f0, .012), S.box((0, -.12, .022), (.2, .4, .022), .008)); heel = S.box((0, .085, .03), (.085, .07, .03), .012)
         keep(bl.sculpt('sole', S.move(S.union(sole, heel), base, R), (-.7, -.75, -.02), (.7, .4, .2), .011 * d, m['sole']))
-        sp = S.inter(S.grow(S.union(f0, S.cone((0, .02, .10), (0, .01, .24), .122, .125), k=.06), .012), S.box((0, .005, .155), (.2, .165, .115), .03), k=.02)
+        sp = S.inter(S.grow(S.union(f0, S.cone((0, .02, .10), (0, .01, .30), .118, .112), k=.06), .014), S.box((0, -.005, .165), (.2, .185, .125), .03), k=.02)
         keep(bl.sculpt('spat', S.move(sp, base, R), (-.7, -.6, .0), (.7, .4, .4), .010 * d, m['coral']))
         for q in range(3):
             pl = R @ np.array([sx * .118, -.06 + .012 * q, .085 + .058 * q]) + np.array(base); nn = R @ np.array([sx * 1.0, 0, .1]); nn /= np.linalg.norm(nn); button(pl + nn * .022, nn, .016, m['brass'])
     # ---------------------------------------------------------------- head
     hr, hdobj = frank.head(E, h=.0165 * d, skin=m['skin'], fur=fur)
-    hr.location = (0, -.015, 2.715); hr.scale = (.56,) * 3; hr.rotation_euler = [math.radians(a) for a in headrot]; hr.parent = root
+    hr.location = (0, -.015, 2.79); hr.scale = (.56,) * 3; hr.rotation_euler = [math.radians(a) for a in headrot]; hr.parent = root
     info['head'] = hr
     # a satin rosette pinned on his chest
-    p, n = dropj([(-.275, 1.700)]); ros(p[0] + n[0] * .075, n[0], m, keep)
+    p, n = dropj([(-.285, 1.665)]); ros(p[0] + n[0] * .075, n[0], m, keep)
     info['pin'] = p[0]
     # loose fibres on the tweed, and the stitches
     for nm, (ob, V, Q, N, c) in (('j', J), ('sl', info['sleeve_l']), ('sr', info['sleeve_r'])):
@@ -300,7 +305,7 @@ def stitch_mesh(arcs, rad, mat, keep):
     keep(bl.make_mesh('stitches', np.concatenate(Vs), np.concatenate(Qs), mat))
 
 
-def ros(p, n, m, keep, r=.155):
+def ros(p, n, m, keep, r=.185):
     """A prize rosette: two pleated rings, a button centre, two tails."""
     R = S.frame(n, (1, 0, 0)); Mx = Matrix.Translation([float(x) for x in p]) @ Matrix(R.tolist()).to_4x4()
 

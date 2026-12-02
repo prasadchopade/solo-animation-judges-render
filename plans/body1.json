@@ -1,1 +1,1 @@
-{"jobs": [{"name": "b_front", "script": "s/body_test.py", "args": "az=0 name=b_front"}, {"name": "b_side", "script": "s/body_test.py", "args": "az=70 name=b_side"}, {"name": "b_back", "script": "s/body_test.py", "args": "az=180 name=b_back"}]}
+{"jobs": [{"name": "b_front", "script": "s/body_test.py", "args": "az=0 name=b_front e=smug"}, {"name": "b_q", "script": "s/body_test.py", "args": "az=35 name=b_q e=sideeye"}, {"name": "b_back", "script": "s/body_test.py", "args": "az=180 name=b_back e=smug"}]}

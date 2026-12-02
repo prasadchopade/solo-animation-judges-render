@@ -38,7 +38,8 @@ P_UP = dict(index=(-2, 80, 98, 60), middle=(0, 82, 100, 62), ring=(2, 83, 100, 6
 P_CROSS = dict(index=(24, 22, 6, 2), middle=(-25, -4, 16, 8), ring=(5, 84, 102, 66), little=(9, 86, 100, 64), thumb=T_CROSS)
 P_HEART = dict(index=(-8, 10, 14, 8), middle=(-1, 9, 16, 9), ring=(6, 12, 18, 10), little=(14, 14, 20, 12), thumb=(50, 18, 8, 8, (0.75, 0.4, -0.5)))
 P_PINCH = dict(index=(-4, 50, 48, 22), middle=(2, 26, 34, 20), ring=(8, 20, 30, 18), little=(15, 16, 26, 16), thumb=(38, 58, 10, 10, (0.5, 0.75, -0.3)))
-POSES = dict(rest=P_REST, open=P_OPEN, fist=P_FIST, point=P_POINT, up=P_UP, cross=P_CROSS, heart=P_HEART, pinch=P_PINCH)
+P_GRIP = dict(index=(-3, 42, 58, 34), middle=(0, 46, 60, 36), ring=(3, 48, 62, 36), little=(7, 50, 60, 36), thumb=(40, 50, 18, 22, (0.6, 0.6, -0.5)))
+POSES = dict(grip=P_GRIP, rest=P_REST, open=P_OPEN, fist=P_FIST, point=P_POINT, up=P_UP, cross=P_CROSS, heart=P_HEART, pinch=P_PINCH)
 
 
 def mixpose(a, b, t):
