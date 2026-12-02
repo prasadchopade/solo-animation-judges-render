@@ -22,7 +22,7 @@ def wallpaper(name, scale=1.15):
 
 def corduroy(name, color, light):
     m, t = M.new(name); co = M.coord(t); uv = M.attr(t, 'uv2', 'Vector'); sp = M.nd(t, 'ShaderNodeSeparateXYZ', {0: uv})
-    w = M.mth(t, 'SINE', M.mth(t, 'MULTIPLY', sp.outputs[0], 2 * math.pi * 26)); r = M.maprange(t, w, -1, 1)
+    w = M.mth(t, 'SINE', M.mth(t, 'MULTIPLY', sp.outputs[0], 2 * math.pi * 62)); r = M.maprange(t, w, -1, 1)
     lw = M.nd(t, 'ShaderNodeLayerWeight', {'Blend': .4}); base = M.mixc(t, M.mth(t, 'POWER', lw.outputs['Facing'], 1.5).outputs[0], color, light)
     base = M.mixc(t, r.outputs[0], tuple(c * .45 for c in color), base); n = M.noise(t, co, 3.5, 4, .6, .4); base = M.mixc(t, 1.0, base, M.ramp(t, n, [(.3, (.74, .73, .72)), (.7, (1.14, 1.12, 1.10))]), 'MULTIPLY')
     b = M.bump(t, w, .85, .010); b = M.bump(t, M.noise(t, co, 110, 3, .7), .3, .004, b)
@@ -108,17 +108,17 @@ YOU_NEON = [[(-1.00, .42), (-.90, .12), (-.74, -.02), (-.58, .14), (-.50, .44)],
 def sofa(m, top_z, y, centres, w, you=2, height=1.6, depth=.34):
     """The back of the sofa, seen from behind: fat corduroy cushions, piping, buttons."""
     for i, cx in enumerate(centres):
-        f = S.box((cx, y, top_z - height / 2), (w / 2 - .006, depth / 2, height / 2), .125); f = S.union(f, S.ellip((cx, y - .02, top_z - .50), (w * .47, depth * .62, .56)), k=.12)
+        f = S.box((cx, y, top_z - height / 2), (w / 2 - .004, depth / 2, height / 2), .060); f = S.union(f, S.inter(S.ellip((cx, y, top_z - .62), (w * .72, depth * .66, .86)), S.box((cx, y, top_z - height / 2), (w / 2 - .012, depth, height / 2 - .02), .05), k=.04), k=.05)
         btn = [(cx, top_z - .78)]
         fn = f
         for bx, bz in btn:
             fn = S.sub(fn, S.ellip((bx, y - depth * .66, bz), (.10, .12, .10)), k=.12)
 
         def uv(P, N, cx=cx): return np.stack([P[:, 0] - cx, P[:, 2]], 1)
-        bl.sculpt('cush', fn, (cx - w / 2 - .05, y - .5, top_z - height - .05), (cx + w / 2 + .05, y + .4, top_z + .12), .013, m['cord2'] if i == you else m['cord'], disp=lambda P, N: S.fbm(P * 2.2, 3, 4 + i) * .016 + .006 * np.sin(P[:, 0] * 2 * np.pi * 26), uv=uv)
+        bl.sculpt('cush', fn, (cx - w / 2 - .05, y - .5, top_z - height - .05), (cx + w / 2 + .05, y + .4, top_z + .12), .013, m['cord2'] if i == you else m['cord'], disp=lambda P, N: S.fbm(P * 2.2, 3, 4 + i) * .018, uv=uv)
         for bx, bz in btn:
             o = bl.lathe('sbtn', [(.001, .02), (.030, .016), (.040, .004), (.036, -.01)][::-1], m['cord2'] if i == you else m['cord'], seg=32); o.rotation_euler = (math.radians(90), 0, 0); o.location = (bx, y - depth * .52, bz)
-        pip = [(cx + (w / 2 - .012) * np.sign(np.cos(a)) * abs(np.cos(a)) ** .16, y - depth * .30, top_z - height / 2 + (height / 2 - .03) * np.sign(np.sin(a)) * abs(np.sin(a)) ** .12) for a in np.linspace(0, 2 * np.pi, 160, endpoint=False)]
+        pip = [(cx + (w / 2 - .012) * np.sign(np.cos(a)) * abs(np.cos(a)) ** .10, y - depth * .34, top_z - height / 2 + (height / 2 - .022) * np.sign(np.sin(a)) * abs(np.sin(a)) ** .06) for a in np.linspace(0, 2 * np.pi, 160, endpoint=False)]
         bl.tube_mesh('pipe', pip, .016, M.felt('pipe%d' % i, srgb('#5a1f0c') if i != you else srgb('#8a4a10'), scale=3), seg=10, closed=True)
 
 
@@ -149,3 +149,25 @@ def remote(m, loc, rot=(0, 0, 0), scale=1.0):
             k = bl.bevel_box('remb', (.040, .020, .036), m['cream'], .006, 2, loc=(-.032 + .064 * j, -.050, -.135 + .058 * i)); k.parent = root
     k = bl.lathe('remr', [(.001, .040), (.030, .036), (.044, .016), (.044, 0)][::-1], M.emit('remr', (1, .05, .03), 5), seg=40); k.rotation_euler = (math.radians(90), 0, 0); k.location = (0, -.040, .115); k.parent = root
     return root
+
+
+def lava_lamp(m, loc, scale=1.0, seed=2):
+    root = bl.empty('lava', loc, (0, 0, 0), scale)
+    for pr in ([(.15, 0), (.16, .02), (.075, .30), (.085, .33), (.001, .33)], [(.001, .98), (.045, .97), (.078, .86), (.001, .85)]):
+        o = bl.lathe('lv', pr, m['brass'], seg=64); o.parent = root
+    body = lambda z: np.interp(z, [.30, .42, .86], [.085, .118, .072])
+    zz = np.linspace(.31, .87, 24); mt, t = M.new('lava_l'); sp = M.nd(t, 'ShaderNodeSeparateXYZ', {0: M.coord(t)}); g = M.maprange(t, sp.outputs[2], .3, .9); c = M.mixc(t, g.outputs[0], (1.0, .22, .04), (.75, .05, .25))
+    e = M.nd(t, 'ShaderNodeEmission', {0: c, 1: 1.5}); gl = M.principled(t, color=(.8, .2, .1), rough=.05, spec=.5, coat=1.0); M.out(t, M.nd(t, 'ShaderNodeAddShader', {0: e, 1: gl}))
+    o = bl.lathe('lvl', [(body(z), z) for z in zz], mt, seg=64); o.parent = root
+    rng = np.random.default_rng(seed); blobs = [S.ellip((rng.normal() * .012, -.05, z), (r, r, r * 1.2)) for z, r in ((.36, .075), (.47, .048), (.60, .058), (.71, .036), (.80, .030))]
+    q = bl.sculpt('blob', S.union(*blobs, k=.05), (-.15, -.2, .25), (.15, .1, .95), .010, M.emit('lava_b', (1.0, .62, .18), 5)); q.parent = root
+    return root
+
+
+def frame(m, loc, w, h, tilt, draw):
+    """A little framed picture on top of the set."""
+    root = bl.empty('frame', loc, (-8, tilt, 0)); o = bl.extrude_poly('fr', rrect(w, h, .02), .05, m['brass'], .010, 3, holes=(rrect(w * .78, h * .80, .01)[::-1],)); o.parent = root
+    from PIL import Image, ImageDraw
+    im = Image.new('RGB', (200, 240), (214, 196, 160)); draw(ImageDraw.Draw(im)); img = M.image_np('pic', (np.asarray(im, np.float32) / 255) ** 2.2); P = rrect(w * .80, h * .82, .01); lo, hi = P.min(0), P.max(0)
+    mt, t = M.new('pic'); ti = M.nd(t, 'ShaderNodeTexImage', {0: M.attr(t, 'uv2', 'Vector')}); ti.image = img; M.out(t, M.principled(t, color=ti.outputs[0], rough=.3, coat=.8))
+    q = bl.make_mesh('pic', np.stack([P[:, 0], np.full(len(P), .0), P[:, 1]], 1), np.arange(len(P))[None], mt, uv=(P - lo) / (hi - lo), smooth=False); q.parent = root; return root

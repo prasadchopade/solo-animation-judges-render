@@ -26,16 +26,19 @@ T.velvet_curtain('back', -2.4, 2.4, 2.9, zf, 5.4, 6.5, .17, m['velvet'], 4, nx=4
 for s, xx in ((-1, oa[0] - .10), (1, ob[0] + .10)):
     T.velvet_curtain('wing', xx - .34, xx + .34, .35, zf, 5.4, 9.5, .12, m['velvet_d'], 5 + s, nx=200, hem=.04)
 for i in range(3):
-    w3 = (ob[0] - oa[0] + .3) / 3; T.swag(oa[0] - .15 + w3 * i, oa[0] - .15 + w3 * (i + 1), -.20, ob[2] + .10, .52, m['velvet'], m['gold'], i)
-man, info = WM.build(A['e'], detail=A['detail']); man.location = (-.22, 0, 0); man.scale = (.95,) * 3
+    w3 = (ob[0] - oa[0] + .3) / 3; T.swag(oa[0] - .15 + w3 * i, oa[0] - .15 + w3 * (i + 1), .75, ob[2] + .16, .50, m['velvet'], m['gold'], i)
+man, info = WM.build(A['e'], detail=A['detail']); man.location = (-.22, 0, 0); man.scale = (.86,) * 3
 bpy.context.view_layer.update(); hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .35, 0))))
 # a wall of smoked mirror tiles at the right, turned toward him
 mp = np.array([.98, 1.45, 0.0]); n = (CAM - mp) / np.linalg.norm(CAM - mp) + (np.array([hand[0], hand[1], 0]) - mp) / np.linalg.norm(np.array([hand[0], hand[1], 0]) - mp); n[2] = 0; n /= np.linalg.norm(n)
 mir, mt = M.new('mirror'); M.out(mt, M.principled(mt, color=(.90, .84, .76), metal=1.0, rough=.012))
 tang = np.array([-n[1], n[0], 0]); ang = math.atan2(tang[1], tang[0]); ts = .46
+VV, QQ = [], []
 for i in range(3):
     for j in range(8):
-        c = mp + tang * ((i - 1) * (ts + .008)); bl.bevel_box('tile', (ts, .02, ts), mir, .004, 2, loc=(c[0], c[1], zf + ts / 2 + j * (ts + .008)), rot=(0, 0, math.degrees(ang)))
+        c = mp + tang * ((i - 1) * (ts + .010)) + np.array([0, 0, zf + ts / 2 + j * (ts + .010)]); k = len(VV); hw = ts / 2
+        VV += [c - tang * hw - [0, 0, hw], c + tang * hw - [0, 0, hw], c + tang * hw + [0, 0, hw], c - tang * hw + [0, 0, hw]]; QQ.append((k, k + 1, k + 2, k + 3))
+bl.make_mesh('tiles', np.array(VV) + n * .005, np.array(QQ), mir, smooth=False)
 fr = mp + n * -.03; q = bl.bevel_box('tileback', (3 * ts + .08, .03, 8 * ts + .12), m['brass'], .01, 2, loc=(fr[0], fr[1], zf + 4 * ts), rot=(0, 0, math.degrees(ang)))
 # a microphone on a curly lead, hanging
 ml = np.array([.40, -.35, 3.02]); bl.lathe('mic', [(.001, -.17), (.075, -.16), (.092, -.11), (.092, -.02), (.075, .02), (.060, .05), (.050, .16), (.001, .17)][::-1], m['chrome'], seg=48, loc=tuple(ml))
@@ -70,11 +73,15 @@ ne = M.emit('neon', (1.0, .36, .24), 12); p = px(475, 1478, 5.45)
 R.neon('you', R.YOU_NEON, .034, ne, (p[0], p[1] - .02, p[2]), .205, m['chrome'])
 R.remote(m, tuple(px(470, 1352, 5.80)), (-14, 12, 8), .62)
 l = bl.light('POINT', tuple(px(475, 1470, 5.25)), None, 9, (1, .40, .25), .15, name='neonlight'); l.visible_glossy = False
-R.standard_lamp(m, px(20, 1000, 7.8)[0], px(20, 1000, 7.8)[1], px(20, 985, 7.8)[2], .46, .56, 34)
+R.lava_lamp(m, (px(880, 205, 11.35)[0], TY + .25, b[2] - .01), .66)
+def toaster(d):
+    d.rounded_rectangle((45, 95, 155, 185), 18, fill=(150, 60, 40)); d.rectangle((60, 70, 85, 100), fill=(225, 190, 130)); d.rectangle((112, 62, 138, 100), fill=(225, 190, 130)); d.ellipse((70, 120, 86, 136), fill=(20, 16, 14)); d.ellipse((112, 120, 128, 136), fill=(20, 16, 14)); d.arc((78, 128, 122, 168), 20, 160, fill=(20, 16, 14), width=5)
+R.frame(m, (px(230, 205, 11.35)[0], TY + .15, b[2] + .24), .40, .48, -4, toaster)
+bl.light('POINT', tuple(px(-120, 900, 8.0)), None, 60, (1, .55, .22), .5, name='offlamp')
 # ------------------------------------------------------------------ light
 bl.world((.020, .018, .030), .6)
-bl.light('SPOT', (-1.15, -.45, 4.05), (-.22, 0, 1.9), 330, bl.kelvin(4600), .14, spot=74, blend=1.0, name='key')
-bl.light('AREA', (-.9, -5.4, 3.9), (-.2, 0, 2.1), 150, bl.kelvin(4600), 1.2, name='front')
+bl.light('SPOT', (-1.15, -.45, 4.05), (-.22, 0, 1.9), 380, bl.kelvin(4600), .14, spot=74, blend=1.0, name='key')
+bl.light('AREA', (-.9, -5.4, 3.9), (-.2, 0, 2.1), 330, bl.kelvin(4500), 1.1, name='front')
 bl.light('AREA', (1.0, 2.3, 4.2), (-.2, 0, 2.0), 120, bl.kelvin(6500), .8, name='rim')
 bl.light('AREA', (-1.4, 1.8, 3.6), (-.2, 0, 1.6), 90, (1, .55, .28), .7, name='rim2')
 bl.light('AREA', (-.2, 1.8, 4.6), (-.2, 2.9, 1.6), 60, (.5, .95, 1), 2.0, size_y=.5, name='curt')

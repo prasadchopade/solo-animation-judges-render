@@ -168,7 +168,7 @@ def head(E, m, h=.013):
     L = .66 * e['nose']; pr = [(.001, L + .002), (.034, L - .004), (.056, L - .022), (.064, L - .055), (.058, L * .74), (.066, L * .45), (.082, L * .22), (.074, L * .205), (.074, L * .185), (.092, L * .17), (.104, .045), (.096, .035), (.096, .020), (.112, .012), (.116, -.06)]
     o = bl.lathe('wnose', pr[::-1], m['cherry'], seg=64); o.rotation_euler = (math.radians(100), 0, math.radians(4)); o.location = (.004, -.420, .020); keep(o)
     for k, s in (('r', -1), ('l', 1)):
-        bb, tl = e['brow_' + k], e['tilt_' + k]; z = .440 + .125 * bb
+        bb, tl = e['brow_' + k], e['tilt_' + k]; z = .425 + .115 * bb
         p = S.catmull([(s * .060, -.470, z - .005 - .095 * tl), (s * .185, -.478, z + .040 - .01 * tl), (s * .310, -.415, z + .034 + .03 * tl), (s * .400, -.315, z - .030 + .08 * tl)], 8)
         fb = S.tube(p, np.interp(np.linspace(0, 1, len(p)), [0, .3, .7, 1], [.036, .050, .040, .014])); keep(bl.sculpt('wbrow', fb, np.min(p, 0) - .08, np.max(p, 0) + .08, .0075, m['ebony'], disp=lambda P, N: .003 * np.sin((P[:, 0] * s + P[:, 2] * .6) * 100)))
         u = .13 * e['mous'] + s * .03 * e['mouse_skew']
@@ -179,7 +179,7 @@ def head(E, m, h=.013):
     hp = [(.001, .470), (.12, .462), (.24, .430), (.325, .365), (.365, .270), (.372, .160), (.372, .030), (.378, .000), (.50, -.022), (.555, .010), (.575, .045), (.590, .040), (.580, -.012), (.520, -.052), (.36, -.050), (.30, -.02), (.001, -.02)]
     hat = bl.lathe('what', hp[::-1], m['ebony'], seg=96); hb = bl.lathe('wband', [(.381, .012), (.385, .020), (.382, .100), (.376, .108)], m['padauk'], seg=96)
     for o in (hat, hb):
-        o.location = (.015, .015, .545 + .10 * max(0, e['brow_r'] + e['brow_l'] - 1.2)); o.rotation_euler = (math.radians(-3), math.radians(5), 0); keep(o)
+        o.location = (.015, .030, .610 + .10 * max(0, e['brow_r'] + e['brow_l'] - 1.2)); o.rotation_euler = (math.radians(-9), math.radians(6), 0); keep(o)
     return root, e
 
 
