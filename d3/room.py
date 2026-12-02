@@ -1,0 +1,151 @@
+# Direction 3's set: a 1970s living room at night. A wooden television as big as a theatre, a sofa, a standard lamp.
+import numpy as np, bpy, math
+from mathutils import Matrix, Vector
+from jl import bl, sdf as S, mats as M, garment as G
+from jl.sdf import srgb
+from d1.judges import rrect
+from d1.theatre import velvet_curtain, swag, beam, beam_mat
+from .woodman import wood3d
+
+
+def wallpaper(name, scale=1.15):
+    """Big rounded seventies circles, printed a little off."""
+    m, t = M.new(name); co = M.coord(t); sp = M.nd(t, 'ShaderNodeSeparateXYZ', {0: co})
+    u = M.mth(t, 'MULTIPLY', sp.outputs[0], scale); v = M.mth(t, 'MULTIPLY', sp.outputs[2], scale)
+    row = M.mth(t, 'FLOOR', v); u = M.mth(t, 'ADD', u, M.mth(t, 'MULTIPLY', M.mth(t, 'PINGPONG', row, 1.0), .5))
+    fu = M.mth(t, 'SUBTRACT', M.mth(t, 'FRACT', u), .5); fv = M.mth(t, 'SUBTRACT', M.mth(t, 'FRACT', v), .5)
+    p4 = M.mth(t, 'POWER', M.mth(t, 'ADD', M.mth(t, 'POWER', M.mth(t, 'ABSOLUTE', fu), 3.0), M.mth(t, 'POWER', M.mth(t, 'ABSOLUTE', fv), 3.0)), 1 / 3)
+    c = M.ramp(t, p4, [(0, srgb('#f1d9a6')), (.11, srgb('#f1d9a6')), (.112, srgb('#e08a2c')), (.22, srgb('#e08a2c')), (.222, srgb('#a5411b')), (.33, srgb('#a5411b')), (.332, srgb('#f1d9a6')), (.38, srgb('#f1d9a6')), (.382, srgb('#6b2c14')), (1, srgb('#6b2c14'))], 'CONSTANT')
+    n = M.noise(t, co, 14, 4, .6); c = M.mixc(t, 1.0, c, M.ramp(t, n, [(.3, (.84, .83, .82)), (.7, (1.05, 1.04, 1.03))]), 'MULTIPLY')
+    M.out(t, M.principled(t, color=c, rough=.72, spec=.25, normal=M.bump(t, M.noise(t, co, 90, 3, .7), .2, .004))); return m
+
+
+def corduroy(name, color, light):
+    m, t = M.new(name); co = M.coord(t); uv = M.attr(t, 'uv2', 'Vector'); sp = M.nd(t, 'ShaderNodeSeparateXYZ', {0: uv})
+    w = M.mth(t, 'SINE', M.mth(t, 'MULTIPLY', sp.outputs[0], 2 * math.pi * 26)); r = M.maprange(t, w, -1, 1)
+    lw = M.nd(t, 'ShaderNodeLayerWeight', {'Blend': .4}); base = M.mixc(t, M.mth(t, 'POWER', lw.outputs['Facing'], 1.5).outputs[0], color, light)
+    base = M.mixc(t, r.outputs[0], tuple(c * .45 for c in color), base); n = M.noise(t, co, 3.5, 4, .6, .4); base = M.mixc(t, 1.0, base, M.ramp(t, n, [(.3, (.74, .73, .72)), (.7, (1.14, 1.12, 1.10))]), 'MULTIPLY')
+    b = M.bump(t, w, .85, .010); b = M.bump(t, M.noise(t, co, 110, 3, .7), .3, .004, b)
+    M.out(t, M.principled(t, color=base, rough=.86, spec=.12, sheen=.9, sheen_rough=.35, sheen_tint=tuple(min(1, c * 1.6 + .1) for c in light), normal=b)); return m
+
+
+def materials():
+    m = {}
+    m['cab'] = wood3d('big_cab', srgb('#3b1c0c'), srgb('#9a5f31'), (1, .06, .1), 9, rough=.28, coat=.7, off=(.9, .6, 0))
+    m['cab2'] = wood3d('big_cab2', srgb('#2b140a'), srgb('#6f4123'), (1, .06, .1), 9, rough=.32, coat=.6, off=(.9, .6, 0))
+    m['brass'] = M.metal('r_brass', (.84, .60, .26), .18, .10)
+    m['chrome'] = M.metal('r_chrome', (.86, .87, .88), .08, .06)
+    m['mask'] = M.plain('r_mask', srgb('#d9cdb0'), .35, coat=.4)
+    m['velvet'] = M.velvet('r_velvet', srgb('#053b43'), srgb('#2aa6a8'))
+    m['velvet_d'] = M.velvet('r_velvet_d', srgb('#042a30'), srgb('#1d7f84'))
+    m['gold'] = M.fibre('r_gold', .4, .4, color=srgb('#d6a536'))
+    m['cord'] = corduroy('r_cord', srgb('#b8430f'), srgb('#f08a3c'))
+    m['cord2'] = corduroy('r_cord2', srgb('#c98a1e'), srgb('#f2c765'))
+    m['wall'] = wallpaper('r_wall')
+    m['floor'] = M.wood('r_floor', srgb('#5a2f14'), srgb('#c58a50'), .9, 'X', .42, coat=.2, ring=7)
+    m['grille'] = __import__('d3.tellies', fromlist=['grille']).grille('r_grille', srgb('#a98d55'), srgb('#3c2d1a'))
+    m['cream'] = M.plain('r_cream', srgb('#f0e6cd'), .3, coat=.5)
+    return m
+
+
+def big_tv(m, x0, x1, z0, z1, ox0, ox1, oz0, oz1, y=-.55, depth=.5):
+    """The giant set: cabinet, rounded tube opening, chrome trim, dials, legs, rabbit ears. Opening at ox0..ox1, oz0..oz1."""
+    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    outer = rrect(x1 - x0, z1 - z0, .16, 14, cx, cz); ow, oh = ox1 - ox0, oz1 - oz0; ocx, ocz = (ox0 + ox1) / 2, (oz0 + oz1) / 2
+
+    def tube(sc=0.0, r=.42):
+        n = 4.2; a = np.linspace(0, 2 * np.pi, 160, endpoint=False); return np.stack([ocx + (ow / 2 + sc) * np.sign(np.cos(a)) * np.abs(np.cos(a)) ** (2 / n), ocz + (oh / 2 + sc) * np.sign(np.sin(a)) * np.abs(np.sin(a)) ** (2 / n)], 1)
+    o = bl.extrude_poly('tv_front', outer, .20, m['cab'], .030, 6, holes=(tube(.10)[::-1],)); o.location = (0, y, 0)
+    for s0, s1, mt, yy, dp in ((.105, .060, m['chrome'], y - .085, .10), (.065, -.01, m['mask'], y + .02, .24)):
+        q = bl.extrude_poly('tv_trim', tube(s0), dp, mt, .020, 5, holes=(tube(s1)[::-1],)); q.location = (0, yy, 0)
+    inner = rrect(x1 - x0 - .10, z1 - z0 - .10, .12, 10, cx, cz)
+    q = bl.extrude_poly('tv_shell', outer, depth, m['cab'], .02, 3, holes=(inner[::-1],)); q.location = (0, y + depth / 2 + .08, 0)
+    # the control panel on the right
+    px0, px1 = ox1 + .13, x1 - .07; pc = (px0 + px1) / 2; pw = px1 - px0
+    if pw > .2:
+        q = bl.extrude_poly('tv_panel', rrect(pw, oh * .96, .06, 8, pc, ocz), .05, m['cab2'], .012, 3); q.location = (0, y - .105, 0)
+        q = bl.extrude_poly('tv_panel_rim', rrect(pw + .02, oh * .96 + .02, .07, 8, pc, ocz), .03, m['brass'], .008, 2); q.location = (0, y - .098, 0)
+        from PIL import Image, ImageDraw, ImageFont
+        zt = oz1 - .42; R = pw * .40
+        for (zc, rr, num, rot) in ((zt, R, True, 0), (zt - R * 2.55, R * .86, False, 60)):
+            d = bl.lathe('dial', [(.001, .03), (rr, .03), (rr, .0)][::-1], m['cream'], seg=96); d.rotation_euler = (math.radians(90), 0, 0); d.location = (pc, y - .13, zc)
+            k = bl.lathe('dialk', [(.001, .12), (rr * .50, .115), (rr * .60, .08), (rr * .64, .03)][::-1], m['brass'], seg=64); k.rotation_euler = (math.radians(90), 0, 0); k.location = (pc, y - .13, zc)
+            if num:
+                ink = M.plain('dialink', (.02, .015, .01), .5)
+                for i in range(12):
+                    an = math.radians(90 - 30 * (i + 1 - 5)); n_ = bl.text('n', str(i + 1), 'fonts/BarlowCondensed-Bold.ttf', rr * .26, ink, .004); n_.location = (pc + rr * .80 * math.cos(an), y - .164, zc + rr * .80 * math.sin(an))
+                pt = bl.bevel_box('ptr', (rr * .09, .03, rr * .46), m['cream'], .006, 2, loc=(pc, y - .25, zc + rr * .30))
+            else:
+                pt = bl.bevel_box('ptr', (rr * .09, .03, rr * .5), m['cream'], .006, 2, loc=(pc, y - .25, zc)); pt.rotation_euler = (0, math.radians(rot), 0)
+        zs = zt - R * 4.1; n = 9; hh = (zs - oz0 - .10) / n
+        g = bl.extrude_poly('spk', rrect(pw * .80, zs - oz0 - .06, .03, 6, pc, (zs + oz0) / 2), .02, m['grille'], .004, 2); g.location = (0, y - .128, 0)
+        for i in range(n):
+            bl.bevel_box('slat', (pw * .84, .045, hh * .34), m['cab'], .010, 3, loc=(pc, y - .145, oz0 + .10 + hh * (i + .5)))
+    for s in (-1, 1):
+        a = (cx + s * (x1 - x0) * .40, y + .15, z0); b = (cx + s * (x1 - x0) * .455, y + .05, z0 - .95); bl.tube_mesh('leg', [a, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), b], np.array([.085, .065, .042]), m['cab2'], seg=24)
+        f = bl.tube_mesh('ferr', [(b[0], b[1], b[2] + .12), b], .046, m['brass'], seg=20)
+    # rabbit ears
+    base = bl.lathe('earbase', [(.26, 0), (.25, .05), (.16, .12), (.07, .16), (.001, .17)], m['cream'], seg=64, loc=(cx - .1, y + .25, z1)); _ = (base, f)
+    for s in (-1, 1):
+        bl.tube_mesh('ear', [(cx - .1 + s * .03, y + .25, z1 + .14), (cx - .1 + s * .55, y + .27, z1 + .85), (cx - .1 + s * 1.10, y + .28, z1 + 1.62)], np.array([.022, .017, .012]), m['chrome'], seg=14)
+
+
+def neon(name, strokes, r, mat, loc, scale=1.0, tubecaps=None):
+    root = bl.empty(name, loc); root.scale = (scale,) * 3
+    for p in strokes:
+        q = bl.tube_mesh(name, S.catmull([(x, 0, z) for x, z in p], 10), r, mat, seg=14); q.parent = root
+        if tubecaps:
+            for e in (p[0], p[-1]):
+                c = bl.tube_mesh('cap', [(e[0], .0, e[1]), (e[0], .03, e[1]), (e[0], .06, e[1])], r * 1.25, tubecaps, seg=12); c.parent = root
+    return root
+
+
+YOU_NEON = [[(-1.00, .42), (-.90, .12), (-.74, -.02), (-.58, .14), (-.50, .44)], [(-.50, .44), (-.56, -.05), (-.66, -.40), (-.86, -.54), (-1.02, -.44)],
+            [(-.02, .40), (-.24, .26), (-.28, -.08), (-.06, -.24), (.16, -.08), (.14, .26), (-.02, .40)],
+            [(.46, .42), (.44, .02), (.54, -.22), (.72, -.22), (.86, .00), (.92, .42), (.90, .05), (.96, -.20), (1.10, -.16)]]
+
+
+def sofa(m, top_z, y, centres, w, you=2, height=1.6, depth=.34):
+    """The back of the sofa, seen from behind: fat corduroy cushions, piping, buttons."""
+    for i, cx in enumerate(centres):
+        f = S.box((cx, y, top_z - height / 2), (w / 2 - .006, depth / 2, height / 2), .125); f = S.union(f, S.ellip((cx, y - .02, top_z - .50), (w * .47, depth * .62, .56)), k=.12)
+        btn = [(cx, top_z - .78)]
+        fn = f
+        for bx, bz in btn:
+            fn = S.sub(fn, S.ellip((bx, y - depth * .66, bz), (.10, .12, .10)), k=.12)
+
+        def uv(P, N, cx=cx): return np.stack([P[:, 0] - cx, P[:, 2]], 1)
+        bl.sculpt('cush', fn, (cx - w / 2 - .05, y - .5, top_z - height - .05), (cx + w / 2 + .05, y + .4, top_z + .12), .013, m['cord2'] if i == you else m['cord'], disp=lambda P, N: S.fbm(P * 2.2, 3, 4 + i) * .016 + .006 * np.sin(P[:, 0] * 2 * np.pi * 26), uv=uv)
+        for bx, bz in btn:
+            o = bl.lathe('sbtn', [(.001, .02), (.030, .016), (.040, .004), (.036, -.01)][::-1], m['cord2'] if i == you else m['cord'], seg=32); o.rotation_euler = (math.radians(90), 0, 0); o.location = (bx, y - depth * .52, bz)
+        pip = [(cx + (w / 2 - .012) * np.sign(np.cos(a)) * abs(np.cos(a)) ** .16, y - depth * .30, top_z - height / 2 + (height / 2 - .03) * np.sign(np.sin(a)) * abs(np.sin(a)) ** .12) for a in np.linspace(0, 2 * np.pi, 160, endpoint=False)]
+        bl.tube_mesh('pipe', pip, .016, M.felt('pipe%d' % i, srgb('#5a1f0c') if i != you else srgb('#8a4a10'), scale=3), seg=10, closed=True)
+
+
+def standard_lamp(m, x, y, z_shade, r=.42, h=.50, power=30, floor=-2.0):
+    """A pleated shade with a fringe, lit from inside."""
+    mt, t = M.new('shade'); sp = M.nd(t, 'ShaderNodeSeparateXYZ', {0: M.coord(t)}); g = M.maprange(t, sp.outputs[2], -h / 2, h / 2, .55, 1.0)
+    e = M.nd(t, 'ShaderNodeEmission', {0: M.mixc(t, g.outputs[0], (1.0, .30, .06), (1.0, .50, .16)), 1: 1.7}); d = M.principled(t, color=srgb('#d9873a'), rough=.85, sheen=.4); ad = M.nd(t, 'ShaderNodeAddShader', {0: e, 1: d}); M.out(t, ad)
+    n, seg = 10, 240; th = np.linspace(0, 2 * np.pi, seg, endpoint=False); V = []
+    for k in range(n + 1):
+        f = k / n; rr = (r * (1 - .38 * f)) * (1 + .020 * np.sign(np.sin(th * 40))); V.append(np.stack([rr * np.cos(th), rr * np.sin(th), np.full(seg, -h / 2 + h * f)], 1))
+    q = []
+    for k in range(n):
+        a = k * seg + np.arange(seg); b = k * seg + (np.arange(seg) + 1) % seg; q.append(np.stack([a, b, b + seg, a + seg], 1))
+    o = bl.make_mesh('shade', np.concatenate(V), np.concatenate(q), mt); o.location = (x, y, z_shade)
+    rng = np.random.default_rng(3); k = 700; a = rng.random(k) * 6.28; L = .10 + .02 * rng.random(k); p = np.stack([x + r * np.cos(a), y + r * np.sin(a), np.full(k, z_shade - h / 2)], 1); s = np.linspace(0, 1, 5)
+    bl.strands('lfr', p[:, None] + np.stack([np.zeros((k, 5)), np.zeros((k, 5)), -L[:, None] * s[None]], -1), .006, M.fibre('lfr', .5, .4, color=srgb('#d9a03a')))
+    for rr, zz in ((r * 1.01, -h / 2), (r * .63, h / 2)):
+        bl.tube_mesh('lring', [(x + rr * np.cos(a_), y + rr * np.sin(a_), z_shade + zz) for a_ in np.linspace(0, 2 * np.pi, 80, endpoint=False)], .012, m['brass'], seg=8, closed=True)
+    bl.lathe('lpole', [(.030, floor), (.030, z_shade - .5), (.05, z_shade - .48), (.026, z_shade - .44), (.026, z_shade + .2)], m['cab2'], seg=32, loc=(x, y, 0))
+    l = bl.light('POINT', (x, y, z_shade - .05), None, power, (1, .60, .28), .10, name='lamp'); _ = l
+
+
+def remote(m, loc, rot=(0, 0, 0), scale=1.0):
+    root = bl.empty('remote', loc, rot, scale)
+    b = bl.bevel_box('rem', (.16, .075, .40), M.plain('rem', srgb('#2b2320'), .35, coat=.5), .022, 4); b.parent = root; q = bl.bevel_box('remf', (.135, .012, .375), m['chrome'], .006, 2, loc=(0, -.038, 0)); q.parent = root
+    for i in range(3):
+        for j in range(2):
+            k = bl.bevel_box('remb', (.040, .020, .036), m['cream'], .006, 2, loc=(-.032 + .064 * j, -.050, -.135 + .058 * i)); k.parent = root
+    k = bl.lathe('remr', [(.001, .040), (.030, .036), (.044, .016), (.044, 0)][::-1], M.emit('remr', (1, .05, .03), 5), seg=40); k.rotation_euler = (math.radians(90), 0, 0); k.location = (0, -.040, .115); k.parent = root
+    return root
