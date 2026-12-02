@@ -45,6 +45,7 @@ def clause(m, e='polite', amp=.15, strength=3.4, seed=1):
     for k in range(3):
         for j in range(4): rolls.append(S.sphere((-.20 + .20 * k, .16, .28 - .16 * j), .110))
     o = bl.sculpt('c2_wig', S.union(*rolls, k=.012), (-.6, -.3, -.75), (.6, .4, .7), .0085, m['white']); o.parent = head
+    o = bl.lathe('c2_neck', [(.075, -.56), (.075, -.30)], m['cream'], seg=40); o.parent = root
     o = bl.lathe('c2_body', [(.001, -.44), (.16, -.46), (.22, -.56), (.30, -.80), (.40, -1.15), (.42, -1.25), (.38, -1.29), (.001, -1.29)][::-1], m['white'], seg=96); o.parent = root
     return root, head
 
@@ -60,6 +61,7 @@ def chatty(m, e='hype', amp=.15, strength=3.4, tail=1):
         o = bl.lathe('b2_cup2', [(.001, .155), (.055, .152), (.070, .135), (.072, .12), (.001, .12)][::-1], m['black'], seg=64, loc=(s * .325, .0, .0)); o.rotation_euler = (0, math.radians(90 * s), 0); o.parent = head
     bs = -tail; b = bl.tube_mesh('b2_boom', S.catmull([(bs * .43, -.02, -.02), (bs * .44, -.18, -.16), (bs * .34, -.27, -.27), (bs * .19, -.29, -.29)], 12), .020, m['black'], seg=14); b.parent = head
     o = bl.sculpt('b2_mic', S.ellip((bs * .16, -.29, -.29), (.075, .06, .06)), (-.4, -.4, -.45), (.4, -.15, -.15), .008, m['red']); o.parent = head
+    o = bl.lathe('b2_neck', [(.085, -.50), (.075, -.15)], m['black'], seg=40); o.parent = root
     o = bl.lathe('b2_body', [(.001, -.36), (.10, -.38), (.22, -.46), (.31, -.66), (.33, -.95), (.28, -1.18), (.20, -1.25), (.001, -1.25)][::-1], m['mint'], seg=96); o.parent = root
     return root, head
 
@@ -73,6 +75,7 @@ def grock(m, e='roast', amp=.2, strength=3.8):
         an = i / 8 * 2 * np.pi + rng.normal() * .25; p = hit.copy(); pts = [p.copy()]; L = rng.uniform(.10, .30)
         for k in range(5): p = np.clip(p + np.array([np.cos(an), np.sin(an)]) * L / 5, -.23, .23); an += rng.normal() * .35; pts.append(p.copy())
         q = bl.tube_mesh('crk', [(x, -a / 2 + .0225, z) for x, z in pts], np.linspace(.0036, .0012, 6), gm, seg=6); q.parent = head
+    o = bl.lathe('g2_neck', [(.16, -.56), (.15, -.22)], m['chrome'], seg=48); o.parent = root
     for k in range(5):                                                    # a mohawk of chrome spikes
         y = -.20 + .10 * k; o = bl.lathe('g2_spike', [(.052, .0), (.050, .012), (.004, .20 + .03 * (k in (1, 2, 3))), (.001, .205 + .03 * (k in (1, 2, 3)))], m['chrome'], seg=40, loc=(0, y, a / 2 - .004)); o.parent = head
     body = S.union(S.ellip((0, .02, -.66), (.42, .26, .24)), S.ellip((0, .02, -.98), (.34, .25, .32)), k=.16); o = bl.sculpt('g2_body', S.inter(body, S.halfspace((0, 0, -1), 1.25), k=.04), (-.6, -.4, -1.4), (.6, .5, -.3), .014, m['red']); o.parent = root

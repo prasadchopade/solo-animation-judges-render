@@ -156,14 +156,12 @@ def grock(m, e='roast', amp=.2, strength=3.4):
     # a coat hanger for an aerial, pushed in crooked
     hk = S.catmull([(.06, .22, .28), (.065, .22, .36), (.02, .22, .44), (-.20, .215, .50), (-.215, .215, .53), (-.02, .21, .585), (.07, .21, .61), (.28, .21, .56), (.30, .215, .53), (.10, .22, .455), (.065, .22, .42)], 8); q = bl.tube_mesh('hanger', hk, .0085, m['chrome'], seg=10); q.parent = root
     q = bl.tube_mesh('hook', S.catmull([(.065, .21, .605), (.085, .21, .66), (.115, .21, .70), (.085, .21, .735), (.05, .21, .715)], 8), .0085, m['chrome'], seg=10); q.parent = root
-    # leather collar, up
-    for s in (-1, 1):
-        bx = S.catmull([(s * .365, -.06, -.36), (s * .400, .10, -.345), (s * .330, .33, -.34), (s * .140, .45, -.345), (0, .47, -.35)], 8); wall = []
-        for q_, p_ in enumerate(bx):
-            f_ = q_ / (len(bx) - 1); o_ = np.array([p_[0], p_[1] - .12, 0]); o_ /= np.linalg.norm(o_); hg = .36 - .10 * f_; wall.append(S.cone(tuple(p_ - o_ * .05 + np.array([0, 0, -.20])), tuple(p_ + o_ * .06 + np.array([0, 0, hg - .12])), .050, .028))
-        q = bl.sculpt('g3_collar', S.union(*wall, k=.035), (-.75, -.3, -.75), (.75, .75, .1), .010, m['leather'], disp=lambda P, N: S.fbm(P * 6, 2, 4) * .012); q.parent = root
-        for k in range(6):
-            c = bl.lathe('stud', [(.018, 0), (.014, .010), (.001, .020)], m['zip'], seg=20); c.location = (s * (.425 + .012 * k), .02 + .02 * k, -.30 + .045 * k); c.rotation_euler = (0, math.radians(s * 80), 0); c.parent = root
+    # punk: a row of chrome studs all the way round the front
+    for k in range(13):
+        t_ = -a / 2 + .045 + (a - .09) * k / 12
+        for (x_, z_) in ((t_, a / 2 - .030), (t_, -a / 2 + .030), (-a / 2 + .030, t_), (a / 2 - .030, t_)):
+            if max(abs(x_), abs(z_)) > a / 2 - .04 and min(abs(x_), abs(z_)) < a / 2 - .085:
+                c = bl.lathe('stud', [(.017, 0), (.013, .010), (.001, .021)], m['zip'], seg=4); c.rotation_euler = (math.radians(90), 0, 0); c.location = (x_, -.041, z_); c.parent = root
     return root
 
 
