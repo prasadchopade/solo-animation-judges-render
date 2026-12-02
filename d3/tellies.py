@@ -150,8 +150,8 @@ def grock(m, e='roast', amp=.2, strength=3.4):
     for (cx, cz, r_, ww, hh) in ((-.165, .215, -24, .17, .045), (-.20, -.17, 18, .12, .042)):              # gaffer tape
         q = bl.bevel_box('g3_tape', (ww, .006, hh), m['tape'], .002, 2, loc=(cx, -.078, cz)); q.rotation_euler = (0, math.radians(r_), 0); q.parent = root
     # a coat hanger for an aerial, pushed in crooked
-    hk = S.catmull([(.06, .22, .28), (.065, .22, .36), (.02, .22, .44), (-.20, .215, .50), (-.215, .215, .53), (-.02, .21, .585), (.07, .21, .61), (.28, .21, .56), (.30, .215, .53), (.10, .22, .455), (.065, .22, .42)], 8); q = bl.tube_mesh('hanger', hk, .0085, m['chrome'], seg=10); q.parent = root
-    q = bl.tube_mesh('hook', S.catmull([(.065, .21, .605), (.085, .21, .66), (.115, .21, .70), (.085, .21, .735), (.05, .21, .715)], 8), .0085, m['chrome'], seg=10); q.parent = root
+    hk = S.catmull([(.06, .22, .28), (.065, .22, .32), (.03, .22, .365), (-.13, .215, .405), (-.14, .215, .43), (-.01, .21, .470), (.07, .21, .487), (.22, .21, .452), (.235, .215, .43), (.09, .22, .378), (.065, .22, .355)], 8); q = bl.tube_mesh('hanger', hk, .0085, m['chrome'], seg=10); q.parent = root
+    q = bl.tube_mesh('hook', S.catmull([(.065, .21, .484), (.080, .21, .52), (.100, .21, .548), (.080, .21, .575), (.055, .21, .562)], 8), .0085, m['chrome'], seg=10); q.parent = root
     # punk: a row of chrome studs all the way round the front
     for k in range(13):
         t_ = -a / 2 + .045 + (a - .09) * k / 12
@@ -182,7 +182,7 @@ def gemmini(m, eg='wow', em='doubt', amp=.15, strength=3.0):
     g2 = np.vstack([oc[i] + (oc[(i + 1) % 8] - oc[i]) * f for i in range(8) for f in np.linspace(0, 1, 8, endpoint=False)]).reshape(-1, 2) * .78
     q = bl.tube_mesh('gem3_rim', [(x, -.100, z) for x, z in g2], .012, m['chrome'], seg=10, closed=True); q.parent = hg
     crt('gem_tv', g2, faces.gem(eg, amp, 'crt'), hg, -.092, .035, strength)
-    q = bl.tube_mesh('gem3_ant', [(.06, .12, .22), (.16, .13, .42), (.26, .14, .64)], np.array([.010, .008, .006]), m['chrome'], seg=10); q.parent = hg; q = bl.sculpt('tip', S.sphere((.26, .14, .65), .018), (.2, .1, .6), (.3, .2, .7), .004, m['chrome']); q.parent = hg
+    q = bl.tube_mesh('gem3_ant', [(.06, .12, .22), (.12, .13, .34), (.18, .14, .46)], np.array([.010, .008, .006]), m['chrome'], seg=10); q.parent = hg; q = bl.sculpt('tip', S.sphere((.18, .14, .47), .018), (.12, .1, .42), (.24, .2, .52), .004, m['chrome']); q.parent = hg
     o = bl.lathe('mini3_shell', [(.135, .085), (.160, .092), (.188, .066), (.196, .010), (.180, -.080), (.130, -.150), (.001, -.175)][::-1], m['lilac'], seg=80); o.rotation_euler = (math.radians(90), 0, 0); o.parent = hm
     ci = np.array([(.140 * np.cos(a), .140 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 72, endpoint=False)]); q = bl.tube_mesh('mini3_rim', [(x, -.088, z) for x, z in ci], .012, m['chrome'], seg=10, closed=True); q.parent = hm
     crt('mini_tv', ci * .97, faces.mini(em, amp, 'crt'), hm, -.080, .030, strength)

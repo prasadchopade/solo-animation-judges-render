@@ -197,7 +197,7 @@ def doily(fn, cx, top, y0, name, ink, w=.335, h=.27, seed=0, scallops=5):
     p, nn = drop([(cx, top - h * .40)]); e = bl.empty('dn', tuple(float(v) for v in p[0] + nn[0] * .027), (math.degrees(math.atan2(nn[0][2], -nn[0][1])) * -1, 0, 0))
     lines = name.split('|'); ik = M.plain('dink%d' % seed, srgb(ink), .7)
     for k, l in enumerate(lines):
-        painted_letters(l, .136 if len(lines) == 1 else .120, ik, e, 0, (.064 if k == 0 else -.044) if len(lines) == 2 else 0, seed=seed, maxw=w * .93, jitter=.12, spacing=1.04, depth=.003, bevel=0.0, offset=-.0030)
+        painted_letters(l, .136 if len(lines) == 1 else .120, ik, e, 0, (.064 if k == 0 else -.044) if len(lines) == 2 else 0, seed=seed, maxw=w * .93, jitter=.12, spacing=1.04, depth=.003, bevel=0.0, offset=-.0020)
     return o
 
 

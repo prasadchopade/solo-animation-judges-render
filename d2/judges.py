@@ -9,7 +9,7 @@ from .toyman import vinyl
 
 def mats():
     m = {}
-    m['white'] = vinyl('w2', srgb('#f6f4ee'), .20, .7)
+    m['white'] = vinyl('w2', srgb('#d9d5ca'), .24, .5)
     m['cream'] = vinyl('c2', srgb('#efe3c8'), .24, .6)
     m['mint'] = vinyl('m2', srgb('#ffc21f'), .20, .7)
     m['yellow'] = vinyl('y2', srgb('#1aa38a'), .22, .6)
@@ -69,17 +69,17 @@ def chatty(m, e='hype', amp=.15, strength=3.4, tail=1, mic=True):
     return root, head
 
 
-def grock(m, e='roast', amp=.2, strength=3.8):
+def grock(m, e='roast', amp=.2, strength=3.8, crack=True):
     root = bl.empty('grock2'); head = bl.empty('grock2h'); head.parent = root; a = .60
     f = S.box((0, 0, 0), (a / 2, a / 2, a / 2), .075); f = S.sub(f, S.box((0, -a / 2, 0), (a / 2 - .055, .03, a / 2 - .055), .05), k=.015); o = bl.sculpt('g2_cube', f, (-.4, -.4, -.4), (.4, .4, .4), .0095, m['black']); o.parent = head
     out = rrect(a - .125, a - .125, .055); panel('g2_gl', out * 1.02, .02, m['glass'], .004, head, -a / 2 + .038); ledface('grock2_face', out, faces.grock(e, amp, 'dots'), -a / 2 + .0255, head, strength)
     rng = np.random.default_rng(11); hit = np.array([.185, -.190]); gm = M.plain('g2_crack', (.65, .68, .72), .06, coat=1.0)
     hit = np.array([.228, -.228])
-    for i in range(5):
+    for i in range(5 if crack else 0):
         an = math.radians((98, 118, 140, 158, 176)[i]); p = hit.copy(); pts = [p.copy()]; L = (.15, .09, .12, .07, .14)[i]
         for k in range(5): p = np.clip(p + np.array([np.cos(an), np.sin(an)]) * L / 5, -.23, .23); an += (.05, -.07, .03, .06, -.04)[k]; pts.append(p.copy())
         q = bl.tube_mesh('crk', [(x, -a / 2 + .0225, z) for x, z in pts], np.linspace(.0028, .0010, 6), gm, seg=6); q.parent = head
-    o = bl.lathe('g2_neck', [(.16, -.56), (.15, -.22)], m['chrome'], seg=48); o.parent = root
+    o = bl.lathe('g2_neck', [(.17, -.58), (.145, -.50), (.135, -.40), (.15, -.22)], m['red'], seg=64); o.parent = root
     for k in range(5):                                                    # a mohawk of chrome spikes
         x = -.20 + .10 * k; o = bl.lathe('g2_spike', [(.056, .0), (.054, .012), (.006, .105 + .04 * (2 - abs(k - 2)) / 2), (.001, .111 + .04 * (2 - abs(k - 2)) / 2)], m['red'], seg=40, loc=(x, 0, a / 2 - .004)); o.parent = head
     body = S.union(S.ellip((0, .02, -.66), (.42, .26, .24)), S.ellip((0, .02, -.98), (.34, .25, .32)), k=.16); o = bl.sculpt('g2_body', S.inter(body, S.halfspace((0, 0, -1), 1.25), k=.04), (-.6, -.4, -1.4), (.6, .5, -.3), .014, m['red']); o.parent = root

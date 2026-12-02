@@ -335,3 +335,8 @@ def ph_mat(name, asset, res='2k', scale=1.0, tint=None, rough_mul=1.0, nrm=1.0, 
         else:
             k['normal'] = bump(t, nd(t, 'ShaderNodeRGBToBW', {0: c}), .35 * nrm, .02)
     out(t, principled(t, **k)); return m
+
+
+def emit_vinyl(name, color, strength):
+    """Moulded white that never goes grey: it gives back a little light of its own."""
+    m, t = new(name); out(t, principled(t, color=color, rough=.3, spec=.4, coat=.4, coat_rough=.16, emit=color, emit_s=strength)); return m

@@ -45,7 +45,7 @@ bl.tube_mesh('edge2', [(SX + (R + .02) * np.cos(a), .1 + (R + .02) * np.sin(a), 
 from PIL import Image, ImageDraw, ImageFont
 W_, H_ = 2180, 448; im = Image.new('L', (W_, H_), 0); d = ImageDraw.Draw(im); f1 = ImageFont.truetype('fonts/BarlowCondensed-Bold.ttf', 236); f2 = ImageFont.truetype('fonts/BarlowCondensed-Bold.ttf', 232)
 d.text((W_ / 2, 112), 'FRANK LEE', fill=255, font=f1, anchor='mm'); d.text((W_ / 2, 334), 'HAS NEVER TOLD A LIE', fill=215, font=f2, anchor='mm')
-a_ = np.asarray(im, np.float32) / 255; yy, xx = np.mgrid[0:H_, 0:W_]; k = 9.6; ci = np.clip(((xx // k) * k + k / 2).astype(int), 0, W_ - 1), np.clip(((yy // k) * k + k / 2).astype(int), 0, H_ - 1); dm = a_[ci[1], ci[0]] * np.clip(1.30 - np.hypot((xx / k) % 1 - .5, (yy / k) % 1 - .5) * 2.2, 0, 1) ** .6
+yy, xx = np.mgrid[0:H_, 0:W_]; k = 9.6; nw_, nh_ = int(W_ / k), int(H_ / k); sm = np.asarray(im.resize((nw_, nh_), Image.BOX, box=(0, 0, nw_ * k, nh_ * k)), np.float32) / 255; sm = np.where(sm > .42, np.clip(sm * 1.6, 0, 1), 0); dm = sm[np.clip((yy // k).astype(int), 0, nh_ - 1), np.clip((xx // k).astype(int), 0, nw_ - 1)] * np.clip(1.30 - np.hypot((xx / k) % 1 - .5, (yy / k) % 1 - .5) * 2.2, 0, 1) ** .6
 led = (dm[..., None] * np.where((yy < H_ / 2)[..., None], np.array(S.srgb('#ffffff')), np.array(S.srgb('#ffc95a')))).astype(np.float32); bd0, bd1 = px(167, 398, 10.6), px(783, 271, 10.6)
 P_ = np.array([(bd0[0], bd0[2]), (bd1[0], bd0[2]), (bd1[0], bd1[2]), (bd0[0], bd1[2])]); by_ = bd0[1]
 BOARD = bl.bevel_box('board', (bd1[0] - bd0[0] + .10, .12, bd1[2] - bd0[2] + .08), M.glossblack('bboard'), .02, 3, loc=((bd0[0] + bd1[0]) / 2, by_ + .07, (bd0[2] + bd1[2]) / 2))
@@ -54,7 +54,7 @@ LEDB = bl.make_mesh('ledboard', np.stack([P_[:, 0], np.full(4, by_), P_[:, 1]], 
 for sx in (.12, .88):
     x_ = bd0[0] + (bd1[0] - bd0[0]) * sx; bl.tube_mesh('cable', [(x_, by_ + .07, bd1[2]), (x_, by_ + .07, bd1[2] + 1.5), (x_, by_ + .07, bd1[2] + 3)], .012, M.metal('cbl', (.6, .6, .65), .3), seg=8)
 # ------------------------------------------------------------------ the toy
-MX, MS = SX - .12, .805; MIR = np.array([SX + 1.64, 2.75, 1.62]); man, info = TM.build(A['e'], detail=A['detail'], mirror_at=(MIR - np.array([MX, 0, 0])) / MS); man.location = (MX, 0, 0); man.scale = (MS,) * 3; man.rotation_euler = (0, math.radians(-3.5), 0)
+MX, MS = SX - .12, .805; MIR = np.array([SX + 1.64, 2.75, 1.62]); man, info = TM.build(A['e'], detail=A['detail'], mirror_at=(MIR - np.array([MX, 0, 0])) / MS); man.location = (MX, 0, -.035); man.scale = (MS,) * 3; man.rotation_euler = (0, math.radians(-3.5), 0)
 bpy.context.view_layer.update(); hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .40, 0))))
 # a polished black panel standing at the edge of the stage: the mirror
 m_ = MIR.copy(); Cz, Hz, Mz = CAM.copy(), np.array([MX + .03, .35, 0]), m_.copy(); Cz[2] = Hz[2] = Mz[2] = 0; nn = (Cz - Mz) / np.linalg.norm(Cz - Mz) + (Hz - Mz) / np.linalg.norm(Hz - Mz); nn /= np.linalg.norm(nn); ang = math.degrees(math.atan2(nn[0], -nn[1]))
@@ -63,8 +63,8 @@ GLASS = bl.make_mesh('mirror', np.array([c - tg * hw + [0, 0, z0], c + tg * hw +
 wv = M.metal('mirg', (1.0, .70, .24), .16, .06); mroot = bl.empty('mirroot', (c[0], c[1], 0)); mroot.rotation_euler = (0, 0, math.radians(ang)); mc = (z0 + z1) / 2
 fr_ = bl.extrude_poly('mirframe', J.rrect(hw * 2 + .10, z1 - z0 + .10, .12) + [0, mc], .12, wv, .030, 6, holes=((J.rrect(hw * 2 - .02, z1 - z0 - .02, .07) + [0, mc])[::-1],)); fr_.parent = mroot
 bk2 = bl.bevel_box('mirback', (hw * 2, .05, z1 - z0), wv, .01, 2, loc=(0, .05, mc)); bk2.parent = mroot
-mst, t_ = M.new('mstreak'); tr_ = M.nd(t_, 'ShaderNodeBsdfTransparent'); em_ = M.nd(t_, 'ShaderNodeEmission', {0: (1, 1, 1, 1), 1: .9}); M.out(t_, M.nd(t_, 'ShaderNodeMixShader', {0: .13, 1: tr_, 2: em_}))
-for zs_ in ((1.52, 1.12), (.94, .84)):                                                              # two streaks of shine, so it's plainly glass
+mst, t_ = M.new('mstreak'); tr_ = M.nd(t_, 'ShaderNodeBsdfTransparent'); em_ = M.nd(t_, 'ShaderNodeEmission', {0: (1, 1, 1, 1), 1: .9}); M.out(t_, M.nd(t_, 'ShaderNodeMixShader', {0: .075, 1: tr_, 2: em_}))
+for zs_ in ((.60, .40),):                                                              # two streaks of shine, so it's plainly glass
     k0, k1 = z1 - zs_[0], z1 - zs_[1]; sl_ = 1.55; q = bl.make_mesh('mirstreak', np.array([(-hw + .02, -.05, k0), (-hw + .02, -.05, k1), (min(hw - .02, -hw + (z1 - .02 - k1) / sl_), -.05, z1 - .02), (min(hw - .02, -hw + (z1 - .02 - k0) / sl_), -.05, z1 - .02)]), np.array([[0, 1, 2, 3]]), mst, smooth=False); q.parent = mroot; q.visible_shadow = q.visible_diffuse = q.visible_glossy = False
 for sx in (-1, 1):
     ft = bl.tube_mesh('mirfoot', [(sx * (hw - .02), -.34, -.30), (sx * (hw - .02), -.02, -.20), (sx * (hw - .02), .34, -.30)], .050, wv, seg=20); ft.parent = mroot
@@ -89,17 +89,17 @@ def put(root, p, sc, yaw): root.location = [float(v) for v in p]; root.scale = (
 def hd(h, *r): h.rotation_euler = [math.radians(v) for v in r]
 
 
-r, h = J.clause(jm, 'polite', .12, strength=1.75); put(r, px(122, 1262, 6.25), .50, 30); hd(h, 3, -5, -30 + 14)
+r, h = J.clause(jm, 'polite', .12, strength=1.75); put(r, px(128, 1262, 6.25), .485, 30); hd(h, 3, -5, -30 + 14)
 r, h = J.chatty(jm, 'hype', .12, strength=1.75, tail=1, mic=VW != 'hero'); put(r, px(304, 1248, 6.60), .50, 10); hd(h, 4, 5, -10 + 6)
 r, (hg, hm) = J.gemmini(jm, 'wow', 'doubt', .12, strength=1.75); put(r, px(652, 1262, 6.60), .56, -6); hd(hg, 4, 8, 2); hd(hm, -2, -8, 36); hm.scale = (1.22,) * 3; hm.location = (-.295, -.04, -.015)
-r, h = J.grock(jm, 'smirk', .10, strength=1.95); put(r, px(842, 1240, 6.25), .56, -8); hd(h, 2, -6, -2)
+r, h = J.grock(jm, 'smirk', .10, strength=1.95, crack=VW != 'hero'); put(r, px(842, 1240, 6.25), .56, -8); hd(h, 2, -6, -2)
 for x0, x1 in ((6, 374), (580, 948)):
-    p0, p1 = px(x0, 1508, 6.02), px(x1, 1508, 6.02); bl.bevel_box('bench', (p1[0] - p0[0], .06, .30), M.glossblack('bench'), .03, 5, loc=((p0[0] + p1[0]) / 2, p0[1], p0[2] - .055)); bl.bevel_box('benchseat', (p1[0] - p0[0], 1.10, .05), M.glossblack('bench'), .02, 4, loc=((p0[0] + p1[0]) / 2, p0[1] + .56, p0[2] - .16))
+    p0, p1 = px(x0, 1508, 6.02), px(x1, 1508, 6.02); bl.bevel_box('bench', (p1[0] - p0[0], .06, .30), M.glossblack('bench'), .03, 5, loc=((p0[0] + p1[0]) / 2, p0[1], p0[2] - .055)); bl.bevel_box('benchseat', (p1[0] - p0[0], 1.10, .05), M.plain('bseat', (.010, .010, .013), .6), .02, 4, loc=((p0[0] + p1[0]) / 2, p0[1] + .56, p0[2] - .16))
     bl.tube_mesh('benchline', [(p0[0] + .05, p0[1] - .034, p0[2] - .175), ((p0[0] + p1[0]) / 2, p0[1] - .034, p0[2] - .175), (p1[0] - .05, p0[1] - .034, p0[2] - .175)], .008, M.emit('bl', (.35, .60, 1), 1.2), seg=8)
 for nm, x, col, w in (('CLAUSE', 112, '#ffd9a0', .335), ('CHATTY', 290, '#63ffb9', .315), ('GEM & MINI', 668, '#b4c2ff', .40), ('GROCK', 850, '#ff5140', .30)):
     p = px(x, 1508, 5.98); f = ImageFont.truetype('fonts/BarlowCondensed-Bold.ttf', 200); sz_ = .115; k_ = min(1.0, w * .92 / (f.getlength(nm) / 200 * sz_)); tt = bl.text('nm', nm, 'fonts/BarlowCondensed-Bold.ttf', sz_, M.emit('nm' + nm, S.srgb(col), 1.9), .004); tt.location = (p[0], p[1] - .004, p[2]); tt.scale = (k_, 1, 1)
 # ------------------------------------------------------------------ your chair: clear plastic full of light
-cp = px(476, 1438, 5.9); cv = TM.vinyl('chairv', S.srgb('#ece7db'), .28, .5); k = .50; bw, bh = .72 * k, .62 * k; by = cp[1]; bz = cp[2]; sz = bz - .60 * k; ZFL = -.32
+cp = px(476, 1438, 5.9); cv = TM.vinyl('chairv', S.srgb('#d8d2c4'), .28, .5); k = .50; bw, bh = .72 * k, .62 * k; by = cp[1]; bz = cp[2]; sz = bz - .60 * k; ZFL = -.32
 croot = bl.empty('chairroot', (float(cp[0]), float(by), 0)); croot.rotation_euler = (0, 0, math.radians(-9))
 q = bl.extrude_poly('cback', J.rrect(bw, bh, .13 * k), .10 * k, cv, .035 * k, 6); q.location = (0, 0, bz); q.parent = croot
 q = bl.bevel_box('cseat', (bw * .98, .60 * k, .10 * k), cv, .045 * k, 6, loc=(0, .34 * k, sz)); q.parent = croot
@@ -108,12 +108,13 @@ for sx in (-1, 1):
     for yy, sp in ((.07, -.03), (.58, .05)):
         q = bl.tube_mesh('cleg', [(sx * bw * .40, yy * k, sz), (sx * bw * .43, (yy + sp * .5) * k, (sz + ZFL) / 2), (sx * bw * .47, (yy + sp) * k, ZFL)], np.array([.050, .042, .034]) * k, cv, seg=18); q.parent = croot
 yt = bl.text('you', 'YOU', 'fonts/BarlowCondensed-Bold.ttf', .47 * k, M.plain('youm', (.008, .008, .012), .35, coat=.5), .014); yt.location = (0, -.052 * k, bz - .012); yt.data.space_character = 1.12; yt.parent = croot
-bl.lathe('cmat', [(.001, ZFL + .012), (.38, ZFL + .012), (.39, ZFL + .006), (.39, ZFL)][::-1], M.felt('cmat', S.srgb('#4d536c'), scale=3), seg=120, loc=(float(cp[0]), float(by) + .20, 0))
+bl.lathe('cmat', [(.001, ZFL + .012), (.38, ZFL + .012), (.39, ZFL + .006), (.39, ZFL)][::-1], M.plain('cmat', S.srgb('#20242f'), .55), seg=120, loc=(float(cp[0]), float(by) + .20, 0))
+bl.tube_mesh('cring', [(float(cp[0]) + .375 * np.cos(a), float(by) + .20 + .375 * np.sin(a), ZFL + .016) for a in np.linspace(0, 2 * np.pi, 160, endpoint=False)], .009, M.emit('cring', (1, .62, .30), 1.5), seg=8, closed=True)
 # ------------------------------------------------------------------ light
 bl.world((.010, .011, .020), .5)
-bl.light('SPOT', (cp[0] - 1.35, cp[1] - .9, 3.7), (cp[0], cp[1] + .12, .20), 520, bl.kelvin(4800), .06, spot=13.5, blend=.45, name='chairspot'); bl.light('AREA', (-.6, -4.2, 3.4), tuple(MIR), 70, bl.kelvin(5600), 1.0, name='mirlight')
+bl.light('SPOT', (cp[0] - 1.35, cp[1] - .9, 3.7), (cp[0], cp[1] + .12, .20), 400, bl.kelvin(4800), .06, spot=13.5, blend=.45, name='chairspot'); bl.light('AREA', (2.6, -4.6, 1.5), (.9, -5.8, .45), 70, (1, .55, .42), .8, name='grockrim'); bl.light('AREA', (-.6, -4.2, 3.4), tuple(MIR), 70, bl.kelvin(5600), 1.0, name='mirlight')
 bl.light('SPOT', (SX - 1.7, -5.2, 5.6), (MX, 0, 1.9), 2250, bl.kelvin(5200), .35, spot=32, blend=.8, name='key')
-bl.light('AREA', (SX + 1.5, 2.4, 3.8), (MX, 0, 2.0), 150, (1, .78, .60), 1.2, name='rim_r'); bl.light('AREA', (SX - 2.0, 2.2, 2.6), (MX, 0, 1.8), 190, (1, .42, .42), 1.0, name='rim_l'); bl.light('AREA', (SX, 2.6, .9), (MX, 0, .6), 70, (1, .88, .78), 1.6, name='rim_low'); bl.light('AREA', (MX - .5, -6.8, 2.75), (MX, 0, 2.35), 120, bl.kelvin(5400), 1.6, name='facefill'); bl.light('SPOT', (SX + .6, 3.4, 3.6), tuple(hand), 120, bl.kelvin(5600), .12, spot=26, blend=.8, name='handlight')
+bl.light('AREA', (SX + 1.5, 2.4, 3.8), (MX, 0, 2.0), 150, (1, .78, .60), 1.2, name='rim_r'); bl.light('AREA', (SX - 2.0, 2.2, 2.6), (MX, 0, 1.8), 190, (1, .42, .42), 1.0, name='rim_l'); bl.light('AREA', (SX, 2.6, .9), (MX, 0, .6), 70, (1, .88, .78), 1.6, name='rim_low'); bl.light('AREA', (MX - .5, -6.8, 2.75), (MX, 0, 2.35), 210, bl.kelvin(5400), 1.6, name='facefill'); bl.light('SPOT', (SX + .6, 3.4, 3.6), tuple(hand), 120, bl.kelvin(5600), .12, spot=26, blend=.8, name='handlight')
 for nm_, lo_, pw_, co_, sz_ in (('judges', (-1.0, -9.0, 4.4), 240, bl.kelvin(6500), 1.4), ('judges_f', (1.6, -10.6, 2.0), 48, (.70, .80, 1), 1.4), ('jrim_l', (-2.6, -3.2, 2.2), 210, (1, .42, .18), .7), ('jrim_r', (2.8, -3.2, 2.2), 210, (1, .34, .22), .7), ('jtop', (0, -5.2, 3.4), 120, (.55, .70, 1), 2.4)):
     l_ = bl.light('AREA', lo_, (0, -5.6, .5), pw_, co_, sz_, name=nm_); pass
 sp_ = bl.light('AREA', (0, -2.2, 1.3), (0, -5.6, .5), 60, (1, .50, .28), 3.2, size_y=.8, name='spill'); sp_.visible_glossy = False

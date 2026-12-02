@@ -20,6 +20,7 @@ def materials():
     m['suit_d'] = vinyl('v_suit_d', srgb('#0f2288'), .38, .14)
     m['navy'] = vinyl('v_navy', srgb('#59628c'), .34)
     m['white'] = vinyl('v_white', srgb('#f7f3ea'), .22, .6)
+    m['eye'] = M.plain('v_eye', srgb('#fbfaf6'), .30, coat=.4, emit=.16) if False else M.emit_vinyl('v_eye', srgb('#fbfaf6'), .20)
     m['tie'] = vinyl('v_tie', srgb('#ffc928'), .26, .5)
     m['black'] = vinyl('v_black', srgb('#0b0a0f'), .16, .9, 0)
     m['shoe'] = vinyl('v_shoe', srgb('#f7f3ea'), .22, .7)
@@ -87,7 +88,7 @@ def head(E, m, root, d=1.0):
     a = np.linspace(0, 2 * np.pi, 72, endpoint=False); h = .0075 * d
     for s, lid in ((-1, e['lid']), (1, e['lid2'])):
         c = np.array([s * .155, .165 + .008 * s]); rx, rz = .120, .152; tl = e['tilt_r'] if s < 0 else e['tilt_l']
-        pad('t_eye', f, np.stack([c[0] + rx * np.cos(a), c[1] + rz * np.sin(a)], 1), .016, m['white'], keep, .012, h)
+        pad('t_eye', f, np.stack([c[0] + rx * np.cos(a), c[1] + rz * np.sin(a)], 1), .016, m['eye'], keep, .012, h)
         g = e['gaze']; pc = c + np.array([g[0] * .075 - s * .022, g[1] * .10 - .020])
         pad('t_pup', f, np.stack([pc[0] + .064 * np.cos(a), pc[1] + .080 * np.sin(a)], 1), .026, m['pupil'], keep, .010, h * .8)
         pad('t_hl', f, np.stack([pc[0] - .022 + .018 * np.cos(a), pc[1] + .036 + .021 * np.sin(a)], 1), .032, m['white'], keep, .006, h * .7)
@@ -98,7 +99,7 @@ def head(E, m, root, d=1.0):
         if e['low'] > .02:
             zc = c[1] - rz * (1 - 1.35 * e['low']); lo = [(c[0] + 1.12 * rx * np.cos(t), min(c[1] + 1.12 * rz * np.sin(t), zc)) for t in np.linspace(np.pi, 2 * np.pi, 30)]
             edge = [(c[0] + x, zc + .030 * (1 - (x / (rx * 1.1)) ** 2)) for x in np.linspace(1, -1, 24) * rx * 1.10]; pad('t_low', f, lo + edge, .046, m['skin'], keep, .022, h)
-        b = e['brow_r'] if s < 0 else e['brow_l']; z = .360 + .095 * b
+        b = e['brow_r'] if s < 0 else e['brow_l']; z = .338 + .095 * b
         pts = S.catmull([(s * .045, 0, z - .012 - .085 * tl), (s * .150, 0, z + .030), (s * .285, 0, z - .012 + .07 * tl)], 10); pp, nn = drop(pts[:, [0, 2]])
         keep(bl.sculpt('t_brow', S.tube(pp + nn * .012, np.interp(np.linspace(0, 1, len(pp)), [0, .4, 1], [.040, .045, .026])), pp.min(0) - .08, pp.max(0) + .08, .008 * d, m['black']))
     # the mouth: a slab of teeth
@@ -144,7 +145,7 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 0, 7), hs=.44, hs_l=.62,
     for z in (1.18, .90):
         p, n = drop([(.0, z)]); o = bl.lathe('t_btn', [(.001, .030), (.046, .028), (.066, .012), (.064, -.01)][::-1], m['tie'], seg=40); o.rotation_euler = Matrix(S.frame(n[0]).tolist()).to_euler(); o.location = [float(x) for x in p[0]]; keep(o)
     # arms: soft thick tubes
-    arms = {'l': [(.56, .0, 2.00), (.90, .12, 1.74), (1.04, .42, 1.32), (.80, .88, 1.02), (.39, 1.05, 1.00)], 'r': [(-.56, .0, 2.00), (-.92, .0, 1.86), (-1.14, -.10, 1.72), (-1.22, -.20, 2.00), (-1.22, -.26, 2.24)]}
+    arms = {'l': [(.56, .0, 2.00), (.90, .12, 1.74), (1.04, .42, 1.32), (.80, .88, 1.00), (.39, 1.05, .96)], 'r': [(-.56, .0, 2.00), (-.92, .0, 1.86), (-1.14, -.10, 1.72), (-1.22, -.20, 2.00), (-1.22, -.26, 2.24)]}
     for k, s in (('l', 1), ('r', -1)):
         pts = arms[k]; L = G.Limb(pts, [.205, .200, .190, .172, .158], smooth=9, k=.03); e_ = np.array(pts[-1], np.float32); T = np.array(pts[-1]) - np.array(pts[-2]); T = (T / np.linalg.norm(T)).astype(np.float32)
 
@@ -152,7 +153,7 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 0, 7), hs=.44, hs_l=.62,
         keep(bl.sculpt('t_arm', ff, (-1.7, -.6, .9), (1.6, 1.4, 2.6), .015 * d, m['suit']))
         R_ = S.frame(T if k == 'r' else (T * .5 + np.array([0, 0, 1]) * .5)); cf = bl.lathe('t_cuff', [(.10, -.05), (.168, -.045), (.180, -.01), (.180, .07), (.168, .10), (.10, .105)], m['white'], seg=56); cf.rotation_euler = Matrix(R_.tolist()).to_euler(); cf.location = [float(x) for x in e_]; keep(cf)
         st_ = ToyHand()
-        if k == 'l': st_.mcp = dict(ToyHand.mcp, index=(-.43, .40, .02), middle=(.03, .46, .05), ring=(.24, .40, .04), little=(.43, .32, -.01)); st_.radius = dict(ToyHand.radius, index=(.134, .126, .118, .108), middle=(.136, .128, .120, .110)); st_.length = dict(ToyHand.length, index=(.46, .31, .24), middle=(.48, .32, .24))
+        if k == 'l': st_.mcp = dict(ToyHand.mcp, index=(-.43, .40, .02), middle=(.03, .46, .05), ring=(.24, .40, .04), little=(.43, .32, -.01)); st_.radius = dict(ToyHand.radius, index=(.134, .126, .118, .108), middle=(.136, .128, .120, .110)); st_.length = dict(ToyHand.length, index=(.52, .36, .28), middle=(.54, .37, .28))
         hd = H.Hand(dict(H.P_CROSS, index=(23, 30, 4, 2, 1), middle=(-22, -10, 14, 6, -1)) if k == 'l' else 'oath', st_); wr = np.array(pts[-1]) + np.array(T) * .10; z = np.array([0, 0, 1.0])
         if k == 'l':
             face = (np.asarray(mirror_at, float) if mirror_at is not None else np.array([1.2, 1.6, 2.0])) - (wr + [0, .02, .26]); face /= np.linalg.norm(face); y_ = z - (z @ face) * face; y_ /= np.linalg.norm(y_); Y = y_ * np.cos(.20) + np.cross(y_, face) * np.sin(.20)
@@ -160,7 +161,7 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 0, 7), hs=.44, hs_l=.62,
             face = np.array([.06, -1, -.05]); Y = np.array([.10, -.06, 1.0])
         Y /= np.linalg.norm(Y); fc = face - (face @ Y) * Y; fc /= np.linalg.norm(fc); X = np.cross(Y, -fc); Mx = Matrix(np.stack([X, Y, -fc], 1).tolist()).to_4x4()
         if k == 'l': Mx = Mx @ Matrix.Diagonal((-1, 1, 1, 1))
-        Mx = Matrix.Translation([float(x) for x in wr]) @ Mx @ Matrix.Scale(hs_l if k == 'l' else hs, 4) @ Matrix.Translation((0, .44, 0)); o = bl.sculpt('t_hand', hd.f, (-1.3, -1.0, -1.0), (.95, 1.65, .55), .016 * d, m['skin']); o.matrix_world = Mx; keep(o); info['hand_' + k] = Mx
-    hr = bl.empty('t_headroot', (0, -.03, 2.82), headrot, 1.0); hr.parent = root; hr.scale = (.94,) * 3; head(E, m, hr, d); info['head'] = hr
+        Mx = Matrix.Translation([float(x) for x in wr]) @ Mx @ Matrix.Scale(hs_l if k == 'l' else hs, 4) @ Matrix.Translation((0, .62 if k == 'l' else .44, 0)); o = bl.sculpt('t_hand', hd.f, (-1.3, -1.0, -1.0), (.95, 1.65, .55), .016 * d, m['skin']); o.matrix_world = Mx; keep(o); info['hand_' + k] = Mx
+    hr = bl.empty('t_headroot', (0, -.03, 2.82), headrot, 1.0); hr.parent = root; hr.scale = (1.03,) * 3; head(E, m, hr, d); info['head'] = hr
     keep(bl.sculpt('t_neck', S.cone((0, 0, 2.10), (0, .0, 2.40), .24, .24), (-.4, -.4, 1.9), (.4, .4, 2.6), .02, m['skin']))
     return root, info
