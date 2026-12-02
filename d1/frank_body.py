@@ -94,7 +94,7 @@ OPEN = sym([(.205, 2.16), (.185, 1.86), (.135, 1.60), (.052, 1.345), (.012, 1.28
 LAPEL = [(.020, 1.285), (.075, 1.375), (.145, 1.60), (.190, 1.83), (.205, 1.99), (.270, 1.975), (.315, 1.925), (.285, 1.868), (.440, 1.845), (.405, 1.72), (.300, 1.52), (.160, 1.365), (.060, 1.290)]
 
 
-def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.48, detail=1.0, headrot=(-7, 0, 4), gaze=None, face_mirror=(.75, .66, .15), mirror_at=None):
+def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, headrot=(-7, 0, 4), gaze=None, face_mirror=(.75, .66, .15), mirror_at=None):
     """The whole man. Returns the root empty and the places other things need (the crossed hand, the pin)."""
     m = materials(); root = root or bl.empty('frank'); info = {}
 
@@ -213,7 +213,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.48, detail=1.0, hea
     o = bl.sculpt('bow', bt, (-.4, -.2, -.2), (.4, .2, .2), .0085 * d, m['coral']); o.matrix_world = Matrix.Translation([float(x) for x in c0]) @ Matrix(R0.tolist()).to_4x4() @ Matrix.Rotation(math.radians(-5), 4, 'Y'); keep(o)
     # ---------------------------------------------------------------- arms
     sh = np.array([.520, .06, 1.90])
-    back_l = [(.78, .10, 1.62), (.900, .22, 1.30), (.62, .62, 1.22), (.240, .82, 1.310)]
+    back_l = [(.78, .10, 1.60), (.900, .22, 1.24), (.62, .62, 1.12), (.235, .82, 1.165)]
     P = {'behind': dict(l=back_l, r=[(-.80, .14, 1.58), (-.95, .28, 1.22), (-.50, .68, 1.19), (-.02, .88, 1.255)]),
          'oath': dict(l=back_l, r=[(-.84, .0, 1.66), (-1.08, -.10, 1.42), (-1.130, -.15, 1.78), (-1.150, -.18, 2.10)]),
          'heart': dict(l=back_l, r=[(-.80, .02, 1.52), (-.92, -.34, 1.28), (-.60, -.74, 1.36), (-.33, -.86, 1.50)])}[pose]
@@ -252,7 +252,8 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.48, detail=1.0, hea
     crossing = 'l'
     for k, sx, pose_h, ydir, face, up in HANDS:
         L = info['limb_' + k]; wr = np.array(L.P[-1]); frm = np.array(L.P[-1]) - np.array(L.P[-6]); frm /= np.linalg.norm(frm)
-        hd = H.Hand(pose_h, HandStyle()); z = np.array([0, 0, 1.0]); ang = np.radians(up)
+        hst = HandStyle(wrist=(.265, .24, -.70, .74)) if pose_h == 'cross' else HandStyle()
+        hd = H.Hand(pose_h, hst); z = np.array([0, 0, 1.0]); ang = np.radians(up)
         Y = frm * np.cos(ang) + (z - (z @ frm) * frm) / np.linalg.norm(z - (z @ frm) * frm) * np.sin(ang); Y /= np.linalg.norm(Y)
         if mirror_at is not None and pose_h == 'cross':             # the palm looks straight at the mirror, the hand stands upright in it
             face = np.asarray(mirror_at, float) - (wr + np.array([0, .02, .24])); face /= np.linalg.norm(face); y_ = z - (z @ face) * face; y_ /= np.linalg.norm(y_); sd_ = np.cross(y_, face); ydir = y_ * np.cos(.12) - sd_ * np.sin(.12)
@@ -267,7 +268,10 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.48, detail=1.0, hea
         for nf, zc in zip(hd.nails, hd.nail_c):
             q = bl.sculpt('nail', nf, np.array(zc) - .16, np.array(zc) + .16, .010, m['nail']); q.matrix_world = Mx; keep(q)
         from jl.skin import ring_mesh
-        V, Q, uv = ring_mesh(.318 if sx < 0 else .262, .326 if sx < 0 else .268, -.40, -1.45, .030, 1.0 + sx); o = bl.make_mesh('cuff', V, Q, m['shirt'], uv=uv); o.matrix_world = Mx; keep(o)
+        if pose_h == 'cross':
+            V, Q, uv = ring_mesh(.142, .142, .085, -.10, .014, 2.0, flat=1.0); Rf = S.frame(frm); Rf = np.stack([Rf[:, 0], Rf[:, 2], -Rf[:, 1]], 1); o = bl.make_mesh('cuff', V, Q, m['shirt'], uv=uv); o.matrix_world = Matrix.Translation([float(a) for a in wr]) @ Matrix(Rf.tolist()).to_4x4(); keep(o)
+        else:
+            V, Q, uv = ring_mesh(.318, .326, -.36, -1.45, .030, 1.0 + sx); o = bl.make_mesh('cuff', V, Q, m['shirt'], uv=uv); o.matrix_world = Mx; keep(o)
         info['hand_' + k] = Mx
     # ---------------------------------------------------------------- legs, spats, shoes
     for sx in (-1, 1):

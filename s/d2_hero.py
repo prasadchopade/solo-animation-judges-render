@@ -120,12 +120,12 @@ for nm, q in (('top', (MX, 0, 3.3)), ('feet', (MX, 0, 0)), ('hand', tuple(hand))
 if VW != 'hero':
     if VW == 'stage':
         for o in bpy.data.objects:
-            if o.name.startswith(('wall', 'eye')): o.visible_camera = False
+            if o.name.startswith(('wall', 'eye', 'mir', 'medge', 'mf')): o.visible_camera = False
         bl.light('AREA', (0, -2.0, 2.2), (0, -5.6, .4), 150, (1, .62, .40), 2.0, name='st'); bl.light('AREA', (1.4, 2.4, 2.8), (MX, 0, 1.6), 110, bl.kelvin(6000), .8, name='bk')
         rng = np.random.default_rng(8)
         for i in range(60):
             q = (rng.uniform(-7, 7), rng.uniform(-24, -15), rng.uniform(-.2, 4.5)); o = bl.sculpt('ph', S.sphere((0, 0, 0), .045), (-.07,) * 3, (.07,) * 3, .014, M.emit('ph%d' % i, (.75, .85, 1), rng.uniform(5, 16))); o.location = q
-        cam.location = (1.15, 4.6, 2.5); tg = Vector((.25, -5.2, .62)); cam.data.lens = 43; cam.data.dof.focus_distance = 5.6; cam.data.dof.aperture_fstop = 2.2
+        cam.location = (.62, 4.2, 2.45); tg = Vector((.48, -5.4, .55)); cam.data.lens = 38; cam.data.dof.focus_distance = 5.0; cam.data.dof.aperture_fstop = 2.2
     else:
         cam.location = (-2.35, -9.4, 1.25); tg = Vector((.95, -2.6, 1.0)); cam.data.lens = 46; cam.data.dof.focus_distance = 5.0; cam.data.dof.aperture_fstop = 2.6
     cam.rotation_euler = (tg - cam.location).to_track_quat('-Z', 'Y').to_euler()

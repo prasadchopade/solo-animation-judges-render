@@ -16,12 +16,12 @@ def px(x, y, d):
 
 m = T.build(T.materials(), CAM, foot_power=6)
 # ------------------------------------------------------------------ the man
-MX, MS = -.28, .97; MIR = np.array([1.30, 1.50, 0.0]); HZ = 1.70
+MX, MS = -.28, .97; MIR = np.array([1.30, 1.50, 0.0]); HZ = 1.55
 man, info = FB.build(FH.expr(A['e']), pose='oath', detail=A['detail'], fur=A['fur'], headrot=(-6, 1, 5), mirror_at=(MIR + [0, 0, HZ] - np.array([MX, 0, 0])) / MS)
 man.location = (MX, 0, 0); man.scale = (MS,) * 3
 bpy.context.view_layer.update()
 hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .42, 0))))
-T.cheval(m, MIR, CAM, hand, w=1.00, z0=.18, z1=2.46, power=5)
+T.cheval(m, MIR, CAM, hand + np.array([-.20, 0, 0]), w=1.00, z0=.18, z1=2.46, power=5)
 T.easel(m, (-1.20, -.80, 0), ['FRANK LEE', 'NEVER', 'TOLD A LIE'], .98, .80, 8, size=.205)
 # ------------------------------------------------------------------ five chairs in a row; four machines have turned round in theirs
 jm = J.mats(); ST = 2.0; VW = A['view']; Y0 = 180 if VW == 'stage' else 0
@@ -60,18 +60,19 @@ bl.light('AREA', (1.6, -10.4, 1.9), (0, -5.6, .5), 48, bl.kelvin(6800), 1.8, nam
 for sx in (-1, 1): bl.light('AREA', (sx * 2.4, -3.6, 2.2), (sx * .6, -5.8, .4), 70, bl.kelvin(3200), .8, name='judge_rim')
 for (x, y, d, col, pw) in ((108, 1258, 5.95, '#ffd9a0', 1.5), (298, 1240, 6.3, '#63ffb9', 1.4), (846, 1240, 5.95, '#ff5140', 1.9), (690, 1170, 6.3, '#5db4ff', 1.2)):
     l = bl.light('POINT', tuple(px(x, y, d)), None, pw, S.srgb(col), .12, name='glow'); l.visible_glossy = False
+bl.unlink_light([o for o in bpy.data.objects if o.name.startswith(('rim_', 'handlight', 'side_fill'))], [o for o in bpy.data.objects if o.name.startswith(('back', 'wing'))])
 cam = bl.camera(tuple(CAM), tuple(TGT), LENS, fstop=A['fstop'], focus=float(9.6))
 for nm, p in (('man top', (MX, 0, 3.4 * MS)), ('man feet', (MX, 0, 0)), ('oath hand', (MX - 1.1, -.3, 2.7)), ('hand', tuple(hand)), ('mirror', tuple(MIR + [0, 0, 1.6]))):
     bl.log('AT', nm, [round(v) for v in bl.project(cam, p, 1080, 1920)])
 if VW != 'hero':
     if VW == 'stage':
         for o in bpy.data.objects:
-            if o.name.startswith(('back', 'swag', 'braid', 'fringe')): o.visible_camera = False
+            if o.name.startswith(('back', 'swag', 'braid', 'fringe', 'cglass', 'cframe', 'cback', 'cb', 'cfoot', 'cpost')): o.visible_camera = False
         bl.light('AREA', (.6, -2.2, 2.2), (0, -5.6, .4), 130, bl.kelvin(3900), 2.0, name='stage_to_judges'); bl.light('AREA', (1.6, 2.4, 2.6), (MX, 0, 1.7), 60, bl.kelvin(5200), .8, name='back_key')
         rng = np.random.default_rng(8)
         for i in range(26):
             q = (rng.uniform(-5, 5), rng.uniform(-21, -15), rng.uniform(-.5, 5.5)); o = bl.sculpt('bk', S.sphere((0, 0, 0), .07), (-.1,) * 3, (.1,) * 3, .02, M.emit('bk%d' % i, (1, rng.uniform(.5, .8), rng.uniform(.2, .5)), rng.uniform(4, 12))); o.location = q
-        cam.location = (.98, 4.3, 2.75); tg = Vector((.20, -5.2, .78)); cam.data.lens = 43; cam.data.dof.focus_distance = 5.6; cam.data.dof.aperture_fstop = 2.0
+        cam.location = (.52, 4.0, 2.55); tg = Vector((.42, -5.4, .62)); cam.data.lens = 38; cam.data.dof.focus_distance = 5.0; cam.data.dof.aperture_fstop = 2.4
     else:
         cam.location = (-2.35, -9.4, 1.30); tg = Vector((.95, -2.6, .98)); cam.data.lens = 46; cam.data.dof.focus_distance = 5.0; cam.data.dof.aperture_fstop = 2.2
     cam.rotation_euler = (tg - cam.location).to_track_quat('-Z', 'Y').to_euler()
