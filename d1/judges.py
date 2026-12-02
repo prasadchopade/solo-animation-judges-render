@@ -122,13 +122,15 @@ def clause(m, e='polite', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, gown=Tru
     panel('c_back', rrect(w - .04, h - .04, .07), .02, m['black'], .006, head, .036)
     rng = np.random.default_rng(seed)
     # the wig: a mane of paper rolls, spiral ends to the front, two thick; small rolls fill the crown and the back
-    def ring(n, rx, rz, cz, a0, a1, r0, r1, y, ln, sd):
+    def mane(n, hw, top, bot, rc, r0, r1, y, ln, sd):
+        """n rolls spaced evenly up one side, over the rounded top and down the other."""
+        path = [(-hw, z_) for z_ in np.linspace(bot, top - rc, 30)] + [(-hw + rc - rc * math.cos(a_), top - rc + rc * math.sin(a_)) for a_ in np.linspace(0, math.pi / 2, 12)] + [(x_, top) for x_ in np.linspace(-hw + rc, hw - rc, 20)] + [(hw - rc + rc * math.sin(a_), top - rc + rc * math.cos(a_)) for a_ in np.linspace(0, math.pi / 2, 12)] + [(hw, z_) for z_ in np.linspace(top - rc, bot, 30)]
+        P = np.array(path); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
         for i in range(n):
-            an = math.radians(a0 + (a1 - a0) * i / (n - 1)); f = abs(math.cos(an)); rad = r0 + (r1 - r0) * max(0, -math.sin(an)) + 0
-            x, z = rx * np.sign(math.cos(an)) * min(1, abs(math.cos(an)) ** .42), cz + rz * np.sign(math.sin(an)) * min(1, abs(math.sin(an)) ** .42)
-            curl(m['paper'], ln, rad * rng.uniform(.95, 1.06), 2.8, head, (x + rng.normal() * .004, y + rng.normal() * .006, z + rng.normal() * .004), S.euler(0, rng.normal() * 5, 90 + rng.normal() * 5) @ S.euler(rng.normal() * 40, 0, 0), seed=sd + i)
-    ring(15, .292, .372, .010, -62, 242, .068, .086, .000, .150, seed * 100)
-    ring(9, .250, .405, .030, 18, 162, .060, .060, .115, .110, seed * 200)
+            s_ = L[-1] * i / (n - 1); x, z = np.interp(s_, L, P[:, 0]), np.interp(s_, L, P[:, 1]); low = np.clip((.15 - z) / .55, 0, 1); rad = r0 + (r1 - r0) * low
+            curl(m['paper'], ln, rad * rng.uniform(.95, 1.06), 2.8, head, (x + np.sign(x) * .030 * low + rng.normal() * .004, y + rng.normal() * .006, z + rng.normal() * .004), S.euler(0, rng.normal() * 5, 90 + rng.normal() * 5) @ S.euler(rng.normal() * 40, 0, 0), seed=sd + i)
+    mane(19, .298, .378, -.400, .12, .066, .084, .000, .150, seed * 100)
+    mane(9, .240, .430, .300, .12, .058, .058, .110, .110, seed * 200)
     for row, (y, z) in enumerate(((.045, .425), (.120, .400), (.165, .310), (.175, .200), (.170, .085))):
         for i in range(4):
             x = (i - 1.5) * .118; curl(m['paper'], .120, .055 * rng.uniform(.92, 1.08), 2.2, head, (x, y, z + rng.normal() * .006), S.euler(0, rng.normal() * 5, rng.normal() * 5), seed=seed * 300 + row * 9 + i)
