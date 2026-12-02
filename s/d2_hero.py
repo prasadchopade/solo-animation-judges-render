@@ -48,9 +48,9 @@ d.text((W_ / 2, 100), 'FRANK LEE', fill=255, font=f1, anchor='mm'); d.text((W_ /
 a_ = np.asarray(im, np.float32) / 255; yy, xx = np.mgrid[0:H_, 0:W_]; k = 9.6; ci = np.clip(((xx // k) * k + k / 2).astype(int), 0, W_ - 1), np.clip(((yy // k) * k + k / 2).astype(int), 0, H_ - 1); dm = a_[ci[1], ci[0]] * np.clip(1.30 - np.hypot((xx / k) % 1 - .5, (yy / k) % 1 - .5) * 2.2, 0, 1) ** .6
 led = (dm[..., None] * np.where((yy < H_ / 2)[..., None], np.array(S.srgb('#ffffff')), np.array(S.srgb('#ffc95a')))).astype(np.float32); bd0, bd1 = px(192, 356, 10.6), px(752, 272, 10.6)
 P_ = np.array([(bd0[0], bd0[2]), (bd1[0], bd0[2]), (bd1[0], bd1[2]), (bd0[0], bd1[2])]); by_ = bd0[1]
-bl.bevel_box('board', (bd1[0] - bd0[0] + .10, .12, bd1[2] - bd0[2] + .08), M.glossblack('bboard'), .02, 3, loc=((bd0[0] + bd1[0]) / 2, by_ + .07, (bd0[2] + bd1[2]) / 2))
+BOARD = bl.bevel_box('board', (bd1[0] - bd0[0] + .10, .12, bd1[2] - bd0[2] + .08), M.glossblack('bboard'), .02, 3, loc=((bd0[0] + bd1[0]) / 2, by_ + .07, (bd0[2] + bd1[2]) / 2))
 mt, t = M.new('ledboard'); ti = M.nd(t, 'ShaderNodeTexImage', {0: M.attr(t, 'uv2', 'Vector')}); ti.image = M.image_np('ledboard', led); M.out(t, M.principled(t, color=(.005, .005, .008), rough=.2, emit=ti.outputs[0], emit_s=4.0))
-bl.make_mesh('ledboard', np.stack([P_[:, 0], np.full(4, by_), P_[:, 1]], 1), np.array([[0, 1, 2, 3]]), mt, uv=np.array([(0, 0), (1, 0), (1, 1), (0, 1)]), smooth=False)
+LEDB = bl.make_mesh('ledboard', np.stack([P_[:, 0], np.full(4, by_), P_[:, 1]], 1), np.array([[0, 1, 2, 3]]), mt, uv=np.array([(0, 0), (1, 0), (1, 1), (0, 1)]), smooth=False)
 for sx in (.12, .88):
     x_ = bd0[0] + (bd1[0] - bd0[0]) * sx; bl.tube_mesh('cable', [(x_, by_ + .07, bd1[2]), (x_, by_ + .07, bd1[2] + 1.5), (x_, by_ + .07, bd1[2] + 3)], .012, M.metal('cbl', (.6, .6, .65), .3), seg=8)
 # ------------------------------------------------------------------ the toy
@@ -111,7 +111,7 @@ for (x, y, d_, col, pw) in ((108, 1258, 5.95, '#ffd9a0', 1.4), (298, 1244, 6.3, 
 bm = T.beam_mat('beam', (.22, .32, 1.0), .050, 2.4); bw_ = T.beam_mat('beamw', (1, .55, .30), .050, 2.4)
 for x, tx_, r1 in ((-2.6, -.6, .55), (-1.2, .5, .5), (1.5, -.3, .5), (2.9, .9, .55)): T.beam((x, 2.8, 7.2), (tx_ + x * .15, 2.2, -.3), .05, r1, bm)
 T.beam((SX - 1.7, -1.6, 6.6), (MX, 0, -.2), .07, .95, bw_)
-bl.unlink_light([o for o in bpy.data.objects if o.type == 'LIGHT' and o.data.type == 'AREA'], [FLOOR])
+bl.unlink_light([o for o in bpy.data.objects if o.type == 'LIGHT' and o.data.type == 'AREA'], [FLOOR, BOARD, LEDB])
 cam = bl.camera(tuple(CAM), tuple(TGT), LENS, fstop=A['fstop'], focus=10.0)
 for nm, q in (('top', (MX, 0, 3.3)), ('feet', (MX, 0, 0)), ('hand', tuple(hand)), ('mir', tuple(MIR))): bl.log('AT', nm, [round(v) for v in bl.project(cam, q, 1080, 1920)])
 bd = tuple(float(v) for v in A['crop'].split(',')) if A['crop'] else None
