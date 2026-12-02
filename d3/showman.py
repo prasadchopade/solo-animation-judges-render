@@ -33,7 +33,7 @@ def materials():
     m['navy'] = wood3d('lacquer3', srgb('#12305f'), srgb('#2a5592'), (.2, .1, 1), 16, rough=.34, coat=.35, fibre=.12)
     m['linen'] = wood3d('lacquer4', srgb('#eeeae0'), srgb('#fdfbf6'), (.1, 0, 1), 15, rough=.40, coat=.15, fibre=.06)
     m['red'] = wood3d('padauk2', srgb('#7a130b'), srgb('#d63d22'), (.1, 0, 1), 17, rough=.28)
-    m['hair'] = wood3d('wenge2', srgb('#6a2410'), srgb('#b5542a'), (1, .2, .1), 22, rough=.34, coat=.35)
+    m['hair'] = wood3d('ash2', srgb('#6f6d69'), srgb('#cfccc4'), (1, .2, .1), 22, rough=.34, coat=.35)
     m['walnut2'] = wood3d('walnut3', srgb('#2a140a'), srgb('#6d4022'), (.2, .1, 1), 17)
     m['cherry'] = wood3d('cherry2', srgb('#8a3d20'), srgb('#cf7f52'), (.1, .1, 1), 16)
     m['holly'] = wood3d('holly2', srgb('#e4dcc8'), srgb('#fbf6ea'), (0, .1, 1), 14, fibre=.14)
@@ -86,7 +86,7 @@ def head(E, m, h=.013):
     for k, s in (('r', -1), ('l', 1)):
         bb, tl = e['brow_' + k], e['tilt_' + k]; z = .375 + .105 * bb
         p = S.catmull([(s * .055, -.455, z - .005 - .095 * tl), (s * .180, -.470, z + .036 - .01 * tl), (s * .300, -.410, z + .030 + .03 * tl), (s * .385, -.320, z - .030 + .08 * tl)], 8)
-        fb = S.tube(p, np.interp(np.linspace(0, 1, len(p)), [0, .3, .7, 1], [.032, .046, .038, .014])); keep(bl.sculpt('s_brow', fb, np.min(p, 0) - .08, np.max(p, 0) + .08, .0075, m['hair']))
+        fb = S.tube(p, np.interp(np.linspace(0, 1, len(p)), [0, .3, .7, 1], [.032, .046, .038, .014])); keep(bl.sculpt('s_brow', fb, np.min(p, 0) - .08, np.max(p, 0) + .08, .0075, m['walnut2']))
         # sideburns, cut square
         sb = S.inter(S.grow(skull, .030), S.move(S.box((0, 0, 0), (.085, .10, .20), .02), (s * .385, -.215, .020), S.euler(0, s * 6, s * 30)), k=.012); keep(bl.sculpt('s_burn', sb, (s * .40 - .25, -.5, -.3), (s * .40 + .25, .1, .3), .009, m['hair'], disp=lambda P, N: .004 * np.sin(P[:, 1] * 110)))
     # hair: a great carved helmet, brushed across from the side, covering the ears
@@ -139,8 +139,8 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 2, 7), hs=.40, mirror_at
             fc = (np.asarray(mirror_at, float) if mirror_at is not None else np.array([1.2, 1.6, 1.9])) - np.array([0, 0, .20]) - (c + np.array([0, .02, .20])); fc[2] = .05 * np.linalg.norm(fc[:2]); fc /= np.linalg.norm(fc); z_ = np.array([0, 0, 1.0]); y_ = z_ - (z_ @ fc) * fc; y_ /= np.linalg.norm(y_); Y = y_ * np.cos(.16) + np.cross(y_, fc) * np.sin(.16); pose = 'cross'
         else:
             Y, fc, pose = np.array([.10, -.05, 1.0]), np.array([.06, -1, -.05]), 'oath'
-        st_ = WStyle(); st_.radius = dict(WStyle.radius, index=(.112, .105, .097, .086), middle=(.114, .107, .099, .088)); st_.mcp = dict(WStyle.mcp, index=(-.41, .46, 0), middle=(.02, .52, .02), ring=(.205, .48, .01), little=(.385, .40, -.02)); st_.length = dict(WStyle.length, index=(.54, .38, .30), middle=(.58, .40, .30))
-        hr, hdj = wood_hand(pose, m, hs) if k == 'r' else wood_hand(dict(H.P_CROSS, index=(17.5, 17, 4, 2, 0), middle=(-16.5, -7, 13, 6, 0)), m, hs, style=st_); Y = Y / np.linalg.norm(Y); fc = fc - (fc @ Y) * Y; fc /= np.linalg.norm(fc); X = np.cross(Y, -fc); Mx = Matrix(np.stack([X, Y, -fc], 1).tolist()).to_4x4()
+        st_ = WStyle(); st_.radius = dict(WStyle.radius, index=(.112, .105, .097, .086), middle=(.114, .107, .099, .088)); st_.mcp = dict(WStyle.mcp, index=(-.395, .46, 0), middle=(.015, .52, .02), ring=(.205, .48, .01), little=(.385, .40, -.02)); st_.length = dict(WStyle.length, index=(.54, .38, .30), middle=(.58, .40, .30))
+        hr, hdj = wood_hand(pose, m, hs) if k == 'r' else wood_hand(dict(H.P_CROSS, index=(20, 17, 4, 2, 0), middle=(-19, -7, 13, 6, 0)), m, hs, style=st_); Y = Y / np.linalg.norm(Y); fc = fc - (fc @ Y) * Y; fc /= np.linalg.norm(fc); X = np.cross(Y, -fc); Mx = Matrix(np.stack([X, Y, -fc], 1).tolist()).to_4x4()
         if k == 'l': Mx = Mx @ Matrix.Diagonal((-1, 1, 1, 1))
         Mx = Matrix.Translation([float(x) for x in c]) @ Mx @ Matrix.Scale(hs * (1.34 if k == 'l' else 1.0), 4) @ Matrix.Translation((0, .40, 0)); hr.scale = (1, 1, 1); hr.matrix_world = Mx; keep(hr); info['hand_' + k] = Matrix.Translation((0, 0, .20)) @ Mx
     # bell-bottoms, and platform shoes just showing

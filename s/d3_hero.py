@@ -85,7 +85,7 @@ gmr, (hg, hm) = TV.gemmini(tm, 'wow', 'doubt', .12, 2.0); put(gmr, px(650, 1268,
 put(TV.grock(tm, 'roast', .15, 2.3), px(842, 1262, 6.5), .68, -12, 3, 4)
 # YOU in neon on your cushion, and the remote
 ne = M.emit('neon', (1.0, .36, .24), 3.6); p = px(476, 1466, 5.45)
-R.neon('you', R.YOU_NEON, .031, ne, (p[0], p[1] - .02, p[2]), .150, m['chrome'])
+R.neon('you', R.YOU_NEON, .031, ne, (p[0], p[1] - .02, p[2]), .138, m['chrome'])
 R.remote(m, tuple(px(474, 1346, 5.80)), (-14, 8, 6), .70)
 l = bl.light('POINT', tuple(px(475, 1470, 5.25)), None, 9, (1, .40, .25), .15, name='neonlight'); l.visible_glossy = False
 def toaster(d):
