@@ -115,10 +115,10 @@ for o in armx:                                                                  
     bx = [o.matrix_world @ Vector(c_) for c_ in o.bound_box]
     if sum(v_.x for v_ in bx) / 8 < MX - .40 and sum(v_.y for v_ in bx) / 8 > -2: o.visible_glossy = False
 # the glass of the tube: two faint streaks and a line of light along its top edge
-gst, t_ = M.new('tubeglass'); tr_ = M.nd(t_, 'ShaderNodeBsdfTransparent'); em_ = M.nd(t_, 'ShaderNodeEmission', {0: (.85, .97, 1, 1), 1: 1.0}); M.out(t_, M.nd(t_, 'ShaderNodeMixShader', {0: .075, 1: tr_, 2: em_}))
-gw0, gw1, gz0, gz1 = oa[0] + .16, ob[0] - .16, oa[2] + .2, ob[2] - .10; gy = TY - .02
-for x0_, x1_, dx_ in ((gw1 - .95, gw1 - .42, 1.15), (gw1 - .30, gw1 - .18, 1.15)):
-    q = bl.make_mesh('tubestreak', np.array([(x0_, gy, gz1), (x1_, gy, gz1), (x1_ - dx_, gy, gz1 - 2.1), (x0_ - dx_, gy, gz1 - 2.1)]), np.array([[0, 1, 2, 3]]), gst, smooth=False); q.visible_shadow = q.visible_diffuse = q.visible_glossy = False
+gst, t_ = M.new('tubeglass'); tr_ = M.nd(t_, 'ShaderNodeBsdfTransparent'); em_ = M.nd(t_, 'ShaderNodeEmission', {0: (.85, .97, 1, 1), 1: 1.0}); M.out(t_, M.nd(t_, 'ShaderNodeMixShader', {0: .055, 1: tr_, 2: em_}))
+gw1, gz1 = ob[0], ob[2]; gy = TY + .20                                            # only across the top right corner, behind the rim, clear of him and the mirror
+for pts_ in (((-.62, .30), (-.34, .30), (.30, -.42), (.30, -.74)), ((-.20, .30), (-.10, .30), (.30, -.15), (.30, -.26))):
+    q = bl.make_mesh('tubestreak', np.array([(gw1 + x_, gy, gz1 + z_) for x_, z_ in pts_]), np.array([[0, 1, 2, 3]]), gst, smooth=False); q.visible_shadow = q.visible_diffuse = q.visible_glossy = False
 cam = bl.camera(tuple(CAM), tuple(TGT), LENS, fstop=A['fstop'], focus=10.2)
 for nm, q in (('man top', (-.22, 0, 3.5)), ('feet', (-.22, 0, 0)), ('hand', tuple(hand)), ('mirror', tuple(mp + [0, 0, 2]))):
     bl.log('AT', nm, [round(v) for v in bl.project(cam, q, 1080, 1920)])
