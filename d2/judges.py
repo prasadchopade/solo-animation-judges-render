@@ -60,7 +60,7 @@ def chatty(m, e='hype', amp=.15, strength=3.4, tail=1):
         o = bl.lathe('b2_cup', [(.001, .13), (.085, .13), (.125, .10), (.135, .05), (.125, .0), (.001, -.01)][::-1], m['yellow'], seg=64, loc=(s * .325, .0, .0)); o.rotation_euler = (0, math.radians(90 * s), 0); o.parent = head
         o = bl.lathe('b2_cup2', [(.001, .155), (.055, .152), (.070, .135), (.072, .12), (.001, .12)][::-1], m['black'], seg=64, loc=(s * .325, .0, .0)); o.rotation_euler = (0, math.radians(90 * s), 0); o.parent = head
     bs = -tail; b = bl.tube_mesh('b2_boom', S.catmull([(bs * .43, -.02, -.02), (bs * .44, -.18, -.16), (bs * .34, -.27, -.27), (bs * .19, -.29, -.29)], 12), .020, m['black'], seg=14); b.parent = head
-    o = bl.sculpt('b2_mic', S.ellip((bs * .16, -.29, -.29), (.075, .06, .06)), (-.4, -.4, -.45), (.4, -.15, -.15), .008, m['red']); o.parent = head
+    o = bl.sculpt('b2_mic', S.ellip((bs * .16, -.29, -.29), (.055, .045, .045)), (-.4, -.4, -.45), (.4, -.15, -.15), .008, m['black']); o.parent = head
     o = bl.lathe('b2_neck', [(.085, -.50), (.075, -.15)], m['black'], seg=40); o.parent = root
     o = bl.lathe('b2_body', [(.001, -.36), (.10, -.38), (.22, -.46), (.31, -.66), (.33, -.95), (.28, -1.18), (.20, -1.25), (.001, -1.25)][::-1], m['mint'], seg=96); o.parent = root
     return root, head
@@ -70,14 +70,14 @@ def grock(m, e='roast', amp=.2, strength=3.8):
     root = bl.empty('grock2'); head = bl.empty('grock2h'); head.parent = root; a = .60
     f = S.box((0, 0, 0), (a / 2, a / 2, a / 2), .075); f = S.sub(f, S.box((0, -a / 2, 0), (a / 2 - .055, .03, a / 2 - .055), .05), k=.015); o = bl.sculpt('g2_cube', f, (-.4, -.4, -.4), (.4, .4, .4), .0095, m['black']); o.parent = head
     out = rrect(a - .125, a - .125, .055); panel('g2_gl', out * 1.02, .02, m['glass'], .004, head, -a / 2 + .038); ledface('grock2_face', out, faces.grock(e, amp, 'dots'), -a / 2 + .0255, head, strength)
-    rng = np.random.default_rng(11); hit = np.array([.140, -.160]); gm = M.plain('g2_crack', (.65, .68, .72), .06, coat=1.0)
+    rng = np.random.default_rng(11); hit = np.array([.185, -.190]); gm = M.plain('g2_crack', (.65, .68, .72), .06, coat=1.0)
     for i in range(8):
-        an = i / 8 * 2 * np.pi + rng.normal() * .25; p = hit.copy(); pts = [p.copy()]; L = rng.uniform(.10, .30)
+        an = i / 8 * 2 * np.pi + rng.normal() * .25; p = hit.copy(); pts = [p.copy()]; L = rng.uniform(.04, .11)
         for k in range(5): p = np.clip(p + np.array([np.cos(an), np.sin(an)]) * L / 5, -.23, .23); an += rng.normal() * .35; pts.append(p.copy())
         q = bl.tube_mesh('crk', [(x, -a / 2 + .0225, z) for x, z in pts], np.linspace(.0036, .0012, 6), gm, seg=6); q.parent = head
     o = bl.lathe('g2_neck', [(.16, -.56), (.15, -.22)], m['chrome'], seg=48); o.parent = root
     for k in range(5):                                                    # a mohawk of chrome spikes
-        y = -.20 + .10 * k; o = bl.lathe('g2_spike', [(.052, .0), (.050, .012), (.004, .20 + .03 * (k in (1, 2, 3))), (.001, .205 + .03 * (k in (1, 2, 3)))], m['chrome'], seg=40, loc=(0, y, a / 2 - .004)); o.parent = head
+        x = -.20 + .10 * k; o = bl.lathe('g2_spike', [(.056, .0), (.054, .012), (.006, .13 + .05 * (2 - abs(k - 2)) / 2), (.001, .136 + .05 * (2 - abs(k - 2)) / 2)], m['red'], seg=40, loc=(x, 0, a / 2 - .004)); o.parent = head
     body = S.union(S.ellip((0, .02, -.66), (.42, .26, .24)), S.ellip((0, .02, -.98), (.34, .25, .32)), k=.16); o = bl.sculpt('g2_body', S.inter(body, S.halfspace((0, 0, -1), 1.25), k=.04), (-.6, -.4, -1.4), (.6, .5, -.3), .014, m['red']); o.parent = root
     for k in range(13):                                                   # a spiked collar
         t = 2 * np.pi * k / 13; n = np.array([np.cos(t), np.sin(t) * .8, .35]); n /= np.linalg.norm(n); o = bl.lathe('g2_cs', [(.040, 0), (.004, .13), (.001, .133)], m['chrome'], seg=24); o.rotation_euler = Matrix(S.frame(n).tolist()).to_euler(); o.location = (.275 * np.cos(t), .02 + .205 * np.sin(t), -.455); o.parent = root
