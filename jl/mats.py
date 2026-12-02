@@ -110,13 +110,15 @@ def clay(name, color=None, scale=1.0, rough=0.55, sss=0.22, prints=0.35, grain=0
     vs = nd(t, 'ShaderNodeTexVoronoi', {'Vector': co, 'Scale': 2.6 * scale, 'Randomness': 1.0}, voronoi_dimensions='3D', feature='F1')
     warp = noise(t, co, 4 * scale, 2, .5)
     off = nd(t, 'ShaderNodeVectorMath', {0: warp.outputs['Color'], 1: (.5, .5, .5)}, operation='SUBTRACT')
-    off = nd(t, 'ShaderNodeVectorMath', {0: off, 3: 0.13 / scale}, operation='SCALE')
+    off = nd(t, 'ShaderNodeVectorMath', {0: off, 3: 0.30 / scale}, operation='SCALE')
     q = nd(t, 'ShaderNodeVectorMath', {0: co, 1: off}, operation='ADD')
     loc = nd(t, 'ShaderNodeVectorMath', {0: q, 1: vs.outputs['Position']}, operation='SUBTRACT')
+    st = nd(t, 'ShaderNodeVectorMath', {0: nd(t, 'ShaderNodeVectorMath', {0: vs.outputs['Color'], 1: (.9, .9, .9)}, operation='MULTIPLY'), 1: (.55, .55, .55)}, operation='ADD')
+    loc = nd(t, 'ShaderNodeVectorMath', {0: loc, 1: st}, operation='MULTIPLY')
     ln = nd(t, 'ShaderNodeVectorMath', {0: loc}, operation='LENGTH').outputs['Value']
-    rings = mth(t, 'SINE', mth(t, 'MULTIPLY', ln, 205 * scale).outputs[0])
+    rings = mth(t, 'SINE', mth(t, 'MULTIPLY', ln, 250 * scale).outputs[0])
     cellr = nd(t, 'ShaderNodeSeparateColor', {0: vs.outputs['Color']}).outputs[0]
-    mask = mth(t, 'MULTIPLY', maprange(t, ln, .17 / scale, .06 / scale, smooth=True), maprange(t, cellr, .45, .6))
+    mask = mth(t, 'MULTIPLY', mth(t, 'MULTIPLY', maprange(t, ln, .19 / scale, .07 / scale, smooth=True), maprange(t, noise(t, co, 7 * scale, 3, .6).outputs[0], .42, .62)), maprange(t, cellr, .35, .6))
     fp = mth(t, 'MULTIPLY', rings, mask)
     b1 = bump(t, fp, prints, 0.006 / scale)
     b2 = bump(t, noise(t, co, 60 * scale, 5, .7), grain, 0.004 / scale, b1)
@@ -160,7 +162,7 @@ def cloth(name, c1, c2, uvscale=40.0, kind='herringbone', fleck=(.7, .4, .12), r
     base = mixc(t, fm.outputs[0], base, fleck)
     big = noise(t, co, 2.2, 3, .6)
     base = mixc(t, 1.0, base, ramp(t, big, [(.3, (.82, .82, .84)), (.72, (1.08, 1.07, 1.05))]), 'MULTIPLY')
-    h = mth(t, 'ADD', mth(t, 'MULTIPLY', line, .7), mth(t, 'MULTIPLY', thread, .35))
+    h = mth(t, 'ADD', mth(t, 'MULTIPLY', line, .7), mth(t, 'MULTIPLY', thread, .35 if kind != 'plain' else .0))
     b = bump(t, h, bumps, .012, None); b = bump(t, nz, .35, .01, b)
     p = principled(t, color=base, rough=rough, spec=.15, sheen=sheen, sheen_rough=.4, sheen_tint=(1, .95, .88), normal=b)
     out(t, p); return m

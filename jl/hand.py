@@ -10,13 +10,13 @@ FINGERS = ('index', 'middle', 'ring', 'little')
 class Style:
     """One character's hands. Every character gets its own numbers: nobody shares a hand."""
     mcp = {'index': (-0.37, 0.50, 0.02), 'middle': (-0.125, 0.56, 0.055), 'ring': (0.125, 0.52, 0.04), 'little': (0.355, 0.42, -0.015)}
-    length = {'index': (0.43, 0.27, 0.22), 'middle': (0.47, 0.30, 0.23), 'ring': (0.43, 0.28, 0.22), 'little': (0.34, 0.21, 0.19)}
+    length = {'index': (0.47, 0.31, 0.25), 'middle': (0.52, 0.34, 0.26), 'ring': (0.47, 0.32, 0.25), 'little': (0.37, 0.24, 0.21)}
     radius = {'index': (.132, .120, .108, .094), 'middle': (.136, .124, .111, .096), 'ring': (.130, .118, .106, .092), 'little': (.116, .104, .094, .082)}
-    thumb_root = (-0.27, -0.30, -0.07)
+    thumb_root = (-0.26, -0.20, -0.07)
     thumb_len = (0.42, 0.33, 0.26)
     thumb_rad = (.185, .150, .134, .108)
-    heel_y = -0.47
-    wrist = (.27, .245, -1.25, .74)      # radius at the hand, radius at the sleeve, y of the end, flattening
+    heel_y = -0.36
+    wrist = (.265, .24, -1.25, .74)      # radius at the hand, radius at the sleeve, y of the end, flattening
     plump = 1.0                          # how fat the pads are
     nails = True
 
@@ -107,12 +107,12 @@ class Hand:
         mid = (np.array(th[0]) * .42 + np.array(th[1]) * .58)
         ax = S.frame(np.array(th[1]) - np.array(th[0]))
         palm = S.union(palm, S.ellip(mid, (.185 * fat, .165 * fat, .30), ax), k=0.15)
-        palm = S.union(palm, S.ellip((0.285, -0.16, -0.085), (.150 * fat, .34, .155 * fat)), k=0.14)
+        palm = S.union(palm, S.ellip((0.285, -0.10, -0.085), (.150 * fat, .30, .155 * fat)), k=0.14)
         # the fleshy row under the fingers
         for a, b in (('index', 'middle'), ('middle', 'ring'), ('ring', 'little')):
             pa, pb = np.array(self.j[a][0]), np.array(self.j[b][0])
             palm = S.union(palm, S.cone(pa + (0.02, 0.02, -0.06), pb + (-0.02, 0.02, -0.06), .105, .105), k=0.10)
-        palm = S.sub(palm, S.ellip((0.02, 0.02, -0.40), (.20, .30, .22)), k=0.16)
+        palm = S.sub(palm, S.ellip((0.02, 0.06, -0.40), (.20, .27, .22)), k=0.16)
         wr, we, wy, flat = st.wrist
         wrist = S.scale3(S.cone((0, st.heel_y + 0.02, 0), (0, wy, 0), wr, we), (1, 1, flat))
         palm = S.union(palm, wrist, k=0.20)
@@ -153,7 +153,7 @@ class Hand:
         body = S.union(base, *chains, k=0.016)
         if nails:
             for nail, groove in nails:
-                body = S.union(S.sub(body, S.shell(groove, 0.012), k=0.012), nail, k=0.006)
+                body = S.union(S.sub(body, S.shell(groove, 0.022), k=0.02), nail, k=0.01)
         self.nails = [n for n, _ in nails]
         self.f = body
 

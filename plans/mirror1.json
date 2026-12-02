@@ -1,0 +1,5 @@
+{"jobs": [
+ {"name": "mir_flat", "script": "s/mirror_test.py", "args": "name=mir_flat w=720 h=1280 spp=48"},
+ {"name": "mir_curved", "script": "s/mirror_test.py", "args": "name=mir_curved w=720 h=1280 spp=48 curve=9.0"},
+ {"name": "hand_palm2", "script": "s/hand_test.py", "args": "pose=cross view=palm name=hand_palm2 w=760 h=900 spp=64"}
+]}
