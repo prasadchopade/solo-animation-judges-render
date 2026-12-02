@@ -97,7 +97,7 @@ class Head:
         low = v3(sk, my - .010 + .035 * oc, lowz)
         self.lip_pts = S.bez(cr, low * 2 - (cr + cl) / 2, cl, n=12)
         if oc > .02:
-            hole = S.ellip((sk, my + .02, (mz + lowz) / 2 + .02), (w * .98, .26, max((mz - lowz) * .62 + .02, .03)))
+            hole = S.ellip((sk, my + .02, (mz + lowz) / 2 + .035), (w * .86, .26, max((mz - lowz) * .54 + .02, .03)))
             base = S.sub(base, hole, k=.05)
         else:
             base = S.sub(base, S.tube(S.bez(cr, v3(sk, my - .05, mz - .02 - .03 * sm), cl, n=10), .012), k=.05)
@@ -142,7 +142,7 @@ class Head:
     def brow_path(self, k, n=14):
         e = self.E; s = -1 if k == 'r' else 1; b, t = e['brow_' + k], e['tilt_' + k]
         z = .500 + .165 * b
-        p = [(s * .095, -.725 + .02 * t, z - .02 - .115 * t), (s * .26, -.745, z + .055 - .01 * t), (s * .43, -.665, z + .055 + .05 * t), (s * .585, -.520, z - .035 + .085 * t)]
+        p = [(s * .095, -.725 + .02 * t, z - .02 - .175 * t), (s * .26, -.745, z + .055 - .03 * t), (s * .43, -.665, z + .055 + .06 * t), (s * .585, -.520, z - .035 + .125 * t)]
         return S.catmull(p, n)
 
     def mous_path(self, k, n=16):

@@ -5,10 +5,10 @@ from mathutils import Matrix
 from jl import bl, sdf as S, mats as M
 from d1 import frank, frank_head as FH, frank_body as FB
 from s import hand_test_parts as HP
-A = bl.args(w=1080, h=1920, spp=112, name='mirror2', my=1.75, mx=1.40, mz=2.05, mr=.58, curve=0.0, detail=1.0, fur=1.0)
+A = bl.args(w=1080, h=1920, spp=112, name='mirror2', my=1.75, mx=1.40, mz=2.05, mr=.58, curve=0.0, detail=1.0, fur=1.0, crop=0, e='smug')
 bl.reset(); V3 = np.array
 m = V3([A['mx'], A['my'], A['mz']]); cam = V3([0.0, -12.0, 2.1])
-root, info = FB.build(FH.expr('smug'), detail=A['detail'], fur=A['fur'])
+root, info = FB.build(FH.expr(A['e']), detail=A['detail'], fur=A['fur'])
 hm = info['hand_l']; hnd = V3(hm @ (0, .35, 0) if False else (hm @ __import__('mathutils').Vector((0, .35, 0))))
 bl.world((.05, .045, .07), .5)
 V, Q = HP.curtain(y=3.8); bl.make_mesh('curtain', V, Q, M.velvet('v', S.srgb('#3a0d12'), S.srgb('#a32a2a')))
@@ -32,4 +32,4 @@ bl.light('AREA', (0, -9, 2), (0, 0, 1.4), 60, (.5, .65, 1), 3)
 c = bl.camera(tuple(cam), (.21, 0, 1.58), 73, fstop=2.0, focus=(0, -.4, 2))
 for nm, p in (('hand', hnd), ('mirror', m)):
     bl.log(nm, bl.project(c, tuple(p), 1080, 1920))
-bl.render(f"out/{A['name']}", A['w'], A['h'], A['spp'])
+bl.render(f"out/{A['name']}", A['w'], A['h'], A['spp'], border=(.56, .92, .46, .68) if A['crop'] else None)

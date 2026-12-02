@@ -35,11 +35,12 @@ T_POINT = ((-.40, .08, -.35), (-.19, .20, -.60), (.05, .26, -.63))
 P_FIST = dict(index=(-2, 80, 100, 66), middle=(0, 82, 102, 66), ring=(2, 84, 102, 66), little=(5, 86, 100, 64), thumb=T_FIST)
 P_POINT = dict(index=(-4, 4, 8, 5), middle=(0, 80, 100, 64), ring=(2, 83, 102, 66), little=(5, 85, 100, 64), thumb=T_POINT)
 P_UP = dict(index=(-2, 80, 98, 60), middle=(0, 82, 100, 62), ring=(2, 83, 100, 62), little=(5, 84, 98, 60), thumb=(74, -4, -8, -14, (0.75, 0.4, -0.5)))
-P_CROSS = dict(index=(24, 22, 6, 2), middle=(-25, -4, 16, 8), ring=(5, 84, 102, 66), little=(9, 86, 100, 64), thumb=T_CROSS)
+P_CROSS = dict(index=(15.5, 20, 4, 2), middle=(-16, -6, 18, 14), ring=(5, 84, 102, 66), little=(9, 86, 100, 64), thumb=T_CROSS)
 P_HEART = dict(index=(-8, 10, 14, 8), middle=(-1, 9, 16, 9), ring=(6, 12, 18, 10), little=(14, 14, 20, 12), thumb=(50, 18, 8, 8, (0.75, 0.4, -0.5)))
-P_PINCH = dict(index=(-4, 50, 48, 22), middle=(2, 26, 34, 20), ring=(8, 20, 30, 18), little=(15, 16, 26, 16), thumb=(38, 58, 10, 10, (0.5, 0.75, -0.3)))
+P_PINCH = dict(index=(0, 46, 56, 34), middle=(3, 24, 32, 20), ring=(9, 16, 28, 18), little=(17, 10, 24, 16), thumb='index')
+P_OATH = dict(index=(-5, 2, 5, 3), middle=(-1, 0, 4, 2), ring=(4, 2, 6, 3), little=(11, 5, 8, 5), thumb=(52, 12, 4, 2, (0.75, 0.4, -0.5)))
 P_GRIP = dict(index=(-3, 42, 58, 34), middle=(0, 46, 60, 36), ring=(3, 48, 62, 36), little=(7, 50, 60, 36), thumb=(40, 50, 18, 22, (0.6, 0.6, -0.5)))
-POSES = dict(grip=P_GRIP, rest=P_REST, open=P_OPEN, fist=P_FIST, point=P_POINT, up=P_UP, cross=P_CROSS, heart=P_HEART, pinch=P_PINCH)
+POSES = dict(oath=P_OATH, grip=P_GRIP, rest=P_REST, open=P_OPEN, fist=P_FIST, point=P_POINT, up=P_UP, cross=P_CROSS, heart=P_HEART, pinch=P_PINCH)
 
 
 def mixpose(a, b, t):
@@ -72,6 +73,11 @@ class Hand:
                 ds.append(fwd * np.sin(ang) + np.array([0, 0, 1.0]) * np.cos(ang))
                 p = p + d * L; pts.append(p)
             self.j[n] = pts; self.dors[n] = ds; _ = side
+        if isinstance(pose['thumb'], str):              # the thumb's tip meets that finger's tip
+            q = self.j[pose['thumb']]; tipd = np.array(q[3]) - np.array(q[2]); tipd /= np.linalg.norm(tipd)
+            r0 = np.array(st.thumb_root, float); t = np.array(q[3]) - np.array(self.dors[pose['thumb']][2]) * (st.radius[pose['thumb']][3] + st.thumb_rad[3]) * .92 - tipd * .02
+            c = S.bez(r0, (r0 + t) / 2 + np.array([-.30, .06, -.16]), t, n=60); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]); tot = sum(st.thumb_len)
+            pose = dict(pose); pose['thumb'] = tuple(tuple(np.array([np.interp(L[-1] * f, L, c[:, k]) for k in range(3)])) for f in (st.thumb_len[0] / tot, (st.thumb_len[0] + st.thumb_len[1]) / tot, 1.0))
         if np.ndim(pose['thumb'][0]):                  # the thumb's three joints given outright (closed poses)
             pts = [np.array(st.thumb_root, float)] + [np.array(q, float) for q in pose['thumb']]
             ds = []

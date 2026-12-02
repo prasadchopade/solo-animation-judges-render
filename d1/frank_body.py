@@ -94,7 +94,7 @@ OPEN = sym([(.205, 2.16), (.185, 1.86), (.135, 1.60), (.052, 1.345), (.012, 1.28
 LAPEL = [(.020, 1.285), (.075, 1.375), (.145, 1.60), (.190, 1.83), (.205, 1.99), (.270, 1.975), (.315, 1.925), (.285, 1.868), (.440, 1.845), (.405, 1.72), (.300, 1.52), (.160, 1.365), (.060, 1.290)]
 
 
-def build(E, pose='behind', root=None, fur=1.0, hs=.40, detail=1.0, headrot=(-7, 0, 4), gaze=None, face_mirror=(.75, .66, .15)):
+def build(E, pose='oath', root=None, fur=1.0, hs=.40, detail=1.0, headrot=(-7, 0, 4), gaze=None, face_mirror=(.75, .66, .15)):
     """The whole man. Returns the root empty and the places other things need (the crossed hand, the pin)."""
     m = materials(); root = root or bl.empty('frank'); info = {}
 
@@ -146,7 +146,7 @@ def build(E, pose='behind', root=None, fur=1.0, hs=.40, detail=1.0, headrot=(-7,
         lap = np.array(LAPEL) * [s, 1] + [0, .012 * s]
         lap = lap if s < 0 else lap
         pd = G.conform(S.grow(jo, .030), [(-.05, 1.9), (.05, 1.9), (.05, 2.0), (-.05, 2.0)], start=-1.2, h=.05)[3]
-        ed = G.smooth_poly(np.array(LAPEL[4:] + LAPEL[:1]) * [s, 1] + [0, .012 * s], 6, False); pe, ne = pd(ed); keep(bl.tube_mesh('pipe', pe + ne * .004, .011, m['coral'], seg=10))
+        kn = np.array(LAPEL[4:] + LAPEL[:1]) * [s, 1] + [0, .012 * s]; lk = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(kn, axis=0), axis=1))]); ed = np.stack([np.interp(np.linspace(0, lk[-1], 90), lk, kn[:, q]) for q in (0, 1)], 1); pe, ne = pd(ed); keep(bl.tube_mesh('pipe', pe + ne * .004, .011, m['coral'], seg=10))
         outer = np.array([(.290, 1.97), (.318, 1.925), (.300, 1.885), (.420, 1.835), (.385, 1.72), (.290, 1.54), (.165, 1.395)]) * [s, 1]
         panel('lapel', lap, m['tweed'], offset=.012, thick=.034, swell=.026, rotuv=s * .9, stitch=G.smooth_poly(outer * [.955, 1] + [0, .004], 8, False), seed=3 + s)
     # flaps on the hips, a welt on the chest with a square peeking out
@@ -197,6 +197,7 @@ def build(E, pose='behind', root=None, fur=1.0, hs=.40, detail=1.0, headrot=(-7,
     neck = S.sub(S.cone((0, -.02, 2.00), (0, .03, 2.235), .325, .300), S.cone((0, -.02, 1.9), (0, .03, 2.4), .300, .275), k=.01)
     neck = S.sub(neck, extr([(-.035, 2.10), (0, 2.02), (.035, 2.10), (.085, 2.5), (-.085, 2.5)], -1, .0), k=.02)
     keep(bl.sculpt('wcollar', S.grow(neck, .006), (-.45, -.48, 1.95), (.45, .45, 2.32), .010 * d, m['shirt'], uv=cyl_uv(.3)))
+    keep(bl.lathe('band', [(.262, 1.92), (.272, 2.06), (.270, 2.20), (.262, 2.22)], m['shirt'], seg=72, loc=(0, .0, 0)))
     for s in (-1, 1):                                             # the folded wings
         tri = [(s * .022, 2.165), (s * .200, 2.200), (s * .150, 2.105), (s * .070, 2.050)]
         nc = S.cone((0, -.02, 1.95), (0, .03, 2.30), .334, .306)
@@ -212,7 +213,13 @@ def build(E, pose='behind', root=None, fur=1.0, hs=.40, detail=1.0, headrot=(-7,
     o = bl.sculpt('bow', bt, (-.4, -.2, -.2), (.4, .2, .2), .0085 * d, m['coral']); o.matrix_world = Matrix.Translation([float(x) for x in c0]) @ Matrix(R0.tolist()).to_4x4() @ Matrix.Rotation(math.radians(-5), 4, 'Y'); keep(o)
     # ---------------------------------------------------------------- arms
     sh = np.array([.520, .06, 1.90])
-    P = {'behind': dict(l=[(.80, .14, 1.60), (.93, .27, 1.27), (.60, .60, 1.36), (.235, .80, 1.455)], r=[(-.80, .14, 1.58), (-.95, .28, 1.22), (-.50, .68, 1.19), (-.02, .88, 1.255)])}[pose]
+    back_l = [(.80, .14, 1.60), (.93, .27, 1.27), (.60, .60, 1.36), (.235, .80, 1.455)]
+    P = {'behind': dict(l=back_l, r=[(-.80, .14, 1.58), (-.95, .28, 1.22), (-.50, .68, 1.19), (-.02, .88, 1.255)]),
+         'oath': dict(l=back_l, r=[(-.78, .02, 1.62), (-1.00, -.16, 1.50), (-1.07, -.30, 1.74), (-1.06, -.35, 1.98)]),
+         'heart': dict(l=back_l, r=[(-.80, .02, 1.52), (-.92, -.34, 1.28), (-.60, -.74, 1.36), (-.33, -.86, 1.50)])}[pose]
+    HANDS = {'behind': (('l', 1, 'cross', None, face_mirror, 50), ('r', -1, 'grip', None, (.10, -1, .10), 12)),
+             'oath': (('l', 1, 'cross', None, face_mirror, 50), ('r', -1, 'oath', (.10, -.06, 1), (.06, -1, -.05), 0)),
+             'heart': (('l', 1, 'cross', None, face_mirror, 50), ('r', -1, 'heart', (.80, .02, .60), (.1, 1, .25), 0))}[pose]
     for k, sx in (('l', 1), ('r', -1)):
         pts = [tuple(sh * [sx, 1, 1])] + P[k]; rad = [.195, .200, .185, .165, .148]
         L = G.Limb(pts, rad, smooth=9, k=.03); info['limb_' + k] = L
@@ -233,16 +240,18 @@ def build(E, pose='behind', root=None, fur=1.0, hs=.40, detail=1.0, headrot=(-7,
     # hands
     from s.hand_test import skin_paint, clay_disp
     crossing = 'l'
-    for k, sx, pose_h, up, face in (('l', 1, 'cross', 50, face_mirror), ('r', -1, 'grip', 12, (.10, -1, .10))):
+    for k, sx, pose_h, ydir, face, up in HANDS:
         L = info['limb_' + k]; wr = np.array(L.P[-1]); frm = np.array(L.P[-1]) - np.array(L.P[-6]); frm /= np.linalg.norm(frm)
         hd = H.Hand(pose_h, HandStyle()); z = np.array([0, 0, 1.0]); ang = np.radians(up)
         Y = frm * np.cos(ang) + (z - (z @ frm) * frm) / np.linalg.norm(z - (z @ frm) * frm) * np.sin(ang); Y /= np.linalg.norm(Y)
+        if ydir is not None:
+            Y = np.asarray(ydir, float); Y /= np.linalg.norm(Y)
         fc = np.asarray(face, float); fc = fc - (fc @ Y) * Y; fc /= np.linalg.norm(fc); X = np.cross(Y, -fc); R = np.stack([X, Y, -fc], 1)
         Mx = Matrix(R.tolist()).to_4x4()
         if sx > 0:
             Mx = Mx @ Matrix.Diagonal((-1, 1, 1, 1))
         Mx = Matrix.Translation([float(a) for a in wr]) @ Mx @ Matrix.Scale(hs, 4) @ Matrix.Translation((0, .56, 0))
-        o = bl.sculpt('hand_' + k, hd.f, (-.95, -1.15, -.95), (.85, 1.85, .45), .016 * d, m['hskin'], disp=clay_disp, paint=skin_paint(hd)); o.matrix_world = Mx; keep(o)
+        o = bl.sculpt('hand_' + k, hd.f, (-1.35, -1.15, -1.05), (.95, 1.85, .55), .016 * d, m['hskin'], disp=clay_disp, paint=skin_paint(hd)); o.matrix_world = Mx; keep(o)
         for nf, zc in zip(hd.nails, hd.nail_c):
             q = bl.sculpt('nail', nf, np.array(zc) - .16, np.array(zc) + .16, .010, m['nail']); q.matrix_world = Mx; keep(q)
         from s.hand_test_parts import ring_mesh
