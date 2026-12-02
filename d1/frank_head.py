@@ -15,14 +15,15 @@ NEUTRAL = dict(
 
 EXPR = dict(
     smug=dict(),
-    beam=dict(lid_r=.30, lid_l=.30, low_r=.62, low_l=.62, brow_r=.16, brow_l=.20, open=.42, wide=.34, smile=1.0, cheek=.95, skew=.02),
-    outrage=dict(lid_r=.95, lid_l=.98, low_r=.05, low_l=.05, brow_r=.02, brow_l=-.02, tilt_r=.80, tilt_l=.85, open=.62, wide=-.05, smile=-.55, cheek=.1, skew=-.05, puff=.35),
-    innocent=dict(lid_r=.90, lid_l=.92, low_r=.02, low_l=.02, brow_r=.50, brow_l=.54, tilt_r=-.55, tilt_l=-.55, open=.0, wide=-.35, smile=.25, gaze=(0.0, .42), cheek=.25, skew=0),
-    sideeye=dict(lid_r=.40, lid_l=.56, low_r=.35, low_l=.25, brow_r=-.12, brow_l=.36, tilt_r=.25, tilt_l=-.05, gaze=(.62, .0), smile=.10, skew=.30, open=.0),
-    caught=dict(lid_r=1.0, lid_l=1.0, low_r=.0, low_l=.0, brow_r=.48, brow_l=.36, tilt_r=-.75, tilt_l=-.60, open=.16, wide=.62, smile=-.25, gaze=(.18, -.05), cheek=.0, skew=.10),
-    laugh=dict(lid_r=.04, lid_l=.06, low_r=.80, low_l=.80, brow_r=.30, brow_l=.26, tilt_r=-.15, tilt_l=-.10, open=.95, wide=.36, smile=.9, cheek=1.0, skew=-.04),
-    touched=dict(lid_r=.62, lid_l=.60, low_r=.40, low_l=.42, brow_r=.30, brow_l=.28, tilt_r=-.95, tilt_l=-.90, open=.0, wide=-.12, smile=-.45, gaze=(-.1, .2), cheek=.35, chin=.5),
-    oh=dict(lid_r=.98, lid_l=1.0, low_r=.0, low_l=.0, brow_r=.62, brow_l=.58, tilt_r=-.20, tilt_l=-.15, open=.70, wide=-.60, smile=.0, cheek=-.1),
+    beam=dict(lid_r=.69, lid_l=.68, low_r=.96, low_l=.98, brow_r=.22, brow_l=.28, tilt_r=-.10, tilt_l=-.10, open=.50, wide=.40, smile=1.0, cheek=1.0, skew=.02),
+    outrage=dict(lid_r=.95, lid_l=.98, low_r=.05, low_l=.05, brow_r=.02, brow_l=-.02, tilt_r=.85, tilt_l=.90, open=.72, wide=.0, smile=-.55, cheek=.1, skew=-.05, puff=.35),
+    innocent=dict(lid_r=.92, lid_l=.94, low_r=.02, low_l=.02, brow_r=.62, brow_l=.66, tilt_r=-.70, tilt_l=-.70, open=.0, wide=-.45, smile=.30, gaze=(0.0, .48), cheek=.30, skew=0),
+    sideeye=dict(lid_r=.44, lid_l=.58, low_r=.30, low_l=.22, brow_r=-.16, brow_l=.46, tilt_r=.30, tilt_l=-.05, gaze=(.60, .0), smile=.10, skew=.35, open=.0),
+    caught=dict(lid_r=1.02, lid_l=1.0, low_r=.0, low_l=.0, brow_r=.62, brow_l=.44, tilt_r=-1.0, tilt_l=-.85, open=.26, wide=.75, smile=-.35, gaze=(.30, -.08), cheek=-.1, skew=.16),
+    laugh=dict(lid_r=.655, lid_l=.645, low_r=1.12, low_l=1.12, brow_r=.36, brow_l=.30, tilt_r=-.20, tilt_l=-.15, open=1.05, wide=.42, smile=.95, cheek=1.1, skew=-.04),
+    touched=dict(lid_r=.62, lid_l=.60, low_r=.46, low_l=.48, brow_r=.42, brow_l=.40, tilt_r=-1.15, tilt_l=-1.10, open=.0, wide=-.12, smile=-.55, gaze=(-.1, .25), cheek=.35, chin=.6),
+    oh=dict(lid_r=1.0, lid_l=1.02, low_r=.0, low_l=.0, brow_r=.78, brow_l=.72, tilt_r=-.20, tilt_l=-.15, open=.85, wide=-.60, smile=.0, cheek=-.1),
+    think=dict(lid_r=.60, lid_l=.66, low_r=.30, low_l=.15, brow_r=-.05, brow_l=.55, tilt_r=.35, tilt_l=-.10, gaze=(-.42, .42), smile=.05, skew=-.45, wide=-.30, open=.0),
 )
 
 
@@ -156,16 +157,16 @@ class Head:
     # -------------------------------------------------------------- paint
     def paint(self, P, N):
         srgb = S.srgb
-        c = np.tile(np.array(srgb('#e2ab86')), (len(P), 1))
+        c = np.tile(np.array(srgb('#e3a67e')), (len(P), 1))
         red = np.array(srgb('#c4604a')); pale = np.array(srgb('#f0cdb0')); lip = np.array(srgb('#b4574c')); shade = np.array(srgb('#b58a76'))
 
         def blob(p, r):
             d = P - v3(*p); return np.exp(-(d * d).sum(1) / (r * r))[:, None]
         n = S.fbm(P * 3.1, 3, 8)[:, None]; n2 = S.fbm(P * 9, 2, 21)[:, None]
-        c = c * (1 + .07 * n)
+        c = c * (1 + .10 * n) * (1 + .05 * n2)
         inm = np.clip((P[:, 1] - (self.mouth[4] + .05)) / .06, 0, 1) * (np.abs(P[:, 0] - self.mouth[3]) < self.mouth[0] + .02) * (P[:, 2] < self.mouth[1] + .12) * (P[:, 2] > self.mouth[2] - .10) * (P[:, 1] < -.30) * (self.E['open'] > .02)
         self_in = inm[:, None] if self.E['open'] > .02 else 0.0
-        for p, r, a in (((-.50, -.66, -.06), .25, .55), ((.50, -.66, -.05), .25, .60), ((.03, -1.16, -.10), .27, .68), ((-.80, .05, .05), .30, .45), ((.80, .05, .05), .30, .45), ((0, -.75, -.80), .25, .22)):
+        for p, r, a in (((-.50, -.66, -.06), .27, .80), ((.50, -.66, -.05), .27, .85), ((.03, -1.16, -.10), .27, .85), ((-.80, .05, .05), .30, .45), ((.80, .05, .05), .30, .45), ((0, -.75, -.80), .25, .22)):
             c = c + (red - c) * blob(p, r) * np.clip(a + .25 * n2 + .12 * n, 0, 1)
         c = c + (pale - c) * blob((0, -.55, .75), .42) * .35
         for k in EYE:

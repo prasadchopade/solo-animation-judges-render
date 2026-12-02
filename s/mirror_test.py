@@ -3,10 +3,10 @@ import sys, os; sys.path.insert(0, os.getcwd())
 import numpy as np, bpy, math
 from mathutils import Vector
 from jl import bl, sdf as S, hand as H, mats as M, garment as G
-A = bl.args(w=540, h=960, spp=48, name='mirror', hs=.40, curve=0.0, my=1.9, mx=1.18, mz=1.86, mr=.50, rot=0.0, up=52.0)
+A = bl.args(w=540, h=960, spp=48, name='mirror', hs=.40, curve=0.0, my=1.7, mx=1.36, mz=2.02, mr=.56, rot=0.0, up=52.0)
 from s import hand_test_parts as HP
 bl.reset()
-twd = M.cloth('tweed', M.srgb('#5d4522'), M.srgb('#a9803f'), uvscale=34, kind='herringbone', fleck=M.srgb('#c9402a'), width=7)
+twd = M.cloth('tweed', M.srgb('#22313c'), M.srgb('#5b7483'), uvscale=34, kind='herringbone', fleck=M.srgb('#d8785a'), width=7)
 trs = M.cloth('trs', M.srgb('#2d2a2c'), M.srgb('#4a4546'), uvscale=34, kind='twill')
 shirt = M.cloth('shirt', M.srgb('#e9e4d8'), M.srgb('#d9d2c2'), uvscale=70, kind='plain', flecks=0)
 skin = M.clay('skin', scale=2.6, sss=.28, rough=.5)
@@ -15,7 +15,9 @@ body = S.union(S.ellip((0, -.06, 1.56), (.60, .52, .60)), S.ellip((0, -.10, 1.16
 tor = S.sub(S.grow(body, .05), S.halfspace((0, 0, 1), .84), k=.03)
 bl.sculpt('torso', tor, (-.9, -.9, .7), (.9, .8, 2.3), .02, twd, uv=lambda P, N: np.stack([np.arctan2(P[:, 0], -P[:, 1]) * .62, P[:, 2]], 1),
           disp=lambda P, N: S.fbm(P * 2.5, 3, 2) * .02)
-bl.sculpt('head', S.union(S.ellip((0, 0, 2.62), (.46, .48, .52)), S.sphere((0, -.5, 2.55), .15), k=.12), (-.8, -.9, 2), (.8, .8, 3.3), .025, skin, paint=lambda P, N: np.tile(M.srgb('#d9a27e'), (len(P), 1)))
+from d1 import frank, frank_head as FH
+hr, hd = frank.head(FH.expr('smug'), h=.02)
+hr.location = (0, .02, 2.68); hr.scale = (.56,) * 3; hr.rotation_euler = (math.radians(-6), 0, math.radians(3))
 for sx in (-1, 1):
     leg = G.Limb([(sx * .27, 0, .95), (sx * .27, .02, .5), (sx * .26, 0, .08)], [.22, .17, .15])
     bl.sculpt('leg', leg.f, (-.7, -.5, -.1), (.7, .5, 1.2), .025, trs, uv=leg.uv)

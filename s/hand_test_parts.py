@@ -25,6 +25,8 @@ def put_hand(pose, skin, wrist, up, face, left, hs, cuff, frm, rot=0.0, style=No
     """Hand at a wrist. Fingers point 'up' degrees above the forearm's own direction, the palm turns toward 'face'."""
     hd = H.Hand(pose, style)
     ob = bl.sculpt('hand_' + pose, hd.f, (-.95, -1.15, -.95), (.75, 1.75, .45), h, skin, disp=clay_disp, paint=skin_paint(hd))
+    nm = bpy.data.materials.get('nail') or M.plain('nail', S.srgb('#e7bda6'), .28, coat=.3, sss=.3)
+    nails = [bl.sculpt('nail', nf, np.array(zc) - .16, np.array(zc) + .16, .010, nm) for nf, zc in zip(hd.nails, hd.nail_c)]
     frm = np.asarray(frm, float); frm /= np.linalg.norm(frm)
     z = np.array([0, 0, 1.0]); ang = np.radians(up)
     hor = frm - (frm @ z) * z
@@ -41,6 +43,7 @@ def put_hand(pose, skin, wrist, up, face, left, hs, cuff, frm, rot=0.0, style=No
         Mx = Mx @ Matrix.Diagonal((-1, 1, 1, 1))
     Mx = Matrix.Translation([float(a) for a in wrist]) @ Mx @ Matrix.Scale(hs, 4) @ Matrix.Translation((0, .62, 0))
     ob.matrix_world = Mx
+    for q in nails: q.matrix_world = Mx
     if cuff is not None:
         V, Q, uv = ring_mesh(.33, .345, -.72, -1.2, .035, 1.0)
         o = bl.make_mesh('cuff', V, Q, cuff, uv=uv); o.matrix_world = Mx

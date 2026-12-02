@@ -34,6 +34,9 @@ if __name__ == '__main__':
     hand = bl.sculpt('hand', hd.f, (-.95, -1.15, -.95), (.75, 1.75, .45), .012, skin, disp=clay_disp, paint=skin_paint(hd))
     root = bl.empty('root')
     hand.parent = root
+    nm = M.plain('nail', M.srgb('#e7bda6'), .28, coat=.3, sss=.3)
+    for nf, zc in zip(hd.nails, hd.nail_c):
+        q = bl.sculpt('nail', nf, np.array(zc) - .16, np.array(zc) + .16, .010, nm); q.parent = root
     # a shirt cuff and a tweed sleeve
     cuffm = M.cloth('shirt', M.srgb('#e9e4d8'), M.srgb('#d9d2c2'), uvscale=70, kind='plain', flecks=0)
     twd = M.cloth('tweed', M.srgb('#6a4a22'), M.srgb('#a77c3c'), uvscale=26, kind='herringbone', fleck=M.srgb('#c9402a'))

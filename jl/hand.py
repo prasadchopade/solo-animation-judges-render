@@ -143,18 +143,15 @@ class Hand:
                 zc = pts[3] + dn * r[3] * 0.80 + dl * r[3] * 0.18
                 x = np.cross(dn, dl)
                 R = np.stack([norm(x), norm(dl), norm(dn)], 1).astype(F)
-                nail = S.ellip(zc - dn * r[3] * 0.16, (w, r[3] * 1.06, r[3] * 0.34), R)
-                nails.append((nail, S.ellip(zc - dn * r[3] * 0.16, (w * 1.14, r[3] * 1.2, r[3] * .46), R)))
+                nail = S.ellip(zc - dn * r[3] * 0.10, (w * .92, r[3] * 1.02, r[3] * 0.26), R)
+                nails.append((nail, zc))
             chains.append(ch)
         base = palm
         for r, k in roots:
             base = S.union(base, r, k=k)
         # crisp creases where separate fingers touch each other or the palm
         body = S.union(base, *chains, k=0.016)
-        if nails:
-            for nail, groove in nails:
-                body = S.union(S.sub(body, S.shell(groove, 0.022), k=0.02), nail, k=0.01)
-        self.nails = [n for n, _ in nails]
+        self.nails = [n for n, _ in nails]; self.nail_c = [c for _, c in nails]
         self.f = body
 
     def paint_masks(self, P):

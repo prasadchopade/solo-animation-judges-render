@@ -4,7 +4,7 @@ from jl import bl, sdf as S, mats as M, wool as W
 from jl.sdf import srgb, v3
 from . import frank_head as FH
 
-HAIR_D, HAIR_L, HAIR_T = srgb('#241d1b'), srgb('#5d534d'), srgb('#cfc6ba')
+HAIR_D, HAIR_L, HAIR_T = srgb('#1d1715'), srgb('#57493f'), srgb('#d8cdbd')
 
 
 def eye_mat(name='eye', iris='#6a3f1c', pupil=.935, iris_c=.865, size=1.0):
@@ -39,31 +39,33 @@ def head(E, h=.016, skin=None, parent=None, fur=1.0):
     fb = M.fibre('wool', .62, .5)
     for k in 'rl':
         sd = 3 if k == 'r' else 8
-        p, lock = W.along(hd.mous_path(k), hd.MOUS_R, int(1500 * fur), locks=15, seed=sd, span=(.40, .95), start=(0, .55), tight=.30, wave=.13, freq=3.2, twist=1.2, k=18)
+        p, lock = W.along(hd.mous_path(k), hd.MOUS_R, int(2600 * fur), locks=19, seed=sd, span=(.55, 1.05), start=(0, .40), tight=.26, wave=.15, freq=3.0, twist=1.5, k=22)
         c = W.shade(len(p), HAIR_D, HAIR_L, sd, lock)
-        tipm = np.clip((np.abs(p[:, -1, 0]) - .72) / .25, 0, 1)[:, None]; c = c + (np.array(HAIR_T) - c) * tipm * .55
-        keep(bl.strands('mous', p, .0105 * np.linspace(1, .5, 18), fb, c))
-        b, lock = W.along(hd.brow_path(k), hd.BROW_R, int(520 * fur), locks=9, seed=sd + 20, span=(.28, .55), start=(0, .72), tight=.5, wave=.16, freq=4, twist=.8, k=10)
-        keep(bl.strands('brow', b, .0100 * np.linspace(1, .45, 10), fb, W.shade(len(b), srgb('#171312'), srgb('#3c332f'), sd, lock)))
-    # the comb-over: a few thick locks from his right side across the dome
-    cs = np.array([.01, .06, .42]); rs = np.array([.625, .700, .600]) * 1.035
-    for j in range(9):
-        y0 = -.42 + .105 * j; pts = []
-        for a in np.linspace(178, 22 + 6 * (j % 3), 11):
-            an = np.radians(a); yy = y0 + .10 * np.sin(an) + .05 * np.sin(j * 2.1 + a * .02)
-            k2 = np.sqrt(max(1 - yy * yy, .05)); pts.append(cs + rs * np.array([np.cos(an) * k2, yy, np.sin(an) * k2]) + np.array([0, 0, .012 + .02 * (np.sin(an) ** 2) * (j % 2)]))
-        p, lock = W.along(np.array(pts), (.060, .058, .052, .045, .035, .016), int(170 * fur), locks=3, seed=40 + j, span=(.55, 1.0), start=(0, .35), tight=.45, wave=.10, freq=2.5, flat=.55, k=16)
-        keep(bl.strands('comb', p, .0095 * np.linspace(1, .6, 16), fb, W.shade(len(p), HAIR_D, HAIR_L, 50 + j, lock)))
-    # side tufts over the ears and round the back
-    rng = np.random.default_rng(5); n = int(1500 * fur)
-    a = rng.uniform(-.95, .95, n); sgn = rng.choice([-1, 1], n); back = rng.random(n)
-    th = np.where(rng.random(n) < .55, rng.normal(0, .35, n), rng.uniform(0, 1.5, n)); zz = rng.normal(.10, .13, n)
+        tipm = np.clip((np.abs(p[:, -1, 0]) - .72) / .25, 0, 1)[:, None]; c = c + (np.array(HAIR_T) - c) * tipm * .75
+        keep(bl.strands('mous', p, .0082 * np.concatenate([np.linspace(.5, 1, 5), np.linspace(1, .18, 17)]), fb, c))
+        b, lock = W.along(hd.brow_path(k), hd.BROW_R, int(900 * fur), locks=10, seed=sd + 20, span=(.30, .55), start=(0, .72), tight=.5, wave=.18, freq=4, twist=.8, k=12)
+        keep(bl.strands('brow', b, .0078 * np.linspace(1, .25, 12), fb, W.shade(len(b), srgb('#171312'), srgb('#3c332f'), sd, lock)))
+    # the comb-over: thin separate locks from his right temple over the dome, skin showing between them
+    cs = np.array([.01, .06, .42]); rs = np.array([.625, .700, .600]) * 1.02
+    for j in range(7):
+        y0 = -.60 + .155 * j; pts = []; end = (30, 8, 34, 14, 40, 20, 30)[j]
+        for q, a in enumerate(np.linspace(176, end, 12)):
+            an = np.radians(a); f = q / 11
+            yy = y0 + .20 * f - .16 * f * f + .045 * np.sin(j * 2.1 + f * 5.0)
+            yy = np.clip(yy, -.86, .9); k2 = np.sqrt(max(1 - yy * yy, .04))
+            lift = .020 + .035 * np.sin(np.pi * f) * (.5 + .5 * np.sin(j * 1.7))
+            q3 = np.array([np.cos(an) * k2, yy, np.sin(an) * k2]); pts.append(cs + rs * q3 + q3 * lift)
+        p, lock = W.along(np.array(pts), (.052, .050, .046, .040, .030, .010), int(150 * fur), locks=3, seed=40 + j, span=(.6, 1.0), start=(0, .32), tight=.45, wave=.12, freq=2.5, flat=.60, k=18)
+        keep(bl.strands('comb', p, .0078 * np.linspace(1, .4, 18), fb, W.shade(len(p), HAIR_D, HAIR_L, 50 + j, lock)))
+    # side tufts behind the temples and round the back
+    rng = np.random.default_rng(5); n = int(2400 * fur)
+    sgn = rng.choice([-1, 1], n); th = np.where(rng.random(n) < .5, rng.normal(.30, .22, n), rng.uniform(.1, 1.55, n)); zz = rng.normal(.16, .13, n)
     d = np.stack([sgn * np.cos(th), np.sin(th), zz * .9], 1); d /= np.linalg.norm(d, axis=1, keepdims=True)
-    base = np.array([.0, .05, .18]) + d * np.array([.735, .735, .62])
-    flow = np.stack([sgn * .75, .55 + 0 * th, .25 + 0 * th], 1); flow /= np.linalg.norm(flow, axis=1, keepdims=True)
-    ok = ~((np.abs(base[:, 0]) > .55) & (base[:, 1] < -.16))
-    p = W.on_surface(base[ok], d[ok], flow[ok], .20, seed=6, lift=.45, curl=.55, spread=.30, k=9, jitter=.35)
-    keep(bl.strands('tuft', p, .0095 * np.linspace(1, .5, 9), fb, W.shade(len(p), HAIR_D, HAIR_T, 7, None, 1.0) * .85))
+    base = np.array([.0, .05, .18]) + d * np.array([.725, .725, .60])
+    flow = np.stack([sgn * .60, .75 + 0 * th, .35 + 0 * th], 1); flow /= np.linalg.norm(flow, axis=1, keepdims=True)
+    ok = base[:, 1] > .10
+    p = W.on_surface(base[ok], d[ok], flow[ok], .24, seed=6, lift=.50, curl=.42, spread=.24, k=10, jitter=.35)
+    keep(bl.strands('tuft', p, .0078 * np.linspace(1, .4, 10), fb, W.shade(len(p), HAIR_D, HAIR_T, 7, None, 1.0) * .85))
     # inside the mouth
     w, mz, lowz, sk, my = hd.mouth
     if E['open'] > .12:
