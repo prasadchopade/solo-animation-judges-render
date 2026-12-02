@@ -163,7 +163,7 @@ class Hand:
                 c = S.catmull([(x, y * lo, 0) for x, y, _ in pts], 8); z = np.full(len(c), -.62)
                 for _ in range(40):
                     P_ = np.stack([c[:, 0], c[:, 1], z], 1).astype(F); z = z + np.clip(palm(P_), -.05, .2) * .8
-                base = S.sub(base, S.tube(np.stack([c[:, 0], c[:, 1], z], 1), .020), k=.034)
+                base = S.sub(base, S.tube(np.stack([c[:, 0], c[:, 1], z], 1), .012), k=.030)
         for r, k in roots:
             base = S.union(base, r, k=k)
         # crisp creases where separate fingers touch each other or the palm

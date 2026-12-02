@@ -168,14 +168,15 @@ def you_sign(mats, w=.60, h=.30, power=22, bulb_r=.0165, parent=None, paint='#1d
     return root, len(done)
 
 
-def chair(mats, power=22, sign=True, seat_z=.0, sign_at=.455, sign_w=.66):
+def chair(mats, power=22, sign=True, seat_z=.0, sign_at=.455, sign_w=.66, foot=-.78, tall=1.0):
     """Your chair: an old dolls'-house kitchen chair, seen from behind. Local: seat top at z = 0, back toward -Y."""
     root = bl.empty('you_chair'); blue = mats['chairpaint']
     post = [(.001, -.78), (.030, -.78), (.034, -.74), (.026, -.66), (.036, -.60), (.030, -.52), (.038, -.30), (.034, -.10), (.040, -.04), (.034, .02), (.030, .20), (.036, .28), (.028, .34), (.034, .50), (.026, .62), (.030, .66), (.040, .70), (.036, .75), (.018, .78), (.001, .785)]
+    st_ = lambda pr: [(r_, (z_ * tall if z_ > 0 else (z_ if z_ > -.10 else -.10 + (z_ + .10) * (foot + .10) / -.68))) for r_, z_ in pr]
     for s in (-1, 1):
-        o = bl.lathe('post', post, blue, seg=36, loc=(s * .290, -.235, 0)); o.rotation_euler = (math.radians(5), 0, 0); o.parent = root
+        o = bl.lathe('post', st_(post), blue, seg=36, loc=(s * .290, -.235, 0)); o.rotation_euler = (math.radians(2.5), 0, 0); o.parent = root
         leg = [(.001, -.78), (.028, -.78), (.033, -.74), (.025, -.64), (.036, -.58), (.030, -.46), (.038, -.22), (.030, -.06), (.034, .0), (.001, .0)]
-        o = bl.lathe('leg', leg, blue, seg=36, loc=(s * .275, .250, -.02)); o.parent = root
+        o = bl.lathe('leg', st_(leg), blue, seg=36, loc=(s * .275, .250, -.02)); o.parent = root
         bl_ = bl.tube_mesh('rung', [(s * .285, -.21, -.46), (s * .283, 0, -.46), (s * .275, .25, -.46)], .019, blue, seg=16); bl_.parent = root
     for z, y in ((-.36, .25), (-.52, -.19)):
         o = bl.tube_mesh('rung', [(-.28, y, z), (0, y, z - .004), (.28, y, z)], .019, blue, seg=16); o.parent = root
@@ -188,8 +189,6 @@ def chair(mats, power=22, sign=True, seat_z=.0, sign_at=.455, sign_w=.66):
     if sign:
         sg, n = you_sign(mats, sign_w, sign_w * .52, power, parent=root); sg.location = (0, -.285, sign_at); sg.rotation_euler = (math.radians(5), math.radians(-1.6), 0)
         bl.log('you bulbs', n)
-        # the flex that feeds it, stapled down the post
-        w = S.catmull([(.30, -.270, .33), (.315, -.285, .10), (.300, -.262, -.20), (.318, -.250, -.55), (.40, -.30, -.78)], 10); o = bl.tube_mesh('flex', w, .010, M.felt('flex', srgb('#7a1f1a'), scale=3), seg=10); o.parent = root
     return root
 
 
@@ -331,16 +330,19 @@ def painted_letters(text, size, mat, parent, y, z, spacing=1.0, jitter=1.0, seed
         x += w * k
 
 
-def name_chair(mats, name, paint, board, ink, seed=0, power=0, w=.62):
+def name_chair(mats, name, paint, board, ink, seed=0, power=0, w=.62, foot=-.78, textw=.80):
     """The machines' chairs: the same family as yours, a plain painted board on the back."""
     sub = dict(mats); sub['chairpaint'] = painted_wood('nc_' + name, srgb(paint), wear=.7, scale=2.4)
-    lines = name.split('|'); root = chair(sub, sign=False); rng = np.random.default_rng(seed); h = .20 if len(lines) == 1 else .30; name = name.replace('|', ' ')
+    lines = name.split('|'); root = chair(sub, sign=False, foot=foot); rng = np.random.default_rng(seed); h = .20 if len(lines) == 1 else .30; name = name.replace('|', ' ')
     P = np.array([(-w / 2, -h / 2), (w / 2, -h / 2 - .006), (w / 2 + .005, h / 2), (-w / 2 - .004, h / 2 + .005)]); L = np.vstack([P[i] + (P[(i + 1) % 4] - P[i]) * f for i in range(4) for f in np.linspace(0, 1, 14, endpoint=False)]).reshape(-1, 2) + rng.normal(size=(56, 2)) * .0016
     b = bl.empty('nb', (0, -.275, .545), (5, rng.normal() * 1.0, 0)); b.parent = root
     o = bl.extrude_poly('nboard', L, .034, painted_wood('nb_' + name, srgb(board), wear=.5, scale=3), .006, 3); o.parent = b
     ik = M.plain('nbi_' + name, srgb(ink), .5, bump_s=.2, scale=4)
     for k, l in enumerate(lines):
-        painted_letters(l, .165 if len(lines) == 1 else .140, ik, b, -.020, (.068 if k == 0 else -.068) if len(lines) == 2 else 0, seed=seed + k, maxw=w * .88)
+        painted_letters(l, .165 if len(lines) == 1 else .140, ik, b, -.020, (.068 if k == 0 else -.068) if len(lines) == 2 else 0, seed=seed + k, maxw=w * textw)
+    # a couple of old books on the seat, so a small judge can see over
+    for k, (bw, bd, bh, col) in enumerate(((.50, .40, .105, '#5b2a20'), (.46, .37, .085, '#24424a'), (.42, .34, .075, '#8a6a2c'))):
+        o = bl.bevel_box('bk', (bw, bd, bh), painted_wood('bk%s%d' % (name, k), srgb(col), wear=.3, scale=3), .014, 3, loc=(rng.normal() * .012, .02, .010 + (.0, .105, .190)[k] + bh / 2), rot=(0, 0, rng.normal() * 5)); o.parent = root
     return root
 
 
@@ -367,7 +369,7 @@ def rr(w, h, r, n=8):
     return np.array(out)
 
 
-def cheval(m, loc, look_from, look_at, w=1.0, z0=.15, z1=2.8, power=11, bulb_gap=.215):
+def cheval(m, loc, look_from, look_at, w=1.0, z0=.15, z1=2.8, power=11, bulb_gap=.30):
     """A full-length dressing mirror, round at the top, bulbs all the way up: turned so that look_from sees look_at in it."""
     p = np.array(loc, float); c, h = np.array(look_from, float), np.array(look_at, float); n = (c - p) / np.linalg.norm(c - p) + (h - p) / np.linalg.norm(h - p); n[2] = 0; n /= np.linalg.norm(n)
     root = bl.empty('cheval', tuple(p)); root.rotation_euler = (0, 0, math.atan2(n[0], -n[1])); hw = w / 2; zc = z1 - hw
@@ -386,3 +388,13 @@ def cheval(m, loc, look_from, look_at, w=1.0, z0=.15, z1=2.8, power=11, bulb_gap
         o = bl.tube_mesh('cfoot', S.catmull([(s * (hw + .02), -.34, .03), (s * (hw + .02), -.10, .10), (s * (hw + .02), .16, .10), (s * (hw + .02), .38, .03)], 8), .040, wd, seg=14); o.parent = root
         o = bl.tube_mesh('cpost', [(s * (hw + .02), .0, .08), (s * (hw + .02), .0, z0 * .6), (s * (hw + .02), .0, z0 + .05)], .050, wd, seg=14); o.parent = root
     return root
+
+
+def cutting_mat(name='mat'):
+    """The sewing table's green mat: a faint grid, worn smooth."""
+    m, t = M.new(name); co = M.coord(t); sp = M.nd(t, 'ShaderNodeSeparateXYZ', {0: co})
+
+    def line(v, k, w): return M.mth(t, 'LESS_THAN', M.mth(t, 'ABSOLUTE', M.mth(t, 'SUBTRACT', M.mth(t, 'FRACT', M.mth(t, 'MULTIPLY', v, k)), .5)), w)
+    g = M.mth(t, 'MAXIMUM', line(sp.outputs[0], 1.6, .012), line(sp.outputs[1], 1.6, .012)); g2 = M.mth(t, 'MAXIMUM', line(sp.outputs[0], 8, .03), line(sp.outputs[1], 8, .03))
+    f = M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', g, .50), M.mth(t, 'MULTIPLY', g2, .10), clamp=True); n = M.noise(t, co, 3, 4, .6)
+    base = M.mixc(t, f, M.mixc(t, n.outputs[0], srgb('#0c2a2a'), srgb('#14403c')), srgb('#b9c9b0')); M.out(t, M.principled(t, color=base, rough=M.maprange(t, n.outputs[0], .3, .7, .50, .72), spec=.3, normal=M.bump(t, M.noise(t, co, 120, 3, .7), .12, .003))); return m

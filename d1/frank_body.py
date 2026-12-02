@@ -32,7 +32,7 @@ def materials():
     m['vest'] = shot_silk('f_vest', srgb(SUIT['vest']), srgb(SUIT['vest2']))
     m['skin'] = M.clay('f_skin', scale=1.0, sss=.18, rough=.60, sss_s=.035, prints=.50, lumps=.30)
     m['hskin'] = M.clay('f_hskin', scale=1.4, sss=.18, rough=.60, sss_s=.035, prints=.45, lumps=.28)
-    m['nail'] = M.plain('f_nail', srgb('#e7bda6'), .28, coat=.3, sss=.3)
+    m['nail'] = M.plain('f_nail', srgb('#dfa88c'), .50, sss=.3)
     m['fz'] = M.fibre('f_fz', .9, .5)
     m['button'] = M.plain('f_button', srgb('#3a2013'), .25, coat=.6)
     return m
@@ -94,7 +94,7 @@ OPEN = sym([(.205, 2.16), (.185, 1.86), (.135, 1.60), (.052, 1.345), (.012, 1.28
 LAPEL = [(.020, 1.285), (.075, 1.375), (.145, 1.60), (.190, 1.83), (.205, 1.99), (.270, 1.975), (.315, 1.925), (.285, 1.868), (.440, 1.845), (.405, 1.72), (.300, 1.52), (.160, 1.365), (.060, 1.290)]
 
 
-def build(E, pose='oath', root=None, fur=1.0, hs=.42, detail=1.0, headrot=(-7, 0, 4), gaze=None, face_mirror=(.75, .66, .15), mirror_at=None):
+def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.48, detail=1.0, headrot=(-7, 0, 4), gaze=None, face_mirror=(.75, .66, .15), mirror_at=None):
     """The whole man. Returns the root empty and the places other things need (the crossed hand, the pin)."""
     m = materials(); root = root or bl.empty('frank'); info = {}
 
@@ -146,7 +146,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.42, detail=1.0, headrot=(-7, 0
         lap = np.array(LAPEL) * [s, 1] + [0, .012 * s]
         lap = lap if s < 0 else lap
         pd = G.conform(S.grow(jo, .030), [(-.05, 1.9), (.05, 1.9), (.05, 2.0), (-.05, 2.0)], start=-1.2, h=.05)[3]
-        kn = np.array(LAPEL[4:] + LAPEL[:1]) * [s, 1] + [0, .012 * s]; lk = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(kn, axis=0), axis=1))]); ed = np.stack([np.interp(np.linspace(0, lk[-1], 90), lk, kn[:, q]) for q in (0, 1)], 1); pe, ne = pd(ed); keep(bl.tube_mesh('pipe', pe + ne * .004, .011, m['coral'], seg=10))
+        kn = np.array(LAPEL[4:] + LAPEL[:1]) * [s, 1] + [0, .012 * s]; lk = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(kn, axis=0), axis=1))]); ed = np.stack([np.interp(np.linspace(0, lk[-1], 90), lk, kn[:, q]) for q in (0, 1)], 1); pe, ne = pd(ed); keep(bl.tube_mesh('pipe', (pe + ne * .004)[:78], .011, m['coral'], seg=10))
         outer = np.array([(.290, 1.97), (.318, 1.925), (.300, 1.885), (.420, 1.835), (.385, 1.72), (.290, 1.54), (.165, 1.395)]) * [s, 1]
         panel('lapel', lap, m['tweed'], offset=.012, thick=.034, swell=.026, rotuv=s * .9, stitch=G.smooth_poly(outer * [.955, 1] + [0, .004], 8, False), seed=3 + s)
     # flaps on the hips, a welt on the chest with a square peeking out
@@ -213,9 +213,9 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.42, detail=1.0, headrot=(-7, 0
     o = bl.sculpt('bow', bt, (-.4, -.2, -.2), (.4, .2, .2), .0085 * d, m['coral']); o.matrix_world = Matrix.Translation([float(x) for x in c0]) @ Matrix(R0.tolist()).to_4x4() @ Matrix.Rotation(math.radians(-5), 4, 'Y'); keep(o)
     # ---------------------------------------------------------------- arms
     sh = np.array([.520, .06, 1.90])
-    back_l = [(.84, .10, 1.62), (.985, .20, 1.30), (.66, .60, 1.20), (.270, .80, 1.270)]
+    back_l = [(.78, .10, 1.62), (.900, .22, 1.30), (.62, .62, 1.22), (.240, .82, 1.310)]
     P = {'behind': dict(l=back_l, r=[(-.80, .14, 1.58), (-.95, .28, 1.22), (-.50, .68, 1.19), (-.02, .88, 1.255)]),
-         'oath': dict(l=back_l, r=[(-.84, .0, 1.66), (-1.08, -.10, 1.46), (-1.165, -.19, 1.76), (-1.165, -.25, 2.05)]),
+         'oath': dict(l=back_l, r=[(-.84, .0, 1.66), (-1.08, -.10, 1.42), (-1.130, -.15, 1.78), (-1.150, -.18, 2.10)]),
          'heart': dict(l=back_l, r=[(-.80, .02, 1.52), (-.92, -.34, 1.28), (-.60, -.74, 1.36), (-.33, -.86, 1.50)])}[pose]
     HANDS = {'behind': (('l', 1, 'cross', None, face_mirror, 50), ('r', -1, 'grip', None, (.10, -1, .10), 12)),
              'oath': (('l', 1, 'cross', None, face_mirror, 50), ('r', -1, 'oath', (.10, -.06, 1), (.06, -1, -.05), 0)),
@@ -262,12 +262,12 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.42, detail=1.0, headrot=(-7, 0
         Mx = Matrix(R.tolist()).to_4x4()
         if sx > 0:
             Mx = Mx @ Matrix.Diagonal((-1, 1, 1, 1))
-        Mx = Matrix.Translation([float(a) for a in wr]) @ Mx @ Matrix.Scale(hs, 4) @ Matrix.Translation((0, .56, 0))
+        Mx = Matrix.Translation([float(a) for a in wr]) @ Mx @ Matrix.Scale(hs_l if sx > 0 else hs, 4) @ Matrix.Translation((0, .56, 0))
         o = bl.sculpt('hand_' + k, hd.f, (-1.35, -1.15, -1.05), (.95, 1.85, .55), .016 * d, m['hskin'], disp=clay_disp, paint=skin_paint(hd)); o.matrix_world = Mx; keep(o)
         for nf, zc in zip(hd.nails, hd.nail_c):
             q = bl.sculpt('nail', nf, np.array(zc) - .16, np.array(zc) + .16, .010, m['nail']); q.matrix_world = Mx; keep(q)
         from jl.skin import ring_mesh
-        V, Q, uv = ring_mesh(.338, .352, -.60, -1.45, .035, 1.0 + sx); o = bl.make_mesh('cuff', V, Q, m['shirt'], uv=uv); o.matrix_world = Mx; keep(o)
+        V, Q, uv = ring_mesh(.312 if sx < 0 else .250, .322 if sx < 0 else .258, -.60, -1.45, .030, 1.0 + sx); o = bl.make_mesh('cuff', V, Q, m['shirt'], uv=uv); o.matrix_world = Mx; keep(o)
         info['hand_' + k] = Mx
     # ---------------------------------------------------------------- legs, spats, shoes
     for sx in (-1, 1):

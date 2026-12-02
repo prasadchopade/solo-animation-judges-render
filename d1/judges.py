@@ -16,7 +16,7 @@ def mats():
     m['chrome'] = M.metal('j_chrome', (.85, .86, .88), .06, .05)
     m['white'] = M.plain('j_white', srgb('#eef1ec'), .12, coat=1.0)
     m['foam'] = M.plain('j_foam', (.012, .012, .014), .95, sheen=.5, bump_s=.9, scale=3)
-    m['leather'] = M.leather('j_leather', (.010, .009, .010), .30, 2.6)
+    m['leather'] = M.leather('j_leather', (.050, .021, .012), .40, 2.6, worn=(.17, .085, .05))
     m['zip'] = M.metal('j_zip', (.72, .70, .66), .25)
     m['cord'] = M.felt('j_cord', srgb('#c8382f'), scale=3)
     m['felt_mint'] = M.felt('j_mint', srgb('#6fc9b4'), scale=1.4)
@@ -151,7 +151,7 @@ def chatty(m, e='hype', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, seed=2, ta
     w, h = .64, .47
     f = S.box((0, 0, 0), (w / 2, .085, h / 2), .085)
     f = S.inter(f, lambda P: G.polydist(P[:, [0, 2]].astype(float), rrect(w, h, .165)).astype(np.float32), k=.05)
-    tl = S.tube([(tail * .13, 0, -.17), (tail * .20, 0, -.27), (tail * .285, 0, -.345), (tail * .335, 0, -.362)], [.095, .070, .036, .014], k=.02)
+    tl = S.tube([(tail * .12, 0, -.16), (tail * .20, 0, -.28), (tail * .30, 0, -.385), (tail * .385, 0, -.430)], [.110, .080, .038, .010], k=.02)
     f = S.union(f, S.scale3(tl, (1, .8, 1)), k=.06)
     f = S.sub(f, S.inter(S.box((0, -.10, 0), (w / 2 - .050, .030, h / 2 - .050), .02), lambda P: G.polydist(P[:, [0, 2]].astype(float), rrect(w - .10, h - .10, .125)).astype(np.float32), k=.01), k=.012)
     o = bl.sculpt('ch_shell', f, (-.45, -.2, -.45), (.45, .2, .35), .0085, m['white']); o.parent = head
@@ -178,10 +178,6 @@ def chatty(m, e='hype', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, seed=2, ta
         L = G.Limb([(s * .235, .01, -.50), (s * .365, -.03, -.68), (s * .330, -.13, -.88), (s * .175, -.215, -.945)], [.098, .098, .090, .080], smooth=8, k=.02)
         ef = G.elbow_folds(L, L.L[-1] * .55, np.array([-s * 1.0, 0, 0]), amp=.018, width=.12, n=4, seed=3)
         q = bl.sculpt('ch_sleeve', L.f, (-.6, -.45, -1.2), (.6, .3, -.3), .010, m['felt_mint'], disp=lambda P, N, ef=ef: ef(P, N) + S.fbm(P * 6, 2, 5) * .008); q.parent = root
-        for k in range(2):                                              # two cream bands on each arm
-            s0 = L.L[-1] * (.18 + .10 * k); i = int(np.searchsorted(L.L, s0)); c = L.P[i]
-            ring = [c + (L.R[i] + .006) * (np.cos(a) * L.U[i] + np.sin(a) * L.W[i]) for a in np.linspace(0, 2 * np.pi, 40, endpoint=False)]
-            q = bl.tube_mesh('ch_band2', ring, .011, m['felt_cream'], seg=10, closed=True); q.parent = root
     col = [(.150 * np.cos(a), .01 + .125 * np.sin(a), -.405) for a in np.linspace(0, 2 * np.pi, 60, endpoint=False)]
     q = bl.tube_mesh('ch_collar', col, .042, m['felt_cream'], seg=16, closed=True, squash=1.25); q.parent = root
     for i in range(22):

@@ -15,7 +15,7 @@ NEUTRAL = dict(
 
 EXPR = dict(
     smug=dict(),
-    oath=dict(lid_r=.74, lid_l=.86, low_r=.14, low_l=.10, brow_r=.30, brow_l=.72, tilt_r=-.22, tilt_l=-.30, smile=.80, skew=.16, cheek=.55, gaze=(.02, .10)),
+    oath=dict(lid_r=.66, lid_l=.80, low_r=.20, low_l=.14, brow_r=.06, brow_l=.58, tilt_r=-.10, tilt_l=-.25, smile=.95, wide=.42, open=.36, skew=.12, cheek=.75, gaze=(.46, .0)),
     beam=dict(lid_r=.69, lid_l=.68, low_r=.96, low_l=.98, brow_r=.22, brow_l=.28, tilt_r=-.10, tilt_l=-.10, open=.50, wide=.40, smile=1.0, cheek=1.0, skew=.02),
     outrage=dict(lid_r=.95, lid_l=.98, low_r=.05, low_l=.05, brow_r=.02, brow_l=-.02, tilt_r=.85, tilt_l=.90, open=.72, wide=.0, smile=-.55, cheek=.1, skew=-.05, puff=.35),
     innocent=dict(lid_r=.92, lid_l=.94, low_r=.02, low_l=.02, brow_r=.62, brow_l=.66, tilt_r=-.70, tilt_l=-.70, open=.0, wide=-.45, smile=.30, gaze=(0.0, .48), cheek=.30, skew=0),
