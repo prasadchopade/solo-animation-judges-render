@@ -54,7 +54,7 @@ bl.light('SPOT', (-.2, -.9, 5.6), (-.1, 2.75, 1.5), 420, (1, .50, .42), .5, spot
 bl.light('AREA', (-3.0, -4.6, 2.6), (-.4, 0, 1.8), 85, bl.kelvin(4200), 1.2, name='side_fill')
 bl.light('AREA', (1.9, 2.0, 4.4), (-.2, 0, 2.0), 250, bl.kelvin(6800), 1.0, name='rim_cool')
 bl.light('AREA', (-2.4, 2.0, 2.9), (-.2, 0, 1.6), 150, (1, .36, .22), .9, name='rim_red')
-bl.light('SPOT', (1.0, 2.55, 3.6), tuple(hand), 300, bl.kelvin(5000), .25, spot=52, blend=.8, name='handlight')
+bl.light('SPOT', (1.0, 2.55, 3.6), tuple(hand), 190, bl.kelvin(5000), .25, spot=52, blend=.8, name='handlight')
 bl.light('AREA', (-1.2, -9.0, 4.4), (0, -5.6, .5), 175, bl.kelvin(5600), 2.0, name='judge_top')
 bl.light('AREA', (0, -7.6, 1.6), (0, -6.4, -.8), 14, bl.kelvin(5200), 3.0, size_y=1.0, name='mat_glow')
 bl.light('AREA', (1.6, -10.4, 1.9), (0, -5.6, .5), 48, bl.kelvin(6800), 1.8, name='judge_front')
