@@ -16,12 +16,12 @@ def px(x, y, d):
 
 m = T.build(T.materials(), CAM, foot_power=6)
 # ------------------------------------------------------------------ the man
-MX, MS = -.28, .97; MIR = np.array([1.34, 1.88, 0.0]); HZ = 1.55
+MX, MS = -.32, .97; MIR = np.array([1.315, 1.88, 0.0]); HZ = 1.55
 man, info = FB.build(FH.expr(A['e']), pose='oath', detail=A['detail'], fur=A['fur'], headrot=(-6, 1, 5), mirror_at=(MIR + [0, 0, HZ] - np.array([MX, 0, 0])) / MS)
 man.location = (MX, 0, 0); man.scale = (MS,) * 3
 bpy.context.view_layer.update()
 hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .42, 0))))
-T.cheval(m, MIR, CAM, hand + np.array([.22, -.30, 0]), w=1.00, z0=.18, z1=2.46, power=5)
+T.cheval(m, MIR, CAM, hand + np.array([.17, -.30, 0]), w=1.06, z0=.18, z1=2.46, power=5)
 T.easel(m, (-1.20, -.80, 0), ['FRANK LEE', 'NEVER', 'TOLD A LIE'], .98, .80, 8, size=.205)
 # ------------------------------------------------------------------ five chairs in a row; four machines have turned round in theirs
 jm = J.mats(); ST = 2.0; VW = A['view']; Y0 = 180 if VW in ('stage', 'panel') else 0
