@@ -39,7 +39,7 @@ bk = M.plain('wall', (.006, .006, .010), .5); bl.bevel_box('wall', (30, .2, 16),
 gf, t = M.new('floor'); n = M.noise(t, M.coord(t), 1.5, 4, .6); M.out(t, M.principled(t, color=(.004, .004, .007), rough=M.maprange(t, n.outputs[0], .3, .7, .20, .32), spec=.5, coat=.0, coat_rough=.2))
 FLOOR = bl.bevel_box('floor', (40, 40, .2), gf, 0, 1, loc=(0, 0, -.42))
 SX = px(475, 1100, 12.0)[0]; R = 1.62; zt = 0.0
-top = M.plain('top', (.010, .010, .016), .12, coat=1.0); bl.lathe('stage', [(.001, zt), (R - .05, zt), (R, zt - .03), (R, -.34), (.001, -.34)][::-1], top, seg=160, loc=(SX, .1, 0))
+top = M.plain('top', (.010, .010, .016), .12, coat=1.0); STAGE = bl.lathe('stage', [(.001, zt), (R - .05, zt), (R, zt - .03), (R, -.34), (.001, -.34)][::-1], top, seg=160, loc=(SX, .1, 0))
 bl.tube_mesh('edge', [(SX + (R - .015) * np.cos(a), .1 + (R - .015) * np.sin(a), zt + .004) for a in np.linspace(0, 2 * np.pi, 200, endpoint=False)], .016, M.emit('edge', (1, .42, .18), 9), seg=8, closed=True)
 bl.tube_mesh('edge2', [(SX + (R + .02) * np.cos(a), .1 + (R + .02) * np.sin(a), -.335) for a in np.linspace(0, 2 * np.pi, 200, endpoint=False)], .012, M.emit('edge2', (1, .30, .14), 5), seg=8, closed=True)
 from PIL import Image, ImageDraw, ImageFont
@@ -54,12 +54,12 @@ LEDB = bl.make_mesh('ledboard', np.stack([P_[:, 0], np.full(4, by_), P_[:, 1]], 
 for sx in (.12, .88):
     x_ = bd0[0] + (bd1[0] - bd0[0]) * sx; bl.tube_mesh('cable', [(x_, by_ + .07, bd1[2]), (x_, by_ + .07, bd1[2] + 1.5), (x_, by_ + .07, bd1[2] + 3)], .012, M.metal('cbl', (.6, .6, .65), .3), seg=8)
 # ------------------------------------------------------------------ the toy
-MX = SX - .10; MIR = np.array([SX + 1.50, 1.75, 1.62]); man, info = TM.build(A['e'], detail=A['detail'], mirror_at=(MIR - np.array([MX, 0, 0])) / .84); man.location = (MX, 0, 0); man.scale = (.84,) * 3; man.rotation_euler = (0, math.radians(-3.5), 0)
+MX, MS = SX - .12, .82; MIR = np.array([SX + 1.62, 2.75, 1.62]); man, info = TM.build(A['e'], detail=A['detail'], mirror_at=(MIR - np.array([MX, 0, 0])) / MS); man.location = (MX, 0, 0); man.scale = (MS,) * 3; man.rotation_euler = (0, math.radians(-3.5), 0)
 bpy.context.view_layer.update(); hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .40, 0))))
 # a polished black panel standing at the edge of the stage: the mirror
-m_ = MIR.copy(); Cz, Hz, Mz = CAM.copy(), hand + np.array([.26, -.35, 0]), m_.copy(); Cz[2] = Hz[2] = Mz[2] = 0; nn = (Cz - Mz) / np.linalg.norm(Cz - Mz) + (Hz - Mz) / np.linalg.norm(Hz - Mz); nn /= np.linalg.norm(nn); ang = math.degrees(math.atan2(nn[0], -nn[1]))
-mir, t = M.new('mirror'); M.out(t, M.principled(t, color=(.82, .83, .90), metal=1.0, rough=.008)); tg = np.array([-nn[1], nn[0], 0]); hw, z0, z1 = .56, 0.02, 2.75; c = np.array([m_[0], m_[1], 0])
-bl.make_mesh('mirror', np.array([c - tg * hw + [0, 0, z0], c + tg * hw + [0, 0, z0], c + tg * hw + [0, 0, z1], c - tg * hw + [0, 0, z1]]) + nn * .03, np.array([[0, 1, 2, 3]]), mir, smooth=False)
+m_ = MIR.copy(); Cz, Hz, Mz = CAM.copy(), np.array([MX + .03, .35, 0]), m_.copy(); Cz[2] = Hz[2] = Mz[2] = 0; nn = (Cz - Mz) / np.linalg.norm(Cz - Mz) + (Hz - Mz) / np.linalg.norm(Hz - Mz); nn /= np.linalg.norm(nn); ang = math.degrees(math.atan2(nn[0], -nn[1]))
+mir, t = M.new('mirror'); M.out(t, M.principled(t, color=(.82, .83, .90), metal=1.0, rough=.008)); tg = np.array([-nn[1], nn[0], 0]); hw, z0, z1 = .62, 0.02, 2.80; c = np.array([m_[0], m_[1], 0])
+GLASS = bl.make_mesh('mirror', np.array([c - tg * hw + [0, 0, z0], c + tg * hw + [0, 0, z0], c + tg * hw + [0, 0, z1], c - tg * hw + [0, 0, z1]]) + nn * .03, np.array([[0, 1, 2, 3]]), mir, smooth=False)
 bl.bevel_box('mirframe', (hw * 2 + .07, .05, z1 - z0 + .07), M.glossblack('mf'), .012, 3, loc=(c[0] - nn[0] * .01, c[1] - nn[1] * .01, (z0 + z1) / 2), rot=(0, 0, ang))
 cor = [c - tg * (hw + .02) + [0, 0, z0 - .02], c + tg * (hw + .02) + [0, 0, z0 - .02], c + tg * (hw + .02) + [0, 0, z1 + .02], c - tg * (hw + .02) + [0, 0, z1 + .02]]
 for a, b in zip(cor, cor[1:] + cor[:1]): bl.tube_mesh('medge', [a + nn * .03, (a + b) / 2 + nn * .03, b + nn * .03], .010, M.emit('medge', (.55, .75, 1), 5), seg=8)
@@ -112,7 +112,7 @@ for (x, y, d_, col, pw) in ((108, 1258, 5.95, '#ffd9a0', 1.4), (298, 1244, 6.3, 
 bm = T.beam_mat('beam', (.22, .32, 1.0), .050, 2.4); bw_ = T.beam_mat('beamw', (1, .55, .30), .050, 2.4)
 for x, tx_, r1 in ((-2.6, -.6, .55), (-1.2, .5, .5), (1.5, -.3, .5), (2.9, .9, .55)): T.beam((x, 2.8, 7.2), (tx_ + x * .15, 2.2, -.3), .05, r1, bm)
 T.beam((SX - 1.7, -1.6, 6.6), (MX, 0, -.2), .07, .95, bw_)
-bl.unlink_light([o for o in bpy.data.objects if o.type == 'LIGHT' and o.data.type == 'AREA'], [FLOOR, BOARD, LEDB])
+bl.unlink_light([o for o in bpy.data.objects if o.type == 'LIGHT' and o.data.type == 'AREA'], [FLOOR, BOARD, LEDB, STAGE, GLASS])
 cam = bl.camera(tuple(CAM), tuple(TGT), LENS, fstop=A['fstop'], focus=10.0)
 for nm, q in (('top', (MX, 0, 3.3)), ('feet', (MX, 0, 0)), ('hand', tuple(hand)), ('mir', tuple(MIR))): bl.log('AT', nm, [round(v) for v in bl.project(cam, q, 1080, 1920)])
 if VW != 'hero':

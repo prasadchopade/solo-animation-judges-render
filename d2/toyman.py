@@ -26,7 +26,8 @@ def materials():
     m['red'] = vinyl('v_red', srgb('#e8402c'), .28, .5)
     m['gum'] = vinyl('v_gum', srgb('#5a1020'), .4)
     m['pupil'] = M.plain('v_pupil', (.004, .004, .007), .75, spec=.10)
-    m['hair'] = vinyl('v_hair', srgb('#15131c'), .18, .9, 0)
+    m['hair'] = vinyl('v_hair', srgb('#4a2211'), .20, .9, .02)
+    m['tan'] = vinyl('v_tan', srgb('#9a4f22'), .24, .7); m['tan2'] = vinyl('v_tan2', srgb('#d79a5a'), .26, .6)
     return m
 
 
@@ -134,7 +135,7 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 0, 7), hs=.50, mirror_at
     keep(bl.sculpt('t_torso', S.sub(S.inter(tor, S.halfspace((0, 0, -1), -seam)), S.union(S.tube([(0, -1.2, 1.34), (0, -1.0, seam)], .010), S.tube([(0, -1.2, seam + .03)] * 2, .001)), k=.02), (-1.2, -1.1, .5), (1.2, 1.1, 2.5), .016 * d, m['suit']))
     keep(bl.sculpt('t_base', S.inter(S.grow(tor, -.016), S.halfspace((0, 0, 1), seam)), (-1.2, -1.1, -.1), (1.2, 1.1, .8), .016 * d, m['navy']))
     for s in (-1, 1):                                                     # shoes moulded into the base
-        sh = np.array([(s * .16, .16), (s * .12, .30), (s * .20, .42), (s * .40, .42), (s * .50, .30), (s * .46, .17), (s * .31, .12)]); pad('t_shoe', S.grow(tor, -.016), G.smooth_poly(sh, 6), .060, m['shoe'], keep, .030, .010 * d)
+        sh = np.array([(s * .16, .16), (s * .12, .30), (s * .20, .42), (s * .40, .42), (s * .50, .30), (s * .46, .17), (s * .31, .12)]); P_ = G.smooth_poly(sh, 6); fb = S.grow(tor, -.016); pad('t_shoe', fb, P_, .060, m['tan'], keep, .030, .010 * d); pad('t_sole', fb, np.array([(x, z) for x, z in P_ * [1.0, 1.0] + [0, -.012] if z < .235] ), .074, m['shoe'], keep, .016, .009 * d); pad('t_toe', fb, np.array([(s * (.31 + .125 * np.cos(a)), .255 + .060 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 40, endpoint=False)]), .072, m['tan2'], keep, .016, .009 * d)
     sh = np.array([(.0, 2.32), (.16, 2.30), (.145, 2.05), (.0, 1.36), (-.145, 2.05), (-.16, 2.30)]); pad('t_shirt', tor, sh, .016, m['white'], keep, .012, .010 * d)
     tie = np.array([(0, 2.14), (.070, 2.12), (.052, 2.02), (.098, 1.60), (0, 1.40), (-.098, 1.60), (-.052, 2.02), (-.070, 2.12)]); pad('t_tie', tor, tie, .046, m['tie'], keep, .020, .008 * d)
     for s in (-1, 1):
@@ -145,7 +146,7 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 0, 7), hs=.50, mirror_at
     for z in (1.18, .90):
         p, n = drop([(.0, z)]); o = bl.lathe('t_btn', [(.001, .030), (.046, .028), (.066, .012), (.064, -.01)][::-1], m['tie'], seg=40); o.rotation_euler = Matrix(S.frame(n[0]).tolist()).to_euler(); o.location = [float(x) for x in p[0]]; keep(o)
     # arms: soft thick tubes
-    arms = {'l': [(.56, .0, 2.00), (.90, .12, 1.80), (1.12, .32, 1.52), (.82, .78, 1.40), (.30, .98, 1.46)], 'r': [(-.56, .0, 2.00), (-.92, .0, 1.86), (-1.14, -.10, 1.72), (-1.22, -.20, 2.00), (-1.22, -.26, 2.24)]}
+    arms = {'l': [(.56, .0, 2.00), (.90, .12, 1.74), (1.08, .38, 1.38), (.80, .86, 1.14), (.30, 1.03, 1.14)], 'r': [(-.56, .0, 2.00), (-.92, .0, 1.86), (-1.14, -.10, 1.72), (-1.22, -.20, 2.00), (-1.22, -.26, 2.24)]}
     for k, s in (('l', 1), ('r', -1)):
         pts = arms[k]; L = G.Limb(pts, [.205, .200, .190, .172, .158], smooth=9, k=.03); e_ = np.array(pts[-1], np.float32); T = np.array(pts[-1]) - np.array(pts[-2]); T = (T / np.linalg.norm(T)).astype(np.float32)
 
