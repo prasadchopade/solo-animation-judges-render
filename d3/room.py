@@ -110,7 +110,7 @@ def sofa(m, top_z, y, centres, w, you=2, height=1.6, depth=.34):
     fns = []
     for i, cx in enumerate(centres):
         f = S.box((cx, y, top_z - height / 2), (w / 2 - .004, depth / 2, height / 2), .060); f = S.union(f, S.inter(S.ellip((cx, y, top_z - .62), (w * .72, depth * .66, .86)), S.box((cx, y, top_z - height / 2), (w / 2 - .012, depth, height / 2 - .02), .05), k=.04), k=.05)
-        btn = [(cx, top_z - .78)]
+        btn = []
         fn = f
         for bx, bz in btn:
             fn = S.sub(fn, S.ellip((bx, y - depth * .66, bz), (.10, .12, .10)), k=.12)
@@ -191,14 +191,18 @@ def doily(fn, cx, top, y0, name, ink, w=.335, h=.27, seed=0, scallops=5):
     poly = [(cx - w / 2, top - .012), (cx + w / 2, top - .012)] + bot
     V, Q, xz, drop = G.conform(fn, poly, start=y0 - 1.6, offset=.010, thick=.014, h=.008); o = bl.make_mesh('doily', V, Q, lace('lace%d' % seed, srgb('#f3ead4'), top - h + .035), uv=xz)
     p, nn = drop([(cx, top - h * .56)]); e = bl.empty('dn', tuple(float(v) for v in p[0] + nn[0] * .030), (math.degrees(math.atan2(nn[0][2], -nn[0][1])) * -1, 0, 0))
-    lines = name.split('|'); ik = M.plain('dink%d' % seed, srgb(ink), .8, sheen=.3)
+    lines = name.split('|'); ik = M.plain('dink%d' % seed, srgb(ink), .7)
     for k, l in enumerate(lines):
         painted_letters(l, .130 if len(lines) == 1 else .112, ik, e, 0, (.052 if k == 0 else -.052) if len(lines) == 2 else 0, seed=seed, maxw=w * .86, jitter=.3)
     return o
 
 
-def caption(text, p0, p1, y, size, band='#0c0d12', ink='#ffe9a8'):
-    """The caption along the bottom of the picture, the way telly does it."""
+def caption(lines, p0, p1, y, sizes, band='#0c0d12', inks=('#ffffff', '#ffd98a')):
+    """The caption along the bottom of the picture, the way telly does it: a name, and what he claims."""
     cx, cz, w, h = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, p1[0] - p0[0], p1[1] - p0[1]
     o = bl.extrude_poly('cband', rrect(w, h, .02, 6, cx, cz), .010, M.plain('cband', srgb(band), .35, coat=.4), .002, 2); o.location = (0, y, 0)
-    t = bl.text('cap', text, 'fonts/BarlowCondensed-Bold.ttf', size, M.emit('capi', srgb(ink), 1.6), .004); t.location = (cx, y - .012, cz - .005)
+    o = bl.extrude_poly('cbar', rrect(.045, h * .80, .008, 4, p0[0] + .075, cz), .012, M.emit('cbar', srgb('#ff5a36'), 2.0), .002, 2); o.location = (0, y - .008, 0)
+    zz = (cz + h * .205, cz - h * .215)
+    for t_, z, sz, ink in zip(lines, zz, sizes, inks):
+        t = bl.text('cap', t_, 'fonts/BarlowCondensed-Bold.ttf', sz, M.emit('capi' + ink, srgb(ink), 1.5), .004, align='LEFT'); t.location = (p0[0] + .135, y - .012, z)
+

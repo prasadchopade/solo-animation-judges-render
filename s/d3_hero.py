@@ -3,7 +3,7 @@ import sys, os; sys.path.insert(0, os.getcwd())
 import numpy as np, bpy, math
 from mathutils import Matrix, Vector
 from jl import bl, sdf as S, mats as M
-from d3 import woodman as WM, tellies as TV, room as R
+from d3 import showman as WM, tellies as TV, room as R
 from d1 import theatre as T
 A = bl.args(w=540, h=960, spp=48, name='d3', detail=.8, e='oath', fstop=2.8, crop='')
 bl.reset()
@@ -27,7 +27,7 @@ for s, xx in ((-1, oa[0] - .10), (1, ob[0] + .30)):
     T.velvet_curtain('wing', xx - .34, xx + .34, .35, zf, 5.4, 9.5, .12, m['velvet_d'], 5 + s, nx=200, hem=.04)
 for i in range(3):
     w3 = (ob[0] - oa[0] + .3) / 3; T.swag(oa[0] - .15 + w3 * i, oa[0] - .15 + w3 * (i + 1), .75, ob[2] + .16, .50, m['velvet'], m['gold'], i)
-MX, MS = -.36, .86; mp = np.array([.84, 1.30, 0.0])
+MX, MS = -.36, .93; mp = np.array([.84, 1.30, 0.0])
 man, info = WM.build(A['e'], detail=A['detail'], mirror_at=(np.array([mp[0], mp[1], 1.70]) - [MX, 0, 0]) / MS); man.location = (MX, 0, 0); man.scale = (MS,) * 3
 bpy.context.view_layer.update(); hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .40, 0))))
 # a wall of smoked mirror tiles at the right, turned toward him
@@ -41,9 +41,6 @@ for i in range(2):
         VV += [c - tang * tw_ / 2 - [0, 0, th_ / 2], c + tang * tw_ / 2 - [0, 0, th_ / 2], c + tang * tw_ / 2 + [0, 0, th_ / 2], c - tang * tw_ / 2 + [0, 0, th_ / 2]]; QQ.append((k, k + 1, k + 2, k + 3))
 bl.make_mesh('tiles', np.array(VV) + n * .005, np.array(QQ), mir, smooth=False)
 fr = mp + n * -.03; q = bl.bevel_box('tileback', (3 * ts + .08, .03, 8 * ts + .12), m['brass'], .01, 2, loc=(fr[0], fr[1], zf + 4 * ts), rot=(0, 0, math.degrees(ang)))
-# a microphone on a curly lead, hanging
-ml = np.array([.40, -.35, 3.02]); bl.lathe('mic', [(.001, -.17), (.075, -.16), (.092, -.11), (.092, -.02), (.075, .02), (.060, .05), (.050, .16), (.001, .17)][::-1], m['chrome'], seg=48, loc=tuple(ml))
-bl.tube_mesh('micw', [tuple(ml + [0, 0, .16]), tuple(ml + [.01, 0, .8]), tuple(ml + [.0, 0, 2.2])], .016, M.plain('mw', (.02, .02, .02), .5), seg=10)
 # ------------------------------------------------------------------ the room
 bl.bevel_box('wall', (16, .1, 12), m['wall'], 0, 1, loc=(0, -.05, 2.5)) if False else None
 V = np.array([[-8, 0, -4], [8, 0, -4], [8, 0, 9], [-8, 0, 9]], float)
@@ -53,13 +50,14 @@ VV, QQ = [], []
 for (x0, x1, z0, z1) in ((-8, hx0, -4, 9), (hx1, 8, -4, 9), (hx0, hx1, hz1, 9), (hx0, hx1, -4, hz0)):
     k = len(VV); VV += [(x0, wy, z0), (x1, wy, z0), (x1, wy, z1), (x0, wy, z1)]; QQ.append((k, k + 1, k + 2, k + 3))
 bl.make_mesh('wall', np.array(VV), np.array(QQ), m['wall'], smooth=False)
+bl.bevel_box('skirt', (16, .12, .42), m['cab2'], .03, 3, loc=(0, wy - .06, -1.45))
 bl.bevel_box('roomfloor', (18, 12, .2), m['floor'], .01, 2, loc=(0, -6, -1.75))
 # ------------------------------------------------------------------ the sofa and the four
 sy = px(540, 1400, 5.75); top = px(475, 1408, 5.75)[2]; cs = [px(x, 1400, 5.75)[0] for x in (101, 288, 475, 662, 849)]
 fns = R.sofa(m, top, sy[1], cs, (cs[1] - cs[0]), you=2, height=1.9, depth=.34)
-for i, (nm, ink) in enumerate((('CLAUSE', '#8a3b12'), ('CHATTY', '#14705a'), (None, ''), ('GEM|& MINI', '#3a3f9e'), ('GROCK', '#8c1511'))):
+for i, (nm, ink) in enumerate((('CLAUSE', '#6a2a0c'), ('CHATTY', '#0c5744'), (None, ''), ('GEM &|MINI', '#2a2f8c'), ('GROCK', '#7a0f0c'))):
     if nm: R.doily(fns[i], cs[i], top, sy[1], nm, ink, seed=i + 3)
-R.caption('HAS NEVER TOLD A LIE', (px(205, 0, 11.35)[0], px(0, 1074, 11.35)[2]), (px(735, 0, 11.35)[0], px(0, 1016, 11.35)[2]), TY + .22, .235)
+R.caption(('FRANK LEE', 'has never told a lie'), (px(176, 0, 11.35)[0], px(0, 1100, 11.35)[2]), (px(610, 0, 11.35)[0], px(0, 984, 11.35)[2]), TY + .22, (.250, .205))
 for x, z, nm in ((-.0, 0, 'x'),):
     pass
 
@@ -70,17 +68,16 @@ def put(root, p, sc, yaw, pitch=0, roll=0):
 
 put(TV.clause(tm, 'polite', .12), px(150, 1262, 6.55), .72, 10, 4, -3)
 put(TV.chatty(tm, 'hype', .12, tail=1), px(322, 1232, 6.9), .70, 5, 4, 5)
-gmr, (hg, hm) = TV.gemmini(tm, 'wow', 'doubt', .12); put(gmr, px(655, 1268, 6.75), .70, -6, 3, 0); hg.rotation_euler = (math.radians(4), math.radians(7), math.radians(-6)); hm.rotation_euler = (math.radians(-2), math.radians(-12), math.radians(12))
+gmr, (hg, hm) = TV.gemmini(tm, 'wow', 'doubt', .12); put(gmr, px(655, 1268, 6.75), .70, -6, 3, 0); hg.rotation_euler = (math.radians(4), math.radians(7), math.radians(-6)); hm.rotation_euler = (math.radians(-2), math.radians(-12), math.radians(104))
 put(TV.grock(tm, 'roast', .15), px(850, 1262, 6.5), .68, -12, 3, 4)
 # YOU in neon on your cushion, and the remote
-ne = M.emit('neon', (1.0, .36, .24), 14); p = px(476, 1480, 5.45)
-R.neon('you', R.YOU_NEON, .034, ne, (p[0], p[1] - .02, p[2]), .196, m['chrome'])
+ne = M.emit('neon', (1.0, .36, .24), 8.5); p = px(474, 1478, 5.45)
+R.neon('you', R.YOU_NEON, .034, ne, (p[0], p[1] - .02, p[2]), .168, m['chrome'])
 R.remote(m, tuple(px(470, 1352, 5.80)), (-14, 12, 8), .62)
 l = bl.light('POINT', tuple(px(475, 1470, 5.25)), None, 9, (1, .40, .25), .15, name='neonlight'); l.visible_glossy = False
 R.lava_lamp(m, (px(880, 205, 11.35)[0], TY + .25, b[2] - .01), .66)
 def toaster(d):
     d.rounded_rectangle((45, 95, 155, 185), 18, fill=(150, 60, 40)); d.rectangle((60, 70, 85, 100), fill=(225, 190, 130)); d.rectangle((112, 62, 138, 100), fill=(225, 190, 130)); d.ellipse((70, 120, 86, 136), fill=(20, 16, 14)); d.ellipse((112, 120, 128, 136), fill=(20, 16, 14)); d.arc((78, 128, 122, 168), 20, 160, fill=(20, 16, 14), width=5)
-R.frame(m, (px(230, 205, 11.35)[0], TY + .15, b[2] + .24), .40, .48, -4, toaster)
 bl.light('POINT', tuple(px(-120, 900, 8.0)), None, 38, (1, .55, .22), .5, name='offlamp'); bl.light('AREA', (0, -3.2, 5.0), (0, -.5, 2.4), 24, (1, .62, .34), 3.0, name='wall_wash')
 # ------------------------------------------------------------------ light
 bl.world((.020, .018, .030), .6)

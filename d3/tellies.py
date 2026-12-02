@@ -13,7 +13,7 @@ def mats():
     m['teak'] = wood3d('tv_teak', srgb('#6b3a17'), srgb('#b97a42'), (1, .1, .1), 12, rough=.34, coat=.45)
     m['mask'] = M.plain('tv_mask', (.012, .012, .013), .30, coat=.3)
     m['cream'] = M.plain('tv_cream', srgb('#f0e6cd'), .22, coat=.8)
-    m['mint'] = M.plain('tv_mint', srgb('#7fd9c2'), .16, coat=1.0, sss=.1)
+    m['mint'] = M.plain('tv_mint', srgb('#f1ead8'), .16, coat=1.0, sss=.1)
     m['blue'] = M.plain('tv_blue', srgb('#2f6fd0'), .14, coat=1.0, sss=.1)
     m['lilac'] = M.plain('tv_lilac', srgb('#a783e0'), .16, coat=1.0, sss=.1)
     m['brass'] = M.metal('tv_brass', (.84, .62, .28), .16, .08)
@@ -97,7 +97,7 @@ def clause(m, e='polite', amp=.15, strength=3.0, seed=1, foot=0.0):
     rng = np.random.default_rng(seed)
     for s in (-1, 1):
         pts = [(s * .02, .50 + .02), (s * .16, .535), (s * .30, .46), (s * .385, .36)]; z = .34; k = 0
-        while z > -.62:
+        while z > (-.62 if s < 0 else -.02):
             pts.append((s * (.345 if k % 2 else .455) + s * rng.normal() * .006 + s * .02 * np.sin(z * 4), z)); z -= .040 + rng.normal() * .002; k += 1
         P = np.array(pts); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]); dep = np.linspace(-.5, .5, 9) * .30; V, uv = [], []
         for j, dy in enumerate(dep):
@@ -164,7 +164,6 @@ def grock(m, e='roast', amp=.2, strength=3.4):
         q = bl.sculpt('g3_collar', S.union(*wall, k=.035), (-.75, -.3, -.75), (.75, .75, .1), .010, m['leather'], disp=lambda P, N: S.fbm(P * 6, 2, 4) * .012); q.parent = root
         for k in range(6):
             c = bl.lathe('stud', [(.018, 0), (.014, .010), (.001, .020)], m['zip'], seg=20); c.location = (s * (.425 + .012 * k), .02 + .02 * k, -.30 + .045 * k); c.rotation_euler = (0, math.radians(s * 80), 0); c.parent = root
-    body = S.union(S.ellip((0, .10, -.58), (.50, .26, .24)), k=0); q = bl.sculpt('g3_jacket', S.inter(body, S.halfspace((0, 0, 1), -.36), k=.05), (-.7, -.3, -1.0), (.7, .6, -.2), .014, m['leather'], disp=lambda P, N: S.fbm(P * 4, 3, 7) * .016); q.parent = root
     return root
 
 

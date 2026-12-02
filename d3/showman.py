@@ -9,7 +9,7 @@ from d1.frank_body import extr
 
 NEUT = dict(lid_r=.66, lid_l=.66, low_r=.10, low_l=.10, brow_r=.0, brow_l=.0, tilt_r=0., tilt_l=0., open=.0, wide=.0, smile=.4, skew=.0, gaze=(0., 0.))
 SEXPR = dict(
-    oath=dict(lid_r=.70, lid_l=.82, brow_r=.15, brow_l=.60, tilt_l=-.15, open=.17, wide=.55, smile=1.0, skew=.15, low_r=.30, low_l=.25),
+    oath=dict(lid_r=.56, lid_l=.66, brow_r=.05, brow_l=.50, tilt_l=-.12, open=.34, wide=.80, smile=1.15, skew=.20, low_r=.25, low_l=.20),
     smug=dict(lid_r=.46, lid_l=.52, brow_r=.0, brow_l=.40, smile=.8, skew=.5),
     beam=dict(lid_r=.69, lid_l=.69, low_r=.95, low_l=.95, brow_r=.40, brow_l=.45, open=.45, wide=.75, smile=1.2),
     outrage=dict(lid_r=1.0, lid_l=1.0, low_r=0, low_l=0, brow_r=-.05, brow_l=-.02, tilt_r=1.0, tilt_l=1.0, open=.75, smile=-.7, wide=.1),
@@ -73,7 +73,7 @@ def head(E, m, h=.013):
     keep(bl.sculpt('s_skull', skull, (-.7, -.85, -.95), (.7, .75, .85), h, m['skin'], disp=knife))
     if hole is not None:
         keep(bl.sculpt('s_in', S.inter(S.grow(hole, .010), S.halfspace((0, -1, 0), .290), k=.01), (-.45, -.60, -.85), (.45, .1, .1), .010, m['wenge']))
-        tb = np.array([(x * .94 + sk * .06, z - .002) for x, z in top] + [(x * .94 + sk * .06, max(z, mz + .060 * sm * ((x - sk) / w) ** 2 - .070)) for x, z in bot]); keep(bl.sculpt('s_teeth', S.inter(extr(tb, -1.0, -.20), S.inter(S.grow(skull, -.030), S.halfspace((0, 1, 0), -.22)), k=.008), (-.4, -.6, -.6), (.4, -.15, .1), .006, m['holly']))
+        tb = np.array([(x * .94 + sk * .06, z - .002) for x, z in top] + [(x * .94 + sk * .06, max(z, mz + .060 * sm * ((x - sk) / w) ** 2 - .070)) for x, z in bot]); keep(bl.sculpt('s_teeth', S.inter(extr(tb, -1.0, -.10), S.ellip((sk, -.165, mz), (.32, .240, .34)), k=.008), (-.4, -.6, -.6), (.4, -.15, .1), .006, m['holly']))
         if oc > .4: keep(bl.sculpt('s_tongue', S.ellip((sk, -.315, lowz + .020), (w * .52, .08, .036)), (-.4, -.6, -.9), (.4, .0, -.2), .009, m['red']))
     for s in (-1, 1):
         c = v3(s * .292, -.330, -.130 + .05 * ck); nn = S.grad(skull, c.reshape(1, 3), .01)[0]; d0 = float(skull(c.reshape(1, 3))[0]); p = c - nn * d0
@@ -89,8 +89,8 @@ def head(E, m, h=.013):
         sb = S.inter(S.grow(skull, .030), S.move(S.box((0, 0, 0), (.085, .10, .20), .02), (s * .385, -.215, .020), S.euler(0, s * 6, s * 30)), k=.012); keep(bl.sculpt('s_burn', sb, (s * .40 - .25, -.5, -.3), (s * .40 + .25, .1, .3), .009, m['hair'], disp=lambda P, N: .004 * np.sin(P[:, 1] * 110)))
     # hair: a great carved helmet, brushed across from the side, covering the ears
     sk0 = S.ellip((0, .05, .16), (.575, .560, .600)); cap = S.inter(sk0, S.union(S.halfspace((0, -.55, -.835), -.205), S.box((0, .30, -.02), (.7, .42, .40), .14)), k=.06)
-    cap = S.sub(cap, S.ellip((0, -.56, -.06), (.372, .36, .420)), k=.05)
-    fr = S.tube(S.catmull([(.33, -.330, .500), (.18, -.440, .575), (-.06, -.480, .560), (-.28, -.420, .470), (-.44, -.290, .310), (-.52, -.16, .12)], 8), np.interp(np.linspace(0, 1, 41), [0, .3, .7, 1], [.060, .115, .120, .085])); cap = S.union(cap, fr, k=.09)
+    cap = S.sub(cap, S.ellip((0, -.56, .02), (.392, .37, .480)), k=.05)
+    fr = S.tube(S.catmull([(.34, -.290, .570), (.19, -.390, .670), (-.06, -.430, .690), (-.29, -.370, .610), (-.46, -.260, .420), (-.54, -.14, .18)], 8), np.interp(np.linspace(0, 1, 41), [0, .3, .7, 1], [.055, .105, .112, .080])); cap = S.union(cap, fr, k=.09)
     for s in (-1, 1): cap = S.union(cap, S.tube(S.catmull([(s * .50, -.10, .25), (s * .565, -.02, -.02), (s * .560, .03, -.25), (s * .600, -.02, -.36)], 6), [.13, .13, .12, .07][0:1][0] if False else np.interp(np.linspace(0, 1, 19), [0, .5, 1], [.12, .13, .06])), k=.10)
     keep(bl.sculpt('s_hair', cap, (-.85, -.75, -.6), (.85, .80, .95), .0115, m['hair'], disp=lambda P, N: .011 * np.sin((P[:, 0] * .9 + P[:, 2] * .75 + .16 * np.sin(P[:, 1] * 5 + P[:, 0] * 3)) * 52) + S.fbm(P * 4, 2, 3) * .006))
     return root, e
