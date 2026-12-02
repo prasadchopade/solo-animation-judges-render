@@ -243,7 +243,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.42, detail=1.0, headrot=(-7, 0
         info['sleeve_' + k] = A
         e__, a_, b_ = info['elbow_' + k]; od = 2 * e__ - a_ - b_; od = od / np.linalg.norm(od); ax = (b_ - a_) / np.linalg.norm(b_ - a_); sd = np.cross(od, ax); pc = e__ + od * .165
         patch = S.inter(S.grow(L.f, .012), S.move(S.scale3(S.sphere((0, 0, 0), 1.0), (.105, .165, .16)), tuple(pc), np.stack([sd, ax, od], 1).astype(np.float32)), k=.012)
-        keep(bl.sculpt('patch', patch, pc - .30, pc + .30, .010 * d, M.felt('suede' + k, srgb('#7a4427'), scale=2.5), disp=lambda Pp, N, fold=fold: fold(Pp, N)))
+        keep(bl.sculpt('patch', patch, pc - .30, pc + .30, .010 * d, M.felt('suede' + k, srgb('#24343f'), scale=2.5), disp=lambda Pp, N, fold=fold: fold(Pp, N)))
         for q in range(3):                                            # cuff buttons on the outside
             c = L.at(L.L[-1] - .07 - .055 * q); nn = S.grad(L.f, (c + np.array([sx * .2, .16, -.22])).reshape(1, 3).astype(np.float32), .01)[0]
             pp = c + nn * .168; button(pp, nn, .022, m['brass'])

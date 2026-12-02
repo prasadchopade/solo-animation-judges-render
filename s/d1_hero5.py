@@ -25,7 +25,7 @@ T.cheval(m, MIR, CAM, hand, w=1.06, z0=.18, z1=2.86, power=11)
 T.easel(m, (-1.20, -.80, 0), ['FRANK LEE', 'NEVER', 'TOLD A LIE'], .98, .80, 8, size=.205)
 # ------------------------------------------------------------------ five chairs in a row; four machines have turned round in theirs
 jm = J.mats(); ST = 2.4
-ROW = [('CLAUSE', 108, 1258, 6.25, .58, '#5b4a2c', '#2a1d12', '#e9d9b4'), ('CHATTY', 298, 1240, 6.60, .58, '#2c5f57', '#14302c', '#bff0da'), ('GEM & MINI', 660, 1252, 6.60, .58, '#39396f', '#1c1b40', '#d6d2f2'), ('GROCK', 846, 1240, 6.25, .62, '#4f1b18', '#140d0b', '#ff6a50')]
+ROW = [('CLAUSE', 108, 1258, 6.25, .58, '#5b4a2c', '#2a1d12', '#e9d9b4'), ('CHATTY', 298, 1240, 6.60, .58, '#2c5f57', '#14302c', '#bff0da'), ('GEM & MINI', 654, 1252, 6.60, .58, '#39396f', '#1c1b40', '#d6d2f2'), ('GROCK', 850, 1238, 6.25, .62, '#4f1b18', '#140d0b', '#ff6a50')]
 PLC = {}
 for i, (nm, x, y, d, sc, paint, board, ink) in enumerate(ROW):
     p = px(x, y, d); PLC[nm] = p; b = px(x, 1508, d - .20); cs = .585; c_ = T.name_chair(m, nm, paint, board, ink, seed=i + 3, w=.64); c_.scale = (cs,) * 3
@@ -38,8 +38,8 @@ def put(root, p, sc, yaw, pitch=0, roll=0):
 
 r, h = J.clause(jm, 'polite', .12, strength=ST); put(r, PLC['CLAUSE'], .58, 34); h.rotation_euler = (math.radians(3), math.radians(-5), math.radians(-34 + 16))
 r, h = J.chatty(jm, 'hype', .12, strength=ST, tail=1); put(r, PLC['CHATTY'], .56, 14, 0, 6); h.rotation_euler = (math.radians(4), math.radians(5), math.radians(-14 + 6))
-r, (hg, hm) = J.gemmini(jm, 'wow', 'doubt', .12, strength=ST); put(r, PLC['GEM & MINI'], .60, -6); hg.rotation_euler = (math.radians(4), math.radians(8), math.radians(6 - 8)); hm.rotation_euler = (math.radians(0), math.radians(-6), math.radians(6 + 150))
-r, h = J.grock(jm, 'roast', .15, strength=ST + .3, back=''); put(r, PLC['GROCK'], .62, -8, 3, 0); h.rotation_euler = (math.radians(2), math.radians(-6), math.radians(8 - 10))
+r, (hg, hm) = J.gemmini(jm, 'wow', 'doubt', .12, strength=ST); put(r, PLC['GEM & MINI'], .60, -6); hg.rotation_euler = (math.radians(4), math.radians(8), math.radians(6 - 8)); hm.rotation_euler = (math.radians(0), math.radians(-6), math.radians(6 + 100))
+r, h = J.grock(jm, 'roast', .15, strength=ST + .3, back=''); put(r, PLC['GROCK'], .53, -8, 3, 0); h.scale = (1.17,) * 3; h.location = (0, 0, .03); h.rotation_euler = (math.radians(2), math.radians(-6), math.radians(8 - 10))
 # ------------------------------------------------------------------ your chair, empty, its sign at head height
 c = T.chair(m, power=19, sign_at=.80, sign_w=.70); sc = .62; p = px(476, 1345, 5.9)
 c.scale = (sc,) * 3; c.location = [float(a) for a in (p - np.array([0, -.285, .80]) * sc)]; c.rotation_euler = (0, 0, math.radians(-3))
@@ -49,7 +49,7 @@ bl.bevel_box('deskfront', (5.0, .06, .9), m['apron'], .02, 3, loc=(0, dk[1] + .2
 bl.bevel_box('tabletop', (16, 9, .2), m['table'], .02, 2, loc=(0, -6.5, -1.02))
 # ------------------------------------------------------------------ light: one follow spot, the footlights, two rims; the near half falls to dark
 bl.world((.030, .030, .045), .42)
-bl.light('SPOT', (-1.6, -9.8, 6.2), (MX + .12, 0, 1.72), 2900, bl.kelvin(4300), .16, spot=23.5, blend=.16, name='follow')
+bl.light('SPOT', (-1.6, -9.8, 6.2), (MX + .12, 0, 1.72), 4600, bl.kelvin(4300), .16, spot=23.5, blend=.22, name='follow')
 bl.light('AREA', (-3.0, -4.6, 2.6), (-.4, 0, 1.8), 85, bl.kelvin(4200), 1.2, name='side_fill')
 bl.light('AREA', (1.9, 2.0, 4.4), (-.2, 0, 2.0), 250, bl.kelvin(6800), 1.0, name='rim_cool')
 bl.light('AREA', (-2.4, 2.0, 2.9), (-.2, 0, 1.6), 150, (1, .36, .22), .9, name='rim_red')
