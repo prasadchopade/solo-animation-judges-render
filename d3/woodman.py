@@ -39,8 +39,8 @@ def materials():
     m = {}
     m['maple'] = wood3d('maple', srgb('#b98350'), srgb('#e9c79a'), (0.1, .05, 1), 13, figure=.05)
     m['maple_h'] = wood3d('maple_h', srgb('#b98350'), srgb('#e9c79a'), (0, 1, .1), 20)
-    m['walnut'] = wood3d('walnut', srgb('#2a160c'), srgb('#7a4d2c'), (.05, .1, 1), 15, rough=.38)
-    m['walnut2'] = wood3d('walnut2', srgb('#1d0f08'), srgb('#52301b'), (.2, .1, 1), 19, rough=.38)
+    m['walnut'] = wood3d('walnut', srgb('#5a2c14'), srgb('#b06f3c'), (.05, .1, 1), 13, rough=.34)
+    m['walnut2'] = wood3d('walnut2', srgb('#331a0d'), srgb('#7d4b29'), (.2, .1, 1), 17, rough=.36)
     m['wenge'] = wood3d('wenge', srgb('#0d0806'), srgb('#2d1d14'), (.3, 0, 1), 26, rough=.36)
     m['ebony'] = wood3d('ebony', srgb('#050404'), srgb('#1a120d'), (1, .2, .1), 30, rough=.26, coat=.6)
     m['padauk'] = wood3d('padauk', srgb('#7d160d'), srgb('#d8452a'), (.1, 0, 1), 18, rough=.30)
@@ -109,8 +109,8 @@ WEXPR = dict(
     touched=dict(lid_r=.55, lid_l=.55, low_r=.45, low_l=.45, brow_r=.45, brow_l=.45, tilt_r=-1.1, tilt_l=-1.1, gaze=(-.1, .25), mous=-.5),
     oh=dict(wide=-.9, lid_r=1.04, lid_l=1.04, low_r=0, low_l=0, brow_r=.95, brow_l=.9, jaw=.7, mous=.0),
 )
-ER = .150
-EC = {'r': v3(-.205, -.405, .245), 'l': v3(.200, -.400, .262)}
+ER = .172
+EC = {'r': v3(-.200, -.372, .205), 'l': v3(.196, -.368, .222)}
 
 
 def eye_mat():
@@ -121,73 +121,65 @@ def eye_mat():
 
 
 def head(E, m, h=.013):
-    """Local: the neck joint at the origin is (0, 0, -.62); the head is about 1.5 tall."""
+    """A turned egg with everything else let into it. Local: the neck joint is at (0, 0, -.62)."""
     e = dict(NEUT); e.update(WEXPR[E] if isinstance(E, str) else E); root = bl.empty('whead')
 
     def keep(o): o.parent = root; return o
-    # the block: a tall narrow egg, planed flat at the temples, long chin
-    f = S.ellip((0, .04, .24), (.500, .520, .545)); f = S.union(f, S.ellip((.008, -.03, -.22), (.405, .430, .500)), k=.34)
-    f = S.union(f, S.ellip((0, -.30, .46), (.36, .16, .14)), k=.16)                        # brow shelf
+    f = S.ellip((0, .03, .16), (.485, .500, .600)); f = S.union(f, S.ellip((.004, -.02, -.28), (.400, .410, .440)), k=.30)
+    ck = max(e['mous'], 0)
     for s in (-1, 1):
-        f = S.sub(f, S.move(S.box((0, 0, 0), (.10, .5, .42), .05), (s * .555, -.12, .08), S.euler(0, s * 3, s * 7)), k=.10)      # planed temples
-        f = S.union(f, S.ellip((s * .250, -.335, -.030), (.150, .125, .140)), k=.11)       # cheekbones
-        f = S.sub(f, S.ellip((s * .300, -.400, -.250), (.10, .14, .20)), k=.14)            # hollow cheeks
+        f = S.union(f, S.ellip((s * .270, -.330, -.075 + .05 * ck), (.140, .120, .120 + .02 * ck)), k=.12)
     for k, c in EC.items():
-        f = S.sub(f, S.ellip(c + v3(0, -.10, .01), (.170, .13, .155)), k=.08)
-    # ears: half shells with a scooped bowl
-    for s, dz in ((-1, .0), (1, -.02)):
-        R = S.euler(0, s * 8, s * 20); c = v3(s * .455, .06, .03 + dz)
-        ear = S.sub(S.ellip(c, (.060, .150, .215), R), S.ellip(c + R @ v3(s * .060, -.02, .01), (.050, .095, .140), R), k=.03); f = S.union(f, ear, k=.04)
-    # the mouth, carved new for every expression
+        f = S.sub(f, S.ellip(c + v3(0, -.13, 0), (.185, .12, .175)), k=.07)
     oc, sm, wd, sk = e['jaw'], e['mous'], e.get('wide', 0.0), e['mouse_skew'] * .06
-    w = .165 + .075 * wd + .03 * max(sm, 0); mz = -.335 - .015 * oc; lowz = mz - .018 - .200 * oc
-    f = S.union(f, S.ellip((0, -.335, -.50 - .13 * oc), (.215, .135, .135)), k=.12)                       # the chin follows it down
-    f = S.union(f, S.ellip((0, -.395, -.262), (.205, .070, .070)), k=.08)                                  # upper lip
-    yc = -.405
-    cl, cr = v3(w + sk, yc + .075, mz + .055 * sm + .03 * e['mouse_skew']), v3(-w + sk, yc + .075, mz + .055 * sm - .03 * e['mouse_skew'])
-    self_hole = None
+    w = .150 + .070 * wd + .03 * max(sm, 0); mz = -.340 - .01 * oc; lowz = mz - .012 - .190 * oc
+    f = S.union(f, S.ellip((.01, -.300, -.575 - .10 * oc), (.175, .120, .105)), k=.10)                      # a knob of a chin
+    cl, cr = v3(w + sk, -.345, mz + .060 * sm + .03 * e['mouse_skew']), v3(-w + sk, -.345, mz + .060 * sm - .03 * e['mouse_skew']); hole = None
     if oc > .05:
-        self_hole = S.ellip((sk, yc + .02, (mz + lowz) / 2), (w * .90, .20, max((mz - lowz) * .55 + .012, .02)))
-        f = S.sub(f, self_hole, k=.022)
+        hole = S.ellip((sk, -.385, (mz + lowz) / 2), (w * .92, .17, max((mz - lowz) * .55 + .010, .02))); f = S.sub(f, hole, k=.018)
     else:
-        f = S.sub(f, S.tube(S.bez(cr, v3(sk, yc - .085, mz - .030 - .035 * sm), cl, n=14), [.004 + .009 * np.sin(np.pi * t) for t in np.linspace(0, 1, 14)]), k=.020)
-    lp = S.bez(cr, v3(sk, yc - .035, 2 * (lowz - .026) - (cl[2] + cr[2]) / 2), cl, n=14)
-    f = S.union(f, S.tube(lp, [.016 + .026 * np.sin(np.pi * t) for t in np.linspace(0, 1, 14)]), k=.035)
+        f = S.sub(f, S.tube(S.bez(cr, v3(sk, -.470, mz - .030 - .035 * sm), cl, n=14), [.005 + .010 * np.sin(np.pi * t) for t in np.linspace(0, 1, 14)]), k=.016)
+    for s, dz in ((-1, .0), (1, -.02)):                                                   # half-moon ears
+        R = S.euler(0, s * 8, s * 20); c = v3(s * .470, .06, .04 + dz)
+        f = S.union(f, S.sub(S.ellip(c, (.056, .135, .185), R), S.ellip(c + R @ v3(s * .058, -.02, .01), (.046, .085, .120), R), k=.03), k=.03)
     skull = f
     for k, c in EC.items():                                                               # lids
         o, lo = e['lid_' + k], e['low_' + k]; s = -1 if k == 'r' else 1; ang = np.radians(-58 * (1 - o) + 47 * o); tl = e['tilt_' + k]
-        n = S.euler(0, -s * (tl * 14 + 4), 0) @ v3(0, np.sin(ang), np.cos(ang)); n /= np.linalg.norm(n); sh = S.shell(S.sphere(c, ER + .040), .038)
+        n = S.euler(0, -s * (tl * 14 + 4), 0) @ v3(0, np.sin(ang), np.cos(ang)); n /= np.linalg.norm(n); sh = S.shell(S.sphere(c, ER + .042), .040)
         ul = S.inter(sh, S.halfspace(-n, float(-(c @ n))), k=.022); al = np.radians(-46 + 50 * lo); q = S.euler(0, s * 5, 0) @ v3(0, -np.sin(al), -np.cos(al)); q /= np.linalg.norm(q)
-        ll = S.inter(S.shell(S.sphere(c, ER + .034), .032), S.halfspace(-q, float(-(c @ q))), k=.018)
-        lids = S.inter(S.union(ul, ll, k=.008), S.halfspace((0, 1, 0), float(c[1]) + .10)); skull = S.sub(S.union(skull, lids, k=.016), S.sphere(c, ER + .003))
+        ll = S.inter(S.shell(S.sphere(c, ER + .036), .034), S.halfspace(-q, float(-(c @ q))), k=.018)
+        lids = S.inter(S.union(ul, ll, k=.008), S.halfspace((0, 1, 0), float(c[1]) + .12)); skull = S.sub(S.union(skull, lids, k=.016), S.sphere(c, ER + .003))
 
-    def knife(P, N):                                                                      # the last flat strokes of the chisel
-        d1, d2 = S.worley(P * 5.2 + 3.1, 5); return -np.clip(d1, 0, .7) * .010 + S.fbm(P * 5, 2, 2) * .003
-    keep(bl.sculpt('wskull', skull, (-.75, -.75, -.85), (.75, .75, .95), h, m['maple'], disp=knife))
-    if self_hole is not None:
-        keep(bl.sculpt('wmouth_in', S.inter(S.grow(self_hole, .008), S.halfspace((0, -1, 0), .345), k=.01), (-.45, -.60, -.85), (.45, .1, -.1), .012, m['wenge']))
-        keep(bl.sculpt('wteeth', S.inter(S.box((sk, -.350, mz + .010), (w * .74, .06, .030), .010), S.ellip((sk, -.235, mz), (w * .95, .165, .2))), (-.4, -.6, -.6), (.4, .0, -.1), .008, m['holly']))
-        if oc > .5:
-            keep(bl.sculpt('wtongue', S.ellip((sk, -.300, lowz + .050), (w * .52, .09, .038)), (-.4, -.6, -.9), (.4, .0, -.2), .010, m['padauk']))
+    def knife(P, N):
+        d1, d2 = S.worley(P * 4.6 + 3.1, 5); return -np.clip(d1, 0, .7) * .007 + S.fbm(P * 5, 2, 2) * .002
+    keep(bl.sculpt('wskull', skull, (-.75, -.75, -1.0), (.75, .75, .95), h, m['maple'], disp=knife))
+    if hole is not None:
+        keep(bl.sculpt('wmouth_in', S.inter(S.grow(hole, .006), S.halfspace((0, -1, 0), .315), k=.01), (-.45, -.60, -.85), (.45, .1, -.1), .011, m['wenge']))
+        keep(bl.sculpt('wteeth', S.inter(S.box((sk, -.345, mz + .004), (w * .72, .06, .026), .010), S.ellip((sk, -.235, mz), (w * .95, .155, .2))), (-.4, -.6, -.6), (.4, .0, -.1), .007, m['holly']))
+        if oc > .4:
+            keep(bl.sculpt('wtongue', S.ellip((sk, -.305, lowz + .042), (w * .50, .08, .034)), (-.4, -.6, -.9), (.4, .0, -.2), .009, m['padauk']))
+    for s in (-1, 1):                                                                     # cheeks: discs of red wood, let in flush
+        c = v3(s * .305, -.335, -.110 + .05 * ck); nn = S.grad(skull, c.reshape(1, 3), .01)[0]; d0 = float(skull(c.reshape(1, 3))[0]); p = c - nn * d0
+        disc = S.inter(S.grow(skull, .004), S.cone(tuple(p - nn * .06), tuple(p + nn * .06), .078), k=.004); keep(bl.sculpt('wcheek', disc, p - .13, p + .13, .006, m['cherry']))
     em = eye_mat()
     for k, c in EC.items():
         th = np.linspace(.001, np.pi - .001, 48); o = bl.lathe('weye', [(ER * np.sin(a), ER * np.cos(a)) for a in th[::-1]], em, seg=64); o.location = [float(x) for x in c]; g = e['gaze']; o.rotation_euler = (-g[1], 0, g[0] + (.05 if k == 'r' else -.05)); keep(o)
-    # the nose: a turned peg with two rings cut in it, set in a collar
-    L = .56 * e['nose']; pr = [(.001, L + .002), (.030, L - .002), (.050, L - .016), (.058, L - .045), (.052, L * .72), (.062, L * .42), (.078, L * .22), (.070, L * .205), (.070, L * .185), (.086, L * .17), (.096, .045), (.088, .035), (.088, .020), (.104, .012), (.108, -.06)]
-    o = bl.lathe('wnose', pr[::-1], m['cherry'], seg=64); o.rotation_euler = (math.radians(96), 0, math.radians(2)); o.location = (.004, -.395, .035); keep(o)
-    # brows and moustache: slivers of ebony, pinned on
+    # the nose: a long turned peg, two rings, set in a collar
+    L = .66 * e['nose']; pr = [(.001, L + .002), (.034, L - .004), (.056, L - .022), (.064, L - .055), (.058, L * .74), (.066, L * .45), (.082, L * .22), (.074, L * .205), (.074, L * .185), (.092, L * .17), (.104, .045), (.096, .035), (.096, .020), (.112, .012), (.116, -.06)]
+    o = bl.lathe('wnose', pr[::-1], m['cherry'], seg=64); o.rotation_euler = (math.radians(100), 0, math.radians(4)); o.location = (.004, -.420, .020); keep(o)
     for k, s in (('r', -1), ('l', 1)):
-        b, tl = e['brow_' + k], e['tilt_' + k]; z = .455 + .125 * b
-        p = S.catmull([(s * .070, -.475, z - .010 - .085 * tl), (s * .185, -.492, z + .030 - .01 * tl), (s * .300, -.440, z + .026 + .03 * tl), (s * .385, -.345, z - .030 + .07 * tl)], 8)
-        fb = S.tube(p, np.interp(np.linspace(0, 1, len(p)), [0, .3, .7, 1], [.034, .044, .036, .014])); keep(bl.sculpt('wbrow', fb, np.min(p, 0) - .08, np.max(p, 0) + .08, .0075, m['ebony'], disp=lambda P, N: .004 * np.sin((P[:, 0] * s + P[:, 2] * .6) * 120)))
+        bb, tl = e['brow_' + k], e['tilt_' + k]; z = .440 + .125 * bb
+        p = S.catmull([(s * .060, -.470, z - .005 - .095 * tl), (s * .185, -.478, z + .040 - .01 * tl), (s * .310, -.415, z + .034 + .03 * tl), (s * .400, -.315, z - .030 + .08 * tl)], 8)
+        fb = S.tube(p, np.interp(np.linspace(0, 1, len(p)), [0, .3, .7, 1], [.036, .050, .040, .014])); keep(bl.sculpt('wbrow', fb, np.min(p, 0) - .08, np.max(p, 0) + .08, .0075, m['ebony'], disp=lambda P, N: .003 * np.sin((P[:, 0] * s + P[:, 2] * .6) * 100)))
         u = .13 * e['mous'] + s * .03 * e['mouse_skew']
-        p = S.catmull([(s * .012, -.480, -.205), (s * .120, -.478, -.232 + .1 * u), (s * .250, -.415, -.238 + .5 * u), (s * .375, -.318, -.215 + 1.1 * u), (s * .450, -.275, -.150 + 1.5 * u)], 8)
-        fm = S.tube(p, np.interp(np.linspace(0, 1, len(p)), [0, .25, .6, 1], [.030, .048, .034, .008])); keep(bl.sculpt('wmous', fm, np.min(p, 0) - .08, np.max(p, 0) + .08, .0075, m['ebony'], disp=lambda P, N: .004 * np.sin((P[:, 2] * 1.0 - P[:, 0] * s * .35) * 150)))
-    # hair: one carved piece, parted at the side, grooves running with the comb
-    cap = S.inter(S.grow(S.union(S.ellip((0, .04, .24), (.500, .520, .545)), k=0), .055), S.halfspace(norm((.18, -.80, -.62)), -.335), k=.04)
-    wv = S.tube(S.catmull([(.36, -.36, .56), (.20, -.47, .69), (-.06, -.50, .76), (-.30, -.42, .72), (-.46, -.24, .58)], 6), [.07] * 4 + [.10] * 12 + [.085] * 9) if False else S.tube(S.catmull([(.34, -.34, .60), (.18, -.44, .72), (-.06, -.47, .78), (-.30, -.40, .73), (-.46, -.22, .58)], 6), np.interp(np.linspace(0, 1, 25), [0, .3, .7, 1], [.050, .105, .115, .070]))
-    cap = S.union(cap, wv, k=.10)
-    keep(bl.sculpt('whair', cap, (-.8, -.75, -.1), (.8, .75, 1.0), .011, m['ebony'], disp=lambda P, N: .010 * np.sin((P[:, 1] * 1.0 + P[:, 2] * .55 + .12 * np.sin(P[:, 0] * 7)) * 62) + S.fbm(P * 4, 2, 3) * .008))
+        p = S.catmull([(s * .014, -.470, -.205), (s * .130, -.470, -.240 + .1 * u), (s * .270, -.410, -.245 + .5 * u), (s * .400, -.310, -.205 + 1.1 * u), (s * .470, -.275, -.110 + 1.5 * u), (s * .465, -.285, -.040 + 1.6 * u)], 8)
+        fm = S.tube(p, np.interp(np.linspace(0, 1, len(p)), [0, .25, .55, .8, 1], [.034, .062, .046, .024, .010])); keep(bl.sculpt('wmous', fm, np.min(p, 0) - .09, np.max(p, 0) + .09, .0075, m['ebony'], disp=lambda P, N: .003 * np.sin((P[:, 2] * 1.0 - P[:, 0] * s * .35) * 120)))
+    # side hair, and a bowler turned from one block, a little too small for him
+    sh = S.inter(S.grow(S.ellip((0, .03, .16), (.485, .500, .600)), .038), S.box((0, .20, .20), (.7, .42, .24), .05), k=.04); keep(bl.sculpt('whair', sh, (-.8, -.4, -.2), (.8, .8, .6), .011, m['ebony'], disp=lambda P, N: .008 * np.sin((P[:, 1] * 1.0 + P[:, 2] * .55) * 60)))
+    hp = [(.001, .470), (.12, .462), (.24, .430), (.325, .365), (.365, .270), (.372, .160), (.372, .030), (.378, .000), (.50, -.022), (.555, .010), (.575, .045), (.590, .040), (.580, -.012), (.520, -.052), (.36, -.050), (.30, -.02), (.001, -.02)]
+    hat = bl.lathe('what', hp[::-1], m['ebony'], seg=96); hb = bl.lathe('wband', [(.381, .012), (.385, .020), (.382, .100), (.376, .108)], m['padauk'], seg=96)
+    for o in (hat, hb):
+        o.location = (.015, .015, .545 + .10 * max(0, e['brow_r'] + e['brow_l'] - 1.2)); o.rotation_euler = (math.radians(-3), math.radians(5), 0); keep(o)
     return root, e
 
 
@@ -208,14 +200,14 @@ def ball(p, r, m, root):
     o = bl.sculpt('ball', S.sphere((0, 0, 0), r), (-r * 1.2,) * 3, (r * 1.2,) * 3, r / 14, m); o.location = [float(x) for x in p]; o.parent = root; return o
 
 
-def build(E='oath', root=None, detail=1.0, headrot=(-5, 2, 5), face_mirror=(.75, .66, .25), hs=.36):
+def build(E='oath', root=None, detail=1.0, headrot=(-3, 2, 9), face_mirror=(.75, .66, .25), hs=.36):
     m = materials(); outer = root or bl.empty('woodman'); info = {}; d = 1 / detail
     root = bl.empty('woodman_in', (0, 0, .24)); root.parent = outer                 # the feet stand on z = 0
 
     def keep(o): o.parent = root; return o
     # torso: a tall tapered block, square shoulders, carved hollow at the waist
-    tor = S.union(S.box((0, 0, 1.92), (.375, .200, .16), .12), S.ellip((0, -.02, 1.62), (.300, .220, .34)), k=.22)
-    tor = S.union(tor, S.ellip((0, .0, 1.24), (.235, .185, .24)), k=.16); sk = S.move(S.scale3(S.cone((0, 0, .98), (0, 0, 1.28), .300, .228), (1, .80, 1)), (0, 0, 0)); tor = S.union(tor, sk, k=.10)
+    tor = S.union(S.box((0, 0, 1.92), (.410, .215, .165), .14), S.ellip((0, -.04, 1.66), (.335, .255, .34)), k=.22)
+    tor = S.union(tor, S.ellip((0, -.01, 1.24), (.275, .215, .26)), k=.16); sk = S.move(S.scale3(S.cone((0, 0, .98), (0, 0, 1.28), .340, .262), (1, .80, 1)), (0, 0, 0)); tor = S.union(tor, sk, k=.10)
     base = tor
     cut = G.smooth_poly([(.0, 1.40), (.040, 1.30), (.12, 1.10), (.20, .90), (-.20, .90), (-.12, 1.10), (-.040, 1.30)], 1) if False else np.array([(0, 1.36), (.030, 1.25), (.10, 1.08), (.17, .80), (-.17, .80), (-.10, 1.08), (-.030, 1.25)])
     from d1.frank_body import extr
@@ -247,8 +239,8 @@ def build(E='oath', root=None, detail=1.0, headrot=(-5, 2, 5), face_mirror=(.75,
     arms = {'l': [(.480, .0, 1.975), (.800, .10, 1.50), (.270, .52, 1.40)], 'r': [(-.480, .0, 1.975), (-.830, -.08, 1.60), (-.890, -.28, 2.16)]}
     for k, s in (('l', 1), ('r', -1)):
         a, b, c = [np.array(q, float) for q in arms[k]]
-        ball(a, .128, m['cherry'], root); limb_piece(a, b, .118, .098, m['walnut'], root, h=.011 * d, name='uarm'); ball(b, .090, m['cherry'], root); limb_piece(b, c, .098, .082, m['walnut'], root, h=.011 * d, name='farm')
-        dd = (c - b) / np.linalg.norm(c - b); cf = bl.lathe('wcuff', [(.070, -.02), (.094, -.015), (.098, .05), (.074, .055)], m['holly'], seg=48); cf.rotation_euler = Matrix(S.frame(dd).tolist()).to_euler(); cf.location = [float(x) for x in c - dd * .075]; keep(cf)
+        ball(a, .120, m['walnut2'], root); limb_piece(a, b, .138, .112, m['walnut'], root, h=.011 * d, name='uarm'); ball(b, .098, m['walnut2'], root); limb_piece(b, c, .114, .094, m['walnut'], root, h=.011 * d, name='farm')
+        dd = (c - b) / np.linalg.norm(c - b); cf = bl.lathe('wcuff', [(.080, -.02), (.106, -.015), (.110, .05), (.084, .055)], m['holly'], seg=48); cf.rotation_euler = Matrix(S.frame(dd).tolist()).to_euler(); cf.location = [float(x) for x in c - dd * .075]; keep(cf)
         pose, Y, fc = ('cross', np.array([-.42, .10, .90]), np.array(face_mirror)) if k == 'l' else ('oath', np.array([.10, -.05, 1.0]), np.array([.06, -1, -.05]))
         hr, hdj = wood_hand(pose, m, hs); Y = Y / np.linalg.norm(Y); fc = fc - (fc @ Y) * Y; fc /= np.linalg.norm(fc); X = np.cross(Y, -fc); R = np.stack([X, Y, -fc], 1); Mx = Matrix(R.tolist()).to_4x4()
         if k == 'l': Mx = Mx @ Matrix.Diagonal((-1, 1, 1, 1))
@@ -256,10 +248,10 @@ def build(E='oath', root=None, detail=1.0, headrot=(-5, 2, 5), face_mirror=(.75,
     # legs: long tapered dowels, knee balls, carved shoes
     for s in (-1, 1):
         fw = -.06 if s > 0 else .06; hip, kn, an = np.array([s * .150, 0, .98]), np.array([s * .200, -.03 + fw * .6, .42]), np.array([s * .175, fw, -.14])
-        ball(hip, .100, m['cherry'], root); limb_piece(hip, kn, .112, .086, m['walnut2'], root, h=.011 * d, waist=.06, name='thigh'); ball(kn, .080, m['cherry'], root); limb_piece(kn, an, .084, .060, m['walnut2'], root, h=.011 * d, waist=.10, name='shin'); ball(an, .054, m['cherry'], root)
+        ball(hip, .118, m['walnut2'], root); limb_piece(hip, kn, .142, .112, m['walnut2'], root, h=.011 * d, waist=.06, name='thigh'); ball(kn, .098, m['walnut2'], root); limb_piece(kn, an, .110, .076, m['walnut2'], root, h=.011 * d, waist=.10, name='shin'); ball(an, .054, m['cherry'], root)
         f0 = S.union(S.ellip((0, -.13, .055), (.098, .210, .068)), S.ellip((0, .03, .065), (.086, .105, .074)), S.ellip((0, -.27, .060), (.088, .110, .062)), k=.06); f0 = S.inter(f0, S.halfspace((0, 0, -1), -.004), k=.01); f0 = S.sub(f0, S.torus((0, -.10, .034), .16, .0045, None), k=.008)
         keep(bl.sculpt('wshoe', S.move(f0, (an[0], an[1] + .02, -.24), S.euler(0, 0, s * 30)), (-.6, -.65, -.26), (.6, .35, .05), .0095 * d, m['cherry'] if False else m['wenge']))
-    hr, e = head(E, m, .0125 * d); hr.location = (0, -.01, 2.96); hr.scale = (.74,) * 3; hr.rotation_euler = [math.radians(a) for a in headrot]; keep(hr)
+    hr, e = head(E, m, .0125 * d); hr.location = (0, -.01, 2.93); hr.scale = (.80,) * 3; hr.rotation_euler = [math.radians(a) for a in headrot]; keep(hr)
     info['head'] = hr
     for k in ('hand_l', 'hand_r'):
         info[k] = Matrix.Translation((0, 0, .24)) @ info[k]
