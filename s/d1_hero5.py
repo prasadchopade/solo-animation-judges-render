@@ -79,5 +79,6 @@ if VW != 'hero':
     if VW == 'row':
         cam.location = (-2.35, -9.4, 1.30); tg = Vector((.95, -2.6, .98)); cam.data.lens = 46; cam.data.dof.focus_distance = 5.0; cam.data.dof.aperture_fstop = 2.2
     cam.rotation_euler = (tg - cam.location).to_track_quat('-Z', 'Y').to_euler()
+if A['view'] == 'hero': bl.safe_check(cam, prefixes=('clause_face', 'chatty_face', 'grock_face', 'gem_face', 'mini_face', 'clause2_face', 'chatty2_face', 'grock2_face', 'gem2_face', 'mini2_face', 'clause_tv', 'chatty_tv', 'grock_tv', 'gem_tv', 'mini_tv', 'ledboard', 'you', 's_skull', 't_head', 'head', 'hand_r', 's_hair', 't_hair', 'wave'))
 bd = tuple(float(v) for v in A['crop'].split(',')) if A['crop'] else None
 bl.render(f"out/{A['name']}", A['w'], A['h'], A['spp'], border=bd, look=dict(vignette=.30))

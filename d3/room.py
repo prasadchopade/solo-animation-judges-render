@@ -190,7 +190,7 @@ def doily(fn, cx, top, y0, name, ink, w=.335, h=.27, seed=0, scallops=5):
     n = 60; xs = np.linspace(w / 2, -w / 2, n); bot = [(cx + x, top - h - .030 * abs(math.sin((x / w + .5) * scallops * math.pi))) for x in xs]
     poly = [(cx - w / 2, top - .012), (cx + w / 2, top - .012)] + bot
     V, Q, xz, drop = G.conform(fn, poly, start=y0 - 1.6, offset=.010, thick=.014, h=.008); o = bl.make_mesh('doily', V, Q, lace('lace%d' % seed, srgb('#f3ead4'), top - h + .035), uv=xz)
-    p, nn = drop([(cx, top - h * .56)]); e = bl.empty('dn', tuple(float(v) for v in p[0] + nn[0] * .030), (math.degrees(math.atan2(nn[0][2], -nn[0][1])) * -1, 0, 0))
+    p, nn = drop([(cx, top - h * .40)]); e = bl.empty('dn', tuple(float(v) for v in p[0] + nn[0] * .030), (math.degrees(math.atan2(nn[0][2], -nn[0][1])) * -1, 0, 0))
     lines = name.split('|'); ik = M.plain('dink%d' % seed, srgb(ink), .7)
     for k, l in enumerate(lines):
         painted_letters(l, .130 if len(lines) == 1 else .112, ik, e, 0, (.052 if k == 0 else -.052) if len(lines) == 2 else 0, seed=seed, maxw=w * .86, jitter=.3)

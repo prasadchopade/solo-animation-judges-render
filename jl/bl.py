@@ -347,3 +347,17 @@ def unlink_light(lights, objs):
     for o in objs: c.objects.link(o)
     for co in c.collection_objects: co.light_linking.link_state = 'EXCLUDE'
     for l in lights: l.light_linking.receiver_collection = c
+
+
+def safe_check(cam, w=1080, h=1920, prefixes=(), top=269, right=950, bottom=1536):
+    """Where every word and every face lands in the picture, and whether it's inside the safe zone."""
+    from bpy_extras.object_utils import world_to_camera_view
+    sc = bpy.context.scene; sc.render.resolution_x, sc.render.resolution_y = w, h; bpy.context.view_layer.update(); bad = 0; mx = [9999, 9999, 0, 0]
+    for o in bpy.data.objects:
+        if not (o.type == 'FONT' or o.name.startswith(tuple(prefixes))): continue
+        P = [o.matrix_world @ Vector(c) for c in o.bound_box]; q = [world_to_camera_view(sc, cam, p) for p in P]
+        xs, ys = [c.x * w for c in q], [(1 - c.y) * h for c in q]; b = (min(xs), min(ys), max(xs), max(ys))
+        mx = [min(mx[0], b[0]), min(mx[1], b[1]), max(mx[2], b[2]), max(mx[3], b[3])]
+        if b[1] < top or b[2] > right or b[3] > bottom:
+            bad += 1; log('SAFE outside', o.name, [round(v) for v in b])
+    log('SAFE words and faces span', [round(v) for v in mx], 'outside:', bad)

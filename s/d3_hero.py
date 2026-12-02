@@ -84,7 +84,7 @@ put(TV.chatty(tm, 'hype', .12, tail=1), px(322, 1232, 6.9), .70, 5, 4, 5)
 gmr, (hg, hm) = TV.gemmini(tm, 'wow', 'doubt', .12); put(gmr, px(655, 1268, 6.75), .70, -6, 3, 0); hg.rotation_euler = (math.radians(4), math.radians(7), math.radians(-6)); hm.rotation_euler = (math.radians(-2), math.radians(-12), math.radians(58))
 put(TV.grock(tm, 'roast', .15), px(850, 1262, 6.5), .68, -12, 3, 4)
 # YOU in neon on your cushion, and the remote
-ne = M.emit('neon', (1.0, .36, .24), 8.5); p = px(474, 1478, 5.45)
+ne = M.emit('neon', (1.0, .36, .24), 8.5); p = px(474, 1466, 5.45)
 R.neon('you', R.YOU_NEON, .034, ne, (p[0], p[1] - .02, p[2]), .168, m['chrome'])
 R.remote(m, tuple(px(470, 1352, 5.80)), (-14, 12, 8), .62)
 l = bl.light('POINT', tuple(px(475, 1470, 5.25)), None, 9, (1, .40, .25), .15, name='neonlight'); l.visible_glossy = False
@@ -121,5 +121,6 @@ if VW != 'hero':
     if VW == 'row':
         cam.location = (-2.15, -8.9, 1.75); tg = Vector((.95, -2.4, .95)); cam.data.lens = 44; cam.data.dof.focus_distance = 4.6; cam.data.dof.aperture_fstop = 2.6
     cam.rotation_euler = (tg - cam.location).to_track_quat('-Z', 'Y').to_euler()
+if A['view'] == 'hero': bl.safe_check(cam, prefixes=('clause_face', 'chatty_face', 'grock_face', 'gem_face', 'mini_face', 'clause2_face', 'chatty2_face', 'grock2_face', 'gem2_face', 'mini2_face', 'clause_tv', 'chatty_tv', 'grock_tv', 'gem_tv', 'mini_tv', 'ledboard', 'you', 's_skull', 't_head', 'head', 'hand_r', 's_hair', 't_hair', 'wave'))
 bd = tuple(float(v) for v in A['crop'].split(',')) if A['crop'] else None
 bl.render(f"out/{A['name']}", A['w'], A['h'], A['spp'], border=bd, look=dict(vignette=.34, sat=1.10))
