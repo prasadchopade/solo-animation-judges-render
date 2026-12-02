@@ -66,13 +66,14 @@ def head(E, h=.016, skin=None, parent=None, fur=1.0):
     ok = base[:, 1] > .10
     p = W.on_surface(base[ok], d[ok], flow[ok], .24, seed=6, lift=.42, curl=.30, spread=.20, k=10, jitter=.30)
     keep(bl.strands('tuft', p, .0078 * np.linspace(1, .4, 10), fb, W.shade(len(p), srgb('#5d534a'), srgb('#cfc4b4'), 7, None, 1.0)))
-    # the back of his head: hair combed down from the bald crown to the collar
-    n = 8200; sgn = rng.choice([-1, 1], n); th = rng.uniform(.34, np.pi / 2 + .05, n); zz = rng.uniform(-.66, .36, n); zz = zz - .10 * np.clip(.9 - th, 0, 1)
-    dr = np.stack([sgn * np.cos(th), np.sin(th), 0 * th], 1); q = (np.stack([0 * th, 0 * th + .05, zz], 1) + dr * 1.25).astype(np.float32)
-    for _ in range(46): q = q - (dr * np.clip(hd.f(q), -.05, .10)[:, None] * .85).astype(np.float32)
-    nn = S.grad(hd.f, q, .02); fl = np.stack([sgn * .10, 0 * th + .10, 0 * th - 1.0], 1); fl = fl - (fl * nn).sum(1, keepdims=True) * nn; fl /= np.linalg.norm(fl, axis=1, keepdims=True)
-    p = W.on_surface(q, nn, fl, .19, seed=16, lift=.16, curl=.14, spread=.12, k=10, jitter=.30)
-    keep(bl.strands('nape', p, .0080 * np.linspace(1, .4, 10), fb, W.shade(len(p), srgb('#5d534a'), srgb('#cfc4b4'), 17, None, 1.0)))
+    # the back of his head: a full head of hair, combed down from the crown to the collar (he's only bald in front)
+    n = 11000; u_ = rng.uniform(-1, 1, n); ph = rng.uniform(.12, np.pi - .12, n); dr = np.stack([np.cos(ph) * np.sqrt(1 - u_ ** 2), np.sin(ph) * np.sqrt(1 - u_ ** 2), u_], 1); cc = np.array([0, .06, .10]); dr = dr * [1, 1, 1.15]; dr /= np.linalg.norm(dr, axis=1, keepdims=True)
+    q = (cc + dr * 1.35).astype(np.float32)
+    for _ in range(50): q = q - (dr * np.clip(hd.f(q), -.05, .10)[:, None] * .85).astype(np.float32)
+    ok = (q[:, 1] > .14 + .16 * np.clip(q[:, 2] - .45, 0, 1)) & (q[:, 2] > -.68) & (q[:, 2] < .80) & (np.abs(q[:, 0]) < .74 - .10 * np.clip(-q[:, 2], 0, 1)); q = q[ok]
+    nn = S.grad(hd.f, q, .02); fl = np.stack([.10 * np.sign(q[:, 0]), .30 + 0 * q[:, 0], 0 * q[:, 0] - 1.0], 1); fl = fl - (fl * nn).sum(1, keepdims=True) * nn; fl /= np.maximum(np.linalg.norm(fl, axis=1, keepdims=True), 1e-6)
+    p = W.on_surface(q, nn, fl, .20, seed=16, lift=.10, curl=.06, spread=.09, k=10, jitter=.25)
+    keep(bl.strands('nape', p, .0082 * np.linspace(1, .45, 10), fb, W.shade(len(p), srgb('#5d534a'), srgb('#b9ae9e'), 17, None, 1.0)))
     # inside the mouth
     w, mz, lowz, sk, my = hd.mouth
     if E['open'] > .12:
