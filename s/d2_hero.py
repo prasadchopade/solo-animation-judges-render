@@ -127,7 +127,7 @@ if VW != 'hero':
             q = (rng.uniform(-7, 7), rng.uniform(-24, -15), rng.uniform(-.2, 4.5)); o = bl.sculpt('ph', S.sphere((0, 0, 0), .045), (-.07,) * 3, (.07,) * 3, .014, M.emit('ph%d' % i, (.75, .85, 1), rng.uniform(5, 16))); o.location = q
         cam.location = (.62, 4.2, 2.45); tg = Vector((.48, -5.4, .55)); cam.data.lens = 38; cam.data.dof.focus_distance = 5.0; cam.data.dof.aperture_fstop = 2.2
     if VW == 'panel':
-        cam.location = (-.10, -1.9, 1.60); tg = Vector((-.10, -5.8, .46)); cam.data.lens = 34; cam.data.dof.focus_distance = 4.0; cam.data.dof.aperture_fstop = 2.8
+        cam.location = (-.10, -1.9, 1.50); tg = Vector((-.10, -5.8, .50)); cam.data.lens = 41; y2 = bl.text('you2', 'YOU', 'fonts/BarlowCondensed-Bold.ttf', .47 * k, M.emit('youm2', (1, 1, 1), 6), .010, rot=(90, 0, 180)); y2.location = (cp[0], by + .045 * k, bz - .012); y2.data.space_character = 1.12; cam.data.dof.focus_distance = 4.0; cam.data.dof.aperture_fstop = 2.8
     if VW == 'row':
         cam.location = (-2.35, -9.4, 1.25); tg = Vector((.95, -2.6, 1.0)); cam.data.lens = 46; cam.data.dof.focus_distance = 5.0; cam.data.dof.aperture_fstop = 2.6
     cam.rotation_euler = (tg - cam.location).to_track_quat('-Z', 'Y').to_euler()

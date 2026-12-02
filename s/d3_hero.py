@@ -62,6 +62,16 @@ for x, z, nm in ((-.0, 0, 'x'),):
     pass
 
 
+# the seat and the arms, seen from the other side
+w_ = cs[1] - cs[0]
+for i, cx in enumerate(cs):
+    f_s = S.box((cx, -5.50, .10), (w_ / 2 - .004, .56, .24), .07)
+    bl.sculpt('seatc', f_s, (cx - w_ / 2 - .05, -6.2, -.25), (cx + w_ / 2 + .05, -4.8, .45), .016, m['cord2'] if i == 2 else m['cord'], disp=lambda P, N: S.fbm(P * 2.2, 3, 14) * .016, uv=lambda P, N, cx=cx: np.stack([P[:, 0] - cx, P[:, 1]], 1))
+bl.bevel_box('seatbase', (cs[-1] - cs[0] + w_, 1.02, .75), m['cord'], .05, 4, loc=((cs[0] + cs[-1]) / 2, -5.52, -.48))
+for sx, cx in ((-1, cs[0] - w_ / 2 - .13), (1, cs[-1] + w_ / 2 + .13)):
+    bl.sculpt('arm', S.union(S.cone((cx, -6.1, .52), (cx, -4.98, .52), .17, .17), S.box((cx, -5.54, -.10), (.15, .58, .62), .08), k=.06), (cx - .35, -6.5, -.85), (cx + .35, -4.6, .80), .018, m['cord'], disp=lambda P, N: S.fbm(P * 2.2, 3, 15) * .016, uv=lambda P, N, cx=cx: np.stack([P[:, 0] - cx + P[:, 2] * .0, P[:, 1]], 1))
+for sx in (cs[0] - .1, cs[-1] + .1):
+    for yy in (-5.95, -5.1): bl.tube_mesh('sleg', [(sx, yy, -.82), (sx, yy, -1.2), (sx, yy, -1.62)], np.array([.06, .05, .035]), m['cab2'], seg=16)
 VW = A['view']; Y0 = 180 if VW in ('stage', 'panel') else 0
 
 
@@ -107,7 +117,7 @@ if VW != 'hero':
         R.standard_lamp(m, 2.6, -13.2, 1.9, .55, .65, 60, floor=-1.75)
         cam.location = (.38, 4.1, 2.6); tg = Vector((.30, -5.4, .62)); cam.data.lens = 38; cam.data.dof.focus_distance = 5.0; cam.data.dof.aperture_fstop = 2.2
     if VW == 'panel':
-        cam.location = (-.05, -1.75, 1.75); tg = Vector((-.06, -5.6, .62)); cam.data.lens = 35; cam.data.dof.focus_distance = 4.0; cam.data.dof.aperture_fstop = 2.8
+        cam.location = (-.05, -1.60, 1.55); tg = Vector((-.06, -5.6, .40)); cam.data.lens = 36; cam.data.dof.focus_distance = 4.0; cam.data.dof.aperture_fstop = 2.8
     if VW == 'row':
         cam.location = (-2.15, -8.9, 1.75); tg = Vector((.95, -2.4, .95)); cam.data.lens = 44; cam.data.dof.focus_distance = 4.6; cam.data.dof.aperture_fstop = 2.6
     cam.rotation_euler = (tg - cam.location).to_track_quat('-Z', 'Y').to_euler()

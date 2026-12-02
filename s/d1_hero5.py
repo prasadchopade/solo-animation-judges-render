@@ -69,14 +69,12 @@ if VW != 'hero':
         for o in bpy.data.objects:
             if o.name.startswith(('back', 'swag', 'braid', 'fringe', 'cglass', 'cframe', 'cback', 'cb', 'cfoot', 'cpost')): o.visible_camera = False
         bl.light('AREA', (.6, -2.2, 2.2), (0, -5.6, .4), 130, bl.kelvin(3900), 2.0, name='stage_to_judges'); bl.light('AREA', (1.6, 2.4, 2.6), (MX, 0, 1.7), 60, bl.kelvin(5200), .8, name='back_key')
-        for nm_, x_ in (('CLAUSE', 108), ('CHATTY', 300), ('YOU', 476), ('GEM & MINI', 656), ('GROCK', 848)):
-            q_ = px(x_, 1420, 8.3); e_ = bl.empty('dn', (float(q_[0]) * .72, dk[1] + .24, dk[2] - .20), (0, 0, 180)); T.painted_letters(nm_, .20, M.plain('dni' + nm_, S.srgb('#e9d9b4'), .5), e_, 0, 0, maxw=.50)
         rng = np.random.default_rng(8)
         for i in range(26):
             q = (rng.uniform(-5, 5), rng.uniform(-21, -15), rng.uniform(-.5, 5.5)); o = bl.sculpt('bk', S.sphere((0, 0, 0), .07), (-.1,) * 3, (.1,) * 3, .02, M.emit('bk%d' % i, (1, rng.uniform(.5, .8), rng.uniform(.2, .5)), rng.uniform(4, 12))); o.location = q
         cam.location = (.52, 4.0, 2.55); tg = Vector((.42, -5.4, .62)); cam.data.lens = 38; cam.data.dof.focus_distance = 5.0; cam.data.dof.aperture_fstop = 2.4
     if VW == 'panel':
-        cam.location = (-.10, -1.9, 1.62); tg = Vector((-.10, -5.8, .46)); cam.data.lens = 34; cam.data.dof.focus_distance = 4.0; cam.data.dof.aperture_fstop = 2.8
+        cam.location = (-.10, -1.9, 1.50); tg = Vector((-.10, -5.8, .52)); cam.data.lens = 41; cam.data.dof.focus_distance = 4.0; cam.data.dof.aperture_fstop = 2.8
     if VW == 'row':
         cam.location = (-2.35, -9.4, 1.30); tg = Vector((.95, -2.6, .98)); cam.data.lens = 46; cam.data.dof.focus_distance = 5.0; cam.data.dof.aperture_fstop = 2.2
     cam.rotation_euler = (tg - cam.location).to_track_quat('-Z', 'Y').to_euler()
