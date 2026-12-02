@@ -18,7 +18,7 @@ def materials():
     m['skin'] = vinyl('v_skin', srgb('#f7b3a0'), .34)
     m['suit'] = vinyl('v_suit', srgb('#1d3fe0'), .28)
     m['suit_d'] = vinyl('v_suit_d', srgb('#1229a0'), .26)
-    m['navy'] = vinyl('v_navy', srgb('#0b1547'), .28)
+    m['navy'] = vinyl('v_navy', srgb('#e7d9b8'), .30)
     m['white'] = vinyl('v_white', srgb('#f7f3ea'), .22, .6)
     m['tie'] = vinyl('v_tie', srgb('#ffc928'), .26, .5)
     m['black'] = vinyl('v_black', srgb('#0b0a0f'), .16, .9, 0)
@@ -57,7 +57,7 @@ class ToyHand(H.Style):
 
 NEUT = dict(lid=.62, lid2=.62, low=.0, brow_r=.0, brow_l=.0, tilt_r=0., tilt_l=0., grin=1.0, open=0., wide=.0, skew=.0, gaze=(0., 0.))
 TEXPR = dict(
-    oath=dict(lid=.97, lid2=1.0, brow_r=.50, brow_l=.62, tilt_r=-.30, tilt_l=-.38, grin=.95, wide=-.10, gaze=(0., .12)),
+    oath=dict(lid=.97, lid2=1.0, brow_r=.16, brow_l=.30, tilt_r=-.30, tilt_l=-.38, grin=.95, wide=-.10, gaze=(0., .12)),
     smug=dict(lid=.42, lid2=.50, brow_r=.0, brow_l=.35, grin=.8, skew=.25),
     beam=dict(lid=1.0, lid2=1.0, low=.55, brow_r=.4, brow_l=.4, grin=1.25, open=.45, wide=.12),
     outrage=dict(lid=1.0, lid2=1.0, brow_r=-.05, brow_l=-.05, tilt_r=1, tilt_l=1, grin=-.9, open=.8),
@@ -98,7 +98,7 @@ def head(E, m, root, d=1.0):
         if e['low'] > .02:
             zc = c[1] - rz * (1 - 1.35 * e['low']); lo = [(c[0] + 1.12 * rx * np.cos(t), min(c[1] + 1.12 * rz * np.sin(t), zc)) for t in np.linspace(np.pi, 2 * np.pi, 30)]
             edge = [(c[0] + x, zc + .030 * (1 - (x / (rx * 1.1)) ** 2)) for x in np.linspace(1, -1, 24) * rx * 1.10]; pad('t_low', f, lo + edge, .046, m['skin'], keep, .022, h)
-        b = e['brow_r'] if s < 0 else e['brow_l']; z = .372 + .095 * b
+        b = e['brow_r'] if s < 0 else e['brow_l']; z = .360 + .095 * b
         pts = S.catmull([(s * .045, 0, z - .012 - .085 * tl), (s * .150, 0, z + .030), (s * .285, 0, z - .012 + .07 * tl)], 10); pp, nn = drop(pts[:, [0, 2]])
         keep(bl.sculpt('t_brow', S.tube(pp + nn * .012, np.interp(np.linspace(0, 1, len(pp)), [0, .4, 1], [.040, .045, .026])), pp.min(0) - .08, pp.max(0) + .08, .008 * d, m['black']))
     # the mouth: a slab of teeth
@@ -140,7 +140,6 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 0, 7), hs=.44, hs_l=.62,
         lap = np.array([(.0, 1.34), (.145, 2.04), (.170, 2.25), (.300, 2.20), (.350, 2.08), (.290, 2.04), (.430, 1.94), (.390, 1.68), (.140, 1.37)]) * [s, 1]; pad('t_lapel', tor, lap, .062, m['suit_d'], keep, .026, .009 * d)
         col = np.array([(.012, 2.19), (.04, 2.27), (.180, 2.31), (.165, 2.15), (.085, 2.08)]) * [s, 1]; pad('t_col', tor, col, .054, m['white'], keep, .020, .008 * d)
     drop = G.conform(tor, [(-.05, 1.2), (.05, 1.2), (.05, 1.3), (-.05, 1.3)], start=-1.6, h=.05)[3]
-    pad('t_sq', tor, np.array([(.40, 1.72), (.42, 1.87), (.48, 1.76), (.53, 1.88), (.58, 1.73)]), .038, m['tie'], keep, .014, .008 * d)
     for z in (1.18, .90):
         p, n = drop([(.0, z)]); o = bl.lathe('t_btn', [(.001, .030), (.046, .028), (.066, .012), (.064, -.01)][::-1], m['tie'], seg=40); o.rotation_euler = Matrix(S.frame(n[0]).tolist()).to_euler(); o.location = [float(x) for x in p[0]]; keep(o)
     # arms: soft thick tubes
@@ -151,9 +150,11 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 0, 7), hs=.44, hs_l=.62,
         def ff(P, L=L, e_=e_, T=T): return S.smax(L.f(P), np.where(S.sphere(e_, .40)(P) < 0, (P - e_) @ T, np.float32(-1)).astype(np.float32), .03)
         keep(bl.sculpt('t_arm', ff, (-1.7, -.6, .9), (1.6, 1.4, 2.6), .015 * d, m['suit']))
         R_ = S.frame(T if k == 'r' else (T * .5 + np.array([0, 0, 1]) * .5)); cf = bl.lathe('t_cuff', [(.10, -.05), (.168, -.045), (.180, -.01), (.180, .07), (.168, .10), (.10, .105)], m['white'], seg=56); cf.rotation_euler = Matrix(R_.tolist()).to_euler(); cf.location = [float(x) for x in e_]; keep(cf)
-        hd = H.Hand(dict(H.P_CROSS, index=(13, 30, 4, 2, 20), middle=(-13, -8, 14, 8, -22)) if k == 'l' else 'oath', ToyHand()); wr = np.array(pts[-1]) + np.array(T) * .10; z = np.array([0, 0, 1.0])
+        st_ = ToyHand()
+        if k == 'l': st_.mcp = dict(ToyHand.mcp, index=(-.43, .40, .02), middle=(.03, .46, .05), ring=(.24, .40, .04), little=(.43, .32, -.01)); st_.radius = dict(ToyHand.radius, index=(.134, .126, .118, .108), middle=(.136, .128, .120, .110)); st_.length = dict(ToyHand.length, index=(.46, .31, .24), middle=(.48, .32, .24))
+        hd = H.Hand(dict(H.P_CROSS, index=(23, 18, 4, 2, 1), middle=(-22, -8, 14, 6, -1)) if k == 'l' else 'oath', st_); wr = np.array(pts[-1]) + np.array(T) * .10; z = np.array([0, 0, 1.0])
         if k == 'l':
-            face = (np.asarray(mirror_at, float) if mirror_at is not None else np.array([1.2, 1.6, 2.0])) - (wr + [0, .02, .26]); face /= np.linalg.norm(face); y_ = z - (z @ face) * face; y_ /= np.linalg.norm(y_); Y = y_ * np.cos(.12) - np.cross(y_, face) * np.sin(.12)
+            face = (np.asarray(mirror_at, float) if mirror_at is not None else np.array([1.2, 1.6, 2.0])) - (wr + [0, .02, .26]); face /= np.linalg.norm(face); y_ = z - (z @ face) * face; y_ /= np.linalg.norm(y_); Y = y_ * np.cos(.20) + np.cross(y_, face) * np.sin(.20)
         else:
             face = np.array([.06, -1, -.05]); Y = np.array([.10, -.06, 1.0])
         Y /= np.linalg.norm(Y); fc = face - (face @ Y) * Y; fc /= np.linalg.norm(fc); X = np.cross(Y, -fc); Mx = Matrix(np.stack([X, Y, -fc], 1).tolist()).to_4x4()
