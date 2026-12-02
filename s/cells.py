@@ -3,7 +3,7 @@ import sys, os; sys.path.insert(0, os.getcwd())
 import numpy as np, bpy, math
 from jl import bl, sdf as S, mats as M
 from jl import skin as HP
-A = bl.args(d=1, what='judge', who='clause', e='polite', e2='', az=0.0, w=420, h=520, spp=64, name='cell', detail=.9)
+A = bl.args(d=1, what='judge', who='clause', e='polite', e2='', az=0.0, w=420, h=520, spp=64, name='cell', detail=.9, sil=0)
 bl.reset(); D = A['d']; far = A['what'] != 'judge'
 if D == 1:
     from d1 import judges as J, frank_head as FH, frank_body as FB
@@ -41,4 +41,10 @@ else:
     bl.light('AREA', (-3.4, -5.0, 5.0), (0, 0, z), 640, bl.kelvin(4500), 1.4); bl.light('AREA', (3.6, 2.6, 4.4), (0, 0, z), 460, rim[1], 1.2); bl.light('AREA', (-3.4, 2.8, 2.9), (0, 0, z), 230, rim[0], 1.0); bl.light('AREA', (2.8, -5, 1.6), (0, 0, z), 60, (1, .78, .55), 2.5)
     if A['what'] == 'face': bl.camera((0, -11, zt + .04), (0, 0, zt), 118 if D != 2 else 104, fstop=1.6, focus=(0, -.45, zt + .2))
     else: bl.camera((0, -13, 2.1), (0, 0, zc + .02), 74, fstop=2.4, focus=(0, -.4, 1.9))
-bl.render(f"out/{A['name']}", A['w'], A['h'], A['spp'])
+if A['sil']:
+    for o in list(bpy.data.objects):
+        if o.name.startswith(('curtain', 'wall', 'floor', 'table')): bpy.data.objects.remove(o, do_unlink=True)
+    bpy.context.scene.camera.data.dof.use_dof = False
+    bl.render(f"out/{A['name']}", A['w'], A['h'], 8, transparent=True, denoise=False)
+else:
+    bl.render(f"out/{A['name']}", A['w'], A['h'], A['spp'])
