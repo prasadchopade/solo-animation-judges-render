@@ -100,14 +100,14 @@ NEUT = dict(lid_r=.60, lid_l=.60, low_r=.12, low_l=.12, brow_r=.0, brow_l=.0, ti
 WEXPR = dict(
     oath=dict(lid_r=.56, lid_l=.66, brow_r=.10, brow_l=.45, tilt_l=-.12, mous=.35),
     smug=dict(lid_r=.42, lid_l=.48, brow_r=.05, brow_l=.30, mous=.45, mouse_skew=.2),
-    beam=dict(lid_r=.62, lid_l=.62, low_r=.85, low_l=.85, brow_r=.35, brow_l=.40, jaw=.55, mous=.9),
-    outrage=dict(lid_r=1.0, lid_l=1.0, low_r=0, low_l=0, brow_r=-.05, brow_l=-.02, tilt_r=1.0, tilt_l=1.0, jaw=.9, mous=-.7),
+    beam=dict(wide=.6, lid_r=.62, lid_l=.62, low_r=.85, low_l=.85, brow_r=.35, brow_l=.40, jaw=.55, mous=.9),
+    outrage=dict(wide=.2, lid_r=1.0, lid_l=1.0, low_r=0, low_l=0, brow_r=-.05, brow_l=-.02, tilt_r=1.0, tilt_l=1.0, jaw=.9, mous=-.7),
     innocent=dict(lid_r=.98, lid_l=.98, low_r=0, low_l=0, brow_r=.75, brow_l=.75, tilt_r=-.8, tilt_l=-.8, gaze=(0, .45), mous=.2),
-    caught=dict(lid_r=1.06, lid_l=1.04, low_r=0, low_l=0, brow_r=.9, brow_l=.7, tilt_r=-1.0, tilt_l=-.8, gaze=(.5, -.05), jaw=.22, mous=-.45, mouse_skew=.6),
+    caught=dict(lid_r=1.06, lid_l=1.04, low_r=0, low_l=0, brow_r=.9, brow_l=.7, tilt_r=-1.0, tilt_l=-.8, gaze=(.5, -.05), jaw=.30, wide=1.0, mous=-.45, mouse_skew=.6),
     sideeye=dict(lid_r=.48, lid_l=.62, brow_r=-.2, brow_l=.55, tilt_r=.3, gaze=(.62, 0), mouse_skew=.5),
-    laugh=dict(lid_r=.62, lid_l=.62, low_r=1.15, low_l=1.15, brow_r=.5, brow_l=.45, jaw=1.2, mous=1.0),
+    laugh=dict(wide=.5, lid_r=.62, lid_l=.62, low_r=1.15, low_l=1.15, brow_r=.5, brow_l=.45, jaw=1.2, mous=1.0),
     touched=dict(lid_r=.55, lid_l=.55, low_r=.45, low_l=.45, brow_r=.45, brow_l=.45, tilt_r=-1.1, tilt_l=-1.1, gaze=(-.1, .25), mous=-.5),
-    oh=dict(lid_r=1.04, lid_l=1.04, low_r=0, low_l=0, brow_r=.95, brow_l=.9, jaw=.7, mous=.0),
+    oh=dict(wide=-.9, lid_r=1.04, lid_l=1.04, low_r=0, low_l=0, brow_r=.95, brow_l=.9, jaw=.7, mous=.0),
 )
 ER = .150
 EC = {'r': v3(-.205, -.405, .245), 'l': v3(.200, -.400, .262)}
@@ -134,16 +134,26 @@ def head(E, m, h=.013):
         f = S.sub(f, S.ellip((s * .300, -.400, -.250), (.10, .14, .20)), k=.14)            # hollow cheeks
     for k, c in EC.items():
         f = S.sub(f, S.ellip(c + v3(0, -.10, .01), (.170, .13, .155)), k=.08)
-    f = S.sub(f, S.box((0, -.5, -.335), (.21, .5, .008), .004), k=.02) if e['jaw'] < .02 else f
     # ears: half shells with a scooped bowl
     for s, dz in ((-1, .0), (1, -.02)):
         R = S.euler(0, s * 8, s * 20); c = v3(s * .455, .06, .03 + dz)
         ear = S.sub(S.ellip(c, (.060, .150, .215), R), S.ellip(c + R @ v3(s * .060, -.02, .01), (.050, .095, .140), R), k=.03); f = S.union(f, ear, k=.04)
-    # jaw: a hinged block with its own slot
-    jw, jz0 = .235, -.335
-    jawblock = S.inter(f, S.box((0, -.30, -.62), (jw, .34, .62 + jz0), .02), k=.02)
-    slot = S.box((0, -.36, -.66), (jw + .012, .40, .66 + jz0 + .012), .02)
-    skull = S.sub(f, slot, k=.015)
+    # the mouth, carved new for every expression
+    oc, sm, wd, sk = e['jaw'], e['mous'], e.get('wide', 0.0), e['mouse_skew'] * .06
+    w = .165 + .075 * wd + .03 * max(sm, 0); mz = -.335 - .015 * oc; lowz = mz - .018 - .200 * oc
+    f = S.union(f, S.ellip((0, -.335, -.50 - .13 * oc), (.215, .135, .135)), k=.12)                       # the chin follows it down
+    f = S.union(f, S.ellip((0, -.395, -.262), (.205, .070, .070)), k=.08)                                  # upper lip
+    yc = -.405
+    cl, cr = v3(w + sk, yc + .075, mz + .055 * sm + .03 * e['mouse_skew']), v3(-w + sk, yc + .075, mz + .055 * sm - .03 * e['mouse_skew'])
+    self_hole = None
+    if oc > .05:
+        self_hole = S.ellip((sk, yc + .02, (mz + lowz) / 2), (w * .90, .20, max((mz - lowz) * .55 + .012, .02)))
+        f = S.sub(f, self_hole, k=.022)
+    else:
+        f = S.sub(f, S.tube(S.bez(cr, v3(sk, yc - .085, mz - .030 - .035 * sm), cl, n=14), [.004 + .009 * np.sin(np.pi * t) for t in np.linspace(0, 1, 14)]), k=.020)
+    lp = S.bez(cr, v3(sk, yc - .035, 2 * (lowz - .026) - (cl[2] + cr[2]) / 2), cl, n=14)
+    f = S.union(f, S.tube(lp, [.016 + .026 * np.sin(np.pi * t) for t in np.linspace(0, 1, 14)]), k=.035)
+    skull = f
     for k, c in EC.items():                                                               # lids
         o, lo = e['lid_' + k], e['low_' + k]; s = -1 if k == 'r' else 1; ang = np.radians(-58 * (1 - o) + 47 * o); tl = e['tilt_' + k]
         n = S.euler(0, -s * (tl * 14 + 4), 0) @ v3(0, np.sin(ang), np.cos(ang)); n /= np.linalg.norm(n); sh = S.shell(S.sphere(c, ER + .040), .038)
@@ -154,9 +164,11 @@ def head(E, m, h=.013):
     def knife(P, N):                                                                      # the last flat strokes of the chisel
         d1, d2 = S.worley(P * 5.2 + 3.1, 5); return -np.clip(d1, 0, .7) * .010 + S.fbm(P * 5, 2, 2) * .003
     keep(bl.sculpt('wskull', skull, (-.75, -.75, -.85), (.75, .75, .95), h, m['maple'], disp=knife))
-    j = bl.sculpt('wjaw', jawblock, (-.4, -.8, -.95), (.4, .3, -.25), h, m['maple'], disp=knife); piv = bl.empty('jawp', (0, .06, -.30)); piv.parent = root; j.parent = piv; j.location = (0, -.06, .30); piv.rotation_euler = (math.radians(13 * e['jaw']), 0, 0); piv.location = (0, .06, -.30 - .035 * e['jaw'])
-    inside = bl.sculpt('mouthbox', S.box((0, -.12, -.42), (jw - .01, .26, .16), .02), (-.4, -.6, -.7), (.4, .3, -.1), .02, m['wenge']); inside.parent = root
-    tth = bl.sculpt('wteeth', S.inter(S.box((0, -.335, -.350), (.150, .06, .030), .010), S.ellip((0, -.18, -.35), (.2, .215, .2))), (-.3, -.6, -.5), (.3, 0, -.2), .008, m['holly']); tth.parent = root
+    if self_hole is not None:
+        keep(bl.sculpt('wmouth_in', S.inter(S.grow(self_hole, .008), S.halfspace((0, -1, 0), .345), k=.01), (-.45, -.60, -.85), (.45, .1, -.1), .012, m['wenge']))
+        keep(bl.sculpt('wteeth', S.inter(S.box((sk, -.350, mz + .010), (w * .74, .06, .030), .010), S.ellip((sk, -.235, mz), (w * .95, .165, .2))), (-.4, -.6, -.6), (.4, .0, -.1), .008, m['holly']))
+        if oc > .5:
+            keep(bl.sculpt('wtongue', S.ellip((sk, -.300, lowz + .050), (w * .52, .09, .038)), (-.4, -.6, -.9), (.4, .0, -.2), .010, m['padauk']))
     em = eye_mat()
     for k, c in EC.items():
         th = np.linspace(.001, np.pi - .001, 48); o = bl.lathe('weye', [(ER * np.sin(a), ER * np.cos(a)) for a in th[::-1]], em, seg=64); o.location = [float(x) for x in c]; g = e['gaze']; o.rotation_euler = (-g[1], 0, g[0] + (.05 if k == 'r' else -.05)); keep(o)
@@ -201,8 +213,8 @@ def build(E='oath', root=None, detail=1.0, headrot=(-5, 2, 5), face_mirror=(.75,
 
     def keep(o): o.parent = root; return o
     # torso: a tall tapered block, square shoulders, carved hollow at the waist
-    tor = S.union(S.box((0, 0, 1.92), (.400, .215, .17), .12), S.ellip((0, -.02, 1.62), (.335, .235, .34)), k=.22)
-    tor = S.union(tor, S.ellip((0, .0, 1.24), (.270, .200, .24)), k=.16); sk = S.move(S.scale3(S.cone((0, 0, .98), (0, 0, 1.28), .335, .262), (1, .80, 1)), (0, 0, 0)); tor = S.union(tor, sk, k=.10)
+    tor = S.union(S.box((0, 0, 1.92), (.375, .200, .16), .12), S.ellip((0, -.02, 1.62), (.300, .220, .34)), k=.22)
+    tor = S.union(tor, S.ellip((0, .0, 1.24), (.235, .185, .24)), k=.16); sk = S.move(S.scale3(S.cone((0, 0, .98), (0, 0, 1.28), .300, .228), (1, .80, 1)), (0, 0, 0)); tor = S.union(tor, sk, k=.10)
     base = tor
     cut = G.smooth_poly([(.0, 1.40), (.040, 1.30), (.12, 1.10), (.20, .90), (-.20, .90), (-.12, 1.10), (-.040, 1.30)], 1) if False else np.array([(0, 1.36), (.030, 1.25), (.10, 1.08), (.17, .80), (-.17, .80), (-.10, 1.08), (-.030, 1.25)])
     from d1.frank_body import extr
@@ -227,25 +239,29 @@ def build(E='oath', root=None, detail=1.0, headrot=(-5, 2, 5), face_mirror=(.75,
     for z in (1.345, 1.225):
         p, n = drop0([(.0, z)]); o = bl.lathe('wbtn', [(.001, .020), (.020, .018), (.030, .008), (.028, 0)][::-1], m['brass'], seg=32); o.rotation_euler = Matrix(S.frame(n[0]).tolist()).to_euler(); o.location = [float(x) for x in p[0] - n[0] * .002]; keep(o)
     # neck: a turned spindle with rings
-    nk = [(.001, 2.40), (.100, 2.40), (.125, 2.36), (.110, 2.33), (.118, 2.28), (.096, 2.25), (.092, 2.18), (.112, 2.15), (.118, 2.11), (.16, 2.07), (.18, 2.03), (.001, 2.03)]
+    nk = [(.001, 2.56), (.085, 2.56), (.112, 2.52), (.098, 2.48), (.108, 2.43), (.084, 2.40), (.078, 2.30), (.098, 2.26), (.108, 2.21), (.092, 2.18), (.100, 2.12), (.16, 2.07), (.18, 2.03), (.001, 2.03)]
     keep(bl.lathe('wneck', nk[::-1], m['maple'], seg=64))
     # arms
     shr = .140
-    arms = {'l': [(.505, .0, 1.985), (.800, .13, 1.52), (.300, .58, 1.56)], 'r': [(-.505, .0, 1.985), (-.800, -.10, 1.56), (-.840, -.30, 2.12)]}
+    arms = {'l': [(.480, .0, 1.975), (.800, .10, 1.50), (.270, .52, 1.40)], 'r': [(-.480, .0, 1.975), (-.830, -.08, 1.60), (-.890, -.28, 2.16)]}
     for k, s in (('l', 1), ('r', -1)):
         a, b, c = [np.array(q, float) for q in arms[k]]
         ball(a, .128, m['cherry'], root); limb_piece(a, b, .118, .098, m['walnut'], root, h=.011 * d, name='uarm'); ball(b, .090, m['cherry'], root); limb_piece(b, c, .098, .082, m['walnut'], root, h=.011 * d, name='farm')
         dd = (c - b) / np.linalg.norm(c - b); cf = bl.lathe('wcuff', [(.070, -.02), (.094, -.015), (.098, .05), (.074, .055)], m['holly'], seg=48); cf.rotation_euler = Matrix(S.frame(dd).tolist()).to_euler(); cf.location = [float(x) for x in c - dd * .075]; keep(cf)
-        pose, Y, fc = ('cross', np.array([-.30, .10, .95]), np.array(face_mirror)) if k == 'l' else ('oath', np.array([.10, -.05, 1.0]), np.array([.06, -1, -.05]))
+        pose, Y, fc = ('cross', np.array([-.42, .10, .90]), np.array(face_mirror)) if k == 'l' else ('oath', np.array([.10, -.05, 1.0]), np.array([.06, -1, -.05]))
         hr, hdj = wood_hand(pose, m, hs); Y = Y / np.linalg.norm(Y); fc = fc - (fc @ Y) * Y; fc /= np.linalg.norm(fc); X = np.cross(Y, -fc); R = np.stack([X, Y, -fc], 1); Mx = Matrix(R.tolist()).to_4x4()
         if k == 'l': Mx = Mx @ Matrix.Diagonal((-1, 1, 1, 1))
         Mx = Matrix.Translation([float(x) for x in c]) @ Mx @ Matrix.Scale(hs, 4) @ Matrix.Translation((0, .40, 0)); hr.scale = (1, 1, 1); hr.matrix_world = Mx; keep(hr); info['hand_' + k] = Mx
     # legs: long tapered dowels, knee balls, carved shoes
     for s in (-1, 1):
-        fw = -.06 if s > 0 else .06; hip, kn, an = np.array([s * .165, 0, .98]), np.array([s * .205, -.03 + fw * .6, .52]), np.array([s * .185, fw, .10])
-        ball(hip, .115, m['cherry'], root); limb_piece(hip, kn, .128, .100, m['walnut2'], root, h=.011 * d, waist=.06, name='thigh'); ball(kn, .092, m['cherry'], root); limb_piece(kn, an, .098, .072, m['walnut2'], root, h=.011 * d, waist=.10, name='shin'); ball(an, .062, m['cherry'], root)
+        fw = -.06 if s > 0 else .06; hip, kn, an = np.array([s * .150, 0, .98]), np.array([s * .200, -.03 + fw * .6, .42]), np.array([s * .175, fw, -.14])
+        ball(hip, .100, m['cherry'], root); limb_piece(hip, kn, .112, .086, m['walnut2'], root, h=.011 * d, waist=.06, name='thigh'); ball(kn, .080, m['cherry'], root); limb_piece(kn, an, .084, .060, m['walnut2'], root, h=.011 * d, waist=.10, name='shin'); ball(an, .054, m['cherry'], root)
         f0 = S.union(S.ellip((0, -.13, .055), (.098, .210, .068)), S.ellip((0, .03, .065), (.086, .105, .074)), S.ellip((0, -.27, .060), (.088, .110, .062)), k=.06); f0 = S.inter(f0, S.halfspace((0, 0, -1), -.004), k=.01); f0 = S.sub(f0, S.torus((0, -.10, .034), .16, .0045, None), k=.008)
-        keep(bl.sculpt('wshoe', S.move(f0, (an[0], an[1] + .02, 0), S.euler(0, 0, s * 26)), (-.6, -.65, -.02), (.6, .35, .25), .0095 * d, m['cherry'] if False else m['wenge']))
-    hr, e = head(E, m, .0125 * d); hr.location = (0, -.01, 2.86); hr.scale = (.78,) * 3; hr.rotation_euler = [math.radians(a) for a in headrot]; keep(hr)
+        keep(bl.sculpt('wshoe', S.move(f0, (an[0], an[1] + .02, -.24), S.euler(0, 0, s * 30)), (-.6, -.65, -.26), (.6, .35, .05), .0095 * d, m['cherry'] if False else m['wenge']))
+    hr, e = head(E, m, .0125 * d); hr.location = (0, -.01, 2.96); hr.scale = (.74,) * 3; hr.rotation_euler = [math.radians(a) for a in headrot]; keep(hr)
     info['head'] = hr
+    for o in list(root.children):
+        o.matrix_local = Matrix.Translation((0, 0, .24)) @ o.matrix_local
+    for k in ('hand_l', 'hand_r'):
+        info[k] = Matrix.Translation((0, 0, .24)) @ info[k]
     return root, info
