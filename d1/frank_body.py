@@ -267,7 +267,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.48, detail=1.0, hea
         for nf, zc in zip(hd.nails, hd.nail_c):
             q = bl.sculpt('nail', nf, np.array(zc) - .16, np.array(zc) + .16, .010, m['nail']); q.matrix_world = Mx; keep(q)
         from jl.skin import ring_mesh
-        V, Q, uv = ring_mesh(.312 if sx < 0 else .250, .322 if sx < 0 else .258, -.60, -1.45, .030, 1.0 + sx); o = bl.make_mesh('cuff', V, Q, m['shirt'], uv=uv); o.matrix_world = Mx; keep(o)
+        V, Q, uv = ring_mesh(.318 if sx < 0 else .262, .326 if sx < 0 else .268, -.40, -1.45, .030, 1.0 + sx); o = bl.make_mesh('cuff', V, Q, m['shirt'], uv=uv); o.matrix_world = Mx; keep(o)
         info['hand_' + k] = Mx
     # ---------------------------------------------------------------- legs, spats, shoes
     for sx in (-1, 1):

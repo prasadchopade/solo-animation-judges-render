@@ -21,7 +21,7 @@ man, info = FB.build(FH.expr(A['e']), pose='oath', detail=A['detail'], fur=A['fu
 man.location = (MX, 0, 0); man.scale = (MS,) * 3
 bpy.context.view_layer.update()
 hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .42, 0))))
-T.cheval(m, MIR, CAM, hand, w=.98, z0=.18, z1=2.62, power=5)
+T.cheval(m, MIR, CAM, hand, w=1.00, z0=.18, z1=2.46, power=5)
 T.easel(m, (-1.20, -.80, 0), ['FRANK LEE', 'NEVER', 'TOLD A LIE'], .98, .80, 8, size=.205)
 # ------------------------------------------------------------------ five chairs in a row; four machines have turned round in theirs
 jm = J.mats(); ST = 2.0
@@ -49,7 +49,7 @@ bl.bevel_box('deskfront', (5.0, .06, .9), m['apron'], .02, 3, loc=(0, dk[1] + .2
 bl.bevel_box('tabletop', (16, 9, .2), T.cutting_mat(), .02, 2, loc=(0, -6.5, ZF - .10))
 # ------------------------------------------------------------------ light: one follow spot, the footlights, two rims; the near half falls to dark
 bl.world((.030, .030, .045), .42)
-bl.light('SPOT', (-1.6, -9.8, 6.2), (MX + .12, 0, 1.72), 4600, bl.kelvin(4300), .16, spot=23.5, blend=.22, name='follow')
+bl.light('SPOT', (-1.6, -9.8, 6.2), (MX + .12, 0, 1.72), 5600, bl.kelvin(4300), .16, spot=23.5, blend=.22, name='follow')
 bl.light('AREA', (-3.0, -4.6, 2.6), (-.4, 0, 1.8), 85, bl.kelvin(4200), 1.2, name='side_fill')
 bl.light('AREA', (1.9, 2.0, 4.4), (-.2, 0, 2.0), 250, bl.kelvin(6800), 1.0, name='rim_cool')
 bl.light('AREA', (-2.4, 2.0, 2.9), (-.2, 0, 1.6), 150, (1, .36, .22), .9, name='rim_red')

@@ -371,7 +371,7 @@ def rr(w, h, r, n=8):
 
 def cheval(m, loc, look_from, look_at, w=1.0, z0=.15, z1=2.8, power=11, bulb_gap=.30):
     """A full-length dressing mirror, round at the top, bulbs all the way up: turned so that look_from sees look_at in it."""
-    p = np.array(loc, float); c, h = np.array(look_from, float), np.array(look_at, float); n = (c - p) / np.linalg.norm(c - p) + (h - p) / np.linalg.norm(h - p); n[2] = 0; n /= np.linalg.norm(n)
+    p = np.array(loc, float); c, h = np.array(look_from, float), np.array(look_at, float); c[2] = h[2] = p[2]; n = (c - p) / np.linalg.norm(c - p) + (h - p) / np.linalg.norm(h - p); n[2] = 0; n /= np.linalg.norm(n)
     root = bl.empty('cheval', tuple(p)); root.rotation_euler = (0, 0, math.atan2(n[0], -n[1])); hw = w / 2; zc = z1 - hw
     arch = [(hw, z0)] + [(hw * math.cos(a), zc + hw * math.sin(a)) for a in np.linspace(0, math.pi, 40)] + [(-hw, z0)]; arch = np.array(arch)
     mir, t = M.new('cheval_g'); M.out(t, M.principled(t, color=(.93, .93, .93), metal=1.0, rough=.008))
