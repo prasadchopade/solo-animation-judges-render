@@ -36,7 +36,7 @@ T_POINT = ((-.40, .08, -.35), (-.19, .20, -.60), (.05, .26, -.63))
 P_FIST = dict(index=(-2, 80, 100, 66), middle=(0, 82, 102, 66), ring=(2, 84, 102, 66), little=(5, 86, 100, 64), thumb=T_FIST)
 P_POINT = dict(index=(-4, 4, 8, 5), middle=(0, 80, 100, 64), ring=(2, 83, 102, 66), little=(5, 85, 100, 64), thumb=T_POINT)
 P_UP = dict(index=(-2, 80, 98, 60), middle=(0, 82, 100, 62), ring=(2, 83, 100, 62), little=(5, 84, 98, 60), thumb=(74, -4, -8, -14, (0.75, 0.4, -0.5)))
-P_CROSS = dict(index=(15.5, 19, 6, 4), middle=(-16.5, -5, 20, 16), ring=(5, 84, 102, 66), little=(9, 86, 100, 64), thumb=T_CROSS)
+P_CROSS = dict(index=(11.5, 20, 4, 2, 15), middle=(-12.5, -6, 18, 8, -17), ring=(5, 84, 102, 66), little=(9, 86, 100, 64), thumb=T_CROSS)
 P_HEART = dict(index=(-8, 10, 14, 8), middle=(-1, 9, 16, 9), ring=(6, 12, 18, 10), little=(14, 14, 20, 12), thumb=(50, 18, 8, 8, (0.75, 0.4, -0.5)))
 P_PINCH = dict(index=(0, 46, 56, 34), middle=(3, 24, 32, 20), ring=(9, 16, 28, 18), little=(17, 10, 24, 16), thumb='index')
 P_OATH = dict(index=(-5, 2, 5, 3), middle=(-1, 0, 4, 2), ring=(4, 2, 6, 3), little=(11, 5, 8, 5), thumb=(52, 12, 4, 2, (0.75, 0.4, -0.5)))
@@ -47,7 +47,7 @@ POSES = dict(oath=P_OATH, grip=P_GRIP, rest=P_REST, open=P_OPEN, fist=P_FIST, po
 def mixpose(a, b, t):
     out = {}
     for k in FINGERS:
-        out[k] = tuple((1 - t) * x + t * y for x, y in zip(a[k], b[k]))
+        out[k] = tuple((1 - t) * x + t * y for x, y in zip(a[k][:4], b[k][:4]))
     ta, tb = a['thumb'], b['thumb']
     if np.ndim(ta[0]) or np.ndim(tb[0]):
         out['thumb'] = ta if t < .5 else tb
@@ -63,13 +63,15 @@ class Hand:
         self.j = {}                                   # joints per finger: 4 points
         self.dors = {}                                # the dorsal direction per phalanx
         for n in FINGERS:
-            ab, a1, a2, a3 = [np.radians(x) for x in pose[n]]
+            ab, a1, a2, a3 = [np.radians(x) for x in pose[n][:4]]; xb = np.radians(pose[n][4]) if len(pose[n]) > 4 else 0.0
             side = np.array([np.cos(ab), -np.sin(ab), 0.0])       # the hinge axis (toward the little finger)
             fwd = np.array([np.sin(ab), np.cos(ab), 0.0])
             p = np.array(st.mcp[n], float); pts = [p]; ds = []
             ang = 0.0
-            for a, L in zip((a1, a2, a3), st.length[n]):
+            for i_, (a, L) in enumerate(zip((a1, a2, a3), st.length[n])):
                 ang += a
+                if i_ >= 1 and xb:                        # the finger also leans sideways from its middle joint (crossed fingers)
+                    k_ = ab + xb * (1.0 if i_ == 1 else 1.15); fwd = np.array([np.sin(k_), np.cos(k_), 0.0])
                 d = fwd * np.cos(ang) - np.array([0, 0, 1.0]) * np.sin(ang)
                 ds.append(fwd * np.sin(ang) + np.array([0, 0, 1.0]) * np.cos(ang))
                 p = p + d * L; pts.append(p)

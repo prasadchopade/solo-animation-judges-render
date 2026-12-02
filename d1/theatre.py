@@ -345,10 +345,10 @@ def name_chair(mats, name, paint, board, ink, seed=0, power=0):
 def easel(m, loc, lines, w=.92, h=.70, yaw=0, card='#f1e4c6', ink='#7d1a14', size=.19):
     """The card that names the act, on a small wooden easel."""
     root = bl.empty('easel', loc, (0, 0, yaw)); wd = m['birch']
-    for a, b_ in (((-.36, .0, .02), (-.06, .10, 1.72)), ((.36, .0, .02), (.06, .10, 1.72)), ((0, .62, .02), (0, .14, 1.60))):
+    for a, b_ in (((-.36, .0, .02), (-.10, .10, 1.24)), ((.36, .0, .02), (.10, .10, 1.24)), ((0, .55, .02), (0, .14, 1.16))):
         o = bl.tube_mesh('el', [a, tuple((np.array(a) + np.array(b_)) / 2), b_], .026, wd, seg=14); o.parent = root
-    o = bl.bevel_box('eshelf', (.86, .10, .045), wd, .01, 3, loc=(0, .0, .70)); o.parent = root
-    c = bl.empty('card', (0, -.005, .73 + h / 2), (-7, 1.2, 0)); c.parent = root
+    o = bl.bevel_box('eshelf', (.86, .10, .045), wd, .01, 3, loc=(0, .0, .40)); o.parent = root
+    c = bl.empty('card', (0, -.005, .43 + h / 2), (-7, 1.2, 0)); c.parent = root
     P = rr(w, h, .02); o = bl.extrude_poly('ecard', P, .030, painted_wood('ecard', srgb(card), wear=.18, scale=2), .006, 3); o.parent = c
     for ins, col in ((.045, ink),):
         Q = [(x * (w - 2 * ins) / w, -.018, z * (h - 2 * ins) / h) for x, z in P]; t = bl.tube_mesh('eborder', Q, .006, M.plain('ebd', srgb(col), .5), seg=6, closed=True); t.parent = c
