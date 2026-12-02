@@ -115,7 +115,7 @@ for nm, q in (('man top', (-.22, 0, 3.5)), ('feet', (-.22, 0, 0)), ('hand', tupl
 if VW != 'hero':
     if VW in ('stage', 'panel'):
         for o in bpy.data.objects:
-            if o.name.startswith(('back', 'swag', 'braid', 'fringe', 'mir', 'tall')): o.visible_camera = False
+            if o.name.startswith(('back', 'swag', 'braid', 'fringe', 'mir', 'tall', 'cband', 'cbar', 'cap')): o.visible_camera = False
         bl.light('AREA', (0, -2.2, 2.4), (0, -5.6, .6), 150, bl.kelvin(4200), 2.2, name='tv_to_sofa'); bl.light('AREA', (1.2, 2.4, 2.6), (MX, 0, 1.7), 50, bl.kelvin(5200), .8, name='back_key')
         o = bl.make_mesh('farwall', np.array([[-9, -15, -4], [9, -15, -4], [9, -15, 9], [-9, -15, 9]], float), np.array([[0, 1, 2, 3]]), m['wall'], smooth=False)
         R.standard_lamp(m, 2.6, -13.2, 1.9, .55, .65, 60, floor=-1.75)

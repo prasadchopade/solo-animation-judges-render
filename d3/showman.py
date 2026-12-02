@@ -33,7 +33,7 @@ def materials():
     m['navy'] = wood3d('lacquer3', srgb('#12305f'), srgb('#2a5592'), (.2, .1, 1), 16, rough=.34, coat=.35, fibre=.12)
     m['linen'] = wood3d('lacquer4', srgb('#eeeae0'), srgb('#fdfbf6'), (.1, 0, 1), 15, rough=.40, coat=.15, fibre=.06)
     m['red'] = wood3d('padauk2', srgb('#7a130b'), srgb('#d63d22'), (.1, 0, 1), 17, rough=.28)
-    m['hair'] = wood3d('ash2', srgb('#6f6d69'), srgb('#cfccc4'), (1, .2, .1), 22, rough=.34, coat=.35)
+    m['hair'] = wood3d('mahogany', srgb('#2c0b09'), srgb('#7c2c1e'), (1, .2, .1), 22, rough=.32, coat=.40)
     m['walnut2'] = wood3d('walnut3', srgb('#2a140a'), srgb('#6d4022'), (.2, .1, 1), 17)
     m['cherry'] = wood3d('cherry2', srgb('#8a3d20'), srgb('#cf7f52'), (.1, .1, 1), 16)
     m['holly'] = wood3d('holly2', srgb('#e4dcc8'), srgb('#fbf6ea'), (0, .1, 1), 14, fibre=.14)
@@ -77,9 +77,6 @@ def head(E, m, h=.013):
         keep(bl.sculpt('s_in', S.inter(S.grow(hole, .010), S.halfspace((0, -1, 0), .290), k=.01), (-.45, -.60, -.85), (.45, .1, .1), .010, m['wenge']))
         tb = np.array([(x * .94 + sk * .06, z - .002) for x, z in top] + [(x * .94 + sk * .06, max(z, mz + .060 * sm * ((x - sk) / w) ** 2 - .070)) for x, z in bot]); keep(bl.sculpt('s_teeth', S.inter(extr(tb, -1.0, -.10), S.ellip((sk, -.165, mz), (.32, .240, .34)), k=.008), (-.4, -.6, -.6), (.4, -.15, .1), .006, m['holly']))
         if oc > .4: keep(bl.sculpt('s_tongue', S.ellip((sk, -.315, lowz + .020), (w * .52, .08, .036)), (-.4, -.6, -.9), (.4, .0, -.2), .009, m['red']))
-    for s in (-1, 1):
-        c = v3(s * .292, -.330, -.130 + .05 * ck); nn = S.grad(skull, c.reshape(1, 3), .01)[0]; d0 = float(skull(c.reshape(1, 3))[0]); p = c - nn * d0
-        keep(bl.sculpt('s_cheek', S.inter(S.grow(skull, .004), S.cone(tuple(p - nn * .06), tuple(p + nn * .06), .066), k=.004), p - .12, p + .12, .006, m['cherry']))
     em = eye_mat()
     for k, c in EC.items():
         th = np.linspace(.001, np.pi - .001, 48); o = bl.lathe('s_eye', [(ER * np.sin(a), ER * np.cos(a)) for a in th[::-1]], em, seg=64); o.location = [float(x) for x in c]; g = e['gaze']; o.rotation_euler = (-g[1], 0, g[0] + (.05 if k == 'r' else -.05)); keep(o)

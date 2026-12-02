@@ -25,7 +25,7 @@ if A['what'] == 'judge':
         else: r, h = getattr(J, w)(m, e, strength=st)
     else:
         r = J.gemmini(m, e, e2, strength=st)[0] if w == 'gemmini' else getattr(J, w)(m, e, strength=st)
-    r.rotation_euler = (0, 0, R(A['az'])); fz = {1: -1.19, 2: -1.24, 3: -.95}[D]
+    r.rotation_euler = (0, 0, R(A['az'])); fz = {1: -1.19, 2: -1.24, 3: dict(clause=-.505, chatty=-.66, grock=-.30, gemmini=-.80)[w]}[D]
     bl.bevel_box('table', (8, 8, .1), fl, .02, loc=(0, 0, fz - .05))
     bl.world((.06, .055, .075), .7); bl.light('AREA', (-2.0, -3.0, 2.6), (0, 0, -.2), 190, bl.kelvin(4200), .8); bl.light('AREA', (2.2, 1.6, 1.4), (0, 0, -.2), 95, rim[1], .8); bl.light('AREA', (-2.2, 1.8, .6), (0, 0, -.3), 60, rim[0], .7)
     bl.camera((0, -6.2, .15), (0, 0, -.40 if D != 3 else -.10), 92 if D != 3 else 108, fstop=2.6, focus=(0, -.2, 0))

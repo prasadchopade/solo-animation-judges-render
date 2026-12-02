@@ -188,11 +188,8 @@ def gemmini(m, eg='wow', em='doubt', amp=.15, strength=3.0):
     crt('mini_tv', ci * .97, faces.mini(em, amp, 'crt'), hm, -.080, .030, strength)
     q = bl.tube_mesh('mini3_ant', S.catmull([(-.05, .06, .17), (-.11, .06, .30), (-.10, .06, .38), (-.18, .06, .46)], 6), .007, m['chrome'], seg=10); q.parent = hm
     q = bl.lathe('mini3_foot', [(.05, -.17), (.04, -.24), (.09, -.30), (.001, -.30)][::-1], m['cream'], seg=40, loc=(0, .05, 0)); q.parent = hm
-    # the blanket over both their shoulders
-    f = S.union(S.ellip((.10, .10, -.36), (.30, .25, .22)), S.ellip((-.20, .10, -.46), (.27, .24, .20)), S.ellip((-.03, .08, -.74), (.48, .30, .34)), k=.16)
-
-    def dsp(P, N):
-        c, r, fu, fv = granny(P, N); st = np.abs(np.sin(r * 4 * np.pi)) * .010 + .006 * np.sin(np.arctan2(fu - .5, fv - .5) * 22); return st + .014 * np.sin(P[:, 0] * 13 + 2 * S.vnoise(P * 2, 4)) + S.fbm(P * 4, 2, 3) * .012
-    ob, V, Q, N, c = bl.sculpt('blanket', f, (-.7, -.4, -1.15), (.7, .5, .0), .0085, M.felt('blanket', use_col=True, scale=2.0, sheen=.4), disp=lambda P, N: S.fbm(P * 4, 2, 3) * .016 - .012 * np.exp(-((np.abs(P[:, 1] + .02)) / .02) ** 2), paint=lambda P, N: np.tile(np.array(srgb('#3f6b4f')), (len(P), 1)) * (1 + .14 * S.fbm(P * 12, 2, 5)[:, None]), keep=True); ob.parent = root
-    fz = bl.fuzz('bfz', V, Q, 7000, .026, .0012, M.fibre('bf'), c, seed=6, lift=.6, curl=.9); fz.parent = root
+    q = bl.lathe('gem3_foot', [(.045, -.20), (.036, -.36), (.045, -.46), (.12, -.53), (.001, -.53)][::-1], m['cream'], seg=48, loc=(0, .06, 0)); q.parent = hg
+    # one cushion under both of them
+    f = S.union(S.box((-.04, .08, -.585), (.45, .31, .205), .185), S.ellip((-.04, .08, -.56), (.50, .35, .20)), k=.08)
+    ob, V, Q, N, c = bl.sculpt('pouffe', f, (-.75, -.45, -.95), (.7, .6, -.25), .0095, M.felt('pouffe', use_col=True, scale=2.0, sheen=.5), disp=lambda P, N: S.fbm(P * 4, 2, 3) * .012 + .016 * np.exp(-((P[:, 2] + .585) / .020) ** 2) - .030 * np.exp(-(((P[:, 0] + .04) ** 2 + (P[:, 1] - .08) ** 2) / .012)) * (P[:, 2] > -.45), paint=lambda P, N: np.tile(np.array(srgb('#2f6b55')), (len(P), 1)) * (1 + .12 * S.fbm(P * 12, 2, 5)[:, None]), keep=True); ob.parent = root
     return root, (hg, hm)

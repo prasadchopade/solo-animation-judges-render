@@ -91,7 +91,7 @@ r, h = J.chatty(jm, 'hype', .12, strength=1.75, tail=1); put(r, px(304, 1248, 6.
 r, (hg, hm) = J.gemmini(jm, 'wow', 'doubt', .12, strength=1.75); put(r, px(652, 1262, 6.60), .56, -6); hd(hg, 4, 8, 2); hd(hm, -2, -8, 52)
 r, h = J.grock(jm, 'roast', .15, strength=1.95); put(r, px(850, 1240, 6.25), .56, -8); hd(h, 2, -6, -2)
 for x0, x1 in ((6, 374), (580, 948)):
-    p0, p1 = px(x0, 1508, 6.02), px(x1, 1508, 6.02); bl.bevel_box('bench', (p1[0] - p0[0], .06, .30), M.glossblack('bench'), .03, 5, loc=((p0[0] + p1[0]) / 2, p0[1], p0[2] - .055)); bl.bevel_box('benchseat', (p1[0] - p0[0], .70, .05), M.glossblack('bench'), .02, 4, loc=((p0[0] + p1[0]) / 2, p0[1] + .36, p0[2] - .16))
+    p0, p1 = px(x0, 1508, 6.02), px(x1, 1508, 6.02); bl.bevel_box('bench', (p1[0] - p0[0], .06, .30), M.glossblack('bench'), .03, 5, loc=((p0[0] + p1[0]) / 2, p0[1], p0[2] - .055)); bl.bevel_box('benchseat', (p1[0] - p0[0], 1.10, .05), M.glossblack('bench'), .02, 4, loc=((p0[0] + p1[0]) / 2, p0[1] + .56, p0[2] - .16))
     bl.tube_mesh('benchline', [(p0[0] + .05, p0[1] - .034, p0[2] - .175), ((p0[0] + p1[0]) / 2, p0[1] - .034, p0[2] - .175), (p1[0] - .05, p0[1] - .034, p0[2] - .175)], .008, M.emit('bl', (.35, .60, 1), 1.2), seg=8)
 for nm, x, col, w in (('CLAUSE', 112, '#ffd9a0', .335), ('CHATTY', 290, '#63ffb9', .315), ('GEM & MINI', 668, '#b4c2ff', .40), ('GROCK', 850, '#ff5140', .30)):
     p = px(x, 1508, 5.98); f = ImageFont.truetype('fonts/BarlowCondensed-Bold.ttf', 200); sz_ = .115; k_ = min(1.0, w * .92 / (f.getlength(nm) / 200 * sz_)); tt = bl.text('nm', nm, 'fonts/BarlowCondensed-Bold.ttf', sz_, M.emit('nm' + nm, S.srgb(col), 1.9), .004); tt.location = (p[0], p[1] - .004, p[2]); tt.scale = (k_, 1, 1)

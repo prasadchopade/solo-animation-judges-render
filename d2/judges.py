@@ -49,7 +49,7 @@ def clause(m, e='polite', amp=.15, strength=3.4, seed=1):
         for j in range(4): rolls.append(S.sphere((-.20 + .20 * k, .16, .28 - .16 * j), .110))
     o = bl.sculpt('c2_wig', S.union(*rolls, k=.012), (-.6, -.3, -.75), (.6, .4, .7), .0085, m['white']); o.parent = head
     o = bl.lathe('c2_neck', [(.075, -.56), (.075, -.30)], m['cream'], seg=40); o.parent = root
-    o = bl.lathe('c2_body', [(.001, -.44), (.16, -.46), (.22, -.56), (.30, -.80), (.40, -1.15), (.42, -1.25), (.38, -1.29), (.001, -1.29)][::-1], m['white'], seg=96); o.parent = root
+    o = bl.lathe('c2_body', [tuple(q_) for q_ in S.catmull([(.001, -.440, 0), (.16, -.460, 0), (.22, -.56, 0), (.30, -.80, 0), (.40, -1.15, 0), (.42, -1.25, 0), (.38, -1.29, 0), (.001, -1.292, 0)], 10)[::-1, :2]], m['white'], seg=120); o.parent = root
     return root, head
 
 
@@ -65,7 +65,7 @@ def chatty(m, e='hype', amp=.15, strength=3.4, tail=1):
     bs = -tail; b = bl.tube_mesh('b2_boom', S.catmull([(bs * .43, -.02, -.02), (bs * .44, -.18, -.16), (bs * .34, -.27, -.27), (bs * .19, -.29, -.29)], 12), .020, m['black'], seg=14); b.parent = head
     o = bl.sculpt('b2_mic', S.ellip((bs * .16, -.29, -.29), (.055, .045, .045)), (-.4, -.4, -.45), (.4, -.15, -.15), .008, m['black']); o.parent = head
     o = bl.lathe('b2_neck', [(.085, -.50), (.075, -.15)], m['black'], seg=40); o.parent = root
-    o = bl.lathe('b2_body', [(.001, -.36), (.10, -.38), (.22, -.46), (.31, -.66), (.33, -.95), (.28, -1.18), (.20, -1.25), (.001, -1.25)][::-1], m['mint'], seg=96); o.parent = root
+    o = bl.lathe('b2_body', [tuple(q_) for q_ in S.catmull([(.001, -.360, 0), (.10, -.375, 0), (.22, -.460, 0), (.31, -.66, 0), (.33, -.95, 0), (.28, -1.18, 0), (.20, -1.25, 0), (.001, -1.255, 0)], 10)[::-1, :2]], m['mint'], seg=120); o.parent = root
     return root, head
 
 
