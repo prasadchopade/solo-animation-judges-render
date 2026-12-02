@@ -355,7 +355,7 @@ def easel(m, loc, lines, w=.92, h=.70, yaw=0, card='#f1e4c6', ink='#7d1a14', siz
         o = bl.tube_mesh('el', [a, tuple((np.array(a) + np.array(b_)) / 2), b_], .026, wd, seg=14); o.parent = root
     o = bl.bevel_box('eshelf', (.86, .10, .045), wd, .01, 3, loc=(0, .0, .40)); o.parent = root
     c = bl.empty('card', (0, -.005, .43 + h / 2), (-7, 1.2, 0)); c.parent = root
-    P = rr(w, h, .02); o = bl.extrude_poly('ecard', P, .030, painted_wood('ecard', srgb(card), wear=.18, scale=2), .006, 3); o.parent = c
+    P = rr(w, h, .02); o = bl.extrude_poly('ecard', P, .030, painted_wood('ecard', srgb(card), wear=.07, scale=2), .006, 3); o.parent = c
     for ins, col in ((.045, ink),):
         Q = [(x * (w - 2 * ins) / w, -.018, z * (h - 2 * ins) / h) for x, z in P]; t = bl.tube_mesh('eborder', Q, .006, M.plain('ebd', srgb(col), .5), seg=6, closed=True); t.parent = c
     mt = M.plain('eink', srgb(ink), .5, bump_s=.2, scale=4); n = len(lines); st = (h - .14) / n

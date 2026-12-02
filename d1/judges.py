@@ -16,7 +16,7 @@ def mats():
     m['chrome'] = M.metal('j_chrome', (.85, .86, .88), .06, .05)
     m['white'] = M.plain('j_white', srgb('#eef1ec'), .12, coat=1.0)
     m['foam'] = M.plain('j_foam', (.012, .012, .014), .95, sheen=.5, bump_s=.9, scale=3)
-    m['leather'] = M.leather('j_leather', (.050, .021, .012), .40, 2.6, worn=(.17, .085, .05))
+    m['leather'] = tartan('j_tartan')
     m['zip'] = M.metal('j_zip', (.72, .70, .66), .25)
     m['cord'] = M.felt('j_cord', srgb('#c8382f'), scale=3)
     m['felt_mint'] = M.felt('j_mint', srgb('#6fc9b4'), scale=1.4)
@@ -28,6 +28,19 @@ def mats():
     m['paper2'] = M.paper('j_paper2', srgb('#fffbf2'), pg, trans=.08)
     m['edge'] = M.plain('j_edge', srgb('#d9cdb2'), .8)
     return m
+
+
+def tartan(name, base='#1b1a1f', mid='#33161a', line='#8e1f1a', thin='#c9b27a'):
+    """A dark punk tartan, woven: bands both ways, a red line, a thin straw line."""
+    m, t = M.new(name); co = M.coord(t); sp = M.nd(t, 'ShaderNodeSeparateXYZ', {0: co})
+
+    def band(v, per, lo, hi):
+        f = M.mth(t, 'FRACT', M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', v, per), 100.0)); return M.mth(t, 'MULTIPLY', M.mth(t, 'GREATER_THAN', f, lo), M.mth(t, 'LESS_THAN', f, hi))
+    u = M.mth(t, 'ADD', sp.outputs[0], M.mth(t, 'MULTIPLY', sp.outputs[1], .35)); v = sp.outputs[2]; P = 5.4
+    b = M.mth(t, 'MULTIPLY', M.mth(t, 'ADD', band(u, P, .0, .42), band(v, P, .0, .42)), .5)
+    r = M.mth(t, 'MAXIMUM', band(u, P, .62, .70), band(v, P, .62, .70)); w = M.mth(t, 'MAXIMUM', band(u, P, .20, .225), band(v, P, .20, .225))
+    c = M.mixc(t, b, srgb(base), srgb(mid)); c = M.mixc(t, M.mth(t, 'MULTIPLY', r, .75), c, srgb(line)); c = M.mixc(t, M.mth(t, 'MULTIPLY', w, .55), c, srgb(thin))
+    n = M.noise(t, co, 160, 3, .7); M.out(t, M.principled(t, color=c, rough=.82, spec=.15, sheen=.25, normal=M.bump(t, n, .35, .004))); return m
 
 
 def rrect(w, h, r, n=10, cx=0.0, cz=0.0):
@@ -113,7 +126,7 @@ def gooseneck(pts, r, mat, parent, ribs=True):
 
 
 # ------------------------------------------------------------------------------------------------ CLAUSE
-def clause(m, e='polite', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, gown=True, seed=1, foot=0.0):
+def clause(m, e='polite', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, gown=True, seed=1, foot=0.0, tick=True):
     root = bl.empty('clause'); head = bl.empty('clause_head', (0, 0, .02)); head.parent = root
     w, h = .50, .66
     panel('c_body', rrect(w, h, .085), .085, m['gold'], .020, head, 0)
@@ -137,8 +150,7 @@ def clause(m, e='polite', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, gown=Tru
     # under the chin: a fan of folded paper, and the footnotes running along a strip
     fan = pleats('c_fan', m['paper2'], .030, .235, 0, 0, 13, .030, 198, 342, head, 1.0, 2.0, nz=8); fan.rotation_euler = (math.radians(90), 0, 0); fan.location = (0, -.030, -.405)
     tk = bl.empty('tick', (0, -.082, -.385)); tk.parent = head; tk.rotation_euler = (math.radians(-8), 0, 0)
-    panel('c_tick', rrect(.43, .112, .03), .035, m['black'], .012, tk, 0)
-    screen('clause_tick', rrect(.40, .090, .02), faces.ticker('* probably ', w=512, h=116, off=-.06 + foot), -.0185, tk, 2.2)
+    if tick: panel('c_tick', rrect(.43, .112, .03), .035, m['black'], .012, tk, 0); screen('clause_tick', rrect(.40, .090, .02), faces.ticker('* probably ', w=512, h=116, off=-.06 + foot), -.0185, tk, 2.2)
     if gown:
         pleats('c_gown', m['paper2'], .105, .410, -.380, -1.25, 34, .034, 0, 360, root, .80, 1.3, nz=26, power=.75)
         pleats('c_cape', m['paper'], .070, .285, -.375, -.690, 26, .026, 0, 360, root, .80, 1.5, nz=14, power=.55)
@@ -205,13 +217,13 @@ def grock(m, e='roast', amp=.2, turn=0.0, tilt=(0, 0), strength=4.0, seed=3, bac
     screen('grock_face', rrect(a - .085, a - .085, .045), faces.grock(e, amp), -a / 2 - .016, head, strength, rough=.04)
     # cracks: thin raised splinters of glass catching the light, from one blow at the lower right
     rng = np.random.default_rng(11); hit = np.array([.205, -.205]); gm = M.plain('crack', (.40, .43, .47), .10, coat=1.0)
-    for i in range(7):
-        an = i / 9 * 2 * np.pi + rng.normal() * .25; p = hit.copy(); pts = [p.copy()]; L = rng.uniform(.05, .13)
+    for i in range(5):
+        an = math.radians((98, 118, 140, 158, 176)[i]); p = hit.copy(); pts = [p.copy()]; L = (.16, .09, .13, .07, .15)[i]
         for k in range(6):
-            p = p + np.array([np.cos(an), np.sin(an)]) * L / 6; an += rng.normal() * .35
+            p = p + np.array([np.cos(an), np.sin(an)]) * L / 6; an += (.05, -.07, .03, .06, -.04, .02)[k]
             p = np.clip(p, -(a - .10) / 2, (a - .10) / 2); pts.append(p.copy())
         q = bl.tube_mesh('crk', [(x, -a / 2 - .0185, z) for x, z in pts], np.linspace(.0032, .0010, 7), gm, seg=6); q.parent = head
-    for r in (.030,):
+    for r in ():
         an = np.linspace(0, 2 * np.pi, 10) + .3
         pts = [(hit[0] + r * (1 + .25 * np.sin(k * 2.3)) * np.cos(t), -a / 2 - .0185, hit[1] + r * (1 + .25 * np.sin(k * 2.3)) * np.sin(t)) for k, t in enumerate(an)]
         q = bl.tube_mesh('crk', [p for p in pts if abs(p[0]) < .23 and abs(p[2]) < .23], .0016, gm, seg=6); q.parent = head
