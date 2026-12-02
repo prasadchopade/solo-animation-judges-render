@@ -200,7 +200,7 @@ def ball(p, r, m, root):
     o = bl.sculpt('ball', S.sphere((0, 0, 0), r), (-r * 1.2,) * 3, (r * 1.2,) * 3, r / 14, m); o.location = [float(x) for x in p]; o.parent = root; return o
 
 
-def build(E='oath', root=None, detail=1.0, headrot=(-3, 2, 9), face_mirror=(.75, .66, .25), hs=.36):
+def build(E='oath', root=None, detail=1.0, headrot=(-3, 2, 9), face_mirror=(.75, .66, .25), hs=.38, mirror_at=None):
     m = materials(); outer = root or bl.empty('woodman'); info = {}; d = 1 / detail
     root = bl.empty('woodman_in', (0, 0, .24)); root.parent = outer                 # the feet stand on z = 0
 
@@ -236,12 +236,14 @@ def build(E='oath', root=None, detail=1.0, headrot=(-3, 2, 9), face_mirror=(.75,
     keep(bl.lathe('wneck', nk[::-1], m['maple'], seg=64))
     # arms
     shr = .140
-    arms = {'l': [(.480, .0, 1.975), (.800, .10, 1.50), (.270, .52, 1.40)], 'r': [(-.480, .0, 1.975), (-.830, -.08, 1.60), (-.890, -.28, 2.16)]}
+    arms = {'l': [(.500, .0, 1.975), (.930, .12, 1.46), (.290, .52, 1.40)], 'r': [(-.500, .0, 1.975), (-.900, -.08, 1.62), (-.960, -.26, 2.20)]}
     for k, s in (('l', 1), ('r', -1)):
         a, b, c = [np.array(q, float) for q in arms[k]]
         ball(a, .120, m['walnut2'], root); limb_piece(a, b, .138, .112, m['walnut'], root, h=.011 * d, name='uarm'); ball(b, .098, m['walnut2'], root); limb_piece(b, c, .114, .094, m['walnut'], root, h=.011 * d, name='farm')
         dd = (c - b) / np.linalg.norm(c - b); cf = bl.lathe('wcuff', [(.080, -.02), (.106, -.015), (.110, .05), (.084, .055)], m['holly'], seg=48); cf.rotation_euler = Matrix(S.frame(dd).tolist()).to_euler(); cf.location = [float(x) for x in c - dd * .075]; keep(cf)
         pose, Y, fc = ('cross', np.array([-.42, .10, .90]), np.array(face_mirror)) if k == 'l' else ('oath', np.array([.10, -.05, 1.0]), np.array([.06, -1, -.05]))
+        if mirror_at is not None and k == 'l':                    # the palm looks straight at the mirror
+            fc = np.asarray(mirror_at, float) - np.array([0, 0, .24]) - (c + np.array([0, .02, .20])); fc /= np.linalg.norm(fc); z_ = np.array([0, 0, 1.0]); y_ = z_ - (z_ @ fc) * fc; y_ /= np.linalg.norm(y_); Y = y_ * np.cos(.12) - np.cross(y_, fc) * np.sin(.12)
         hr, hdj = wood_hand(pose, m, hs); Y = Y / np.linalg.norm(Y); fc = fc - (fc @ Y) * Y; fc /= np.linalg.norm(fc); X = np.cross(Y, -fc); R = np.stack([X, Y, -fc], 1); Mx = Matrix(R.tolist()).to_4x4()
         if k == 'l': Mx = Mx @ Matrix.Diagonal((-1, 1, 1, 1))
         Mx = Matrix.Translation([float(x) for x in c]) @ Mx @ Matrix.Scale(hs, 4) @ Matrix.Translation((0, .40, 0)); hr.scale = (1, 1, 1); hr.matrix_world = Mx; keep(hr); info['hand_' + k] = Mx

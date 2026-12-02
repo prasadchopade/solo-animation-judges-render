@@ -107,6 +107,7 @@ YOU_NEON = [[(-1.00, .42), (-.90, .12), (-.74, -.02), (-.58, .14), (-.50, .44)],
 
 def sofa(m, top_z, y, centres, w, you=2, height=1.6, depth=.34):
     """The back of the sofa, seen from behind: fat corduroy cushions, piping, buttons."""
+    fns = []
     for i, cx in enumerate(centres):
         f = S.box((cx, y, top_z - height / 2), (w / 2 - .004, depth / 2, height / 2), .060); f = S.union(f, S.inter(S.ellip((cx, y, top_z - .62), (w * .72, depth * .66, .86)), S.box((cx, y, top_z - height / 2), (w / 2 - .012, depth, height / 2 - .02), .05), k=.04), k=.05)
         btn = [(cx, top_z - .78)]
@@ -114,12 +115,15 @@ def sofa(m, top_z, y, centres, w, you=2, height=1.6, depth=.34):
         for bx, bz in btn:
             fn = S.sub(fn, S.ellip((bx, y - depth * .66, bz), (.10, .12, .10)), k=.12)
 
+        fns.append(fn)
+
         def uv(P, N, cx=cx): return np.stack([P[:, 0] - cx, P[:, 2]], 1)
         bl.sculpt('cush', fn, (cx - w / 2 - .05, y - .5, top_z - height - .05), (cx + w / 2 + .05, y + .4, top_z + .12), .013, m['cord2'] if i == you else m['cord'], disp=lambda P, N: S.fbm(P * 2.2, 3, 4 + i) * .018, uv=uv)
         for bx, bz in btn:
             o = bl.lathe('sbtn', [(.001, .02), (.030, .016), (.040, .004), (.036, -.01)][::-1], m['cord2'] if i == you else m['cord'], seg=32); o.rotation_euler = (math.radians(90), 0, 0); o.location = (bx, y - depth * .52, bz)
         pip = [(cx + (w / 2 - .012) * np.sign(np.cos(a)) * abs(np.cos(a)) ** .10, y - depth * .34, top_z - height / 2 + (height / 2 - .022) * np.sign(np.sin(a)) * abs(np.sin(a)) ** .06) for a in np.linspace(0, 2 * np.pi, 160, endpoint=False)]
         bl.tube_mesh('pipe', pip, .016, M.felt('pipe%d' % i, srgb('#5a1f0c') if i != you else srgb('#8a4a10'), scale=3), seg=10, closed=True)
+    return fns
 
 
 def standard_lamp(m, x, y, z_shade, r=.42, h=.50, power=30, floor=-2.0):
@@ -171,3 +175,30 @@ def frame(m, loc, w, h, tilt, draw):
     im = Image.new('RGB', (200, 240), (214, 196, 160)); draw(ImageDraw.Draw(im)); img = M.image_np('pic', (np.asarray(im, np.float32) / 255) ** 2.2); P = rrect(w * .80, h * .82, .01); lo, hi = P.min(0), P.max(0)
     mt, t = M.new('pic'); ti = M.nd(t, 'ShaderNodeTexImage', {0: M.attr(t, 'uv2', 'Vector')}); ti.image = img; M.out(t, M.principled(t, color=ti.outputs[0], rough=.3, coat=.8))
     q = bl.make_mesh('pic', np.stack([P[:, 0], np.full(len(P), .0), P[:, 1]], 1), np.arange(len(P))[None], mt, uv=(P - lo) / (hi - lo), smooth=False); q.parent = root; return root
+
+
+def lace(name, color):
+    m, t = M.new(name); uv = M.attr(t, 'uv2', 'Vector'); sp = M.nd(t, 'ShaderNodeSeparateXYZ', {0: uv}); co = M.coord(t)
+    a = M.mth(t, 'MULTIPLY', M.mth(t, 'SINE', M.mth(t, 'MULTIPLY', sp.outputs[0], 190)), M.mth(t, 'SINE', M.mth(t, 'MULTIPLY', sp.outputs[1], 190)))
+    hole = M.maprange(t, a, .45, .62); base = M.mixc(t, hole.outputs[0], color, tuple(c * .30 for c in color)); n = M.noise(t, co, 60, 4, .7)
+    b = M.bump(t, a, .5, .006); b = M.bump(t, n, .3, .004, b); M.out(t, M.principled(t, color=base, rough=.9, sheen=.4, normal=b)); return m
+
+
+def doily(fn, cx, top, y0, name, ink, w=.36, h=.27, seed=0, scallops=5):
+    """A crocheted cover over the back of a seat, with a name stitched on it."""
+    from d1.theatre import painted_letters
+    n = 60; xs = np.linspace(w / 2, -w / 2, n); bot = [(cx + x, top - h - .030 * abs(math.sin((x / w + .5) * scallops * math.pi))) for x in xs]
+    poly = [(cx - w / 2, top - .012), (cx + w / 2, top - .012)] + bot
+    V, Q, xz, drop = G.conform(fn, poly, start=y0 - 1.6, offset=.010, thick=.014, h=.008); o = bl.make_mesh('doily', V, Q, lace('lace%d' % seed, srgb('#f3ead4')), uv=xz)
+    p, nn = drop([(cx, top - h * .56)]); e = bl.empty('dn', tuple(float(v) for v in p[0] + nn[0] * .030), (math.degrees(math.atan2(nn[0][2], -nn[0][1])) * -1, 0, 0))
+    lines = name.split('|'); ik = M.felt('dink%d' % seed, srgb(ink), scale=4)
+    for k, l in enumerate(lines):
+        painted_letters(l, .118 if len(lines) == 1 else .098, ik, e, 0, (.052 if k == 0 else -.052) if len(lines) == 2 else 0, seed=seed, maxw=w * .86, jitter=.6)
+    return o
+
+
+def caption(text, p0, p1, y, size, band='#0c0d12', ink='#ffe9a8'):
+    """The caption along the bottom of the picture, the way telly does it."""
+    cx, cz, w, h = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, p1[0] - p0[0], p1[1] - p0[1]
+    o = bl.extrude_poly('cband', rrect(w, h, .02, 6, cx, cz), .010, M.plain('cband', srgb(band), .35, coat=.4), .002, 2); o.location = (0, y, 0)
+    t = bl.text('cap', text, 'fonts/BarlowCondensed-Bold.ttf', size, M.emit('capi', srgb(ink), 1.6), .004); t.location = (cx, y - .012, cz - .005)
