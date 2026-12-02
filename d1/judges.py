@@ -14,7 +14,7 @@ def mats():
     m['alu'] = M.metal('j_alu', (.62, .63, .66), .22, .10, 1.0, brushed=True)
     m['gold'] = M.metal('j_gold', GOLD, .16, .06)
     m['chrome'] = M.metal('j_chrome', (.85, .86, .88), .06, .05)
-    m['white'] = M.plain('j_white', srgb('#eef1ec'), .12, coat=1.0)
+    m['white'] = M.plain('j_white', srgb('#bfe6d4'), .12, coat=1.0)
     m['foam'] = M.plain('j_foam', (.012, .012, .014), .95, sheen=.5, bump_s=.9, scale=3)
     m['leather'] = tartan('j_tartan')
     m['zip'] = M.metal('j_zip', (.72, .70, .66), .25)

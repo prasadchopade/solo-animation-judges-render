@@ -177,4 +177,6 @@ class Head:
         jawm = np.clip((-.28 - P[:, 2]) / .35, 0, 1) * np.clip(-P[:, 1] + .1, 0, 1)
         c = c + (np.array(srgb('#b98f80')) - c) * (jawm * .28 * np.clip(.6 + .5 * n[:, 0], 0, 1))[:, None]      # a shaved jaw
         c = c + (np.array(srgb('#3a0e10')) - c) * self_in
+        hm = np.clip((P[:, 1] - .16) / .10, 0, 1) * np.clip((.36 - P[:, 2]) / .06, 0, 1) * np.clip((P[:, 2] + .72) / .08, 0, 1) * np.clip((.74 - np.abs(P[:, 0])) / .06, 0, 1)      # scalp under the hair at the back
+        c = c + (np.array(srgb('#8b8175')) - c) * (hm * (.85 + .15 * n[:, 0]))[:, None]
         return np.clip(c, 0, 1)
