@@ -21,7 +21,7 @@ man, info = FB.build(FH.expr(A['e']), pose='oath', detail=A['detail'], fur=A['fu
 man.location = (MX, 0, 0); man.scale = (MS,) * 3
 bpy.context.view_layer.update()
 hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .42, 0))))
-T.cheval(m, MIR, CAM, np.array([MX - .02, .12, 0]), w=1.02, z0=.18, z1=3.06, power=2.4, bulb_gap=.36)
+T.cheval(m, MIR, CAM, np.array([MX - .12, .12, 0]), w=1.02, z0=.18, z1=3.06, power=2.4, bulb_gap=.36)
 T.easel(m, (-1.21, -.80, -.075), ['FRANK LEE', 'NEVER', 'TOLD A LIE'], .98, .80, 8, size=.228, ink='#560d0a')
 # ------------------------------------------------------------------ five chairs in a row; four machines have turned round in theirs
 jm = J.mats(); ST = 1.65; VW = A['view']; Y0 = 180 if VW in ('stage', 'panel') else 0

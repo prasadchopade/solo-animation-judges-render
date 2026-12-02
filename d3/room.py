@@ -147,11 +147,12 @@ def standard_lamp(m, x, y, z_shade, r=.42, h=.50, power=30, floor=-2.0):
 
 def remote(m, loc, rot=(0, 0, 0), scale=1.0):
     root = bl.empty('remote', loc, rot, scale)
-    b = bl.bevel_box('rem', (.16, .075, .40), M.plain('rem', srgb('#2b2320'), .35, coat=.5), .022, 4); b.parent = root; q = bl.bevel_box('remf', (.135, .012, .375), m['chrome'], .006, 2, loc=(0, -.038, 0)); q.parent = root
-    for i in range(3):
+    b = bl.bevel_box('rem', (.19, .075, .42), M.plain('rem', srgb('#2b2320'), .35, coat=.5), .022, 4); b.parent = root; q = bl.bevel_box('remf', (.165, .012, .395), m['cream'], .006, 2, loc=(0, -.038, 0)); q.parent = root
+    for i in range(2):
         for j in range(2):
-            k = bl.bevel_box('remb', (.040, .020, .036), m['cream'], .006, 2, loc=(-.032 + .064 * j, -.050, -.135 + .058 * i)); k.parent = root
-    k = bl.lathe('remr', [(.001, .040), (.030, .036), (.044, .016), (.044, 0)][::-1], M.emit('remr', (1, .05, .03), 2.2), seg=40); k.rotation_euler = (math.radians(90), 0, 0); k.location = (0, -.040, .115); k.parent = root
+            k = bl.bevel_box('remb', (.046, .020, .034), m['cab2'], .006, 2, loc=(-.038 + .076 * j, -.050, -.165 + .052 * i)); k.parent = root
+    for zz, col in ((.115, (.03, .62, .16)), (-.015, (.80, .03, .02))):                  # your two votes
+        k = bl.lathe('remr', [(.001, .040), (.044, .036), (.060, .016), (.060, 0)][::-1], M.emit('remr%d' % int(zz > .05), col, .9), seg=40); k.rotation_euler = (math.radians(90), 0, 0); k.location = (0, -.040, zz); k.parent = root
     return root
 
 
@@ -193,7 +194,7 @@ def doily(fn, cx, top, y0, name, ink, w=.335, h=.27, seed=0, scallops=5):
     p, nn = drop([(cx, top - h * .40)]); e = bl.empty('dn', tuple(float(v) for v in p[0] + nn[0] * .030), (math.degrees(math.atan2(nn[0][2], -nn[0][1])) * -1, 0, 0))
     lines = name.split('|'); ik = M.plain('dink%d' % seed, srgb(ink), .7)
     for k, l in enumerate(lines):
-        painted_letters(l, .130 if len(lines) == 1 else .112, ik, e, 0, (.064 if k == 0 else -.040) if len(lines) == 2 else 0, seed=seed, maxw=w * .86, jitter=.3)
+        painted_letters(l, .145 if len(lines) == 1 else .118, ik, e, 0, (.064 if k == 0 else -.040) if len(lines) == 2 else 0, seed=seed, maxw=w * .86, jitter=.3)
     return o
 
 
@@ -201,8 +202,8 @@ def caption(lines, p0, p1, y, sizes, band='#0c0d12', inks=('#ffffff', '#ffd98a')
     """The caption along the bottom of the picture, the way telly does it: a name, and what he claims."""
     cx, cz, w, h = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, p1[0] - p0[0], p1[1] - p0[1]
     o = bl.extrude_poly('cband', rrect(w, h, .02, 6, cx, cz), .010, M.plain('cband', srgb(band), .35, coat=.4), .002, 2); o.location = (0, y, 0)
-    o = bl.extrude_poly('cbar', rrect(.045, h * .80, .008, 4, p0[0] + .075, cz), .012, M.emit('cbar', srgb('#ff5a36'), 2.0), .002, 2); o.location = (0, y - .008, 0)
-    zz = (cz + h * .205, cz - h * .215)
+    o = bl.extrude_poly('cbar', rrect(.045, .355, .008, 4, p0[0] + .075, p1[1] - .222), .012, M.emit('cbar', srgb('#ff5a36'), 2.0), .002, 2); o.location = (0, y - .008, 0)
+    zz = (p1[1] - .131, p1[1] - .317)
     for t_, z, sz, ink in zip(lines, zz, sizes, inks):
         t = bl.text('cap', t_, 'fonts/BarlowCondensed-Bold.ttf', sz, M.emit('capi' + ink, srgb(ink), 1.5), .004, align='LEFT'); t.location = (p0[0] + .135, y - .012, z)
 

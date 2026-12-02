@@ -54,11 +54,11 @@ LEDB = bl.make_mesh('ledboard', np.stack([P_[:, 0], np.full(4, by_), P_[:, 1]], 
 for sx in (.12, .88):
     x_ = bd0[0] + (bd1[0] - bd0[0]) * sx; bl.tube_mesh('cable', [(x_, by_ + .07, bd1[2]), (x_, by_ + .07, bd1[2] + 1.5), (x_, by_ + .07, bd1[2] + 3)], .012, M.metal('cbl', (.6, .6, .65), .3), seg=8)
 # ------------------------------------------------------------------ the toy
-MX, MS = SX - .12, .82; MIR = np.array([SX + 1.69, 2.75, 1.62]); man, info = TM.build(A['e'], detail=A['detail'], mirror_at=(MIR - np.array([MX, 0, 0])) / MS); man.location = (MX, 0, 0); man.scale = (MS,) * 3; man.rotation_euler = (0, math.radians(-3.5), 0)
+MX, MS = SX - .12, .82; MIR = np.array([SX + 1.665, 2.75, 1.62]); man, info = TM.build(A['e'], detail=A['detail'], mirror_at=(MIR - np.array([MX, 0, 0])) / MS); man.location = (MX, 0, 0); man.scale = (MS,) * 3; man.rotation_euler = (0, math.radians(-3.5), 0)
 bpy.context.view_layer.update(); hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .40, 0))))
 # a polished black panel standing at the edge of the stage: the mirror
 m_ = MIR.copy(); Cz, Hz, Mz = CAM.copy(), np.array([MX + .03, .35, 0]), m_.copy(); Cz[2] = Hz[2] = Mz[2] = 0; nn = (Cz - Mz) / np.linalg.norm(Cz - Mz) + (Hz - Mz) / np.linalg.norm(Hz - Mz); nn /= np.linalg.norm(nn); ang = math.degrees(math.atan2(nn[0], -nn[1]))
-mir, t = M.new('mirror'); M.out(t, M.principled(t, color=(.82, .83, .90), metal=1.0, rough=.008)); tg = np.array([-nn[1], nn[0], 0]); hw, z0, z1 = .55, .04, 2.84; c = np.array([m_[0], m_[1], 0])
+mir, t = M.new('mirror'); M.out(t, M.principled(t, color=(.82, .83, .90), metal=1.0, rough=.008)); tg = np.array([-nn[1], nn[0], 0]); hw, z0, z1 = .53, .04, 2.84; c = np.array([m_[0], m_[1], 0])
 GLASS = bl.make_mesh('mirror', np.array([c - tg * hw + [0, 0, z0], c + tg * hw + [0, 0, z0], c + tg * hw + [0, 0, z1], c - tg * hw + [0, 0, z1]]) + nn * .03, np.array([[0, 1, 2, 3]]), mir, smooth=False)
 wv = TM.vinyl('mirw', S.srgb('#f4f1ea'), .24, .6); mroot = bl.empty('mirroot', (c[0], c[1], 0)); mroot.rotation_euler = (0, 0, math.radians(ang)); mc = (z0 + z1) / 2
 fr_ = bl.extrude_poly('mirframe', J.rrect(hw * 2 + .16, z1 - z0 + .16, .15) + [0, mc], .16, wv, .045, 6, holes=((J.rrect(hw * 2 - .02, z1 - z0 - .02, .07) + [0, mc])[::-1],)); fr_.parent = mroot

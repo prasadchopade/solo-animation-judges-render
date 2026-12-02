@@ -3,7 +3,7 @@ import numpy as np, bpy, math
 from mathutils import Matrix, Vector
 from jl import bl, sdf as S, mats as M, garment as G, faces
 from jl.sdf import srgb, v3
-from d1.judges import rrect, panel, rod, gooseneck
+from d1.judges import rrect, panel, rod, gooseneck, curl
 from .woodman import wood3d
 
 
@@ -88,25 +88,20 @@ def clause(m, e='polite', amp=.15, strength=3.0, seed=1, foot=0.0):
     crt('clause_tv', inner * .985, faces.clause(e, amp, 'crt'), root, .010, .045, strength)
     # an arch of brass inlay, the footnote strip, a comb of slats, two knobs
     ar = [(.268 * np.cos(a), -.048, .16 + .318 * np.sin(a)) for a in np.linspace(0, np.pi, 50)]; q = bl.tube_mesh('c3_in', [(.268, -.048, -.44)] + ar + [(-.268, -.048, -.44)], .006, m['brass'], seg=8); q.parent = root
-    tk = bl.empty('tk', (0, -.050, -.305)); tk.parent = root; panel('c3_tick', rrect(.47, .070, .02), .03, m['black'], .008, tk); crt('clause_tick3', rrect(.44, .050, .012), faces.ticker(off=foot), tk, -.016, .004, 2.2)
+    tk = bl.empty('tk', (0, -.050, -.305)); tk.parent = root; panel('c3_tick', rrect(.47, .100, .02), .03, m['black'], .008, tk); crt('clause_tick3', rrect(.44, .080, .012), faces.ticker('* probably ', w=512, h=93, off=-.10 + foot), tk, -.016, .004, 1.9)
     for i in range(13):
         q = bl.bevel_box('slat', (.016, .022, .085), m['teak'], .004, 2, loc=(-.18 + .030 * i, -.044, -.410)); q.parent = root
     panel('c3_gr', rrect(.40, .10, .01), .01, m['grille'], .002, root, -.036).location = (0, -.036, -.410)
     for s in (-1, 1): knob((s * .245, -.045, -.410), .030, m, root, s * 40)
-    # the wig: fan-fold paper pouring out of a slot on top, folding itself down both sides
-    rng = np.random.default_rng(seed)
-    for s in (-1, 1):
-        pts = [(s * .02, .50 + .02), (s * .16, .535), (s * .30, .46), (s * .385, .36)]; z = .34; k = 0
-        while z > (-.62 if s < 0 else -.02):
-            pts.append((s * (.345 if k % 2 else .455) + s * rng.normal() * .006 + s * .02 * np.sin(z * 4), z)); z -= .040 + rng.normal() * .002; k += 1
-        P = np.array(pts); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]); dep = np.linspace(-.5, .5, 9) * .30; V, uv = [], []
-        for j, dy in enumerate(dep):
-            V.append(np.stack([P[:, 0], np.full(len(P), .12 + dy) + .008 * np.sin(np.arange(len(P)) * 1.7), P[:, 1]], 1)); uv.append(np.stack([np.full(len(P), j / 8), L * 1.25 + (.3 if s > 0 else 0)], 1))
-        q = []
-        for j in range(8):
-            a = j * len(P) + np.arange(len(P) - 1); q.append(np.stack([a, a + 1, a + 1 + len(P), a + len(P)], 1))
-        o = bl.make_mesh('fanfold', np.concatenate(V), np.concatenate(q), m['paper'], uv=np.concatenate(uv), smooth=False); md = o.modifiers.new('s', 'SOLIDIFY'); md.thickness = .006; o.parent = root
-    q = bl.bevel_box('slot', (.22, .30, .05), m['brass'], .012, 3, loc=(0, .14, .520)); q.parent = root
+    # the wig: rolls of fan-fold computer paper, spiral ends to the front, over the top and down both sides
+    rng = np.random.default_rng(seed); hw_ = .338
+    path = [(-hw_, z_) for z_ in np.linspace(-.36, .16, 30)] + [(hw_ * np.cos(a_), .16 + .400 * np.sin(a_)) for a_ in np.linspace(np.pi, 0, 60)] + [(hw_, z_) for z_ in np.linspace(.16, -.36, 30)]
+    Pw = np.array(path); Lw = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Pw, axis=0), axis=1))]); nw = 18
+    for i in range(nw):
+        s_ = Lw[-1] * i / (nw - 1); x, z = np.interp(s_, Lw, Pw[:, 0]), np.interp(s_, Lw, Pw[:, 1]); low = np.clip((.10 - z) / .46, 0, 1)
+        curl(m['paper'], .190, (.066 + .016 * low) * rng.uniform(.96, 1.05), 2.8, root, (x + np.sign(x) * .024 * low, .060 + rng.normal() * .006, z + rng.normal() * .004), S.euler(0, rng.normal() * 5, 90 + rng.normal() * 5) @ S.euler(rng.normal() * 40, 0, 0), seed=seed * 70 + i)
+    for k_ in range(5):
+        for r_ in range(2): curl(m['paper'], .170, .062, 2.4, root, ((k_ - 2) * .120, .25 + .13 * r_, .515 - .045 * abs(k_ - 2) ** 1.2 + .010), S.euler(0, rng.normal() * 5, rng.normal() * 5), seed=seed * 90 + k_ + 7 * r_)
     return root
 
 
@@ -116,7 +111,7 @@ def chatty(m, e='hype', amp=.15, strength=3.0, tail=1):
     out = np.array([(w / 2 * np.sign(np.cos(a)) * abs(np.cos(a)) ** .62, h / 2 * np.sign(np.sin(a)) * abs(np.sin(a)) ** .62) for a in np.linspace(0, 2 * np.pi, 120, endpoint=False)])
     pf = lambda P: G.polydist(P[:, [0, 2]].astype(float), out).astype(np.float32)
     f = S.inter(S.ellip((0, .10, 0), (w * .62, .30, h * .66)), lambda P: pf(P), k=.10); f = S.inter(f, S.box((0, .10, 0), (.5, .20, .5), .02), k=.08)
-    tl = S.tube([(tail * .12, .06, -.18), (tail * .19, .05, -.29), (tail * .275, .03, -.375), (tail * .330, .02, -.395)], [.100, .074, .040, .016], k=.02); f = S.union(f, tl, k=.07)
+    tl = S.tube([(tail * .16, .06, -.16), (tail * .21, .05, -.24), (tail * .265, .03, -.295), (tail * .300, .02, -.310)], [.095, .066, .034, .012], k=.02); f = S.union(f, tl, k=.07)
     inn = out * .80; f = S.sub(f, S.inter(S.box((0, -.08, 0), (.4, .06, .4), .01), lambda P: G.polydist(P[:, [0, 2]].astype(float), inn).astype(np.float32), k=.01), k=.02)
     q = bl.sculpt('b3_shell', f, (-.5, -.25, -.5), (.5, .45, .4), .0085, m['mint']); q.parent = root
     ring_panel('b3_chrome', inn * 1.035, inn * .955, .05, m['chrome'], root, -.070, .016)
@@ -126,7 +121,6 @@ def chatty(m, e='hype', amp=.15, strength=3.0, tail=1):
         for nm, prof, mt in (('b3_cup', [(.001, .085), (.07, .086), (.112, .062), (.118, .032), (.104, .004), (.001, .0)], 'orange'), ('b3_cap', [(.001, .112), (.040, .110), (.060, .098), (.064, .080), (.001, .076)], 'black')):
             c = bl.lathe(nm, prof[::-1], m[mt], seg=56, loc=(s * .318, .10, .0)); c.rotation_euler = (0, math.radians(90 * s), 0); c.parent = root
     bs = -tail; boom = S.catmull([(bs * .395, .08, -.02), (bs * .410, -.04, -.14), (bs * .330, -.150, -.245), (bs * .190, -.190, -.275)], 12); b = bl.tube_mesh('b3_boom', boom, .009, m['chrome'], seg=12); b.parent = root
-    q = bl.sculpt('b3_mic', S.ellip((bs * .155, -.190, -.275), (.058, .048, .048)), (-.4, -.3, -.4), (.4, -.1, -.15), .007, m['orange'], disp=lambda P, N: S.vnoise(P * 70, 3) * .004); q.parent = root
     q = bl.lathe('b3_stem', [(.06, -.26), (.045, -.34), (.05, -.46), (.12, -.60), (.20, -.66), (.001, -.66)][::-1], m['cream'], seg=64, loc=(0, .10, 0)); q.parent = root
     for k in range(3): knob((-.10 + .10 * k, -.095, -.228), .016, m, root, 0, False)
     return root
@@ -142,9 +136,9 @@ def grock(m, e='roast', amp=.2, strength=3.4):
     out = rrect(.47, .40, .07, 12); P = out + [0, .045]
     ring_panel('g3_bez', P * 1.0 + (P - [0, .045]) * .10, P, .05, m['chrome'], root, -.050, .014)
     crt('grock_tv', P * 1.0, faces.grock(e, amp, 'crt'), root, -.040, .040, strength)
-    rng = np.random.default_rng(11); hit = np.array([.130, -.075]); gm = M.plain('g3_crack', (.60, .63, .66), .08, coat=1.0)
+    rng = np.random.default_rng(11); hit = np.array([.195, -.118]); gm = M.plain('g3_crack', (.60, .63, .66), .08, coat=1.0)
     for i in range(9):
-        an = i / 9 * 2 * np.pi + rng.normal() * .25; p = hit.copy(); pts = [p.copy()]; L = rng.uniform(.10, .30)
+        an = i / 9 * 2 * np.pi + rng.normal() * .25; p = hit.copy(); pts = [p.copy()]; L = rng.uniform(.04, .11)
         for k in range(6):
             p = p + np.array([np.cos(an), np.sin(an)]) * L / 6; an += rng.normal() * .35; p = np.clip(p, [-.215, -.135], [.215, .225]); pts.append(p.copy())
         y_ = [-.040 - .040 * (1 - (min(1, np.hypot(x / .235, (z - .045) / .2))) ** 2.2) - .004 for x, z in pts]
@@ -169,8 +163,8 @@ def grock(m, e='roast', amp=.2, strength=3.4):
 def granny(P, N, size=.150):
     """Crochet granny squares: rings of colour, dark joins."""
     u = np.arctan2(P[:, 0], -P[:, 1]) * .34; v = P[:, 2]; iu, iv = np.floor(u / size), np.floor(v / size); fu, fv = np.abs(u / size - iu - .5) * 2, np.abs(v / size - iv - .5) * 2
-    r = np.maximum(fu, fv); pal = np.array([srgb(c) for c in ('#e9a12f', '#d9483b', '#3f7fc4', '#f2e7d0', '#7a4bb0', '#3f8f6a')]); k = ((iu * 7 + iv * 13) % 6).astype(int)
-    ringi = np.clip((r * 4).astype(int), 0, 3); col = pal[(k + ringi * 2) % 6]; col = np.where((r > .86)[:, None], np.array(srgb('#1d1620')), col)
+    r = np.maximum(fu, fv); pal = np.array([srgb(c) for c in ('#d8982a', '#e0a53a', '#cf8d22', '#e6b04c', '#d8982a', '#cf8d22')]); k = ((iu * 7 + iv * 13) % 6).astype(int)
+    ringi = np.clip((r * 4).astype(int), 0, 3); col = pal[(k + ringi * 2) % 6]; col = np.where((r > .86)[:, None], np.array(srgb('#8a5a16')), col)
     return col * (1 + .15 * S.fbm(P * 30, 2, 3)[:, None]), r, fu, fv
 
 

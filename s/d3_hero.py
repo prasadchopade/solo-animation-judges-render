@@ -5,7 +5,7 @@ from mathutils import Matrix, Vector
 from jl import bl, sdf as S, mats as M
 from d3 import showman as WM, tellies as TV, room as R
 from d1 import theatre as T
-A = bl.args(w=540, h=960, spp=48, name='d3', detail=.8, e='oath', fstop=2.8, crop='', view='hero')
+A = bl.args(w=540, h=960, spp=48, name='d3', detail=.8, e='oath', fstop=5.0, crop='', view='hero')
 bl.reset()
 CAM = np.array([0.0, -12.0, 2.1]); TGT = np.array([0.0, 0.0, .84]); LENS = 66.0
 fwd = (TGT - CAM) / np.linalg.norm(TGT - CAM); right = np.array([1.0, 0, 0]); up = np.cross(right, fwd); FPX = 1080 * LENS / 24
@@ -26,15 +26,15 @@ T.velvet_curtain('back', -2.4, 2.4, 2.9, zf, 5.4, 6.5, .17, m['velvet'], 4, nx=4
 for s, xx in ((-1, oa[0] - .10), (1, ob[0] + .44)):
     T.velvet_curtain('wing', xx - .34, xx + .34, .35, zf, 5.4, 9.5, .12, m['velvet_d'], 5 + s, nx=200, hem=.04)
 for i in range(3):
-    w3 = (ob[0] - oa[0] + .3) / 3; T.swag(oa[0] - .15 + w3 * i, oa[0] - .15 + w3 * (i + 1), .75, ob[2] + .16, .50, m['velvet'], m['gold'], i)
-MX, MS = -.42, .93; mp = np.array([1.03, 2.20, 0.0])
-man, info = WM.build(A['e'], detail=A['detail'], mirror_at=(np.array([mp[0], mp[1], 1.70]) - [MX, 0, 0]) / MS); man.location = (MX, 0, 0); man.scale = (MS,) * 3
+    w3 = (ob[0] - oa[0] + .3) / 3; T.swag(oa[0] - .15 + w3 * i, oa[0] - .15 + w3 * (i + 1), .75, ob[2] + .16, .36, m['velvet'], m['gold'], i)
+MX, MS = -.42, .93; mp = np.array([.985, 2.20, 0.0])
+man, info = WM.build(A['e'], detail=A['detail'], mirror_at=(np.array([mp[0], mp[1], 1.70]) - [MX, 0, 0]) / MS); man.location = (MX, 0, -.12); man.scale = (MS,) * 3
 bpy.context.view_layer.update(); hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .40, 0))))
 # a wall of smoked mirror tiles at the right, turned toward him
 Cz = np.array([CAM[0], CAM[1], 0.0]); n = (Cz - mp) / np.linalg.norm(Cz - mp) + (np.array([MX + .02, .28, 0]) - mp) / np.linalg.norm(np.array([MX + .02, .28, 0]) - mp); n[2] = 0; n /= np.linalg.norm(n)
 mir, mt = M.new('mirror'); M.out(mt, M.principled(mt, color=(.90, .84, .76), metal=1.0, rough=.012))
 tang = np.array([-n[1], n[0], 0]); ang = math.atan2(tang[1], tang[0]); ts = .46
-hw, z0, z1 = .50, .10, 3.02; root_m = bl.empty('tall', tuple(mp)); root_m.rotation_euler = (0, 0, math.atan2(n[0], -n[1]))
+hw, z0, z1 = .445, .10, 2.98; root_m = bl.empty('tall', tuple(mp)); root_m.rotation_euler = (0, 0, math.atan2(n[0], -n[1]))
 glass = g = bl.make_mesh('mir', np.array([(-hw, -.02, z0), (hw, -.02, z0), (hw, -.02, z1), (-hw, -.02, z1)]), np.array([[0, 1, 2, 3]]), mir, smooth=False); g.parent = root_m
 from d1.judges import rrect as RR
 f_ = bl.extrude_poly('mirf', RR(hw * 2 + .16, z1 - z0 + .16, .05, 8, 0, (z0 + z1) / 2), .07, m['brass'], .018, 4, holes=(RR(hw * 2 - .02, z1 - z0 - .02, .02, 6, 0, (z0 + z1) / 2)[::-1],)); f_.parent = root_m
@@ -57,7 +57,7 @@ sy = px(540, 1400, 5.75); top = px(475, 1408, 5.75)[2]; cs = [px(x, 1400, 5.75)[
 fns = R.sofa(m, top, sy[1], cs, (cs[1] - cs[0]), you=2, height=1.9, depth=.34)
 for i, (nm, ink) in enumerate((('CLAUSE', '#6a2a0c'), ('CHATTY', '#0c5744'), (None, ''), ('GEM &|MINI', '#2a2f8c'), ('GROCK', '#7a0f0c'))):
     if nm: R.doily(fns[i], cs[i], top, sy[1], nm, ink, seed=i + 3)
-R.caption(('FRANK LEE', 'has never told a lie'), (px(176, 0, 11.35)[0], px(0, 1100, 11.35)[2]), (px(610, 0, 11.35)[0], px(0, 984, 11.35)[2]), TY + .22, (.250, .205))
+R.caption(('FRANK LEE', 'has never told a lie'), (px(176, 0, 11.35)[0], px(0, 1215, 11.35)[2]), (px(610, 0, 11.35)[0], px(0, 984, 11.35)[2]), TY + .22, (.250, .205))
 for x, z, nm in ((-.0, 0, 'x'),):
     pass
 
@@ -79,16 +79,15 @@ def put(root, p, sc, yaw, pitch=0, roll=0):
     root.location = [float(v) for v in p]; root.scale = (sc,) * 3; root.rotation_euler = (math.radians(pitch), math.radians(roll), math.radians(yaw + Y0))
 
 
-put(TV.clause(tm, 'polite', .12), px(150, 1262, 6.55), .72, 10, 4, -3)
-put(TV.chatty(tm, 'hype', .12, tail=1), px(322, 1232, 6.9), .70, 5, 4, 5)
-gmr, (hg, hm) = TV.gemmini(tm, 'wow', 'doubt', .12); put(gmr, px(655, 1268, 6.75), .70, -6, 3, 0); hg.rotation_euler = (math.radians(4), math.radians(7), math.radians(-6)); hm.rotation_euler = (math.radians(-2), math.radians(-12), math.radians(58))
-put(TV.grock(tm, 'roast', .15), px(850, 1262, 6.5), .68, -12, 3, 4)
+put(TV.clause(tm, 'polite', .12, 2.0), px(130, 1262, 6.55), .66, 8, 4, -3)
+put(TV.chatty(tm, 'hype', .12, 2.0, tail=1), px(326, 1232, 6.9), .70, 5, 4, 5)
+gmr, (hg, hm) = TV.gemmini(tm, 'wow', 'doubt', .12, 2.0); put(gmr, px(655, 1268, 6.75), .70, -6, 3, 0); hg.rotation_euler = (math.radians(4), math.radians(7), math.radians(-6)); hm.rotation_euler = (math.radians(-2), math.radians(-12), math.radians(58))
+put(TV.grock(tm, 'roast', .15, 2.3), px(850, 1262, 6.5), .68, -12, 3, 4)
 # YOU in neon on your cushion, and the remote
-ne = M.emit('neon', (1.0, .36, .24), 8.5); p = px(474, 1466, 5.45)
+ne = M.emit('neon', (1.0, .36, .24), 5.0); p = px(474, 1466, 5.45)
 R.neon('you', R.YOU_NEON, .031, ne, (p[0], p[1] - .02, p[2]), .150, m['chrome'])
-R.remote(m, tuple(px(470, 1352, 5.80)), (-14, 12, 8), .62)
+R.remote(m, tuple(px(474, 1346, 5.80)), (-14, 8, 6), .70)
 l = bl.light('POINT', tuple(px(475, 1470, 5.25)), None, 9, (1, .40, .25), .15, name='neonlight'); l.visible_glossy = False
-R.lava_lamp(m, (px(880, 205, 11.35)[0], TY + .25, b[2] - .01), .66)
 def toaster(d):
     d.rounded_rectangle((45, 95, 155, 185), 18, fill=(150, 60, 40)); d.rectangle((60, 70, 85, 100), fill=(225, 190, 130)); d.rectangle((112, 62, 138, 100), fill=(225, 190, 130)); d.ellipse((70, 120, 86, 136), fill=(20, 16, 14)); d.ellipse((112, 120, 128, 136), fill=(20, 16, 14)); d.arc((78, 128, 122, 168), 20, 160, fill=(20, 16, 14), width=5)
 bl.light('POINT', tuple(px(-120, 900, 8.0)), None, 38, (1, .55, .22), .5, name='offlamp'); bl.light('AREA', (0, -3.2, 5.0), (0, -.5, 2.4), 24, (1, .62, .34), 3.0, name='wall_wash')
@@ -99,11 +98,11 @@ bl.light('SPOT', (-.75, -6.6, 3.1), (MX + .05, 0, 1.95), 1850, bl.kelvin(4600), 
 bl.light('SPOT', (.20, 2.40, 3.30), tuple(hand), 210, bl.kelvin(5400), .10, spot=26, blend=.7, name='handlight')
 bl.light('AREA', (1.0, 2.3, 4.2), (-.2, 0, 2.0), 34, bl.kelvin(6500), .8, name='rim')
 bl.light('AREA', (-1.4, 1.8, 3.6), (-.2, 0, 1.6), 90, (1, .55, .28), .7, name='rim2')
-bl.light('AREA', (-.2, 1.8, 4.6), (-.2, 2.9, 1.6), 60, (.5, .95, 1), 2.0, size_y=.5, name='curt')
+bl.light('AREA', (-.2, 1.8, 4.6), (-.2, 2.9, 1.6), 95, (.5, .95, 1), 2.0, size_y=.5, name='curt')
 bl.light('AREA', (-.2, -1.3, 2.0), (-.1, -5.4, .6), 60, bl.kelvin(4300), 2.4, size_y=2.2, name='spill')
 bl.light('AREA', (-1.4, -9.2, 4.4), (-.1, -5.4, .5), 92, bl.kelvin(5000), 2.2, name='room_top')
 bl.light('AREA', (1.8, -10.5, 1.9), (0, -5.6, .5), 60, bl.kelvin(6800), 1.8, name='room_front')
-for (x, y, d, col, pw) in ((128, 1250, 6.2, '#ffd9a0', 2.0), (318, 1230, 6.5, '#63ffb9', 1.9), (850, 1250, 6.1, '#ff5140', 2.4), (700, 1215, 6.4, '#5db4ff', 1.5), (585, 1300, 6.4, '#c79bff', .9)):
+for (x, y, d, col, pw) in ((128, 1250, 6.2, '#ffd9a0', 1.3), (318, 1230, 6.5, '#63ffb9', 1.2), (850, 1250, 6.1, '#ff5140', 1.6), (700, 1215, 6.4, '#5db4ff', 1.0), (585, 1300, 6.4, '#c79bff', .6)):
     g = bl.light('POINT', tuple(px(x, y, d)), None, pw, S.srgb(col), .12, name='glow'); g.visible_glossy = False
 bl.unlink_light([o for o in bpy.data.objects if o.type == 'LIGHT'], [glass])
 cam = bl.camera(tuple(CAM), tuple(TGT), LENS, fstop=A['fstop'], focus=10.2)
