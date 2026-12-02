@@ -26,10 +26,10 @@ EC = {'r': v3(-.188, -.380, .170), 'l': v3(.184, -.376, .186)}
 
 def materials():
     m = {}
-    m['skin'] = wood3d('pear', srgb('#c79a6b'), srgb('#f1d3ad'), (0.1, .05, 1), 12, figure=.04)
-    m['skin_h'] = wood3d('pear_h', srgb('#c79a6b'), srgb('#f1d3ad'), (0, 1, .1), 18); m['maple_h'] = m['skin_h']
-    m['ivory'] = wood3d('ivory', srgb('#cbb48a'), srgb('#f6ead0'), (.05, .1, 1), 13, rough=.30, fibre=.22)
-    m['ivory2'] = wood3d('ivory2', srgb('#bfa577'), srgb('#eddcb8'), (.2, .1, 1), 16, rough=.32, fibre=.22)
+    m['skin'] = wood3d('pear', srgb('#b27f4c'), srgb('#e9bf8d'), (0.1, .05, 1), 12, figure=.04)
+    m['skin_h'] = wood3d('pear_h', srgb('#b27f4c'), srgb('#e9bf8d'), (0, 1, .1), 18); m['maple_h'] = m['skin_h']
+    m['ivory'] = wood3d('lacquer', srgb('#d3d4d2'), srgb('#fbfbf9'), (.05, .1, 1), 13, rough=.22, coat=.75, fibre=.10)
+    m['ivory2'] = wood3d('lacquer2', srgb('#b9bdc4'), srgb('#e4e7ea'), (.2, .1, 1), 16, rough=.24, coat=.75, fibre=.10)
     m['red'] = wood3d('padauk2', srgb('#7a130b'), srgb('#d63d22'), (.1, 0, 1), 17, rough=.28)
     m['hair'] = wood3d('wenge2', srgb('#2a160b'), srgb('#6b3f20'), (1, .2, .1), 22, rough=.24, coat=.7)
     m['walnut2'] = wood3d('walnut3', srgb('#2a140a'), srgb('#6d4022'), (.2, .1, 1), 17)
@@ -102,7 +102,7 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 2, 7), hs=.40, mirror_at
     def keep(o): o.parent = root; return o
     tor = S.union(S.box((0, 0, 1.93), (.440, .215, .15), .13), S.ellip((0, -.04, 1.68), (.365, .255, .34)), k=.22); tor = S.union(tor, S.ellip((0, -.01, 1.26), (.260, .210, .28)), k=.16)
     tor = S.union(tor, S.move(S.scale3(S.cone((0, 0, .90), (0, 0, 1.24), .345, .250), (1, .80, 1)), (0, 0, 0)), k=.10); base = tor
-    vop = np.array([(.185, 2.3), (.170, 2.04), (.016, 1.40), (-.016, 1.40), (-.170, 2.04), (-.185, 2.3)]); cut = np.array([(0, 1.28), (.020, 1.20), (.085, 1.02), (.15, .70), (-.15, .70), (-.085, 1.02), (-.020, 1.20)])
+    vop = np.array([(.185, 2.3), (.170, 2.04), (.016, 1.40), (-.016, 1.40), (-.170, 2.04), (-.185, 2.3)]); cut = np.array([(0, 1.20), (.012, 1.12), (.045, .99), (.085, .70), (-.085, .70), (-.045, .99), (-.012, 1.12)])
     j = S.inter(tor, S.box((0, 0, 1.58), (.8, .5, .66), .03), k=.02); j = S.sub(S.sub(j, extr(cut, -1, .0), k=.015), extr(vop, -1, -.02), k=.012)
 
     def chis(P, N):
@@ -126,7 +126,7 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 2, 7), hs=.40, mirror_at
     for s in (-1, 1):
         q, qn = drop([(s * x, z) for x, z in np.stack([np.linspace(.012, .085, 14), np.linspace(1.765, 2.05, 14)], 1)]); keep(bl.tube_mesh('s_chain', list(q - qn * .028), .0075, m['brass'], seg=8))
     keep(bl.lathe('s_neck', [(.001, 2.50), (.105, 2.50), (.135, 2.46), (.122, 2.42), (.130, 2.36), (.108, 2.32), (.104, 2.22), (.125, 2.16), (.15, 2.06), (.001, 2.04)][::-1], m['skin'], seg=64))
-    arms = {'l': [(.520, .0, 1.985), (.955, .12, 1.46), (.040, .58, 1.24)], 'r': [(-.520, .0, 1.985), (-.915, -.08, 1.62), (-.975, -.26, 2.20)]}
+    arms = {'l': [(.520, .0, 1.985), (.860, .14, 1.44), (.060, .56, 1.24)], 'r': [(-.520, .0, 1.985), (-.915, -.08, 1.62), (-.975, -.26, 2.20)]}
     for k, s in (('l', 1), ('r', -1)):
         a, b, c = [np.array(q, float) for q in arms[k]]
         ball(a, .132, m['ivory2'], root); limb_piece(a, b, .140, .112, m['ivory'], root, h=.011 * d, name='uarm'); ball(b, .112, m['ivory2'], root); limb_piece(b, c, .112, .118, m['ivory'], root, h=.011 * d, waist=-.02, name='farm')
