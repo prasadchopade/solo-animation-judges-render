@@ -151,7 +151,7 @@ def build(E, pose='behind', root=None, fur=1.0, hs=.40, detail=1.0, headrot=(-7,
         panel('lapel', lap, m['tweed'], offset=.012, thick=.034, swell=.026, rotuv=s * .9, stitch=G.smooth_poly(outer * [.955, 1] + [0, .004], 8, False), seed=3 + s)
     # flaps on the hips, a welt on the chest with a square peeking out
     for s in (-1, 1):
-        fl = np.array([(.255, 1.015), (.455, 1.000), (.470, .900), (.440, .878), (.270, .890), (.250, .910)]) * [s, 1]
+        fl = np.array([(.190, 1.010), (.365, 1.000), (.375, .905), (.350, .885), (.205, .892), (.188, .910)]) * [s, 1]
         panel('flap', fl, m['tweed'], offset=.010, thick=.028, rotuv=.1 * s, stitch=inset(fl, .020)[:40], seed=9 + s)
     sq = [(.250, 1.668), (.268, 1.775), (.305, 1.722), (.335, 1.800), (.372, 1.728), (.405, 1.772), (.402, 1.672)]
     panel('square', sq, m['coral'], offset=.010, thick=.034, h=.009)

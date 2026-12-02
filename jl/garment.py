@@ -67,6 +67,10 @@ def soft_folds(limb, amp=.015, freq=7.0, seed=0, dirn=.8):
     return f
 
 
+def evalf(fn, P):
+    return fn(np.asarray(P, F))
+
+
 def conform(fn, poly, dirn=(0, 1, 0), start=-4.0, offset=0.0, thick=.03, h=.02, up=(0, 0, 1), edge=.35, swell=0.0):
     """A flat panel (outline in x,z as seen from the front) laid on the surface fn, travelling along dirn from y=start.
     Returns V, Q, the per-vertex edge distance, and a function that drops any (x,z) onto the surface."""
@@ -99,6 +103,8 @@ def conform(fn, poly, dirn=(0, 1, 0), start=-4.0, offset=0.0, thick=.03, h=.02, 
     top = P + N * (offset + T + sw)[:, None].astype(F); bot = P + N * F(offset - thick * .6)
     idx = np.arange(nx * nz).reshape(nx, nz)
     q = np.stack([idx[:-1, :-1], idx[1:, :-1], idx[1:, 1:], idx[:-1, 1:]], -1).reshape(-1, 4)
+    missed = np.abs(evalf(fn, P)) > .02                                 # points that slid past the edge of the body
+    inside = inside & ~missed
     q = q[inside[q].all(1)]
     n = nx * nz
     # rim: edges used once
