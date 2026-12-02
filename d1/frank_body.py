@@ -222,7 +222,10 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.42, detail=1.0, headrot=(-7, 0
              'heart': (('l', 1, 'cross', None, face_mirror, 50), ('r', -1, 'heart', (.80, .02, .60), (.1, 1, .25), 0))}[pose]
     for k, sx in (('l', 1), ('r', -1)):
         pts = [tuple(sh * [sx, 1, 1])] + P[k]; rad = [.195, .200, .185, .165, .148]
-        L = G.Limb(pts, rad, smooth=9, k=.03); info['limb_' + k] = L
+        # a real elbow: straight bones, a tight bend
+        e_i = 2; a_, e__, b_ = np.array(pts[e_i - 1]), np.array(pts[e_i]), np.array(pts[e_i + 1])
+        lp = pts[:e_i] + [tuple(a_ + (e__ - a_) * .72)] + [tuple(e__)] + [tuple(e__ + (b_ - e__) * .26)] + pts[e_i + 1:]; lr = rad[:e_i] + [.186, .190, .176] + rad[e_i + 1:]
+        L = G.Limb(lp, lr, smooth=5, k=.025); info['limb_' + k] = L; info['elbow_' + k] = (e__, a_, b_)
         s_el = np.linalg.norm(np.array(pts[1]) - pts[0]) + np.linalg.norm(np.array(pts[2]) - pts[1])
         inner = np.array([-sx * .55, .75, -.10]); ef = G.elbow_folds(L, s_el, inner, amp=.034, width=.24, n=5, seed=2 if sx > 0 else 5)
         ef2 = G.elbow_folds(L, L.L[-1] * .10, np.array([-sx * .4, -.6, -.6]), amp=.020, width=.22, n=4, seed=7); sof = G.soft_folds(L, .010, seed=11 if sx > 0 else 13)
@@ -231,13 +234,16 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.42, detail=1.0, headrot=(-7, 0
             return ef(Pp, N) + ef2(Pp, N) + sof(Pp, N)
         # an open end where the cuff is
         T = np.array(pts[-1]) - np.array(pts[-2]); T /= np.linalg.norm(T); e = np.array(pts[-1]) + T * .02
-        bore = S.cone(tuple(e - T * .10), tuple(e + T * .2), .118, .124)
+        bore = S.cone(tuple(e - T * .025), tuple(e + T * .2), .116, .122)
         near = S.sphere(tuple(e), .42)
         def fcut(Pp, L=L, T=T.astype(np.float32), e=e.astype(np.float32), bore=bore, near=near):
             plane = np.where(near(Pp) < 0, (Pp - e) @ T, np.float32(-1.0))       # cut only near the wrist
             return S.smax(S.smax(L.f(Pp), plane.astype(np.float32), .020), -bore(Pp), .012)
         A = bl.sculpt('sleeve_' + k, fcut, (-1.35, -.35, .85), (1.35, 1.25, 2.25), .0135 * d, m['tweed'], disp=fold, uv=L.uv, keep=True); keep(A[0])
         info['sleeve_' + k] = A
+        e__, a_, b_ = info['elbow_' + k]; od = 2 * e__ - a_ - b_; od = od / np.linalg.norm(od); ax = (b_ - a_) / np.linalg.norm(b_ - a_); sd = np.cross(od, ax); pc = e__ + od * .165
+        patch = S.inter(S.grow(L.f, .012), S.move(S.scale3(S.sphere((0, 0, 0), 1.0), (.105, .165, .16)), tuple(pc), np.stack([sd, ax, od], 1).astype(np.float32)), k=.012)
+        keep(bl.sculpt('patch', patch, pc - .30, pc + .30, .010 * d, M.felt('suede' + k, srgb('#7a4427'), scale=2.5), disp=lambda Pp, N, fold=fold: fold(Pp, N)))
         for q in range(3):                                            # cuff buttons on the outside
             c = L.at(L.L[-1] - .07 - .055 * q); nn = S.grad(L.f, (c + np.array([sx * .2, .16, -.22])).reshape(1, 3).astype(np.float32), .01)[0]
             pp = c + nn * .168; button(pp, nn, .022, m['brass'])
@@ -261,7 +267,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.42, detail=1.0, headrot=(-7, 0
         for nf, zc in zip(hd.nails, hd.nail_c):
             q = bl.sculpt('nail', nf, np.array(zc) - .16, np.array(zc) + .16, .010, m['nail']); q.matrix_world = Mx; keep(q)
         from jl.skin import ring_mesh
-        V, Q, uv = ring_mesh(.335, .35, -.60, -1.15, .035, 1.0 + sx); o = bl.make_mesh('cuff', V, Q, m['shirt'], uv=uv); o.matrix_world = Mx; keep(o)
+        V, Q, uv = ring_mesh(.338, .352, -.60, -1.45, .035, 1.0 + sx); o = bl.make_mesh('cuff', V, Q, m['shirt'], uv=uv); o.matrix_world = Mx; keep(o)
         info['hand_' + k] = Mx
     # ---------------------------------------------------------------- legs, spats, shoes
     for sx in (-1, 1):
@@ -340,5 +346,5 @@ def ros(p, n, m, keep, r=.235):
         _ = an
     disc(.06, r, .0, .014, 26, 'ros1'); disc(.05, r * .82, .030, .011, 22, 'ros2')
     o = bl.lathe('rosc', [(.001, .052), (.130, .050), (.148, .040), (.152, .020), (.001, .015)][::-1], m['shirt'] if False else M.plain('rosc', srgb('#f3ead6'), .4, coat=.4), seg=64); o.matrix_world = Mx; keep(o)
-    o = bl.text('rtxt', '1', 'fonts/BarlowCondensed-Bold.ttf', .26, M.plain('rink', srgb('#8e1f1c'), .5), .004)
+    st_ = [(.085 * (1 if k % 2 == 0 else .42) * np.sin(k * np.pi / 5), .085 * (1 if k % 2 == 0 else .42) * np.cos(k * np.pi / 5)) for k in range(10)]; o = bl.extrude_poly('rstar', np.array(st_), .016, m['brass'], .004); o.rotation_euler = (0, 0, 0)
     o.matrix_world = Mx @ Matrix.Translation((0, .006, .054)); keep(o)

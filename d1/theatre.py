@@ -168,7 +168,7 @@ def you_sign(mats, w=.60, h=.30, power=22, bulb_r=.0165, parent=None, paint='#1d
     return root, len(done)
 
 
-def chair(mats, power=22, sign=True, seat_z=.0):
+def chair(mats, power=22, sign=True, seat_z=.0, sign_at=.455, sign_w=.66):
     """Your chair: an old dolls'-house kitchen chair, seen from behind. Local: seat top at z = 0, back toward -Y."""
     root = bl.empty('you_chair'); blue = mats['chairpaint']
     post = [(.001, -.78), (.030, -.78), (.034, -.74), (.026, -.66), (.036, -.60), (.030, -.52), (.038, -.30), (.034, -.10), (.040, -.04), (.034, .02), (.030, .20), (.036, .28), (.028, .34), (.034, .50), (.026, .62), (.030, .66), (.040, .70), (.036, .75), (.018, .78), (.001, .785)]
@@ -186,7 +186,7 @@ def chair(mats, power=22, sign=True, seat_z=.0):
     for i in range(3):
         o = bl.lathe('spin', [(.012, .0), (.017, .06), (.012, .12), (.016, .15)], blue, seg=20, loc=((i - 1) * .14, -.245, .0)); o.parent = root
     if sign:
-        sg, n = you_sign(mats, .66, .34, power, parent=root); sg.location = (0, -.285, .455); sg.rotation_euler = (math.radians(5), math.radians(-1.6), 0)
+        sg, n = you_sign(mats, sign_w, sign_w * .52, power, parent=root); sg.location = (0, -.285, sign_at); sg.rotation_euler = (math.radians(5), math.radians(-1.6), 0)
         bl.log('you bulbs', n)
         # the flex that feeds it, stapled down the post
         w = S.catmull([(.30, -.270, .33), (.315, -.285, .10), (.300, -.262, -.20), (.318, -.250, -.55), (.40, -.30, -.78)], 10); o = bl.tube_mesh('flex', w, .010, M.felt('flex', srgb('#7a1f1a'), scale=3), seg=10); o.parent = root
@@ -239,7 +239,7 @@ def build(m, cam=(0, -12, 2.1), foot_power=26, floor_w=7.4):
     # columns of reels
     for s in (-1, 1):
         for k in range(9):
-            e = bl.empty('col', (s * 1.78 + rng.normal() * .015, -1.35, k * .462)); e.rotation_euler = (math.radians(rng.normal() * .5), math.radians(rng.normal() * .5), rng.random() * 6)
+            e = bl.empty('col', (s * 1.90 + rng.normal() * .015, -1.35, k * .462)); e.rotation_euler = (math.radians(rng.normal() * .5), math.radians(rng.normal() * .5), rng.random() * 6)
             spool(m, k * 3 + (2 if s > 0 else 0), parent=e, r=.29 + .006 * rng.normal())
     # curtains: closed behind him, tied ones at the sides, a pelmet across the top
     velvet_curtain('back', -4.2, 4.2, 2.75, .0, 6.2, 6.2, .20, m['velvet'], 2, hem=.06)
@@ -365,3 +365,24 @@ def rr(w, h, r, n=8):
     for qx, qz, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
         for a in np.radians(np.linspace(a0, a0 + 90, n)): out.append((qx * (w / 2 - r) + r * np.cos(a), qz * (h / 2 - r) + r * np.sin(a)))
     return np.array(out)
+
+
+def cheval(m, loc, look_from, look_at, w=1.0, z0=.15, z1=2.8, power=11, bulb_gap=.215):
+    """A full-length dressing mirror, round at the top, bulbs all the way up: turned so that look_from sees look_at in it."""
+    p = np.array(loc, float); c, h = np.array(look_from, float), np.array(look_at, float); n = (c - p) / np.linalg.norm(c - p) + (h - p) / np.linalg.norm(h - p); n[2] = 0; n /= np.linalg.norm(n)
+    root = bl.empty('cheval', tuple(p)); root.rotation_euler = (0, 0, math.atan2(n[0], -n[1])); hw = w / 2; zc = z1 - hw
+    arch = [(hw, z0)] + [(hw * math.cos(a), zc + hw * math.sin(a)) for a in np.linspace(0, math.pi, 40)] + [(-hw, z0)]; arch = np.array(arch)
+    mir, t = M.new('cheval_g'); M.out(t, M.principled(t, color=(.93, .93, .93), metal=1.0, rough=.008))
+    g = bl.make_mesh('cglass', np.stack([arch[:, 0], np.zeros(len(arch)), arch[:, 1]], 1), np.array([[0, i, i + 1] for i in range(1, len(arch) - 1)]), mir, smooth=False); g.parent = root
+    P = [(x, -.015, z) for x, z in arch]; L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(np.array(P), axis=0), axis=1))]); Pd = np.stack([np.interp(np.linspace(0, L[-1], 220), L, np.array(P)[:, k]) for k in range(3)], 1)
+    wd = painted_wood('cheval_w', srgb('#6b1c17'), wood=(.42, .25, .10), wear=.45, scale=1.6); o = bl.tube_mesh('cframe', Pd, .062, wd, seg=20); o.parent = root
+    o = bl.tube_mesh('cframe_b', [(hw + .02, -.015, z0), (0, -.015, z0 - .01), (-hw - .02, -.015, z0)], .062, wd, seg=20); o.parent = root
+    b = bl.make_mesh('cback', np.stack([arch[:, 0], np.full(len(arch), .05), arch[:, 1]], 1), np.array([[0, i, i + 1] for i in range(1, len(arch) - 1)]), wd, smooth=False); b.parent = root
+    e = M.emit('cbulb', bl.kelvin(2800), power); k = int(L[-1] / bulb_gap)
+    for i in range(k + 1):
+        s = L[-1] * i / k; q = [np.interp(s, L, np.array(P)[:, j]) for j in range(3)]
+        bb = bl.lathe('cb', [(.001, .060), (.026, .052), (.042, .020), (.034, -.015), (.001, -.03)][::-1], e, seg=24); bb.rotation_euler = (math.radians(90), 0, 0); bb.location = (q[0], q[1] - .075, q[2]); bb.parent = root
+    for s in (-1, 1):
+        o = bl.tube_mesh('cfoot', S.catmull([(s * (hw + .02), -.34, .03), (s * (hw + .02), -.10, .10), (s * (hw + .02), .16, .10), (s * (hw + .02), .38, .03)], 8), .040, wd, seg=14); o.parent = root
+        o = bl.tube_mesh('cpost', [(s * (hw + .02), .0, .08), (s * (hw + .02), .0, z0 * .6), (s * (hw + .02), .0, z0 + .05)], .050, wd, seg=14); o.parent = root
+    return root

@@ -187,7 +187,7 @@ def chatty(m, e='hype', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, seed=2, ta
     for i in range(22):
         q = bl.bevel_box('tooth', (.020, .012, .009), m['zip'], .003, 2, loc=((.006 if i % 2 else -.006), -.2175 - .012 * np.sin(i / 22 * 3.1), -.455 - .030 * i)); q.parent = root
     gooseneck([(0, .0, -.46), (0, .02, -.36), (-.02, .02, -.24)], .038, m['chrome'], root)
-    t = bl.text('ch_coach', 'COACH', 'fonts/BarlowCondensed-Bold.ttf', .165, m['felt_cream'], .012, .003, rot=(90, 0, 180)); t.location = (0, .222, -.640); t.parent = root
+    t = bl.text('ch_coach', '', 'fonts/BarlowCondensed-Bold.ttf', .165, m['felt_cream'], .012, .003, rot=(90, 0, 180)); t.location = (0, .222, -.640); t.parent = root
     # whistle on a red cord
     for pts in ([(-.120, -.10, -.385), (-.135, -.235, -.56), (-.060, -.272, -.74), (.015, -.285, -.80)], [(.120, -.10, -.385), (.140, -.235, -.56), (.085, -.272, -.74), (.015, -.285, -.80)]):
         q = bl.tube_mesh('cord', S.catmull(pts, 10), .0095, m['cord'], seg=10); q.parent = root
@@ -199,7 +199,7 @@ def chatty(m, e='hype', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, seed=2, ta
 
 
 # ------------------------------------------------------------------------------------------------ GROCK
-def grock(m, e='roast', amp=.2, turn=0.0, tilt=(0, 0), strength=4.0, seed=3, back='0/10'):
+def grock(m, e='roast', amp=.2, turn=0.0, tilt=(0, 0), strength=4.0, seed=3, back=''):
     root = bl.empty('grock'); head = bl.empty('grock_head', (0, 0, -.015)); head.parent = root
     a = .56
     q = bl.bevel_box('g_cube', (a, a, a), m['black'], .050, 6); q.parent = head
