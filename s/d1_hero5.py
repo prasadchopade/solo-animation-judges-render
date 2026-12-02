@@ -67,7 +67,7 @@ bl.unlink_light([o for o in bpy.data.objects if o.name.startswith(('rim_', 'hand
 bl.unlink_light([o for o in bpy.data.objects if o.name.startswith(('judge', 'follow', 'mat_glow', 'glow', 'L'))and o.type == 'LIGHT'], [o for o in bpy.data.objects if o.name.startswith('cglass')])
 bpy.context.view_layer.update()
 for o in bpy.data.objects:                                              # his raised arm stays out of the mirror: one hand in there, not two
-    if o.name.startswith(('hand_r', 'sleeve_r', 'nail', 'cuff', 'patch', 'fzr', 'fzsleeve_r')) and o.type in ('MESH', 'CURVES', 'CURVE'):
+    if o.name.startswith(('hand_r', 'sleeve_r', 'nail', 'cuff', 'patch', 'fzsr', 'fzr')) and o.type in ('MESH', 'CURVES', 'CURVE'):
         bx = [o.matrix_world @ Vector(c_) for c_ in o.bound_box]
         if sum(v_.x for v_ in bx) / 8 < MX - .45 and sum(v_.y for v_ in bx) / 8 > -2: o.visible_glossy = False
 cam = bl.camera(tuple(CAM), tuple(TGT), LENS, fstop=A['fstop'], focus=float(10.2))
