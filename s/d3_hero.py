@@ -23,11 +23,11 @@ R.big_tv(m, a[0], b[0], a[2], b[2], oa[0], ob[0], oa[2], ob[2], y=TY)
 zf = 0.0
 bl.bevel_box('stagefloor', (5, 4.2, .12), m['floor'], .01, 2, loc=(-.1, 1.6, zf - .06))
 T.velvet_curtain('back', -2.4, 2.4, 2.9, zf, 5.4, 6.5, .17, m['velvet'], 4, nx=420, hem=.05)
-for s, xx in ((-1, oa[0] - .10), (1, ob[0] + .30)):
+for s, xx in ((-1, oa[0] - .10), (1, ob[0] + .44)):
     T.velvet_curtain('wing', xx - .34, xx + .34, .35, zf, 5.4, 9.5, .12, m['velvet_d'], 5 + s, nx=200, hem=.04)
 for i in range(3):
     w3 = (ob[0] - oa[0] + .3) / 3; T.swag(oa[0] - .15 + w3 * i, oa[0] - .15 + w3 * (i + 1), .75, ob[2] + .16, .50, m['velvet'], m['gold'], i)
-MX, MS = -.36, .93; mp = np.array([.82, 1.25, 0.0])
+MX, MS = -.42, .93; mp = np.array([.90, 1.25, 0.0])
 man, info = WM.build(A['e'], detail=A['detail'], mirror_at=(np.array([mp[0], mp[1], 1.70]) - [MX, 0, 0]) / MS); man.location = (MX, 0, 0); man.scale = (MS,) * 3
 bpy.context.view_layer.update(); hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .40, 0))))
 # a wall of smoked mirror tiles at the right, turned toward him
