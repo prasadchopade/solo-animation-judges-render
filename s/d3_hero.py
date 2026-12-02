@@ -62,7 +62,7 @@ for x, z, nm in ((-.0, 0, 'x'),):
     pass
 
 
-VW = A['view']; Y0 = 180 if VW == 'stage' else 0
+VW = A['view']; Y0 = 180 if VW in ('stage', 'panel') else 0
 
 
 def put(root, p, sc, yaw, pitch=0, roll=0):
@@ -99,14 +99,16 @@ cam = bl.camera(tuple(CAM), tuple(TGT), LENS, fstop=A['fstop'], focus=10.2)
 for nm, q in (('man top', (-.22, 0, 3.5)), ('feet', (-.22, 0, 0)), ('hand', tuple(hand)), ('mirror', tuple(mp + [0, 0, 2]))):
     bl.log('AT', nm, [round(v) for v in bl.project(cam, q, 1080, 1920)])
 if VW != 'hero':
-    if VW == 'stage':
+    if VW in ('stage', 'panel'):
         for o in bpy.data.objects:
             if o.name.startswith(('back', 'swag', 'braid', 'fringe', 'mir', 'tall')): o.visible_camera = False
         bl.light('AREA', (0, -2.2, 2.4), (0, -5.6, .6), 150, bl.kelvin(4200), 2.2, name='tv_to_sofa'); bl.light('AREA', (1.2, 2.4, 2.6), (MX, 0, 1.7), 50, bl.kelvin(5200), .8, name='back_key')
         o = bl.make_mesh('farwall', np.array([[-9, -15, -4], [9, -15, -4], [9, -15, 9], [-9, -15, 9]], float), np.array([[0, 1, 2, 3]]), m['wall'], smooth=False)
         R.standard_lamp(m, 2.6, -13.2, 1.9, .55, .65, 60, floor=-1.75)
         cam.location = (.38, 4.1, 2.6); tg = Vector((.30, -5.4, .62)); cam.data.lens = 38; cam.data.dof.focus_distance = 5.0; cam.data.dof.aperture_fstop = 2.2
-    else:
+    if VW == 'panel':
+        cam.location = (-.05, -1.75, 1.75); tg = Vector((-.06, -5.6, .62)); cam.data.lens = 35; cam.data.dof.focus_distance = 4.0; cam.data.dof.aperture_fstop = 2.8
+    if VW == 'row':
         cam.location = (-2.15, -8.9, 1.75); tg = Vector((.95, -2.4, .95)); cam.data.lens = 44; cam.data.dof.focus_distance = 4.6; cam.data.dof.aperture_fstop = 2.6
     cam.rotation_euler = (tg - cam.location).to_track_quat('-Z', 'Y').to_euler()
 bd = tuple(float(v) for v in A['crop'].split(',')) if A['crop'] else None

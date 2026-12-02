@@ -26,8 +26,8 @@ EC = {'r': v3(-.188, -.380, .170), 'l': v3(.184, -.376, .186)}
 
 def materials():
     m = {}
-    m['skin'] = wood3d('pear', srgb('#c08350'), srgb('#f0c89b'), (0.1, .05, 1), 12, figure=.04)
-    m['skin_h'] = wood3d('pear_h', srgb('#c08350'), srgb('#f0c89b'), (0, 1, .1), 18); m['maple_h'] = m['skin_h']
+    m['skin'] = wood3d('pear', srgb('#93572f'), srgb('#cf9463'), (0.1, .05, 1), 12, figure=.04)
+    m['skin_h'] = wood3d('pear_h', srgb('#93572f'), srgb('#cf9463'), (0, 1, .1), 18); m['maple_h'] = m['skin_h']
     m['ivory'] = wood3d('ivory', srgb('#cbb48a'), srgb('#f6ead0'), (.05, .1, 1), 13, rough=.30, fibre=.22)
     m['ivory2'] = wood3d('ivory2', srgb('#bfa577'), srgb('#eddcb8'), (.2, .1, 1), 16, rough=.32, fibre=.22)
     m['red'] = wood3d('padauk2', srgb('#7a130b'), srgb('#d63d22'), (.1, 0, 1), 17, rough=.28)
@@ -136,7 +136,7 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 2, 7), hs=.40, mirror_at
             Y, fc, pose = np.array([.10, -.05, 1.0]), np.array([.06, -1, -.05]), 'oath'
         hr, hdj = wood_hand(pose, m, hs); Y = Y / np.linalg.norm(Y); fc = fc - (fc @ Y) * Y; fc /= np.linalg.norm(fc); X = np.cross(Y, -fc); Mx = Matrix(np.stack([X, Y, -fc], 1).tolist()).to_4x4()
         if k == 'l': Mx = Mx @ Matrix.Diagonal((-1, 1, 1, 1))
-        Mx = Matrix.Translation([float(x) for x in c]) @ Mx @ Matrix.Scale(hs, 4) @ Matrix.Translation((0, .40, 0)); hr.scale = (1, 1, 1); hr.matrix_world = Mx; keep(hr); info['hand_' + k] = Matrix.Translation((0, 0, .20)) @ Mx
+        Mx = Matrix.Translation([float(x) for x in c]) @ Mx @ Matrix.Scale(hs * (1.22 if k == 'l' else 1.0), 4) @ Matrix.Translation((0, .40, 0)); hr.scale = (1, 1, 1); hr.matrix_world = Mx; keep(hr); info['hand_' + k] = Matrix.Translation((0, 0, .20)) @ Mx
     # bell-bottoms, and platform shoes just showing
     for s in (-1, 1):
         fw = -.07 if s > 0 else .05

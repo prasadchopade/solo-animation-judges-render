@@ -24,7 +24,7 @@ hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .42, 0))))
 T.cheval(m, MIR, CAM, hand + np.array([-.20, 0, 0]), w=1.00, z0=.18, z1=2.46, power=5)
 T.easel(m, (-1.20, -.80, 0), ['FRANK LEE', 'NEVER', 'TOLD A LIE'], .98, .80, 8, size=.205)
 # ------------------------------------------------------------------ five chairs in a row; four machines have turned round in theirs
-jm = J.mats(); ST = 2.0; VW = A['view']; Y0 = 180 if VW == 'stage' else 0
+jm = J.mats(); ST = 2.0; VW = A['view']; Y0 = 180 if VW in ('stage', 'panel') else 0
 ROW = [('CLAUSE', 108, 1258, 6.25, .58, '#5b4a2c', '#2a1d12', '#e9d9b4'), ('CHATTY', 298, 1240, 6.60, .58, '#2c5f57', '#14302c', '#bff0da'), ('GEM & MINI', 654, 1252, 6.60, .58, '#39396f', '#1c1b40', '#d6d2f2'), ('GROCK', 850, 1238, 6.25, .62, '#4f1b18', '#140d0b', '#ff6a50')]
 PLC = {}; ZF = -.86
 for i, (nm, x, y, d, sc, paint, board, ink) in enumerate(ROW):
@@ -41,7 +41,7 @@ r, h = J.chatty(jm, 'hype', .12, strength=ST, tail=1); put(r, PLC['CHATTY'], .56
 r, (hg, hm) = J.gemmini(jm, 'wow', 'doubt', .12, strength=ST); put(r, PLC['GEM & MINI'], .60, -6); hg.rotation_euler = (math.radians(4), math.radians(8), math.radians(6 - 8)); hm.rotation_euler = (math.radians(0), math.radians(-6), math.radians(6 + 42))
 r, h = J.grock(jm, 'roast', .15, strength=ST, back=''); put(r, PLC['GROCK'], .53, -8, 3, 0); h.scale = (1.17,) * 3; h.location = (0, 0, .03); h.rotation_euler = (math.radians(2), math.radians(-6), math.radians(8 + 12))
 # ------------------------------------------------------------------ your chair, empty, its sign at head height
-sc = .62; p = px(476, 1345, 5.9); c = T.chair(m, power=17, sign='both' if VW == 'stage' else True, sign_at=.80, sign_w=.70, tall=1.18, foot=(ZF - (float(p[2]) - .80 * sc)) / sc)
+sc = .62; p = px(476, 1345, 5.9); c = T.chair(m, power=17, sign='both' if VW in ('stage', 'panel') else True, sign_at=.80, sign_w=.70, tall=1.18, foot=(ZF - (float(p[2]) - .80 * sc)) / sc)
 c.scale = (sc,) * 3; c.location = [float(a) for a in (p - np.array([0, -.285, .80]) * sc)]; c.rotation_euler = (0, 0, math.radians(-3))
 # the desk beyond them
 dk = px(480, 1420, 8.3); bl.bevel_box('desk', (5.0, .55, .09), m['boards'], .02, 3, loc=(0, dk[1], dk[2]))
@@ -65,15 +65,19 @@ cam = bl.camera(tuple(CAM), tuple(TGT), LENS, fstop=A['fstop'], focus=float(9.6)
 for nm, p in (('man top', (MX, 0, 3.4 * MS)), ('man feet', (MX, 0, 0)), ('oath hand', (MX - 1.1, -.3, 2.7)), ('hand', tuple(hand)), ('mirror', tuple(MIR + [0, 0, 1.6]))):
     bl.log('AT', nm, [round(v) for v in bl.project(cam, p, 1080, 1920)])
 if VW != 'hero':
-    if VW == 'stage':
+    if VW in ('stage', 'panel'):
         for o in bpy.data.objects:
             if o.name.startswith(('back', 'swag', 'braid', 'fringe', 'cglass', 'cframe', 'cback', 'cb', 'cfoot', 'cpost')): o.visible_camera = False
         bl.light('AREA', (.6, -2.2, 2.2), (0, -5.6, .4), 130, bl.kelvin(3900), 2.0, name='stage_to_judges'); bl.light('AREA', (1.6, 2.4, 2.6), (MX, 0, 1.7), 60, bl.kelvin(5200), .8, name='back_key')
+        for nm_, x_ in (('CLAUSE', 108), ('CHATTY', 300), ('YOU', 476), ('GEM & MINI', 656), ('GROCK', 848)):
+            q_ = px(x_, 1420, 8.3); e_ = bl.empty('dn', (float(q_[0]) * .72, dk[1] + .24, dk[2] - .20), (0, 0, 180)); T.painted_letters(nm_, .20, M.plain('dni' + nm_, S.srgb('#e9d9b4'), .5), e_, 0, 0, maxw=.50)
         rng = np.random.default_rng(8)
         for i in range(26):
             q = (rng.uniform(-5, 5), rng.uniform(-21, -15), rng.uniform(-.5, 5.5)); o = bl.sculpt('bk', S.sphere((0, 0, 0), .07), (-.1,) * 3, (.1,) * 3, .02, M.emit('bk%d' % i, (1, rng.uniform(.5, .8), rng.uniform(.2, .5)), rng.uniform(4, 12))); o.location = q
         cam.location = (.52, 4.0, 2.55); tg = Vector((.42, -5.4, .62)); cam.data.lens = 38; cam.data.dof.focus_distance = 5.0; cam.data.dof.aperture_fstop = 2.4
-    else:
+    if VW == 'panel':
+        cam.location = (-.10, -1.9, 1.62); tg = Vector((-.10, -5.8, .46)); cam.data.lens = 34; cam.data.dof.focus_distance = 4.0; cam.data.dof.aperture_fstop = 2.8
+    if VW == 'row':
         cam.location = (-2.35, -9.4, 1.30); tg = Vector((.95, -2.6, .98)); cam.data.lens = 46; cam.data.dof.focus_distance = 5.0; cam.data.dof.aperture_fstop = 2.2
     cam.rotation_euler = (tg - cam.location).to_track_quat('-Z', 'Y').to_euler()
 bd = tuple(float(v) for v in A['crop'].split(',')) if A['crop'] else None

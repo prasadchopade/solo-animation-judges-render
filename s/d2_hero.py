@@ -54,10 +54,10 @@ LEDB = bl.make_mesh('ledboard', np.stack([P_[:, 0], np.full(4, by_), P_[:, 1]], 
 for sx in (.12, .88):
     x_ = bd0[0] + (bd1[0] - bd0[0]) * sx; bl.tube_mesh('cable', [(x_, by_ + .07, bd1[2]), (x_, by_ + .07, bd1[2] + 1.5), (x_, by_ + .07, bd1[2] + 3)], .012, M.metal('cbl', (.6, .6, .65), .3), seg=8)
 # ------------------------------------------------------------------ the toy
-MX = SX + .02; MIR = np.array([SX + 1.30, 1.30, 1.70]); man, info = TM.build(A['e'], detail=A['detail'], mirror_at=(MIR - np.array([MX, 0, 0])) / .86); man.location = (MX, 0, 0); man.scale = (.86,) * 3
+MX = SX - .10; MIR = np.array([SX + 1.52, 1.30, 1.70]); man, info = TM.build(A['e'], detail=A['detail'], mirror_at=(MIR - np.array([MX, 0, 0])) / .86); man.location = (MX, 0, 0); man.scale = (.86,) * 3
 bpy.context.view_layer.update(); hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .40, 0))))
 # a polished black panel standing at the edge of the stage: the mirror
-m_ = MIR.copy(); nn = (CAM - m_) / np.linalg.norm(CAM - m_) + (hand - m_) / np.linalg.norm(hand - m_); nn[2] = 0; nn /= np.linalg.norm(nn); ang = math.degrees(math.atan2(nn[0], -nn[1]))
+m_ = MIR.copy(); Cz, Hz, Mz = CAM.copy(), hand + np.array([-.05, 0, 0]), m_.copy(); Cz[2] = Hz[2] = Mz[2] = 0; nn = (Cz - Mz) / np.linalg.norm(Cz - Mz) + (Hz - Mz) / np.linalg.norm(Hz - Mz); nn /= np.linalg.norm(nn); ang = math.degrees(math.atan2(nn[0], -nn[1]))
 mir, t = M.new('mirror'); M.out(t, M.principled(t, color=(.82, .83, .90), metal=1.0, rough=.008)); tg = np.array([-nn[1], nn[0], 0]); hw, z0, z1 = .46, 0.02, 3.05; c = np.array([m_[0], m_[1], 0])
 bl.make_mesh('mirror', np.array([c - tg * hw + [0, 0, z0], c + tg * hw + [0, 0, z0], c + tg * hw + [0, 0, z1], c - tg * hw + [0, 0, z1]]) + nn * .03, np.array([[0, 1, 2, 3]]), mir, smooth=False)
 bl.bevel_box('mirframe', (hw * 2 + .07, .05, z1 - z0 + .07), M.glossblack('mf'), .012, 3, loc=(c[0] - nn[0] * .01, c[1] - nn[1] * .01, (z0 + z1) / 2), rot=(0, 0, ang))
@@ -75,7 +75,7 @@ V = np.concatenate(V); i = np.arange(59); Q = np.concatenate([np.stack([i, i + 1
 bl.tube_mesh('deskedge', np.stack([SX * .5 + (Rd + .62) * np.sin(a0), cy - (Rd + .62) * np.cos(a0), np.full(60, bx[2] - .05)], 1), .016, M.emit('de', (.35, .60, 1), 7), seg=8)
 
 
-VW = A['view']; Y0 = 180 if VW == 'stage' else 0
+VW = A['view']; Y0 = 180 if VW in ('stage', 'panel') else 0
 
 
 def put(root, p, sc, yaw): root.location = [float(v) for v in p]; root.scale = (sc,) * 3; root.rotation_euler = (0, 0, math.radians(yaw + Y0))
@@ -105,7 +105,7 @@ back_dark = bl.extrude_poly('cdark', back * .92, .01, M.plain('cdark', (.02, .03
 # ------------------------------------------------------------------ light
 bl.world((.010, .011, .020), .5)
 bl.light('SPOT', (SX - 1.7, -5.2, 5.6), (MX, 0, 1.9), 1250, bl.kelvin(5200), .35, spot=34, blend=.8, name='key')
-bl.light('AREA', (SX + 1.5, 2.4, 3.8), (MX, 0, 2.0), 240, (1, .40, .20), 1.2, name='rim_r'); bl.light('AREA', (SX - 2.0, 2.2, 2.6), (MX, 0, 1.8), 260, (1, .25, .30), 1.0, name='rim_l'); bl.light('AREA', (SX, 2.6, .9), (MX, 0, .6), 120, (1, .6, .3), 1.6, name='rim_low'); bl.light('SPOT', (SX + .6, 3.4, 3.6), tuple(hand), 260, bl.kelvin(5600), .2, spot=30, blend=.8, name='handlight')
+bl.light('AREA', (SX + 1.5, 2.4, 3.8), (MX, 0, 2.0), 240, (1, .40, .20), 1.2, name='rim_r'); bl.light('AREA', (SX - 2.0, 2.2, 2.6), (MX, 0, 1.8), 260, (1, .25, .30), 1.0, name='rim_l'); bl.light('AREA', (SX, 2.6, .9), (MX, 0, .6), 120, (1, .6, .3), 1.6, name='rim_low'); bl.light('SPOT', (SX + .6, 3.4, 3.6), tuple(hand), 300, bl.kelvin(6200), .12, spot=20, blend=.7, name='handlight')
 for nm_, lo_, pw_, co_, sz_ in (('judges', (-1.0, -9.0, 4.4), 460, bl.kelvin(6500), 1.4), ('judges_f', (1.6, -10.6, 2.0), 90, (.70, .80, 1), 1.4), ('jrim_l', (-2.6, -3.2, 2.2), 300, (1, .42, .18), .7), ('jrim_r', (2.8, -3.2, 2.2), 300, (1, .34, .22), .7), ('jtop', (0, -5.2, 3.4), 120, (.55, .70, 1), 2.4)):
     l_ = bl.light('AREA', lo_, (0, -5.6, .5), pw_, co_, sz_, name=nm_); pass
 sp_ = bl.light('AREA', (0, -2.2, 1.3), (0, -5.6, .5), 60, (1, .50, .28), 3.2, size_y=.8, name='spill'); sp_.visible_glossy = False
@@ -118,7 +118,7 @@ bl.unlink_light([o for o in bpy.data.objects if o.type == 'LIGHT' and o.data.typ
 cam = bl.camera(tuple(CAM), tuple(TGT), LENS, fstop=A['fstop'], focus=10.0)
 for nm, q in (('top', (MX, 0, 3.3)), ('feet', (MX, 0, 0)), ('hand', tuple(hand)), ('mir', tuple(MIR))): bl.log('AT', nm, [round(v) for v in bl.project(cam, q, 1080, 1920)])
 if VW != 'hero':
-    if VW == 'stage':
+    if VW in ('stage', 'panel'):
         for o in bpy.data.objects:
             if o.name.startswith(('wall', 'eye', 'mir', 'medge', 'mf')): o.visible_camera = False
         bl.light('AREA', (0, -2.0, 2.2), (0, -5.6, .4), 150, (1, .62, .40), 2.0, name='st'); bl.light('AREA', (1.4, 2.4, 2.8), (MX, 0, 1.6), 110, bl.kelvin(6000), .8, name='bk')
@@ -126,7 +126,9 @@ if VW != 'hero':
         for i in range(60):
             q = (rng.uniform(-7, 7), rng.uniform(-24, -15), rng.uniform(-.2, 4.5)); o = bl.sculpt('ph', S.sphere((0, 0, 0), .045), (-.07,) * 3, (.07,) * 3, .014, M.emit('ph%d' % i, (.75, .85, 1), rng.uniform(5, 16))); o.location = q
         cam.location = (.62, 4.2, 2.45); tg = Vector((.48, -5.4, .55)); cam.data.lens = 38; cam.data.dof.focus_distance = 5.0; cam.data.dof.aperture_fstop = 2.2
-    else:
+    if VW == 'panel':
+        cam.location = (-.10, -1.9, 1.60); tg = Vector((-.10, -5.8, .46)); cam.data.lens = 34; cam.data.dof.focus_distance = 4.0; cam.data.dof.aperture_fstop = 2.8
+    if VW == 'row':
         cam.location = (-2.35, -9.4, 1.25); tg = Vector((.95, -2.6, 1.0)); cam.data.lens = 46; cam.data.dof.focus_distance = 5.0; cam.data.dof.aperture_fstop = 2.6
     cam.rotation_euler = (tg - cam.location).to_track_quat('-Z', 'Y').to_euler()
 bd = tuple(float(v) for v in A['crop'].split(',')) if A['crop'] else None

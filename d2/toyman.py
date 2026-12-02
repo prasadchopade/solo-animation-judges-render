@@ -25,7 +25,7 @@ def materials():
     m['shoe'] = vinyl('v_shoe', srgb('#f7f3ea'), .22, .7)
     m['red'] = vinyl('v_red', srgb('#e8402c'), .28, .5)
     m['gum'] = vinyl('v_gum', srgb('#5a1020'), .4)
-    m['pupil'] = M.plain('v_pupil', (.006, .006, .010), .45, spec=.25)
+    m['pupil'] = M.plain('v_pupil', (.004, .004, .007), .75, spec=.10)
     m['hair'] = vinyl('v_hair', srgb('#15131c'), .18, .9, 0)
     return m
 
@@ -153,7 +153,7 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 0, 7), hs=.50, mirror_at
         def ff(P, L=L, e_=e_, T=T): return S.smax(L.f(P), np.where(S.sphere(e_, .40)(P) < 0, (P - e_) @ T, np.float32(-1)).astype(np.float32), .03)
         keep(bl.sculpt('t_arm', ff, (-1.7, -.6, .9), (1.6, 1.2, 2.5), .015 * d, m['suit']))
         R_ = S.frame(T if k == 'r' else (T * .5 + np.array([0, 0, 1]) * .5)); cf = bl.lathe('t_cuff', [(.10, -.05), (.168, -.045), (.180, -.01), (.180, .07), (.168, .10), (.10, .105)], m['white'], seg=56); cf.rotation_euler = Matrix(R_.tolist()).to_euler(); cf.location = [float(x) for x in e_]; keep(cf)
-        hd = H.Hand('cross' if k == 'l' else 'oath', ToyHand()); wr = np.array(pts[-1]) + np.array(T) * .10; z = np.array([0, 0, 1.0])
+        hd = H.Hand(dict(H.P_CROSS, index=(12, 20, 4, 2, 24), middle=(-13, -8, 18, 8, -26)) if k == 'l' else 'oath', ToyHand()); wr = np.array(pts[-1]) + np.array(T) * .10; z = np.array([0, 0, 1.0])
         if k == 'l':
             face = (np.asarray(mirror_at, float) if mirror_at is not None else np.array([1.2, 1.6, 2.0])) - (wr + [0, .02, .26]); face /= np.linalg.norm(face); y_ = z - (z @ face) * face; y_ /= np.linalg.norm(y_); Y = y_ * np.cos(.12) - np.cross(y_, face) * np.sin(.12)
         else:
