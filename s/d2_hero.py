@@ -5,7 +5,7 @@ from mathutils import Matrix, Vector
 from jl import bl, sdf as S, mats as M, faces
 from d2 import toyman as TM, judges as J
 from d1 import theatre as T
-A = bl.args(w=540, h=960, spp=48, name='d2', detail=.8, e='oath', fstop=3.2, crop='')
+A = bl.args(w=540, h=960, spp=48, name='d2', detail=.8, e='oath', fstop=3.2, crop='', view='hero')
 bl.reset()
 CAM = np.array([0.0, -12.0, 2.1]); TGT = np.array([0.0, 0.0, .72]); LENS = 66.0
 fwd = (TGT - CAM) / np.linalg.norm(TGT - CAM); right = np.array([1.0, 0, 0]); up = np.cross(right, fwd); FPX = 1080 * LENS / 24
@@ -75,7 +75,10 @@ V = np.concatenate(V); i = np.arange(59); Q = np.concatenate([np.stack([i, i + 1
 bl.tube_mesh('deskedge', np.stack([SX * .5 + (Rd + .62) * np.sin(a0), cy - (Rd + .62) * np.cos(a0), np.full(60, bx[2] - .05)], 1), .016, M.emit('de', (.35, .60, 1), 7), seg=8)
 
 
-def put(root, p, sc, yaw): root.location = [float(v) for v in p]; root.scale = (sc,) * 3; root.rotation_euler = (0, 0, math.radians(yaw))
+VW = A['view']; Y0 = 180 if VW == 'stage' else 0
+
+
+def put(root, p, sc, yaw): root.location = [float(v) for v in p]; root.scale = (sc,) * 3; root.rotation_euler = (0, 0, math.radians(yaw + Y0))
 
 
 def hd(h, *r): h.rotation_euler = [math.radians(v) for v in r]
@@ -114,5 +117,17 @@ T.beam((SX - 1.7, -1.6, 6.6), (MX, 0, -.2), .07, .95, bw_)
 bl.unlink_light([o for o in bpy.data.objects if o.type == 'LIGHT' and o.data.type == 'AREA'], [FLOOR, BOARD, LEDB])
 cam = bl.camera(tuple(CAM), tuple(TGT), LENS, fstop=A['fstop'], focus=10.0)
 for nm, q in (('top', (MX, 0, 3.3)), ('feet', (MX, 0, 0)), ('hand', tuple(hand)), ('mir', tuple(MIR))): bl.log('AT', nm, [round(v) for v in bl.project(cam, q, 1080, 1920)])
+if VW != 'hero':
+    if VW == 'stage':
+        for o in bpy.data.objects:
+            if o.name.startswith(('wall', 'eye')): o.visible_camera = False
+        bl.light('AREA', (0, -2.0, 2.2), (0, -5.6, .4), 150, (1, .62, .40), 2.0, name='st'); bl.light('AREA', (1.4, 2.4, 2.8), (MX, 0, 1.6), 110, bl.kelvin(6000), .8, name='bk')
+        rng = np.random.default_rng(8)
+        for i in range(60):
+            q = (rng.uniform(-7, 7), rng.uniform(-24, -15), rng.uniform(-.2, 4.5)); o = bl.sculpt('ph', S.sphere((0, 0, 0), .045), (-.07,) * 3, (.07,) * 3, .014, M.emit('ph%d' % i, (.75, .85, 1), rng.uniform(5, 16))); o.location = q
+        cam.location = (1.15, 4.6, 2.5); tg = Vector((.25, -5.2, .62)); cam.data.lens = 43; cam.data.dof.focus_distance = 5.6; cam.data.dof.aperture_fstop = 2.2
+    else:
+        cam.location = (-2.35, -9.4, 1.25); tg = Vector((.95, -2.6, 1.0)); cam.data.lens = 46; cam.data.dof.focus_distance = 5.0; cam.data.dof.aperture_fstop = 2.6
+    cam.rotation_euler = (tg - cam.location).to_track_quat('-Z', 'Y').to_euler()
 bd = tuple(float(v) for v in A['crop'].split(',')) if A['crop'] else None
 bl.render(f"out/{A['name']}", A['w'], A['h'], A['spp'], border=bd, look=dict(glow=.12, vignette=.28, power=1.18, sat=1.2))

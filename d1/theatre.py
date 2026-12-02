@@ -189,6 +189,8 @@ def chair(mats, power=22, sign=True, seat_z=.0, sign_at=.455, sign_w=.66, foot=-
     if sign:
         sg, n = you_sign(mats, sign_w, sign_w * .52, power, parent=root); sg.location = (0, -.285, sign_at); sg.rotation_euler = (math.radians(5), math.radians(-1.6), 0)
         bl.log('you bulbs', n)
+    if sign == 'both':
+        sg, n = you_sign(mats, sign_w, sign_w * .52, power, parent=root); sg.location = (0, -.200, sign_at); sg.rotation_euler = (0, math.radians(1.2), math.radians(180))
     return root
 
 

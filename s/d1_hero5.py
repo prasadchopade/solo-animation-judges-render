@@ -4,7 +4,7 @@ import numpy as np, bpy, math
 from mathutils import Matrix, Vector
 from jl import bl, sdf as S, mats as M
 from d1 import frank, frank_head as FH, frank_body as FB, judges as J, theatre as T
-A = bl.args(w=540, h=960, spp=48, name='d1', detail=.7, fur=.7, e='oath', fstop=3.0, crop='')
+A = bl.args(w=540, h=960, spp=48, name='d1', detail=.7, fur=.7, e='oath', fstop=3.0, crop='', view='hero')
 bl.reset()
 CAM = np.array([0.0, -12.0, 2.1]); TGT = np.array([0.0, 0.0, .66]); LENS = 66.0
 fwd = (TGT - CAM) / np.linalg.norm(TGT - CAM); right = np.array([1.0, 0, 0]); up = np.cross(right, fwd); FPX = 1080 * LENS / 24
@@ -24,7 +24,7 @@ hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .42, 0))))
 T.cheval(m, MIR, CAM, hand, w=1.00, z0=.18, z1=2.46, power=5)
 T.easel(m, (-1.20, -.80, 0), ['FRANK LEE', 'NEVER', 'TOLD A LIE'], .98, .80, 8, size=.205)
 # ------------------------------------------------------------------ five chairs in a row; four machines have turned round in theirs
-jm = J.mats(); ST = 2.0
+jm = J.mats(); ST = 2.0; VW = A['view']; Y0 = 180 if VW == 'stage' else 0
 ROW = [('CLAUSE', 108, 1258, 6.25, .58, '#5b4a2c', '#2a1d12', '#e9d9b4'), ('CHATTY', 298, 1240, 6.60, .58, '#2c5f57', '#14302c', '#bff0da'), ('GEM & MINI', 654, 1252, 6.60, .58, '#39396f', '#1c1b40', '#d6d2f2'), ('GROCK', 850, 1238, 6.25, .62, '#4f1b18', '#140d0b', '#ff6a50')]
 PLC = {}; ZF = -.86
 for i, (nm, x, y, d, sc, paint, board, ink) in enumerate(ROW):
@@ -33,7 +33,7 @@ for i, (nm, x, y, d, sc, paint, board, ink) in enumerate(ROW):
 
 
 def put(root, p, sc, yaw, pitch=0, roll=0):
-    root.location = [float(a) for a in p]; root.scale = (sc,) * 3; root.rotation_euler = (math.radians(pitch), math.radians(roll), math.radians(yaw))
+    root.location = [float(a) for a in p]; root.scale = (sc,) * 3; root.rotation_euler = (math.radians(pitch), math.radians(roll), math.radians(yaw + Y0))
 
 
 r, h = J.clause(jm, 'polite', .12, strength=ST); put(r, PLC['CLAUSE'], .58, 34); h.rotation_euler = (math.radians(3), math.radians(-5), math.radians(-34 + 24))
@@ -41,7 +41,7 @@ r, h = J.chatty(jm, 'hype', .12, strength=ST, tail=1); put(r, PLC['CHATTY'], .56
 r, (hg, hm) = J.gemmini(jm, 'wow', 'doubt', .12, strength=ST); put(r, PLC['GEM & MINI'], .60, -6); hg.rotation_euler = (math.radians(4), math.radians(8), math.radians(6 - 8)); hm.rotation_euler = (math.radians(0), math.radians(-6), math.radians(6 + 42))
 r, h = J.grock(jm, 'roast', .15, strength=ST, back=''); put(r, PLC['GROCK'], .53, -8, 3, 0); h.scale = (1.17,) * 3; h.location = (0, 0, .03); h.rotation_euler = (math.radians(2), math.radians(-6), math.radians(8 + 12))
 # ------------------------------------------------------------------ your chair, empty, its sign at head height
-sc = .62; p = px(476, 1345, 5.9); c = T.chair(m, power=17, sign_at=.80, sign_w=.70, tall=1.18, foot=(ZF - (float(p[2]) - .80 * sc)) / sc)
+sc = .62; p = px(476, 1345, 5.9); c = T.chair(m, power=17, sign='both' if VW == 'stage' else True, sign_at=.80, sign_w=.70, tall=1.18, foot=(ZF - (float(p[2]) - .80 * sc)) / sc)
 c.scale = (sc,) * 3; c.location = [float(a) for a in (p - np.array([0, -.285, .80]) * sc)]; c.rotation_euler = (0, 0, math.radians(-3))
 # the desk beyond them
 dk = px(480, 1420, 8.3); bl.bevel_box('desk', (5.0, .55, .09), m['boards'], .02, 3, loc=(0, dk[1], dk[2]))
@@ -63,5 +63,17 @@ for (x, y, d, col, pw) in ((108, 1258, 5.95, '#ffd9a0', 1.5), (298, 1240, 6.3, '
 cam = bl.camera(tuple(CAM), tuple(TGT), LENS, fstop=A['fstop'], focus=float(9.6))
 for nm, p in (('man top', (MX, 0, 3.4 * MS)), ('man feet', (MX, 0, 0)), ('oath hand', (MX - 1.1, -.3, 2.7)), ('hand', tuple(hand)), ('mirror', tuple(MIR + [0, 0, 1.6]))):
     bl.log('AT', nm, [round(v) for v in bl.project(cam, p, 1080, 1920)])
+if VW != 'hero':
+    if VW == 'stage':
+        for o in bpy.data.objects:
+            if o.name.startswith(('back', 'swag', 'braid', 'fringe')): o.visible_camera = False
+        bl.light('AREA', (.6, -2.2, 2.2), (0, -5.6, .4), 130, bl.kelvin(3900), 2.0, name='stage_to_judges'); bl.light('AREA', (1.6, 2.4, 2.6), (MX, 0, 1.7), 60, bl.kelvin(5200), .8, name='back_key')
+        rng = np.random.default_rng(8)
+        for i in range(26):
+            q = (rng.uniform(-5, 5), rng.uniform(-21, -15), rng.uniform(-.5, 5.5)); o = bl.sculpt('bk', S.sphere((0, 0, 0), .07), (-.1,) * 3, (.1,) * 3, .02, M.emit('bk%d' % i, (1, rng.uniform(.5, .8), rng.uniform(.2, .5)), rng.uniform(4, 12))); o.location = q
+        cam.location = (.98, 4.3, 2.75); tg = Vector((.20, -5.2, .78)); cam.data.lens = 43; cam.data.dof.focus_distance = 5.6; cam.data.dof.aperture_fstop = 2.0
+    else:
+        cam.location = (-2.35, -9.4, 1.30); tg = Vector((.95, -2.6, .98)); cam.data.lens = 46; cam.data.dof.focus_distance = 5.0; cam.data.dof.aperture_fstop = 2.2
+    cam.rotation_euler = (tg - cam.location).to_track_quat('-Z', 'Y').to_euler()
 bd = tuple(float(v) for v in A['crop'].split(',')) if A['crop'] else None
 bl.render(f"out/{A['name']}", A['w'], A['h'], A['spp'], border=bd, look=dict(vignette=.30))

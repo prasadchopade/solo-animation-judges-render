@@ -5,7 +5,7 @@ from mathutils import Matrix, Vector
 from jl import bl, sdf as S, mats as M
 from d3 import showman as WM, tellies as TV, room as R
 from d1 import theatre as T
-A = bl.args(w=540, h=960, spp=48, name='d3', detail=.8, e='oath', fstop=2.8, crop='')
+A = bl.args(w=540, h=960, spp=48, name='d3', detail=.8, e='oath', fstop=2.8, crop='', view='hero')
 bl.reset()
 CAM = np.array([0.0, -12.0, 2.1]); TGT = np.array([0.0, 0.0, .84]); LENS = 66.0
 fwd = (TGT - CAM) / np.linalg.norm(TGT - CAM); right = np.array([1.0, 0, 0]); up = np.cross(right, fwd); FPX = 1080 * LENS / 24
@@ -62,8 +62,11 @@ for x, z, nm in ((-.0, 0, 'x'),):
     pass
 
 
+VW = A['view']; Y0 = 180 if VW == 'stage' else 0
+
+
 def put(root, p, sc, yaw, pitch=0, roll=0):
-    root.location = [float(v) for v in p]; root.scale = (sc,) * 3; root.rotation_euler = (math.radians(pitch), math.radians(roll), math.radians(yaw))
+    root.location = [float(v) for v in p]; root.scale = (sc,) * 3; root.rotation_euler = (math.radians(pitch), math.radians(roll), math.radians(yaw + Y0))
 
 
 put(TV.clause(tm, 'polite', .12), px(150, 1262, 6.55), .72, 10, 4, -3)
@@ -95,5 +98,16 @@ for (x, y, d, col, pw) in ((128, 1250, 6.2, '#ffd9a0', 2.0), (318, 1230, 6.5, '#
 cam = bl.camera(tuple(CAM), tuple(TGT), LENS, fstop=A['fstop'], focus=10.2)
 for nm, q in (('man top', (-.22, 0, 3.5)), ('feet', (-.22, 0, 0)), ('hand', tuple(hand)), ('mirror', tuple(mp + [0, 0, 2]))):
     bl.log('AT', nm, [round(v) for v in bl.project(cam, q, 1080, 1920)])
+if VW != 'hero':
+    if VW == 'stage':
+        for o in bpy.data.objects:
+            if o.name.startswith(('back', 'swag', 'braid', 'fringe')): o.visible_camera = False
+        bl.light('AREA', (0, -2.2, 2.4), (0, -5.6, .6), 150, bl.kelvin(4200), 2.2, name='tv_to_sofa'); bl.light('AREA', (1.2, 2.4, 2.6), (MX, 0, 1.7), 50, bl.kelvin(5200), .8, name='back_key')
+        o = bl.make_mesh('farwall', np.array([[-9, -15, -4], [9, -15, -4], [9, -15, 9], [-9, -15, 9]], float), np.array([[0, 1, 2, 3]]), m['wall'], smooth=False)
+        R.standard_lamp(m, 2.6, -13.2, 1.9, .55, .65, 60, floor=-1.75)
+        cam.location = (.75, 4.4, 2.75); tg = Vector((.05, -5.2, .72)); cam.data.lens = 43; cam.data.dof.focus_distance = 5.6; cam.data.dof.aperture_fstop = 2.2
+    else:
+        cam.location = (-2.15, -8.9, 1.75); tg = Vector((.95, -2.4, .95)); cam.data.lens = 44; cam.data.dof.focus_distance = 4.6; cam.data.dof.aperture_fstop = 2.6
+    cam.rotation_euler = (tg - cam.location).to_track_quat('-Z', 'Y').to_euler()
 bd = tuple(float(v) for v in A['crop'].split(',')) if A['crop'] else None
 bl.render(f"out/{A['name']}", A['w'], A['h'], A['spp'], border=bd, look=dict(vignette=.34, sat=1.10))
