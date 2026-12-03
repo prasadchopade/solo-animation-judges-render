@@ -7,7 +7,7 @@ from jl.sdf import srgb, v3, norm
 from .woodman import wood3d, wood_hand, limb_piece, ball, eye_mat, WStyle
 from d1.frank_body import extr
 
-CROSS = {'A': (dict(index=(4, -3, 3, 2, 4), middle=(-8, 16, 14, 6, -24)), -.39, .00), 'B': (dict(index=(15, -3, 3, 2, 2), middle=(-14, 16, 10, 6, -8)), -.40, .01), 'C': (dict(index=(8, -3, 3, 2, 2), middle=(-6, 16, 16, 6, -32)), -.39, .02)}
+CROSS = {'E': (dict(index=(11, -3, 3, 2, 3), middle=(-10, 16, 13, 6, -19)), -.41, .02), 'F': (dict(index=(13, -4, 3, 2, 4), middle=(-11, 18, 13, 6, -22)), -.42, .03), 'A': (dict(index=(4, -3, 3, 2, 4), middle=(-8, 16, 14, 6, -24)), -.39, .00), 'B': (dict(index=(15, -3, 3, 2, 2), middle=(-14, 16, 10, 6, -8)), -.40, .01), 'C': (dict(index=(8, -3, 3, 2, 2), middle=(-6, 16, 16, 6, -32)), -.39, .02)}
 
 
 def hand_for(pose, cand=''):
@@ -147,7 +147,7 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 2, 7), hs=.40, mirror_at
             fc = (np.asarray(mirror_at, float) if mirror_at is not None else np.array([1.2, 1.6, 1.9])) - np.array([0, 0, .20]) - (c + np.array([0, .02, .20])); fc[2] = .05 * np.linalg.norm(fc[:2]); fc /= np.linalg.norm(fc); z_ = np.array([0, 0, 1.0]); y_ = z_ - (z_ @ fc) * fc; y_ /= np.linalg.norm(y_); Y = y_ * np.cos(.16) + np.cross(y_, fc) * np.sin(.16); pose = 'cross'
         else:
             Y, fc, pose = np.array([.10, -.05, 1.0]), np.array([.06, -1, -.05]), 'oath'
-        ps_, st_ = hand_for(pose, 'C'); hr, hdj = wood_hand(ps_, m, hs, style=st_); Y = Y / np.linalg.norm(Y); fc = fc - (fc @ Y) * Y; fc /= np.linalg.norm(fc); X = np.cross(Y, -fc); Mx = Matrix(np.stack([X, Y, -fc], 1).tolist()).to_4x4()
+        ps_, st_ = hand_for(pose, 'E'); hr, hdj = wood_hand(ps_, m, hs, style=st_); Y = Y / np.linalg.norm(Y); fc = fc - (fc @ Y) * Y; fc /= np.linalg.norm(fc); X = np.cross(Y, -fc); Mx = Matrix(np.stack([X, Y, -fc], 1).tolist()).to_4x4()
         if k == 'l': Mx = Mx @ Matrix.Diagonal((-1, 1, 1, 1))
         Mx = Matrix.Translation([float(x) for x in c]) @ Mx @ Matrix.Scale(hs * (1.56 if k == 'l' else 1.0), 4) @ Matrix.Translation((0, .40, 0)); hr.scale = (1, 1, 1); hr.matrix_world = Mx; keep(hr); info['hand_' + k] = Matrix.Translation((0, 0, .20)) @ Mx
     # bell-bottoms, and platform shoes just showing
