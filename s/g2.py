@@ -207,7 +207,7 @@ elif CAM_ == 'G':
     HS.beam((.04, HS.ROW_Y + .25, 6.6), (0, HS.ROW_Y, HS.FLOOR), .05, .92, .16, power=2.4); cam = aim(loc, tgt, 50, .46, (0, HS.ROW_Y + .25, .5)); HS.dust(loc, 46, axis=((.04, HS.ROW_Y - .15, 5.6), (.0, HS.ROW_Y - .55, 1.5)), width=.42, power=.6, r=(.003, .007))
 # ================================================================================================ H: behind Frank
 elif CAM_ == 'H':
-    loc, tgt = (.60, 2.85, .40), (-.30, -3, 2.22); cl = V3(A['palm']) if A['palm'] else np.array([1.25, 2.55, .44])
+    loc, tgt = (.60, 2.85, .40), (-.30, -3, 2.22); cl = V3(A['palm']) if A['palm'] else np.array([1.55, 2.42, .45])
     FB.LEAN = tuple(V3(A['lean'])) if A['lean'] else (.82, .57)
     m = T.build(T.materials(), loc, foot_power=26); man, info = frank_at(A['e'] or 'warm', 'oathlow', headrot=(-2, 1, -27), palm=cl, hs_l=.40); hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .42, 0))))
     for o in bpy.data.objects:
