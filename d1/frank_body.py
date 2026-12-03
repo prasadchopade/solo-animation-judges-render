@@ -224,7 +224,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
     o = bl.sculpt('bow', bt, (-.4, -.2, -.2), (.4, .2, .2), .0085 * d, m['coral']); o.matrix_world = Matrix.Translation([float(x) for x in c0]) @ Matrix(R0.tolist()).to_4x4() @ Matrix.Rotation(math.radians(-5), 4, 'Y'); keep(o)
     # ---------------------------------------------------------------- arms
     sh = np.array([.520, .06, 1.90])
-    back_l = [(.77, .10, 1.60), (.885, .22, 1.30), (.66, .64, 1.10), (.395, .85, 1.06)]
+    back_l = [(.77, .10, 1.60), (.885, .22, 1.30), (.66, .64, 1.02), (.395, .85, .93)]
     P = {'behind': dict(l=back_l, r=[(-.80, .14, 1.58), (-.95, .28, 1.22), (-.50, .68, 1.19), (-.02, .88, 1.255)]),
          'oath': dict(l=back_l, r=[(-.84, .0, 1.66), (-1.08, -.10, 1.42), (-1.130, -.15, 1.78), (-1.150, -.18, 2.10)]),
          'heart': dict(l=back_l, r=[(-.80, .02, 1.52), (-.92, -.34, 1.28), (-.60, -.74, 1.36), (-.33, -.86, 1.50)])}[pose]
@@ -361,5 +361,5 @@ def ros(p, n, m, keep, r=.262):
     disc(.06, r, .0, .014, 26, 'ros1'); disc(.05, r * .82, .030, .011, 22, 'ros2')
     o = bl.lathe('rosc', [(.001, .052), (.160, .050), (.178, .040), (.182, .020), (.001, .015)][::-1], m['shirt'] if False else M.plain('rosc', srgb('#f3ead6'), .4, coat=.4), seg=64); o.matrix_world = Mx; keep(o)
     ik = M.plain('rosi', srgb('#a3231a'), .5)
-    for tx, sz, yy in (('100%', .150, .038), ('HONEST', .082, -.068)):
-        o = bl.text('rost', tx, 'fonts/BarlowCondensed-Bold.ttf', sz, ik, .008, .0015, rot=(0, 0, 0)); o.matrix_world = Mx @ Matrix.Translation((0, yy, .058)); keep(o)
+    for tx, sz, yy in (('100%', .160, .044), ('HONEST', .100, -.070)):
+        o = bl.text('rost', tx, 'fonts/BarlowCondensed-Bold.ttf', sz, ik, .006, .0, rot=(0, 0, 0)); o.data.offset = -.0016; o.data.space_character = 1.06; o.matrix_world = Mx @ Matrix.Translation((0, yy, .058)); keep(o)
