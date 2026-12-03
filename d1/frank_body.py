@@ -290,7 +290,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
             q = bl.sculpt('nail', nf, np.array(zc) - .16, np.array(zc) + .16, .010, m['nail']); q.matrix_world = Mx; keep(q)
         from jl.skin import ring_mesh
         if bent:
-            o = bl.lathe('cuff', [(.100, -.060), (.108, -.010), (.112, .012), (.130, .016), (.139, .026), (.141, .072), (.136, .086), (.126, .090), (.114, .080), (.108, .040), (.100, -.060)], m['shirt'], seg=96); o.matrix_world = Matrix.Translation([float(a) for a in wr + frm * .004]) @ Matrix(S.frame(frm).tolist()).to_4x4(); keep(o)
+            o = bl.lathe('cuff', [(.112, -.045), (.128, -.030), (.134, .000), (.140, .020), (.143, .034), (.143, .074), (.138, .088), (.129, .092), (.120, .084), (.116, .050), (.112, -.045)], m['shirt'], seg=96); o.matrix_world = Matrix.Translation([float(a) for a in wr + frm * .004]) @ Matrix(S.frame(frm).tolist()).to_4x4(); keep(o)
         else:
             V, Q, uv = ring_mesh(.366, .360, -.40, -.78, .026, 1.0 + sx); o = bl.make_mesh('cuff', V, Q, m['shirt'], uv=uv); o.matrix_world = Mx; keep(o)
         info['hand_' + k] = Mx

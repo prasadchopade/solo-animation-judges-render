@@ -149,13 +149,13 @@ def clause(m, e='polite', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, gown=Tru
         for i in range(4):
             x = (i - 1.5) * .118; curl(m['paper'], .120, .055 * rng.uniform(.92, 1.08), 2.2, head, (x, y, z + rng.normal() * .006), S.euler(0, rng.normal() * 5, rng.normal() * 5), seed=seed * 300 + row * 9 + i)
     # under the chin: a fan of folded paper, and the footnotes running along a strip
-    fan = pleats('c_fan', m['paper2'], .030, .235, 0, 0, 13, .030, 198, 342, head, 1.0, 2.0, nz=8); fan.rotation_euler = (math.radians(90), 0, 0); fan.location = (0, -.030, -.405)
+    fan = pleats('c_fan', m['paper2'], .030, .235, 0, 0, 13, .030, 198, 342, head, 1.0, 2.0, nz=8); fan.rotation_euler = (math.radians(90), 0, 0); fan.location = (0, -.030, -.425)
     tk = bl.empty('tick', (0, -.082, -.385)); tk.parent = head; tk.rotation_euler = (math.radians(-8), 0, 0)
     if tick: panel('c_tick', rrect(.43, .112, .03), .035, m['black'], .012, tk, 0); screen('clause_tick', rrect(.40, .090, .02), faces.ticker('* probably ', w=512, h=116, off=-.06 + foot), -.0185, tk, 2.2)
     if gown:
-        pleats('c_gown', m['paper2'], .105, .410, -.380, -1.25, 34, .034, 0, 360, root, .80, 1.3, nz=26, power=.75)
-        pleats('c_cape', m['paper'], .070, .285, -.375, -.690, 26, .026, 0, 360, root, .80, 1.5, nz=14, power=.55)
-        rod((0, .01, -.5), (0, .01, -.28), .045, m['gold'], root)
+        pleats('c_gown', m['paper2'], .105, .410, -.432, -1.25, 34, .034, 0, 360, root, .80, 1.3, nz=26, power=.75)
+        pleats('c_cape', m['paper'], .070, .285, -.452, -.720, 26, .026, 0, 360, root, .80, 1.5, nz=14, power=.55)
+        rod((0, .03, -.55), (0, .03, -.28), .045, m['gold'], root)
     head.rotation_euler = (math.radians(tilt[0]), math.radians(tilt[1]), math.radians(turn))
     return root, head
 

@@ -4,7 +4,7 @@ import numpy as np, bpy, math
 from mathutils import Matrix, Vector
 from jl import bl, sdf as S, mats as M
 from d1 import frank, frank_head as FH, frank_body as FB, judges as J, theatre as T, house as HS
-A = bl.args(w=540, h=960, spp=48, name='A', detail=.7, fur=.45, e='warm', pose='oath', fstop=5.6, crop='', view='hero', bulbs=0.0, beat='open', faces='polite,hype,wow,doubt,smirk', card='FRANK LEE|NEVER|TOLD A LIE', lift=0.0, star=0)
+A = bl.args(w=540, h=960, spp=48, name='A', detail=.7, fur=.45, e='open_', pose='oath', fstop=5.6, crop='', view='hero', bulbs=0.0, beat='open', faces='polite,hype,wow,doubt,smirk', card='FRANK LEE|NEVER|TOLD A LIE', lift=0.0, star=0)
 BEAT = A['beat']; FC = A['faces'].split(',')
 bl.reset()
 CAM = np.array([0.0, -12.0, 2.1]); TGT = np.array([0.0, 0.0, .66]); LENS = 66.0
@@ -18,14 +18,14 @@ def px(x, y, d):
 m = T.build(T.materials(), CAM, foot_power=1.3)
 # ------------------------------------------------------------------ the man
 MX, MS = -.40, .97; MIR = np.array([1.47, 2.22, 0.0]); HZ = 1.55
-man, info = FB.build(FH.expr(A['e']), pose=A['pose'], detail=A['detail'], fur=A['fur'], headrot=dict(warm=(-3, 2, 4), glance=(-3, 1, 3)).get(A['e'], (-6, 1, 5)), hs_l=.47, lift=A['lift'], mirror_at=(MIR + [0, 0, HZ] - np.array([MX, 0, 0])) / MS)
+man, info = FB.build(FH.expr(A['e'], **(dict(gaze=(-.035, .0)) if A['e'] == 'open_' else {})), pose=A['pose'], detail=A['detail'], fur=A['fur'], headrot=dict(open_=(-3, 3, 2), warm=(-3, 2, 4), glance=(-3, 1, 3)).get(A['e'], (-6, 1, 5)), hs_l=.47, lift=A['lift'], mirror_at=(MIR + [0, 0, HZ] - np.array([MX, 0, 0])) / MS)
 man.location = (MX, 0, 0); man.scale = (MS,) * 3
 bpy.context.view_layer.update()
 hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .42, 0))))
 T.cheval(m, MIR, CAM, np.array([MX - .09, .12, 0]), w=1.06, z0=.18, z1=3.22, power=A['bulbs'], bulb_gap=.32, bevel=.045, spots=True)
 T.easel(m, (-1.185, -.80, -.075), A['card'].replace('_', ' ').split('|'), .95, .80, 8, size=.228, ink='#3a0806', card='#a58f66')
 # ------------------------------------------------------------------ five chairs in a row; four machines have turned round in theirs
-jm = J.mats(); ST = 1.30; VW = A['view']; Y0 = 180 if VW in ('stage', 'panel') else 0; FL = 180 - Y0      # from behind: bodies face the stage, heads have swung right round to us
+jm = J.mats(); ST = 1.30 if BEAT != 'vote' else .55; VW = A['view']; Y0 = 180 if VW in ('stage', 'panel') else 0; FL = 180 - Y0      # from behind: bodies face the stage, heads have swung right round to us
 ROW = [('CLAUSE', 112, 1258, 6.25, .56, '#5b4a2c', '#2a1d12', '#e9d9b4'), ('CHATTY', 298, 1240, 6.60, .58, '#2c5f57', '#14302c', '#bff0da'), ('GEM & MINI', 654, 1252, 6.60, .58, '#39396f', '#1c1b40', '#f0eeff'), ('GROCK', 850, 1238, 6.25, .62, '#4f1b18', '#140d0b', '#ff6a50')]
 PLC = {}; ZF = -.86
 for i, (nm, x, y, d, sc, paint, board, ink) in enumerate(ROW):
@@ -66,7 +66,7 @@ for (x, y, d, col, pw) in ((108, 1258, 5.95, '#ffd9a0', 1.5), (298, 1240, 6.3, '
     l = bl.light('POINT', tuple(px(x, y, d)), None, pw, S.srgb(col), .12, name='glow'); l.visible_glossy = False
 if BEAT == 'vote':
     for o in bpy.data.objects:
-        if o.type == 'LIGHT' and o.name.startswith(('judge', 'glow', 'mat_glow')): o.data.energy *= .22
+        if o.type == 'LIGHT' and o.name.startswith(('judge', 'glow', 'mat_glow')): o.data.energy *= .09
     q_ = px(476, 1500, 5.9); bl.light('SPOT', tuple(q_ + np.array([-.5, -1.6, 3.2])), tuple(q_ + np.array([0, 0, .25])), 820, bl.kelvin(4300), .10, spot=14, blend=.5, name='chairspot'); bl.light('SPOT', (-1.9, -4.6, 3.2), (-1.18, -.8, .75), 30, bl.kelvin(4200), .25, spot=22, blend=.9, name='side_sign2')
 bl.unlink_light([o for o in bpy.data.objects if o.name.startswith(('rim_', 'handlight', 'side_fill'))], [o for o in bpy.data.objects if o.name.startswith(('back', 'wing', 'cglass'))])
 bl.unlink_light([o for o in bpy.data.objects if o.name.startswith(('judge', 'follow', 'mat_glow', 'glow', 'L'))and o.type == 'LIGHT'], [o for o in bpy.data.objects if o.name.startswith('cglass')])
