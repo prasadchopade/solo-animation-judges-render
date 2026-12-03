@@ -64,7 +64,7 @@ wv = M.metal('mirg', (1.0, .70, .24), .16, .06); mroot = bl.empty('mirroot', (c[
 fr_ = bl.extrude_poly('mirframe', J.rrect(hw * 2 + .10, z1 - z0 + .10, .12) + [0, mc], .12, wv, .030, 6, holes=((J.rrect(hw * 2 - .02, z1 - z0 - .02, .07) + [0, mc])[::-1],)); fr_.parent = mroot
 bk2 = bl.bevel_box('mirback', (hw * 2, .05, z1 - z0), wv, .01, 2, loc=(0, .05, mc)); bk2.parent = mroot
 mst, t_ = M.new('mstreak'); tr_ = M.nd(t_, 'ShaderNodeBsdfTransparent'); em_ = M.nd(t_, 'ShaderNodeEmission', {0: (1, 1, 1, 1), 1: .9}); M.out(t_, M.nd(t_, 'ShaderNodeMixShader', {0: .075, 1: tr_, 2: em_}))
-for zs_ in ((.60, .40),):                                                              # two streaks of shine, so it's plainly glass
+for zs_ in ():                                                              # two streaks of shine, so it's plainly glass
     k0, k1 = z1 - zs_[0], z1 - zs_[1]; sl_ = 1.55; q = bl.make_mesh('mirstreak', np.array([(-hw + .02, -.05, k0), (-hw + .02, -.05, k1), (min(hw - .02, -hw + (z1 - .02 - k1) / sl_), -.05, z1 - .02), (min(hw - .02, -hw + (z1 - .02 - k0) / sl_), -.05, z1 - .02)]), np.array([[0, 1, 2, 3]]), mst, smooth=False); q.parent = mroot; q.visible_shadow = q.visible_diffuse = q.visible_glossy = False
 for sx in (-1, 1):
     ft = bl.tube_mesh('mirfoot', [(sx * (hw - .02), -.34, -.30), (sx * (hw - .02), -.02, -.20), (sx * (hw - .02), .34, -.30)], .050, wv, seg=20); ft.parent = mroot
@@ -126,6 +126,11 @@ bm = T.beam_mat('beam', (.22, .32, 1.0), .050, 2.4); bw_ = T.beam_mat('beamw', (
 for x, tx_, r1 in ((-2.6, -.6, .55), (-1.2, .5, .5), (1.5, -.3, .5), (2.9, .9, .55)): T.beam((x, 2.8, 7.2), (tx_ + x * .15, 2.2, -.3), .05, r1, bm)
 T.beam((SX - 1.7, -1.6, 6.6), (MX, 0, -.2), .07, .95, bw_)
 bl.unlink_light([o for o in bpy.data.objects if o.type == 'LIGHT' and o.data.type == 'AREA'], [FLOOR, BOARD, LEDB, STAGE, GLASS])
+bpy.context.view_layer.update()
+for o in bpy.data.objects:                                              # his raised arm stays out of the mirror
+    if o.name.startswith(('t_hand', 't_arm', 't_cuff')):
+        bx_ = [o.matrix_world @ Vector(c_) for c_ in o.bound_box]
+        if sum(v_.x for v_ in bx_) / 8 < MX - .40: o.visible_glossy = False
 cam = bl.camera(tuple(CAM), tuple(TGT), LENS, fstop=A['fstop'], focus=10.0)
 for nm, q in (('top', (MX, 0, 3.3)), ('feet', (MX, 0, 0)), ('hand', tuple(hand)), ('mir', tuple(MIR))): bl.log('AT', nm, [round(v) for v in bl.project(cam, q, 1080, 1920)])
 if VW != 'hero':

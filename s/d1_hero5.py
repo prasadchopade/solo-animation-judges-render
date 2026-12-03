@@ -65,6 +65,8 @@ for (x, y, d, col, pw) in ((108, 1258, 5.95, '#ffd9a0', 1.5), (298, 1240, 6.3, '
     l = bl.light('POINT', tuple(px(x, y, d)), None, pw, S.srgb(col), .12, name='glow'); l.visible_glossy = False
 bl.unlink_light([o for o in bpy.data.objects if o.name.startswith(('rim_', 'handlight', 'side_fill'))], [o for o in bpy.data.objects if o.name.startswith(('back', 'wing', 'cglass'))])
 bl.unlink_light([o for o in bpy.data.objects if o.name.startswith(('judge', 'follow', 'mat_glow', 'glow', 'L'))and o.type == 'LIGHT'], [o for o in bpy.data.objects if o.name.startswith('cglass')])
+for o in bpy.data.objects:
+    if o.name.startswith(('thread', 'reel', 'spool', 'flange', 'sp_')): o.visible_glossy = False
 bpy.context.view_layer.update()
 for o in bpy.data.objects:                                              # his raised arm stays out of the mirror: one hand in there, not two
     if o.name.startswith(('hand_r', 'sleeve_r', 'nail', 'cuff', 'patch', 'fzsr', 'fzr')) and o.type in ('MESH', 'CURVES', 'CURVE'):

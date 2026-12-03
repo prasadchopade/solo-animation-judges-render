@@ -34,7 +34,7 @@ bpy.context.view_layer.update(); hand = np.array(man.matrix_world @ (info['hand_
 Cz = np.array([CAM[0], CAM[1], 0.0]); n = (Cz - mp) / np.linalg.norm(Cz - mp) + (np.array([MX - .06, .28, 0]) - mp) / np.linalg.norm(np.array([MX - .06, .28, 0]) - mp); n[2] = 0; n /= np.linalg.norm(n)
 mir, mt = M.new('mirror'); M.out(mt, M.principled(mt, color=(.90, .84, .76), metal=1.0, rough=.012))
 tang = np.array([-n[1], n[0], 0]); ang = math.atan2(tang[1], tang[0]); ts = .46
-hw, z0, z1 = .445, .10, 2.98; root_m = bl.empty('tall', tuple(mp)); root_m.rotation_euler = (0, 0, math.atan2(n[0], -n[1]))
+hw, z0, z1 = .445, .10, 3.14; root_m = bl.empty('tall', tuple(mp)); root_m.rotation_euler = (0, 0, math.atan2(n[0], -n[1]))
 glass = g = bl.make_mesh('mir', np.array([(-hw, -.02, z0), (hw, -.02, z0), (hw, -.02, z1), (-hw, -.02, z1)]), np.array([[0, 1, 2, 3]]), mir, smooth=False); g.parent = root_m
 from d1.judges import rrect as RR
 f_ = bl.extrude_poly('mirf', RR(hw * 2 + .16, z1 - z0 + .16, .05, 8, 0, (z0 + z1) / 2), .07, m['brass'], .018, 4, holes=(RR(hw * 2 - .02, z1 - z0 - .02, .02, 6, 0, (z0 + z1) / 2)[::-1],)); f_.parent = root_m

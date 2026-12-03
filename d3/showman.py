@@ -142,7 +142,7 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 2, 7), hs=.40, mirror_at
     for k, s in (('l', 1), ('r', -1)):
         a, b, c = [np.array(q, float) for q in arms[k]]
         ball(a, .132, m['ivory2'], root); limb_piece(a, b, .140, .112, m['ivory'], root, h=.011 * d, name='uarm'); ball(b, .112, m['ivory2'], root); limb_piece(b, c, .112, .118, m['ivory'], root, h=.011 * d, waist=-.02, name='farm')
-        dd = (c - b) / np.linalg.norm(c - b); cf = bl.lathe('s_cuff', [(.085, -.03), (.130, -.025), (.142, .03), (.150, .085), (.118, .09)], m['linen'], seg=56); cf.rotation_euler = Matrix(S.frame(dd).tolist()).to_euler(); cf.location = [float(x) for x in c - dd * .075]; keep(cf)
+        dd = (c - b) / np.linalg.norm(c - b); cf = bl.lathe('s_cuff', [(.085, -.03), (.130, -.025), (.142, .03), (.150, .085), (.118, .09)], m['linen'], seg=56); cf.rotation_euler = Matrix(S.frame(dd).tolist()).to_euler(); cf.location = [float(x) for x in c - dd * (.075 if k == 'r' else .015)]; cf.scale = (1, 1, 1) if k == 'r' else (1.06, 1.06, 1.25); keep(cf)
         if k == 'l':
             fc = (np.asarray(mirror_at, float) if mirror_at is not None else np.array([1.2, 1.6, 1.9])) - np.array([0, 0, .20]) - (c + np.array([0, .02, .20])); fc[2] = .05 * np.linalg.norm(fc[:2]); fc /= np.linalg.norm(fc); z_ = np.array([0, 0, 1.0]); y_ = z_ - (z_ @ fc) * fc; y_ /= np.linalg.norm(y_); Y = y_ * np.cos(.16) + np.cross(y_, fc) * np.sin(.16); pose = 'cross'
         else:

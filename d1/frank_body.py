@@ -255,7 +255,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
         e__, a_, b_ = info['elbow_' + k]; od = 2 * e__ - a_ - b_; od = od / np.linalg.norm(od); ax = (b_ - a_) / np.linalg.norm(b_ - a_); sd = np.cross(od, ax); pc = e__ + od * .165
         patch = S.inter(S.grow(L.f, .012), S.move(S.scale3(S.sphere((0, 0, 0), 1.0), (.105, .165, .16)), tuple(pc), np.stack([sd, ax, od], 1).astype(np.float32)), k=.012)
         keep(bl.sculpt('patch', patch, pc - .30, pc + .30, .010 * d, M.felt('suede' + k, srgb('#6e4426'), scale=2.5), disp=lambda Pp, N, fold=fold: fold(Pp, N)))
-        for q in range(3):                                            # cuff buttons on the outside
+        for q in range(3 if k == 'r' else 0):                         # cuff buttons on the outside
             c = L.at(L.L[-1] - .07 - .055 * q); nn = S.grad(L.f, (c + np.array([sx * .2, .16, -.22])).reshape(1, 3).astype(np.float32), .01)[0]
             pp = c + nn * .168; button(pp, nn, .022, m['brass'])
     # hands
@@ -279,7 +279,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
             q = bl.sculpt('nail', nf, np.array(zc) - .16, np.array(zc) + .16, .010, m['nail']); q.matrix_world = Mx; keep(q)
         from jl.skin import ring_mesh
         if pose_h == 'cross':
-            V, Q, uv = ring_mesh(.142, .142, .085, -.10, .014, 2.0, flat=1.0); Rf = S.frame(frm); Rf = np.stack([Rf[:, 0], Rf[:, 2], -Rf[:, 1]], 1); o = bl.make_mesh('cuff', V, Q, m['shirt'], uv=uv); o.matrix_world = Matrix.Translation([float(a) for a in wr]) @ Matrix(Rf.tolist()).to_4x4(); keep(o)
+            V, Q, uv = ring_mesh(.156, .160, .105, -.12, .016, 2.0, flat=1.0); Rf = S.frame(frm); Rf = np.stack([Rf[:, 0], Rf[:, 2], -Rf[:, 1]], 1); o = bl.make_mesh('cuff', V, Q, m['shirt'], uv=uv); o.matrix_world = Matrix.Translation([float(a) for a in wr]) @ Matrix(Rf.tolist()).to_4x4(); keep(o)
         else:
             V, Q, uv = ring_mesh(.366, .360, -.40, -.78, .026, 1.0 + sx); o = bl.make_mesh('cuff', V, Q, m['shirt'], uv=uv); o.matrix_world = Mx; keep(o)
         info['hand_' + k] = Mx
