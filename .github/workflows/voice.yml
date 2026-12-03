@@ -1,0 +1,36 @@
+# The voice audition: Kokoro on a plain CPU machine, then listening models score every clip. One machine per character.
+name: voice
+on:
+  workflow_dispatch:
+    inputs:
+      mode: { description: "screen = say and score every candidate; dress = the picked ones, dressed, through three ears", required: true, default: "screen" }
+      who: { description: "JSON list of characters", required: true, default: '["narrator","frank","clause","chatty","grock","gem","mini"]' }
+      ear2: { description: "the second Whisper", required: true, default: "turbo" }
+permissions: { contents: read }
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: { who: "${{ fromJson(inputs.who) }}" }
+    name: "${{ matrix.who }}"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: .github/workflows/voice.yml }
+      - uses: actions/cache@v4
+        with: { path: "~/.cache/huggingface\n~/.cache/torch", key: "hf-voice-${{ inputs.ear2 }}-v1" }
+      - name: packages
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y espeak-ng > /dev/null
+          pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q kokoro==0.9.4 "transformers>=4.44,<4.50" soundfile faster-whisper librosa phonemizer speechbrain==1.0.2 "huggingface_hub<0.30" scipy
+      - name: run
+        env: { EAR2: "${{ inputs.ear2 }}", MODE: "${{ inputs.mode }}", WHO: "${{ matrix.who }}", PYTHONHASHSEED: "0" }
+        run: |
+          mkdir -p out
+          if [ "$MODE" = screen ]; then python v/vlab.py gen v/cast.json "$WHO" && python v/vlab.py score; else python v/vlab.py dress v/pick.json "$WHO"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "${{ matrix.who }}", path: out/, retention-days: 10, if-no-files-found: ignore }
