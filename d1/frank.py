@@ -1,5 +1,5 @@
 # Direction 1, the pilot's contestant, assembled: head (with wool, eyes), later the body.
-import numpy as np, bpy
+import numpy as np, bpy, math
 from jl import bl, sdf as S, mats as M, wool as W
 from jl.sdf import srgb, v3
 from . import frank_head as FH
@@ -50,12 +50,12 @@ def head(E, h=.016, skin=None, parent=None, fur=1.0):
     wavep = S.catmull([(-.600, -.06, .470), (-.565, -.28, .700), (-.390, -.430, .890), (-.110, -.500, 1.000), (.170, -.470, 1.020), (.390, -.370, .930), (.510, -.330, .800), (.590, -.360, .740), (.655, -.410, .785)], 8)
     p, lock = W.along(wavep, (.050, .085, .112, .118, .104, .080, .052, .028, .008), int(1500 * fur), locks=11, seed=77, span=(.55, 1.0), start=(0, .42), tight=.28, wave=.16, freq=2.6, twist=1.4, flat=.78, k=24)
     keep(bl.strands('wave', p, .0078 * np.concatenate([np.linspace(.6, 1, 4), np.linspace(1, .22, 20)]), fb, W.shade(len(p), srgb('#5d534a'), srgb('#cfc4b4'), 78, lock)))
-    for j, (y0, e0, e1, wv) in enumerate(((-.46, 172, 34, .05), (-.27, 175, 28, .05), (-.06, 178, 34, .05))):
+    for j, (y0, e0, e1, wv) in enumerate(((-.46, 172, 14, .05), (-.27, 175, 8, .05), (-.06, 178, 12, .05), (-.36, 172, 10, .04), (.12, 176, 16, .05))):
         pts = []
         for q, a in enumerate(np.linspace(e0, e1, 13)):
             an = np.radians(a); f = q / 12; yy = np.clip(y0 + .10 * f * f + wv * np.sin(f * 7.0 + j * 1.9), -.93, .9); k2 = np.sqrt(max(1 - yy * yy, .04))
             q3 = np.array([np.cos(an) * k2, yy, np.sin(an) * k2]); pts.append(cs + rs * q3 + q3 * .016)
-        p, lock = W.along(np.array(pts), (.026, .030, .028, .024, .018, .006), int(90 * fur), locks=3, seed=40 + j, span=(.7, 1.0), start=(0, .25), tight=.45, wave=.14, freq=2.5, flat=.60, k=20)
+        p, lock = W.along(np.array(pts), (.026, .030, .028, .024, .018, .006), 150, locks=4, seed=40 + j, span=(.7, 1.0), start=(0, .25), tight=.45, wave=.14, freq=2.5, flat=.60, k=20)
         keep(bl.strands('comb', p, .0070 * np.linspace(1, .35, 20), fb, W.shade(len(p), srgb('#5d534a'), srgb('#b5aa9a'), 50 + j, lock)))
     # bushy tufts behind the temples
     rng = np.random.default_rng(5); n = int(3000 * fur)
@@ -74,10 +74,13 @@ def head(E, h=.016, skin=None, parent=None, fur=1.0):
     nn = S.grad(hd.f, q, .02); fl = np.stack([.10 * np.sign(q[:, 0]), .30 + 0 * q[:, 0], 0 * q[:, 0] - 1.0], 1); fl = fl - (fl * nn).sum(1, keepdims=True) * nn; fl /= np.maximum(np.linalg.norm(fl, axis=1, keepdims=True), 1e-6)
     p = W.on_surface(q, nn, fl, .15, seed=16, lift=.03, curl=.02, spread=.045, k=10, jitter=.20)
     keep(bl.strands('nape', p, .0082 * np.linspace(1, .45, 10), fb, W.shade(len(p), srgb('#85796b'), srgb('#d2c8b9'), 17, None, .6)))
+    if min(E['low_r'], E['low_l']) > 1.0:                                # shut eyes: one dark curved line each
+        lm = M.plain('lashline', srgb('#3a1c14'), .7)
+        for k, c in FH.EYE.items():
+            R_ = FH.EYE_R + .070; pts = [(c[0] + x, c[1] - math.sqrt(max(R_ ** 2 - x ** 2, 1e-4)), c[2] - .005 + .060 * (1 - (x / .17) ** 2)) for x in np.linspace(-.165, .165, 15)]; keep(bl.tube_mesh('lashline', pts, np.interp(np.linspace(0, 1, 15), [0, .3, .7, 1], [.005, .016, .016, .005]), lm, seg=10))
     if E.get('tear'):                                                    # one fat tear rolling down
-        tm_, tt_ = M.new('tear'); M.out(tt_, M.principled(tt_, color=(.80, .92, 1.0), rough=.02, spec=.8, coat=1.0, trans=.75, ior=1.33, emit=(.55, .75, 1), emit_s=.18))
+        tm_, tt_ = M.new('tear'); M.out(tt_, M.principled(tt_, color=(.92, .97, 1.0), rough=.01, spec=.9, coat=1.0, trans=.92, ior=1.33, emit=(.70, .85, 1), emit_s=.06))
         c = FH.EYE['l'] + v3(.085, -.185, -.225); keep(bl.sculpt('tear', S.union(S.ellip(tuple(c), (.075, .055, .090)), S.cone(tuple(c + v3(0, .01, .02)), tuple(c + v3(-.02, .035, .150)), .055, .012), k=.03), c - .2, c + .25, .008, tm_))
-        c2 = c + v3(.075, -.030, -.330); keep(bl.sculpt('tear', S.ellip(tuple(c2), (.050, .040, .066)), c2 - .12, c2 + .12, .008, tm_))
     # inside the mouth
     w, mz, lowz, sk, my = hd.mouth
     if E['open'] > .12:
@@ -85,4 +88,5 @@ def head(E, h=.016, skin=None, parent=None, fur=1.0):
         keep(bl.sculpt('tongue', S.ellip((sk, my + .155, lowz + .075), (w * .48, .13, .050 + .02 * E['open'])), (-.6, -1, -1.3), (.6, 0, 0), .02, tg))
         tm = M.plain('teeth', srgb('#e9dfc8'), .28, coat=.5, sss=.2)
         keep(bl.sculpt('teeth', S.inter(S.box((sk, my + .115, mz + .035), (w * .74, .10, .052), .03), S.ellip((sk, my + .20, mz + .03), (w * .80, .21, .30))), (-.6, -1.1, -1.2), (.6, .1, .1), .014, tm))
+        if E.get('grit'): keep(bl.sculpt('teeth', S.sub(S.inter(S.box((sk, my + .085, (mz + lowz) / 2 + .02), (w * .86, .10, (mz - lowz) * .5 + .03), .03), S.ellip((sk, my + .17, (mz + lowz) / 2 + .02), (w * .92, .22, .30))), S.box((sk, my - .02, (mz + lowz) / 2 + .02), (w, .05, .006), .004), k=.008), (-.7, -1.1, -1.2), (.7, .1, .1), .012, tm))
     return root, hd
