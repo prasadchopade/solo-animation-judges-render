@@ -56,6 +56,17 @@ class ToyHand(H.Style):
     heel_y = -.30; wrist = (.25, .23, -.62, .82); plump = 1.10; nails = False; lines = False
 
 
+CROSS = {'A': (dict(index=(4, -3, 3, 2, 4), middle=(-8, 18, 14, 6, -24)), -.42, .02), 'B': (dict(index=(15, -3, 3, 2, 2), middle=(-14, 18, 10, 6, -8)), -.43, .03), 'C': (dict(index=(8, -3, 3, 2, 2), middle=(-6, 18, 16, 6, -32)), -.42, .04)}
+
+
+def hand_for(pose, cand=''):
+    st = ToyHand()
+    if pose != 'cross': return pose, st
+    ps, xi, xm = CROSS[cand or 'A']
+    st.mcp = dict(ToyHand.mcp, index=(xi, .40, .02), middle=(xm, .46, .05), ring=(.24, .40, .04), little=(.43, .32, -.01)); st.radius = dict(ToyHand.radius, index=(.134, .126, .118, .110), middle=(.136, .128, .120, .112)); st.length = dict(ToyHand.length, index=(.50, .34, .26), middle=(.54, .37, .28))
+    return dict(H.P_CROSS, **ps), st
+
+
 NEUT = dict(lid=.62, lid2=.62, low=.0, brow_r=.0, brow_l=.0, tilt_r=0., tilt_l=0., grin=1.0, open=0., wide=.0, skew=.0, gaze=(0., 0.))
 TEXPR = dict(
     oath=dict(lid=.97, lid2=1.0, brow_r=.16, brow_l=.30, tilt_r=-.30, tilt_l=-.38, grin=.95, wide=-.10, gaze=(0., .12)),

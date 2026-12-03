@@ -19,6 +19,8 @@ class Style:
     wrist = (.265, .24, -1.25, .74)      # radius at the hand, radius at the sleeve, y of the end, flattening
     plump = 1.0                          # how fat the pads are
     nails = True
+    knuckle = 1.0                        # how much the joints stand out
+    crease = 1.0
     lines = True
 
     def __init__(self, **kw):
@@ -136,7 +138,7 @@ class Hand:
             bumps = []
             for i in (1, 2):
                 dn = np.array(self.dors[n][min(i, 2)]) + np.array(self.dors[n][i - 1]); dn /= np.linalg.norm(dn)
-                bumps.append(S.sphere(pts[i] + dn * r[i] * 0.13, r[i] * 0.93))
+                bumps.append(S.sphere(pts[i] + dn * r[i] * 0.13 * st.knuckle, r[i] * (0.93 if st.knuckle > .6 else .86)))
             ch = S.union(ch, *bumps, k=0.07)
             # the soft pad of the fingertip
             dl = norm(pts[3] - pts[2]); dn = np.array(self.dors[n][2])

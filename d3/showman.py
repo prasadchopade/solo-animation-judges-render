@@ -7,6 +7,17 @@ from jl.sdf import srgb, v3, norm
 from .woodman import wood3d, wood_hand, limb_piece, ball, eye_mat, WStyle
 from d1.frank_body import extr
 
+CROSS = {'A': (dict(index=(4, -3, 3, 2, 4), middle=(-8, 16, 14, 6, -24)), -.39, .00), 'B': (dict(index=(15, -3, 3, 2, 2), middle=(-14, 16, 10, 6, -8)), -.40, .01), 'C': (dict(index=(8, -3, 3, 2, 2), middle=(-6, 16, 16, 6, -32)), -.39, .02)}
+
+
+def hand_for(pose, cand=''):
+    st = WStyle()
+    if pose != 'cross': return pose, st
+    ps, xi, xm = CROSS[cand or 'A']
+    st.radius = dict(WStyle.radius, index=(.112, .105, .097, .088), middle=(.114, .107, .099, .090)); st.mcp = dict(WStyle.mcp, index=(xi, .46, 0), middle=(xm, .52, .02), ring=(.205, .48, .01), little=(.385, .40, -.02)); st.length = dict(WStyle.length, index=(.54, .38, .30), middle=(.60, .41, .31))
+    return dict(H.P_CROSS, **ps), st
+
+
 NEUT = dict(lid_r=.66, lid_l=.66, low_r=.10, low_l=.10, brow_r=.0, brow_l=.0, tilt_r=0., tilt_l=0., open=.0, wide=.0, smile=.4, skew=.0, gaze=(0., 0.))
 SEXPR = dict(
     oath=dict(lid_r=.56, lid_l=.66, brow_r=.05, brow_l=.50, tilt_l=-.12, open=.34, wide=.80, smile=1.15, skew=.20, low_r=.25, low_l=.20),
