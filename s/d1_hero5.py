@@ -17,7 +17,7 @@ def px(x, y, d):
 m = T.build(T.materials(), CAM, foot_power=1.3)
 # ------------------------------------------------------------------ the man
 MX, MS = -.40, .97; MIR = np.array([1.47, 2.22, 0.0]); HZ = 1.55
-man, info = FB.build(FH.expr(A['e']), pose='oath', detail=A['detail'], fur=A['fur'], headrot=(-6, 1, 5), hs_l=.52, mirror_at=(MIR + [0, 0, HZ] - np.array([MX, 0, 0])) / MS)
+man, info = FB.build(FH.expr(A['e']), pose='oath', detail=A['detail'], fur=A['fur'], headrot=(-6, 1, 5), hs_l=.47, mirror_at=(MIR + [0, 0, HZ] - np.array([MX, 0, 0])) / MS)
 man.location = (MX, 0, 0); man.scale = (MS,) * 3
 bpy.context.view_layer.update()
 hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .42, 0))))
