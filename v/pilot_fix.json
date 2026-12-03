@@ -38,33 +38,45 @@
  },
  "lines": [
   [
-   "lab1",
+   "alt0",
    "narrator",
-   "One.",
+   "They're checking now.",
    1.0
   ],
   [
-   "lab2",
+   "alt1",
    "narrator",
-   "Two.",
+   "They're checking him.",
    1.0
   ],
   [
-   "lab3",
+   "alt2",
    "narrator",
-   "Three.",
+   "The machines are checking.",
    1.0
   ],
   [
-   "labd",
+   "alt3",
    "narrator",
-   "Dry.",
+   "They check him.",
    1.0
   ],
   [
-   "labw",
+   "alt4",
    "narrator",
-   "Dressed.",
+   "They'll check that.",
+   1.0
+  ],
+  [
+   "alt5",
+   "narrator",
+   "Frank Lee says he's never told a lie. They're checking.",
+   1.0
+  ],
+  [
+   "alt6",
+   "narrator",
+   "They are checking it.",
    1.0
   ]
  ]
