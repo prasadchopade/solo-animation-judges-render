@@ -150,7 +150,7 @@ elif CAM_ == 'C':
 # ================================================================================================ D: the hidden hand, in the mirror
 elif CAM_ == 'D':
     m = T.build(T.materials(), CAM_A, foot_power=26); man, info = frank_at(A['e'] or 'warm', 'oath', headrot=(-3, 2, 4)); hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .42, 0)))); n, r = mirror_for(m, CAM_A, slide=.030); HS.mirror_house(MIR, SPINE)
-    vh = hand - 2 * ((hand - MIR) @ n) * n; u = vh - CAM_A; u /= np.linalg.norm(u); hm_ = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .62, 0)))); vm = hm_ - 2 * ((hm_ - MIR) @ n) * n; loc = CAM_A.copy(); tgt = np.array([vm[0] * .55 + vh[0] * .45, vm[1] * .55 + vh[1] * .45, vh[2] + .092])                          # the same spot as the master, on a very long lens
+    vh = hand - 2 * ((hand - MIR) @ n) * n; u = vh - CAM_A; u /= np.linalg.norm(u); hm_ = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .62, 0)))); vm = hm_ - 2 * ((hm_ - MIR) @ n) * n; loc = CAM_A.copy(); tgt = np.array([vm[0] * .55 + vh[0] * .45, vm[1] * .55 + vh[1] * .45, vh[2] + .122])                          # the same spot as the master, on a very long lens
     stage_lights(1.0, hand); one_hand_in_mirror(); bl.light('AREA', tuple(hand + [.9, 1.1, -.4]), tuple(hand), 7, bl.kelvin(3200), .5, name='handfill').visible_glossy = False
     bl.log('HAND', hand, 'VIRTUAL', vh, 'N', n); cam = aim(loc, tgt, 518, 1.8, tuple(vh))
 # ================================================================================================ E1..E4: one judge
