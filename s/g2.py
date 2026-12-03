@@ -130,7 +130,7 @@ if CAM_ == 'B':
     if A['var'] == 'scan':
         for o in bpy.data.objects:
             if o.type == 'LIGHT' and o.name.startswith(('close_key', 'foot_glow', 'follow', 'side_fill')): o.data.energy *= .16
-        scan_bars(1.95, span=1.25, power=120, sy=2.4)
+        scan_bars(1.95, span=1.25, power=30, sy=2.4)
     if skip: bl.light('AREA', tuple(p1 + [.5, 1.5, 1.0]), tuple((p1 + p2) / 2 + [0, 0, .1]), 11, bl.kelvin(3000), .5, name='heads_rim'); bl.light('AREA', tuple(p1 + [-.2, -1.2, .9]), tuple((p1 + p2) / 2), .9, (.45, .65, 1), .8, name='heads_fill')
     cam = aim(loc, tgt, 58, .62, (MX, -.45, 2.75)); HS.dust(loc, 46, axis=((-1.6, -5.5, 4.2), (MX, 0, 1.8)), width=1.0, power=.30, r=(.003, .007))
 # ================================================================================================ C: Frank, close
@@ -229,6 +229,9 @@ elif CAM_ == 'I_seal':
 elif CAM_ == 'I_sign':
     loc, tgt = (-1.50, -5.1, .86), (-.86, 0, 1.78); m = T.build(T.materials(), loc, foot_power=26); T.easel(m, (-1.185, -.80, -.075), ['FRANK LEE', 'NEVER', 'TOLD A LIE'], .95, .80, 8, size=.228, ink='#3a0806', card='#c4ae84'); man, info = frank_at(A['e'] or 'warm', 'oath2', headrot=(-3, 2, 4)); stage_lights(1.0); bl.light('SPOT', (-2.4, -4.6, 3.4), (-1.18, -.8, .75), 40, bl.kelvin(4200), .25, spot=26, blend=.9, name='side_sign'); bl.light('AREA', (-2.6, -4.8, 4.0), (MX, 0, 2.2), 120, bl.kelvin(4300), 1.4, name='close_key')
     cam = aim(loc, tgt, 52, .30, (-1.185, -.83, .80) if A['var'] != 'face' else (MX, -.4, 2.8))
+elif CAM_ == 'I_card':
+    m = T.build(T.materials(), CAM_A, foot_power=26); T.easel(m, (-1.185, -.80, -.075), ['HUMANS 1', 'MACHINES 0'], .95, .80, 8, size=.228, ink='#3a0806', card='#c4ae84'); man, info = frank_at(A['e'] or 'caught', 'both', headrot=(3, -4, 6)); stage_lights(1.0); bl.light('SPOT', (-1.9, -4.6, 3.4), (-1.18, -.8, .80), 60, bl.kelvin(4200), .25, spot=22, blend=.9, name='side_sign')
+    cam = aim(CAM_A, (-1.16, -.80, .86), 258, 1.1, (-1.185, -.84, .80))
 elif CAM_ == 'I_comb':
     loc, tgt = (-1.0, -5.0, 3.05), (-.34, 0, 2.98); m = T.build(T.materials(), loc, foot_power=26); man, info = frank_at(A['e'] or 'caught', A['pose'] or 'behind', headrot=(2, 2, 4)); stage_lights(.55); bl.light('AREA', (-2.9, -4.4, 4.5), (MX, 0, 2.6), 270, bl.kelvin(4300), 1.1, name='close_key'); bl.light('AREA', (1.6, -4.2, 2.3), (MX, 0, 2.5), 34, (.62, .78, 1.0), 1.6, name='close_fill'); cam = aim(loc, tgt, 85, .34, tuple(fw((-.02, -.36, 2.98))))
 elif CAM_ == 'I_coins':
