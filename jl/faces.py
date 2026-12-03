@@ -89,10 +89,11 @@ def clause(e='polite', amp=.0, style='oled', gaze=0.0):
         for s in (-1, 1):
             c.rr((.5 + s * .165 + gx, y + .01), .060, .030, .030); c.line([(.5 + s * .075, y - .075), (.5 + s * .255, y - .125)], .026)
         c.line(wave(.36, .64, .80, .004 + amp * .06, 3), .028)
-    elif e == 'happy':
+    elif e in ('happy', 'moved'):
         for s in (-1, 1):
             c.arc((.5 + s * .165, y + .035), .085, .085, 205, 335, .034)
         c.line(wave(.31, .69, .80, .006 + amp * .07, 3, bend=.075), .028)
+        if e == 'moved': c.ell((.745, y + .10), .022, .036); c.poly([(.733, y + .088), (.757, y + .088), (.745, y + .040)])
     return c.done(COL['clause'], HOT['clause'], style=style)
 
 
@@ -207,6 +208,19 @@ def mini(e='doubt', amp=.0, style='oled', gaze=0.0):
             c.rr((.5 + s * .165 + gx, y), .060, .055, .050)
         c.line(wave(.36, .64, .69, .006 + amp * .06, 2, bend=.04), .042)
     return c.done(COL['mini'], HOT['mini'], style=style)
+
+
+SIZE = dict(clause=(704, 928, 1.38), chatty=(832, 704, 1.22), grock=(768, 768, 1.20), gem=(640, 640, 1.18), mini=(640, 640, 1.18))
+
+
+def words(who, lines, size=.16, tick=False, gap=1.02, y=None):
+    """A screen that shows words: the judge's name, or what it heard (with a tick). size is a share of the screen's width."""
+    w, h, _z = SIZE[who]; c = C(w, h); mid = h / w / 2 if y is None else y; n = len(lines)
+    for i, l in enumerate(lines):
+        yy = mid + (i - (n - 1) / 2) * size * gap; t = l.endswith('+'); l = l.rstrip('+').rstrip(); f = ImageFont.truetype(os.path.join(FD, 'BarlowCondensed-Bold.ttf'), int(size * c.w)); tw = f.getlength(l) / c.w; tk = size * .62 if t or (tick and i == n - 1) else 0; x0 = .5 - (tw + (tk + size * .16 if tk else 0)) / 2
+        c.text((x0, yy), l, size, anchor='lm')
+        if tk: a = x0 + tw + size * .16; c.line([(a, yy + size * .02), (a + tk * .36, yy + size * .26), (a + tk, yy - size * .30)], size * .13)
+    return c.done(COL[who], HOT[who])
 
 
 def ticker(text='1. may contain opinions   2. see footnote 1   3. not a judge   ', w=1024, h=96, col='#ffd9a0', off=0.0):

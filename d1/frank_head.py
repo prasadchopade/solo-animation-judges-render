@@ -26,7 +26,7 @@ EXPR = dict(
     oh=dict(lid_r=1.06, lid_l=1.08, low_r=.0, low_l=.0, brow_r=1.0, brow_l=.96, tilt_r=-.15, tilt_l=-.10, open=1.15, wide=-.85, smile=-.1, cheek=-.15),
     # Gate 2: the opening (warm and honest, a little nervous; or a sideways glance), one face per lie, and the truth
     warm=dict(lid_r=.80, lid_l=.83, low_r=.30, low_l=.28, brow_r=.34, brow_l=.42, tilt_r=-.52, tilt_l=-.46, open=.20, wide=.30, smile=.72, skew=.10, cheek=.55, gaze=(.02, .0)),
-    open_=dict(lid_r=.755, lid_l=.775, low_r=.40, low_l=.38, brow_r=.30, brow_l=.36, tilt_r=-.40, tilt_l=-.36, open=.16, wide=.34, smile=.86, skew=.06, cheek=.66, gaze=(-.135, .0)),
+    open_=dict(lid_r=.825, lid_l=.845, low_r=.27, low_l=.25, brow_r=.36, brow_l=.43, tilt_r=-.52, tilt_l=-.47, open=.18, wide=.30, smile=.76, skew=.08, cheek=.58, gaze=(-.135, .0)),
     glance=dict(lid_r=.72, lid_l=.80, low_r=.22, low_l=.18, brow_r=.16, brow_l=.40, tilt_r=-.28, tilt_l=-.28, open=.18, wide=.25, smile=.55, skew=.10, cheek=.45, gaze=(.46, .0)),
     quick=dict(lid_r=.95, lid_l=.98, low_r=.12, low_l=.10, brow_r=.62, brow_l=.70, tilt_r=-.25, tilt_l=-.20, open=.46, wide=.60, smile=.95, skew=.0, cheek=.60, gaze=(.02, .02)),
     pious=dict(lid_r=.66, lid_l=.68, low_r=.16, low_l=.16, brow_r=.62, brow_l=.66, tilt_r=-.70, tilt_l=-.66, open=.24, wide=-.10, smile=.40, skew=.0, cheek=.30, gaze=(.0, .46)),

@@ -38,45 +38,39 @@
  },
  "lines": [
   [
-   "alt0",
+   "n3b",
    "narrator",
-   "They're checking now.",
+   "Frank Lee says he's never told a lie. Catch him before they do.",
    1.0
   ],
   [
-   "alt1",
+   "n6b",
    "narrator",
-   "They're checking him.",
+   "They all missed it.",
    1.0
   ],
   [
-   "alt2",
+   "n7b",
    "narrator",
-   "The machines are checking.",
+   "Did you?",
    1.0
   ],
   [
-   "alt3",
+   "n6c",
    "narrator",
-   "They check him.",
+   "They all missed one thing.",
    1.0
   ],
   [
-   "alt4",
+   "n7c",
    "narrator",
-   "They'll check that.",
+   "Did you see it?",
    1.0
   ],
   [
-   "alt5",
+   "n14",
    "narrator",
-   "Frank Lee says he's never told a lie. They're checking.",
-   1.0
-  ],
-  [
-   "alt6",
-   "narrator",
-   "They are checking it.",
+   "It was there in the first second.",
    1.0
   ]
  ]
