@@ -243,10 +243,16 @@ def fly_board(m, text, w=.95, h=.40, board='#24333a', ink='#f0dfb4', size=.25, u
 def mirror_house(mir, spine, t0=8.4):
     """The house as the mirror sees it: strings of bulbs and some pins, beyond Frank's back. Out of every camera's own view."""
     m0, sp = np.array(mir, float), np.array(spine, float); d = sp - m0; d[2] = 0; d /= np.linalg.norm(d); pr = np.array([-d[1], d[0], 0.0]); rg = np.random.default_rng(4); em = M.emit('mh_bulb', bl.kelvin(2500), 16)
+    def copy(src, nm):
+        o = bpy.data.objects.new(nm, src.data); bpy.context.scene.collection.objects.link(o); return o
+    b0 = bl.sculpt('mh_b', S.sphere((0, 0, 0), .050), (-.06,) * 3, (.06,) * 3, .016, em); p0 = {}; n_ = 0          # one bulb and one pin per colour, the rest are copies
     for k in range(5):
-        for j in range(9): u = (j - 4) * .52 + .13 * (k % 2); q = m0 + d * (t0 + 1.5 * k) + pr * u; o = bl.sculpt('mh_b', S.sphere((0, 0, 0), .050), (-.06,) * 3, (.06,) * 3, .016, em); o.location = (float(q[0]), float(q[1]), 2.55 + .62 * k + .10 * u * u - .06 * (j % 2)); o.visible_diffuse = False
+        for j in range(9): u = (j - 4) * .52 + .13 * (k % 2); q = m0 + d * (t0 + 1.5 * k) + pr * u; o = b0 if n_ == 0 else copy(b0, 'mh_b'); n_ += 1; o.location = (float(q[0]), float(q[1]), 2.55 + .62 * k + .10 * u * u - .06 * (j % 2)); o.visible_diffuse = False
     for k in range(70):
-        q = m0 + d * rg.uniform(t0 - .6, t0 + 5) + pr * rg.uniform(-2.4, 2.4); o = bl.sculpt('mh_p', S.sphere((0, 0, 0), .105), (-.12,) * 3, (.12,) * 3, .030, M.plain('mhp%d' % (k % 8), srgb(PIN_COLS[k % 8]), .14, coat=1.0)); o.location = (float(q[0]), float(q[1]), float(rg.uniform(-.1, 1.5)))
+        q = m0 + d * rg.uniform(t0 - .6, t0 + 5) + pr * rg.uniform(-2.4, 2.4); c_ = k % 8
+        if c_ not in p0: o = p0[c_] = bl.sculpt('mh_p', S.sphere((0, 0, 0), .105), (-.12,) * 3, (.12,) * 3, .030, M.plain('mhp%d' % c_, srgb(PIN_COLS[c_]), .14, coat=1.0))
+        else: o = copy(p0[c_], 'mh_p')
+        o.location = (float(q[0]), float(q[1]), float(rg.uniform(-.1, 1.5)))
     q = m0 + d * (t0 + 1.5); bl.light('AREA', (float(q[0]), float(q[1]), 4.6), (float(q[0]), float(q[1]), .5), 150, bl.kelvin(3800), 3.0, name='mh_light')
 
 
