@@ -28,6 +28,7 @@ else:
     from d3 import showman as SM, woodman as WM
     m = SM.materials(); pose, st = SM.hand_for(POSE, A['cand'])
     r, hd = WM.wood_hand(pose, m, 1.0, style=st); r.parent = root
+    w = bl.sculpt('wristpeg', S.sub(S.cone((0, -.52, 0), (0, -.95, 0), .185, .205), S.sphere((0, -.40, 0), .172), k=.01), (-.35, -1.2, -.35), (.35, -.30, .35), .014, m['maple_h']); w.parent = root
     for pr, mt in (([(.001, -.60), (.18, -.58), (.30, -.50), (.36, -.50), (.345, -.66), (.33, -.86), (.10, -.88)][::-1], 'linen'), ([(.20, -2.6), (.42, -2.6), (.345, -1.5), (.32, -.84), (.10, -.82)], 'ivory')):
         o = bl.lathe('cuff', pr, m[mt], seg=72); o.rotation_euler = (math.radians(-90), 0, 0); o.parent = root
     back, rim = ('#06343a', '#2f9ea3'), ((1, .55, .28), bl.kelvin(7000))
