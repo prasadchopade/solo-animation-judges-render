@@ -41,7 +41,7 @@ def head(E, h=.016, skin=None, parent=None, fur=1.0, lift=0.0):
     em = eye_mat()
     for k, c in FH.EYE.items():
         th = np.linspace(0.001, np.pi - .001, 48); o = bl.lathe('eye', [(FH.EYE_R * np.sin(a), FH.EYE_R * np.cos(a)) for a in th[::-1]], em, seg=64)
-        o.location = [float(x) for x in c]; g = E['gaze']; o.rotation_euler = (-g[1], 0, g[0] + (.05 if k == 'r' else -.05)); keep(o)
+        o.location = [float(x) for x in c]; g = E['gaze']; xc = E.get('cross', 0.0); o.rotation_euler = (-g[1], 0, g[0] + (.05 + xc if k == 'r' else -.05 - xc)); keep(o)
     # wool
     fb = M.fibre('wool', .62, .5)
     for k in 'rl':

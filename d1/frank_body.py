@@ -228,13 +228,13 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
     P = {'behind': dict(l=back_l, r=[(-.80, .14, 1.58), (-.95, .28, 1.22), (-.50, .68, 1.19), (-.02, .88, 1.255)]),
          'oath': dict(l=back_l, r=[(-.84, .0, 1.66), (-1.08, -.10, 1.42), (-1.130, -.15, 1.78), (-1.150, -.18, 2.10)]),
          'oath2': dict(l=back_l, r=[(-.81, .0, 1.61), (-.985, -.15, 1.35), (-.880, -.28, 1.72), (-.805, -.36, 2.03)]),
-         'both': dict(l=[(.82, .0, 1.62), (.98, -.18, 1.32), (.84, -.50, 1.36), (.66, -.76, 1.50)], r=[(-.82, .0, 1.62), (-.98, -.18, 1.30), (-.84, -.52, 1.32), (-.66, -.78, 1.44)]),
+         'both': dict(l=[(.82, .0, 1.60), (.99, -.16, 1.28), (.90, -.48, 1.27), (.80, -.76, 1.34)], r=[(-.82, .0, 1.60), (-.99, -.16, 1.26), (-.91, -.50, 1.24), (-.82, -.78, 1.30)]),
          'press': dict(l=back_l, r=[(-.84, .0, 2.06), (-1.06, -.10, 2.36), (-.86, -.16, 2.92), (-.64, -.18, 3.24)]),
          'heart': dict(l=back_l, r=[(-.80, .02, 1.52), (-.92, -.34, 1.28), (-.60, -.74, 1.36), (-.33, -.86, 1.50)])}[pose]
     HANDS = {'behind': (('l', 1, 'cross', None, face_mirror, 50), ('r', -1, 'grip', None, (.10, -1, .10), 12)),
              'oath': (('l', 1, 'cross', None, face_mirror, 50), ('r', -1, 'oath', (.10, -.06, 1), (.06, -1, -.05), 0)),
              'oath2': (('l', 1, 'cross', None, face_mirror, 50), ('r', -1, 'oath', (.06, -.06, 1), (.10, -1, -.05), 0)),
-             'both': (('l', 1, 'open', (.20, -.42, .88), (-.25, -.85, .30), 0), ('r', -1, 'open', (-.20, -.42, .88), (.25, -.85, .30), 0)),
+             'both': (('l', 1, 'open', (.40, -.55, .72), (-.20, -.62, .72), 0), ('r', -1, 'open', (-.40, -.55, .72), (.20, -.62, .72), 0)),
              'press': (('l', 1, 'cross', None, face_mirror, 50), ('r', -1, 'rest', (.88, -.05, .34), (.36, -.10, -.92), 0)),
              'heart': (('l', 1, 'cross', None, face_mirror, 50), ('r', -1, 'heart', (.80, .02, .60), (.1, 1, .25), 0))}[pose]
     for k, sx in (('l', 1), ('r', -1)):
@@ -270,25 +270,26 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
     crossing = 'l'; info['hands'] = HANDS
     for k, sx, pose_h, ydir, face, up in HANDS:
         L = info['limb_' + k]; wr = np.array(L.P[-1]); frm = np.array(L.P[-1]) - np.array(L.P[-6]); frm /= np.linalg.norm(frm)
-        ps_, hst = hand_for(pose_h, 'F'); hd = H.Hand(ps_, hst); z = np.array([0, 0, 1.0]); ang = np.radians(up)
+        ps_, hst = hand_for(pose_h, 'F'); z = np.array([0, 0, 1.0]); ang = np.radians(up)
         Y = frm * np.cos(ang) + (z - (z @ frm) * frm) / np.linalg.norm(z - (z @ frm) * frm) * np.sin(ang); Y /= np.linalg.norm(Y)
         if mirror_at is not None and pose_h == 'cross':             # the palm looks straight at the mirror, the hand stands upright in it
             face = np.asarray(mirror_at, float) - (wr + np.array([0, .02, .24])); face /= np.linalg.norm(face); y_ = z - (z @ face) * face; y_ /= np.linalg.norm(y_); sd_ = np.cross(y_, face); ydir = y_ * np.cos(.20) + sd_ * np.sin(.20)
         if ydir is not None:
             Y = np.asarray(ydir, float); Y /= np.linalg.norm(Y)
+        bent = pose_h == 'cross' or float(frm @ Y) < .85; hst.wrist = (.265, .25, -.42, .80) if bent else hst.wrist; hd = H.Hand(ps_, hst); hsc = hs_l if pose_h == 'cross' else hs; wk = hsc / .47
         fc = np.asarray(face, float); fc = fc - (fc @ Y) * Y; fc /= np.linalg.norm(fc); X = np.cross(Y, -fc); R = np.stack([X, Y, -fc], 1)
         Mx = Matrix(R.tolist()).to_4x4()
         if sx > 0:
             Mx = Mx @ Matrix.Diagonal((-1, 1, 1, 1))
         Mx = Matrix.Translation([float(a) for a in wr]) @ Mx @ Matrix.Scale(hs_l if pose_h == 'cross' else hs, 4) @ Matrix.Translation((0, .56, 0))
         hf_ = hd.f
-        if pose_h == 'cross':
-            iv_ = np.array(Mx.inverted()); hy_ = Y / np.linalg.norm(Y); wp_ = [wr + hy_ * .150, wr + hy_ * .060 - frm * .004, wr + hy_ * .006 - frm * .040, wr - frm * .13]; lp_ = [tuple((iv_ @ np.append(q_, 1.0))[:3]) for q_ in wp_]; hf_ = S.union(hd.f, S.tube(S.catmull(lp_, 6), np.interp(np.linspace(0, 1, len(S.catmull(lp_, 6))), [0, .5, 1], [.262, .250, .246])), k=.12)
+        if bent:
+            iv_ = np.array(Mx.inverted()); hy_ = Y / np.linalg.norm(Y); wp_ = [wr + hy_ * .150 * wk, wr + hy_ * .060 * wk - frm * .004, wr + hy_ * .006 - frm * .040, wr - frm * .13]; lp_ = [tuple((iv_ @ np.append(q_, 1.0))[:3]) for q_ in wp_]; hf_ = S.union(hd.f, S.tube(S.catmull(lp_, 6), np.interp(np.linspace(0, 1, len(S.catmull(lp_, 6))), [0, .5, 1], np.array([.262, .250, .246]) * (1.0 if pose_h == 'cross' else 1.10))), k=.12)
         o = bl.sculpt('hand_' + k, hf_, (-1.35, -1.25, -1.05), (1.15, 1.85, .75), .016 * d, m['hskin'], disp=clay_disp, paint=skin_paint(hd)); o.matrix_world = Mx; keep(o)
         for nf, zc in zip(hd.nails, hd.nail_c):
             q = bl.sculpt('nail', nf, np.array(zc) - .16, np.array(zc) + .16, .010, m['nail']); q.matrix_world = Mx; keep(q)
         from jl.skin import ring_mesh
-        if pose_h == 'cross':
+        if bent:
             o = bl.lathe('cuff', [(.100, -.060), (.108, -.010), (.112, .012), (.130, .016), (.139, .026), (.141, .072), (.136, .086), (.126, .090), (.114, .080), (.108, .040), (.100, -.060)], m['shirt'], seg=96); o.matrix_world = Matrix.Translation([float(a) for a in wr + frm * .004]) @ Matrix(S.frame(frm).tolist()).to_4x4(); keep(o)
         else:
             V, Q, uv = ring_mesh(.366, .360, -.40, -.78, .026, 1.0 + sx); o = bl.make_mesh('cuff', V, Q, m['shirt'], uv=uv); o.matrix_world = Mx; keep(o)

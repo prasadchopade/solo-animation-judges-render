@@ -32,6 +32,7 @@ EXPR = dict(
     grin=dict(lid_r=.86, lid_l=.90, low_r=.55, low_l=.50, brow_r=.60, brow_l=.52, tilt_r=-.55, tilt_l=-.48, open=.52, wide=1.05, smile=.85, skew=.05, cheek=.80, gaze=(.06, .0), grit=1),
     sheep=dict(lid_r=.72, lid_l=.75, low_r=.26, low_l=.24, brow_r=.36, brow_l=.40, tilt_r=-.85, tilt_l=-.80, open=.18, wide=.05, smile=.55, skew=.12, cheek=.45, gaze=(-.04, -.20)),
     pinch=dict(lid_r=.46, lid_l=.80, low_r=.60, low_l=.22, brow_r=.00, brow_l=.58, tilt_r=-.10, tilt_l=-.30, open=.20, wide=.20, smile=.90, skew=.55, cheek=.75, gaze=(.02, .0)),
+    starred=dict(lid_r=.96, lid_l=.98, low_r=.10, low_l=.10, brow_r=.80, brow_l=.86, tilt_r=-.35, tilt_l=-.30, open=.34, wide=-.10, smile=.55, skew=.0, cheek=.35, gaze=(.0, -.22), cross=.42),
     think=dict(lid_r=.90, lid_l=.96, low_r=.10, low_l=.0, brow_r=-.22, brow_l=.84, tilt_r=.55, tilt_l=-.35, gaze=(-.40, .46), smile=-.10, skew=-1.1, wide=-.55, open=.18, cheek=.15),
 )
 

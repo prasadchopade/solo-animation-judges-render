@@ -210,7 +210,7 @@ def chatty(m, e='hype', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, seed=2, ta
 
 
 # ------------------------------------------------------------------------------------------------ GROCK
-def grock(m, e='roast', amp=.2, turn=0.0, tilt=(0, 0), strength=4.0, seed=3, back='', crack=True):
+def grock(m, e='roast', amp=.2, turn=0.0, tilt=(0, 0), strength=4.0, seed=3, back='', crack=True, arms=(-1, 1)):
     root = bl.empty('grock'); head = bl.empty('grock_head', (0, 0, -.015)); head.parent = root
     a = .56
     q = bl.bevel_box('g_cube', (a, a, a), m['black'], .050, 6); q.parent = head
@@ -247,7 +247,7 @@ def grock(m, e='roast', amp=.2, turn=0.0, tilt=(0, 0), strength=4.0, seed=3, bac
         return S.fbm(P * 4.0, 3, 7) * .014 + .012 * np.sin(P[:, 2] * 34 + 4 * S.vnoise(P * 2.5, 3)) * np.exp(-((P[:, 2] + .95) / .16) ** 2)
     ob = bl.sculpt('g_jacket', jf, (-.7, -.4, -1.35), (.7, .4, -.2), .011, m['leather'], disp=fold); ob.parent = root
     tee = bl.sculpt('g_tee', S.grow(body, -.03), (-.6, -.4, -1.3), (.6, .4, -.3), .02, M.felt('g_tee', srgb('#b9b4aa'), scale=2)); tee.parent = root
-    for s in (-1, 1):                                                   # folded arms
+    for s in arms:                                                      # folded arms
         pts = [(s * .385, .02, -.50), (s * .475, -.05, -.73), (s * .330, -.262, -.815 + .03 * s), (s * .03, -.318, -.785 + .055 * s), (-s * .150, -.296, -.765 + .07 * s)]
         L = G.Limb(pts, [.118, .110, .097, .088, .082], smooth=8, k=.02); el = L.L[-1] * .40
         ef = G.elbow_folds(L, el, np.array([-s * .8, -.5, 0]), amp=.015, width=.16, n=4, seed=4 + s); sf = G.soft_folds(L, .005, seed=9 + s)

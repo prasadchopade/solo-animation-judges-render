@@ -65,6 +65,10 @@ def mole_guy(loc, yaw=180, scale=1.0):
     return root
 
 
+def lamp(p, r=.16, power=34):
+    o = bl.sculpt('lampdisc', S.sphere((0, 0, 0), r), (-r * 1.3,) * 3, (r * 1.3,) * 3, r / 4, M.emit('lampdisc', bl.kelvin(4300), power)); o.location = p; o.visible_glossy = False; return o
+
+
 def fairy(n=16, y=-15.5, z=(2.6, 4.6), x=7.5, seed=8, power=9, r=.075):
     """A string of little warm bulbs at the back of the house (balcony lights)."""
     rng = np.random.default_rng(seed); e = M.emit('fairy', bl.kelvin(2600), power)
@@ -262,10 +266,10 @@ def scroll(m, pts, width=.62, roll=.16, name='scroll', img=None):
 
 def knock_arm(m, root):
     """GROCK's verdict: a gloved fist against the side of its own head."""
-    pts = [(.385, .02, -.50), (.62, -.02, -.60), (.80, -.10, -.36), (.62, -.16, -.08), (.44, -.18, .12)]
+    pts = [(.385, .02, -.50), (.60, -.03, -.62), (.74, -.14, -.40), (.60, -.26, -.10), (.425, -.30, .135)]
     L = G.Limb(pts, [.118, .112, .100, .092, .084], smooth=8, k=.02); ef = G.elbow_folds(L, L.L[-1] * .45, np.array([-.8, -.3, .4]), amp=.016, width=.16, n=4, seed=6); sf = G.soft_folds(L, .005, seed=12)
     q = bl.sculpt('g_sleeve_k', L.f, (.15, -.45, -.85), (1.05, .30, .35), .010, m['leather'], disp=lambda P, N: ef(P, N) + sf(P, N)); q.parent = root
-    e_ = np.array(L.P[-1]); T_ = e_ - np.array(L.P[-5]); T_ /= np.linalg.norm(T_); out_ = np.array([-.75, -.62, .20]); out_ /= np.linalg.norm(out_); up_ = np.cross(T_, out_); up_ /= np.linalg.norm(up_); gl = M.plain('g_glove_k', (.016, .016, .019), .38, coat=.25); pl_ = e_ + T_ * .060; f = S.ellip(tuple(pl_), (.082, .078, .085))
+    e_ = np.array(L.P[-1]); T_ = e_ - np.array(L.P[-5]); T_ /= np.linalg.norm(T_); out_ = np.array([-.86, -.30, .42]); out_ /= np.linalg.norm(out_); up_ = np.cross(T_, out_); up_ /= np.linalg.norm(up_); gl = M.plain('g_glove_k', (.016, .016, .019), .38, coat=.25); pl_ = e_ + T_ * .060; f = S.ellip(tuple(pl_), (.082, .078, .085))
     for k in range(4):
         z_ = .058 - .038 * k; b0 = pl_ + T_ * .030 + out_ * .034 + up_ * z_; b1 = pl_ + T_ * .100 + out_ * .016 + up_ * z_; b2 = pl_ + T_ * .118 - out_ * .046 + up_ * (z_ - .006); f = S.union(f, S.tube([tuple(b0), tuple(b1), tuple(b2)], [.026, .026, .022]), k=.008)
         st = bl.lathe('g_knk', [(.013, 0), (.010, .008), (.001, .014)], m['zip'], seg=16); st.rotation_euler = Matrix(S.frame(out_).tolist()).to_euler(); st.location = [float(v) for v in pl_ + T_ * .044 + out_ * .058 + up_ * z_]; st.parent = root
