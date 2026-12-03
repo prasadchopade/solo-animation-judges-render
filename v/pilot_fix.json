@@ -38,59 +38,33 @@
  },
  "lines": [
   [
-   "n4",
+   "lab1",
    "narrator",
-   "They're checking.",
-   1.0,
-   [
-    "They're checking!",
-    "They're checking,",
-    "They're checking...",
-    "They're checking;"
-   ]
+   "One.",
+   1.0
   ],
   [
-   "n5",
+   "lab2",
    "narrator",
-   "The verdicts.",
-   1.0,
-   [
-    "The verdicts!",
-    "The verdicts,"
-   ]
-  ],
-  [
-   "e1",
-   "gem",
-   "Honest!",
-   1.0,
-   [
-    "Honest.",
-    "Honest!!"
-   ]
-  ],
-  [
-   "g1",
-   "grock",
-   "Am I funny?",
+   "Two.",
    1.0
   ],
   [
-   "g2",
-   "grock",
-   "He's got taste.",
+   "lab3",
+   "narrator",
+   "Three.",
    1.0
   ],
   [
-   "g3",
-   "grock",
-   "Honest.",
+   "labd",
+   "narrator",
+   "Dry.",
    1.0
   ],
   [
-   "g4",
-   "grock",
-   "And me?",
+   "labw",
+   "narrator",
+   "Dressed.",
    1.0
   ]
  ]
