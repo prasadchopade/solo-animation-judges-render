@@ -133,7 +133,7 @@ def head(E, m, root, d=1.0):
     return e
 
 
-def build(E='oath', root=None, detail=1.0, headrot=(-4, 0, 7), hs=.44, hs_l=.62, mirror_at=None):
+def build(E='oath', root=None, detail=1.0, headrot=(-4, 0, 7), hs=.44, hs_l=.57, mirror_at=None):
     m = materials(); root = root or bl.empty('toyman'); info = {}; d = 1 / detail
 
     def keep(o): o.parent = root; return o

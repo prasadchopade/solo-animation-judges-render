@@ -138,7 +138,7 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 2, 7), hs=.40, mirror_at
         p, n = drop([(.0, zz_)]); o = bl.lathe('s_stud', [(.001, .014), (.016, .011), (.022, 0)][::-1], m['navy'], seg=24); o.rotation_euler = Matrix(S.frame(n[0]).tolist()).to_euler(); o.location = [float(x) for x in p[0] - n[0] * .022]; keep(o)
     p, n = drop([(.0, 2.005)]); o = bl.sculpt('s_bow', bow, (-.3, -.12, -.16), (.3, .12, .16), .0075 * d, m['red']); o.location = [float(x) for x in p[0] + n[0] * .095 + np.array([0, 0, .060])]; o.rotation_euler = (0, math.radians(-4), 0); keep(o)
     keep(bl.lathe('s_neck', [(.001, 2.50), (.105, 2.50), (.135, 2.46), (.122, 2.42), (.130, 2.36), (.108, 2.32), (.104, 2.22), (.125, 2.16), (.15, 2.06), (.001, 2.04)][::-1], m['skin'], seg=64))
-    arms = {'l': [(.520, .0, 1.985), (.735, .18, 1.30), (.110, .63, .80)], 'r': [(-.520, .0, 1.985), (-.915, -.08, 1.62), (-.975, -.26, 2.20)]}
+    arms = {'l': [(.520, .0, 1.985), (.735, .18, 1.28), (.110, .63, .76)], 'r': [(-.520, .0, 1.985), (-.915, -.08, 1.62), (-.975, -.26, 2.20)]}
     for k, s in (('l', 1), ('r', -1)):
         a, b, c = [np.array(q, float) for q in arms[k]]
         ball(a, .132, m['ivory2'], root); limb_piece(a, b, .140, .112, m['ivory'], root, h=.011 * d, name='uarm'); ball(b, .112, m['ivory2'], root); limb_piece(b, c, .112, .118, m['ivory'], root, h=.011 * d, waist=-.02, name='farm')
@@ -149,7 +149,7 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 2, 7), hs=.40, mirror_at
             Y, fc, pose = np.array([.10, -.05, 1.0]), np.array([.06, -1, -.05]), 'oath'
         ps_, st_ = hand_for(pose, 'E'); hr, hdj = wood_hand(ps_, m, hs, style=st_); Y = Y / np.linalg.norm(Y); fc = fc - (fc @ Y) * Y; fc /= np.linalg.norm(fc); X = np.cross(Y, -fc); Mx = Matrix(np.stack([X, Y, -fc], 1).tolist()).to_4x4()
         if k == 'l': Mx = Mx @ Matrix.Diagonal((-1, 1, 1, 1))
-        Mx = Matrix.Translation([float(x) for x in c]) @ Mx @ Matrix.Scale(hs * (1.56 if k == 'l' else 1.0), 4) @ Matrix.Translation((0, .40, 0)); hr.scale = (1, 1, 1); hr.matrix_world = Mx; keep(hr); info['hand_' + k] = Matrix.Translation((0, 0, .20)) @ Mx
+        Mx = Matrix.Translation([float(x) for x in c]) @ Mx @ Matrix.Scale(hs * (1.36 if k == 'l' else 1.0), 4) @ Matrix.Translation((0, .40, 0)); hr.scale = (1, 1, 1); hr.matrix_world = Mx; keep(hr); info['hand_' + k] = Matrix.Translation((0, 0, .20)) @ Mx
     # bell-bottoms, and platform shoes just showing
     for s in (-1, 1):
         fw = -.07 if s > 0 else .05
