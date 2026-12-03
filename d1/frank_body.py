@@ -286,7 +286,8 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
             q = bl.sculpt('nail', nf, np.array(zc) - .16, np.array(zc) + .16, .010, m['nail']); q.matrix_world = Mx; keep(q)
         from jl.skin import ring_mesh
         if pose_h == 'cross':
-            o = bl.lathe('cuff', [(.090, -.040), (.148, -.040), (.160, -.022), (.161, .060), (.152, .080), (.090, .082)], m['shirt'], seg=80); o.matrix_world = Matrix.Translation([float(a) for a in wr]) @ Matrix(S.frame(frm).tolist()).to_4x4(); keep(o)
+            hy_ = Y / np.linalg.norm(Y); cf_ = S.union(S.cone(tuple(wr - frm * .075), tuple(wr + frm * .020), .146, .156), S.cone(tuple(wr + frm * .010), tuple(wr + hy_ * .050), .152, .138), k=.05); cf_ = S.disp(cf_, lambda P_, w_=wr.astype(np.float32), f_=frm.astype(np.float32): -.0035 * np.sin(((P_ - w_) @ f_) * 95) + 0 * P_[:, 0])
+            o = bl.sculpt('cuff', cf_, tuple(wr - .30), tuple(wr + .30), .0090 * d, m['shirt'], disp=lambda P_, N_: S.fbm(P_ * 9, 2, 4) * .004); keep(o)
         else:
             V, Q, uv = ring_mesh(.366, .360, -.40, -.78, .026, 1.0 + sx); o = bl.make_mesh('cuff', V, Q, m['shirt'], uv=uv); o.matrix_world = Mx; keep(o)
         info['hand_' + k] = Mx

@@ -157,12 +157,18 @@ def shoebox(m, w=8.9, y0=-2.75, y1=3.45, z0=FLOOR, z1=6.35, th=.09):
         bl.bevel_box('box', (th, y1 - y0, z1 - z0), k, .015, 2, loc=(s * w / 2, (y0 + y1) / 2, (z0 + z1) / 2))
     bl.bevel_box('box', (w + th, th, z1 - z0), k, .015, 2, loc=(0, y1, (z0 + z1) / 2))
     bl.bevel_box('boxfloor', (w, y1 - y0, th), k, .015, 2, loc=(0, (y0 + y1) / 2, z0 + .02))
-    # the label on the outside, the kind that says the size
-    from PIL import Image, ImageDraw, ImageFont
-    im = Image.new('RGB', (600, 360), (236, 230, 214)); d = ImageDraw.Draw(im); f = ImageFont.truetype('fonts/BarlowCondensed-Bold.ttf', 120); g = ImageFont.truetype('fonts/BarlowCondensed-Bold.ttf', 56)
-    d.rectangle((14, 14, 586, 346), outline=(40, 30, 26), width=6); d.text((40, 40), 'SIZE 9', fill=(40, 30, 26), font=f); d.text((40, 200), 'GENT’S BROGUE', fill=(40, 30, 26), font=g); d.text((40, 264), 'TAN', fill=(120, 40, 30), font=g)
-    for i in range(34): d.rectangle((360 + i * 6, 210, 360 + i * 6 + (2 if i % 3 else 4), 320), fill=(40, 30, 26))
     return k, wh
+
+
+def lid(loc, yaw=0.0, w=9.2, d=3.4, h=1.1, lean=0.0):
+    """The shoebox's lid, left on the table, with the label on its end that says the size."""
+    root = bl.empty('lid', loc, (lean, 0, yaw)); k = kraft('kraft_lid', '#b08454'); th = .08
+    for (sx, sy, sz, lx, ly, lz) in ((w, d, th, 0, 0, h), (w, th, h, 0, -d / 2, h / 2), (w, th, h, 0, d / 2, h / 2), (th, d, h, -w / 2, 0, h / 2), (th, d, h, w / 2, 0, h / 2)): o = bl.bevel_box('lidp', (sx, sy, sz), k, .02, 2, loc=(lx, ly, lz)); o.parent = root
+    from PIL import Image, ImageDraw, ImageFont
+    im = Image.new('RGB', (600, 360), (236, 230, 214)); d_ = ImageDraw.Draw(im); f = ImageFont.truetype('fonts/BarlowCondensed-Bold.ttf', 150); g = ImageFont.truetype('fonts/BarlowCondensed-Bold.ttf', 60)
+    d_.rectangle((14, 14, 586, 346), outline=(40, 30, 26), width=6); d_.text((40, 26), 'SIZE 9', fill=(40, 30, 26), font=f); d_.text((40, 206), 'BROGUES, TAN', fill=(40, 30, 26), font=g)
+    for i in range(34): d_.rectangle((40 + i * 8, 284, 40 + i * 8 + (3 if i % 3 else 5), 330), fill=(40, 30, 26))
+    img = M.image_np('lid_label', (np.asarray(im, np.float32) / 255) ** 2.2); lm = M.paper('lid_label', (1, 1, 1), img, trans=0.0); V = np.array([(-.95, -d / 2 - .05, h / 2 - .40), (.95, -d / 2 - .05, h / 2 - .40), (.95, -d / 2 - .05, h / 2 + .40), (-.95, -d / 2 - .05, h / 2 + .40)]); q = bl.make_mesh('lid_l', V, np.array([[0, 1, 2, 3]]), lm, uv=np.array([(0, 0), (1, 0), (1, 1), (0, 1)], float), smooth=False); q.parent = root; q.location = (-2.2, 0, 0); return root
 
 
 # ------------------------------------------------------------------------------------------------ props

@@ -122,7 +122,27 @@ def chatty(e='hype', amp=.0, style='oled', gaze=0.0):
     return c.done(COL['chatty'], HOT['chatty'], style=style)
 
 
-def grock(e='roast', amp=.0, style='oled', gaze=0.0):
+def _cracks(core, n, seed=11):
+    """Cracked glass from one blow at the lower right: straight splinters and a few cross-cracks. The light breaks along them, the edges glint."""
+    H, W = core.shape[:2]; s = 3; im = Image.new('L', (W * s, H * s), 0); hi = Image.new('L', (W * s, H * s), 0); d, g = ImageDraw.Draw(im), ImageDraw.Draw(hi); rng = np.random.default_rng(seed); hit = np.array([.845, .845]); rays = []
+    for i in range(n):
+        an = np.radians((228, 196, 262, 211, 245, 183, 280)[i % 7]); p = hit.copy(); pts = [p.copy()]; L = (.66, .44, .50, .30, .36, .24, .20)[i % 7]; m = 4
+        for k in range(m): q = p + np.array([np.cos(an), np.sin(an)]) * L * (.34, .28, .22, .16)[k]; an += rng.normal() * .16; pts.append(q); p = q
+        rays.append((np.radians((228, 196, 262, 211, 245, 183, 280)[i % 7]), pts))
+        for k in range(m):
+            w = (5.2, 4.0, 2.8, 1.8)[k] * W / 768 * s; A, B = pts[k] * W * s, pts[k + 1] * W * s; d.line((*A, *B), fill=255, width=max(1, int(round(w)))); o = np.array([1.5, -1.5]) * s; g.line((*(A + o), *(B + o)), fill=(255, 210, 150, 100)[k], width=max(1, int(round(w * .42))))
+    rays.sort(key=lambda r: r[0])
+    for (f1, f2) in ((.10, .13), (.21, .18)):                                  # short cracks that join neighbouring splinters
+        for (_, r1), (_, r2) in zip(rays[:-1], rays[1:]):
+            if rng.random() < (.85 if f1 < .15 else .45):
+                u1 = hit + (r1[1] - hit) / np.linalg.norm(r1[1] - hit) * f1; u2 = hit + (r2[1] - hit) / np.linalg.norm(r2[1] - hit) * f2; d.line((*(u1 * W * s), *(u2 * W * s)), fill=255, width=int(2.6 * s * W / 768)); g.line((*(u1 * W * s + s), *(u2 * W * s + s)), fill=150, width=int(1.2 * s * W / 768))
+    d.ellipse((*((hit - .012) * W * s), *((hit + .012) * W * s)), fill=255)
+    k_ = np.asarray(im.resize((W, H), Image.LANCZOS), float) / 255; h_ = np.asarray(hi.resize((W, H), Image.LANCZOS), float) / 255
+    yy, xx = np.mgrid[0:H, 0:W]; sh = np.roll(core, (5, -6), (0, 1)); far = (np.hypot(xx / W - hit[0], yy / W - hit[1]) < .34) & (yy / W > .18 + xx / W * .62); core = np.where(far[..., None], sh, core)      # one shard has slipped
+    return (core * (1 - .97 * k_)[..., None] + h_[..., None] * np.array([.34, .27, .26])).astype(np.float32)
+
+
+def grock(e='roast', amp=.0, style='oled', gaze=0.0, cracks=4):
     c = C(768, 768); c.Z = 1.20; y = .40; gx = gaze * .03
     if e == 'roast':
         for s in (-1, 1):
@@ -150,7 +170,9 @@ def grock(e='roast', amp=.0, style='oled', gaze=0.0):
         for s in (-1, 1):
             c.arc((.5 + s * .185, y + .03), .085, .07, 205, 335, .034)
         c.line(wave(.32, .68, .70, .012 + amp * .05, jag=8, bend=.05), .032)
-    return c.done(COL['grock'], HOT['grock'], style=style)
+    elif e == 'ten':
+        c.text((.5, .50), '10', .62)
+    out = c.done(COL['grock'], HOT['grock'], style=style); return _cracks(out, cracks) if cracks else out
 
 
 def gem(e='wow', amp=.0, style='oled', gaze=0.0):
