@@ -150,7 +150,7 @@ elif CAM_ == 'C':
 # ================================================================================================ D: the hidden hand, in the mirror
 elif CAM_ == 'D':
     m = T.build(T.materials(), CAM_A, foot_power=26); man, info = frank_at(A['e'] or 'warm', 'oath', headrot=(-3, 2, 4)); hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .42, 0)))); n, r = mirror_for(m, CAM_A, slide=.030)
-    vh = hand - 2 * ((hand - MIR) @ n) * n; u = vh - CAM_A; u /= np.linalg.norm(u); hm_ = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .62, 0)))); vm = hm_ - 2 * ((hm_ - MIR) @ n) * n; loc = CAM_A.copy(); tgt = np.array([vm[0] * .55 + vh[0] * .45, vm[1] * .55 + vh[1] * .45, vh[2] + .06])                          # the same spot as the master, on a very long lens
+    vh = hand - 2 * ((hand - MIR) @ n) * n; u = vh - CAM_A; u /= np.linalg.norm(u); hm_ = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .62, 0)))); vm = hm_ - 2 * ((hm_ - MIR) @ n) * n; loc = CAM_A.copy(); tgt = np.array([vm[0] * .55 + vh[0] * .45, vm[1] * .55 + vh[1] * .45, vh[2] + .092])                          # the same spot as the master, on a very long lens
     stage_lights(1.0, hand); one_hand_in_mirror(); bl.light('AREA', tuple(hand + [.9, 1.1, -.4]), tuple(hand), 7, bl.kelvin(3200), .5, name='handfill').visible_glossy = False
     bl.log('HAND', hand, 'VIRTUAL', vh, 'N', n); cam = aim(loc, tgt, 518, 1.8, tuple(vh))
 # ================================================================================================ E1..E4: one judge
@@ -160,6 +160,7 @@ elif CAM_[0] == 'E':
     kw = dict(clause=dict(tick=True), chatty=dict(tail=1), grock=dict(crack=False, **(dict(arms=(-1,)) if A['var'] == 'knock' else {})), gemmini={})[who]
     hd = dict(clause=(2, -4, -4), chatty=(3, 5, 2), grock=(1, -4, -6), gemmini=(3, 6, 4))[who]; hd2 = (-1, -6, 10); dz = (0, 0, 0); yw = 180
     if A['pose'] == 'b': hd = dict(clause=(4, 6, 5), chatty=(9, -7, -4), grock=(-5, 5, 6), gemmini=(6, -5, 10))[who]; hd2 = (5, 8, -4); dz = dict(clause=(0, 0, -.012), chatty=(0, .10, -.02), grock=(0, 0, .02), gemmini=(0, 0, 0))[who]; yw = dict(clause=176, chatty=183, grock=184, gemmini=177)[who]
+    if who == 'chatty': kw['nk'] = (dz[0], dz[1] + .01 if dz[1] else 0.0, dz[2])
     jr_, jh_ = HS.judge(jm, who, e, e2, amp=A['amp'], st=ST, yaw=yw, head=hd, head2=hd2, loc=(0, 0, 0), **kw)
     if dz != (0, 0, 0): jh_.location = [a_ + b_ for a_, b_ in zip(jh_.location, dz)]
     if A['var'] == 'knock': HS.knock_arm(jm, jr_)
@@ -235,7 +236,7 @@ elif CAM_ == 'I_seal':
     if n_ > 2: sl_ = bl.bevel_box('slip', (1.34, .19, .006), M.paper('slip', S.srgb('#f3ead6'), None, trans=0.0), .002, 2, loc=(.0, -1.10, .010), rot=(0, 0, 1.5))
     tx = bl.text('foot', '*terms and conditions apply', 'fonts/Fraunces-Variable.ttf', .104, M.plain('ink', S.srgb('#2a1c14'), .7), .0004, 0, rot=(0, 0, 0)); tx.location = (.0, -1.10, .0140); tx.rotation_euler = (0, 0, R(1.5)); tx.hide_render = n_ < 3
     bl.bevel_box('desk', (9, 9, .2), T.cutting_mat('hm2'), 0, 1, loc=(0, 0, -.22)); bl.world((.030, .030, .040), .5)
-    bl.light('SPOT', (-2.6, .9, 4.2), (0, .05, 0), 620, bl.kelvin(4300), .22, spot=44, blend=.75, name='key'); bl.light('AREA', (2.4, 1.6, 1.0), (0, 0, 0), 40, (.5, .68, 1.0), .9, name='rim'); bl.light('AREA', (0, -2.6, 1.6), (0, 0, 0), 14, bl.kelvin(3000), 1.6, name='fill'); bl.light('AREA', (-.2, 3.6, 3.4), (0, .3, 0), 150, bl.kelvin(4800), 2.6, name='gold_sky'); cam = aim((.10, -3.75, 4.05), (.0, .16, .04), 76, .72, (-.02, .10, .08))
+    bl.light('SPOT', (-2.6, .9, 4.2), (0, .05, 0), 620, bl.kelvin(4300), .22, spot=44, blend=.75, name='key'); bl.light('AREA', (2.4, 1.6, 1.0), (0, 0, 0), 40, (.5, .68, 1.0), .9, name='rim'); bl.light('AREA', (0, -2.6, 1.6), (0, 0, 0), 14, bl.kelvin(3000), 1.6, name='fill'); bl.light('AREA', (-.2, 3.6, 3.4), (0, .3, 0), 150, bl.kelvin(4800), 2.6, name='gold_sky'); cam = aim((.10, -3.75, 4.05), (.0, -.09, .04), 76, .72, (-.02, .10, .08))
 elif CAM_ == 'I_sign':
     loc, tgt = (-1.50, -5.1, .86), (-.86, 0, 1.78); m = T.build(T.materials(), loc, foot_power=26); T.easel(m, (-1.185, -.80, -.075), ['FRANK LEE', 'NEVER', 'TOLD A LIE'], .95, .80, 8, size=.228, ink='#3a0806', card='#c4ae84'); man, info = frank_at(A['e'] or 'open_', 'oath2', headrot=(-3, 3, -1)); stage_lights(1.0); bl.light('SPOT', (-2.4, -4.6, 3.4), (-1.18, -.8, .75), 40, bl.kelvin(4200), .25, spot=26, blend=.9, name='side_sign'); bl.light('AREA', (-2.6, -4.8, 4.0), (MX, 0, 2.2), 120, bl.kelvin(4300), 1.4, name='close_key')
     cam = aim(loc, tgt, 52, .30, (-1.185, -.83, .80) if A['var'] != 'face' else (MX, -.4, 2.8))

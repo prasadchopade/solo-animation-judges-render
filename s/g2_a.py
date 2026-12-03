@@ -23,7 +23,7 @@ man.location = (MX, 0, 0); man.scale = (MS,) * 3
 bpy.context.view_layer.update()
 hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .42, 0))))
 T.cheval(m, MIR, CAM, np.array([MX - .09, .12, 0]), w=1.06, z0=.18, z1=3.22, power=A['bulbs'], bulb_gap=.32, bevel=.045, spots=True)
-T.easel(m, (-1.185, -.80, -.075), A['card'].replace('_', ' ').split('|'), .95, .80, 8, size=.228, ink='#3a0806', card='#a58f66')
+T.easel(m, (-1.185, -.80, -.075), A['card'].replace('_', ' ').split('|'), .95, .80, 8, size=.228 if 'MACHINES' not in A['card'] else .204, ink='#3a0806', card='#a58f66')
 # ------------------------------------------------------------------ five chairs in a row; four machines have turned round in theirs
 jm = J.mats(); ST = 1.30 if BEAT != 'vote' else .55; VW = A['view']; Y0 = 180 if VW in ('stage', 'panel') else 0; FL = 180 - Y0      # from behind: bodies face the stage, heads have swung right round to us
 ROW = [('CLAUSE', 112, 1258, 6.25, .56, '#5b4a2c', '#2a1d12', '#e9d9b4'), ('CHATTY', 298, 1240, 6.60, .58, '#2c5f57', '#14302c', '#bff0da'), ('GEM & MINI', 654, 1252, 6.60, .58, '#39396f', '#1c1b40', '#f0eeff'), ('GROCK', 850, 1238, 6.25, .62, '#4f1b18', '#140d0b', '#ff6a50')]
