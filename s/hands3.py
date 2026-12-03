@@ -28,7 +28,7 @@ else:
     from d3 import showman as SM, woodman as WM
     m = SM.materials(); pose, st = SM.hand_for(POSE, A['cand'])
     r, hd = WM.wood_hand(pose, m, 1.0, style=st); r.parent = root
-    for pr, mt in (([(.235, -.92), (.345, -.90), (.365, -.74), (.385, -.60), (.30, -.58)], 'linen'), ([(.20, -2.6), (.42, -2.6), (.345, -1.6), (.33, -.90), (.10, -.88)], 'ivory')):
+    for pr, mt in (([(.001, -.60), (.18, -.58), (.30, -.50), (.36, -.50), (.345, -.66), (.33, -.86), (.10, -.88)][::-1], 'linen'), ([(.20, -2.6), (.42, -2.6), (.345, -1.5), (.32, -.84), (.10, -.82)], 'ivory')):
         o = bl.lathe('cuff', pr, m[mt], seg=72); o.rotation_euler = (math.radians(-90), 0, 0); o.parent = root
     back, rim = ('#06343a', '#2f9ea3'), ((1, .55, .28), bl.kelvin(7000))
 root.matrix_world = Matrix.Translation((0, 0, -.25)) @ Matrix.Rotation(math.radians(A['az']), 4, 'Z') @ Matrix.Rotation(math.radians(90), 4, 'X') @ (Matrix.Diagonal((-1, 1, 1, 1)) if POSE == 'cross' else Matrix.Identity(4))

@@ -124,6 +124,8 @@ class Hand:
         for a, b in (('index', 'middle'), ('middle', 'ring'), ('ring', 'little')):
             pa, pb = np.array(self.j[a][0]), np.array(self.j[b][0])
             palm = S.union(palm, S.cone(pa + (0.02, 0.02, -0.06), pb + (-0.02, 0.02, -0.06), .105, .105), k=0.10)
+            if np.linalg.norm(pa - pb) > .34:                # knuckles set wide apart: flesh between them, no pinhole
+                palm = S.union(palm, S.cone(pa + (0, -.10, 0), pb + (0, -.10, 0), .150, .150), S.cone(pa + (0, -.02, 0), pb + (0, -.02, 0), .110, .110), k=0.12)
         palm = S.sub(palm, S.ellip((0.02, 0.06, -0.40), (.20, .27, .22)), k=0.16)
         wr, we, wy, flat = st.wrist
         wrist = S.scale3(S.cone((0, st.heel_y + 0.02, 0), (0, wy, 0), wr, we), (1, 1, flat))
