@@ -16,11 +16,11 @@ NEUTRAL = dict(
 EXPR = dict(
     smug=dict(lid_r=.40, lid_l=.46, low_r=.42, low_l=.38, brow_r=-.08, brow_l=.62, tilt_l=-.25, smile=1.05, wide=.50, cheek=.75, skew=1.0, open=.26, gaze=(0., -.05)),
     oath=dict(lid_r=.66, lid_l=.80, low_r=.20, low_l=.14, brow_r=.06, brow_l=.58, tilt_r=-.10, tilt_l=-.25, smile=.95, wide=.42, open=.36, skew=.12, cheek=.75, gaze=(.46, .0)),
-    beam=dict(lid_r=.90, lid_l=.93, low_r=.60, low_l=.58, brow_r=.60, brow_l=.66, tilt_r=-.15, tilt_l=-.15, open=.46, wide=.95, smile=1.1, cheek=1.0, skew=.0, grit=1),
+    beam=dict(lid_r=.70, lid_l=.71, low_r=.94, low_l=.93, brow_r=.62, brow_l=.70, tilt_r=-.15, tilt_l=-.15, open=.82, wide=.85, smile=1.1, cheek=1.0, skew=.0),
     outrage=dict(lid_r=.95, lid_l=.98, low_r=.05, low_l=.05, brow_r=.02, brow_l=-.02, tilt_r=.90, tilt_l=.95, open=.92, wide=.75, smile=-.80, cheek=.1, skew=-.05, puff=.35),
     innocent=dict(lid_r=.94, lid_l=.95, low_r=.0, low_l=.0, brow_r=.74, brow_l=.76, tilt_r=-.55, tilt_l=-.55, open=.30, wide=-.95, smile=.0, gaze=(-.02, .40), cheek=.20, skew=0),
     sideeye=dict(lid_r=.62, lid_l=.64, low_r=.22, low_l=.20, brow_r=-.26, brow_l=-.20, tilt_r=.45, tilt_l=.40, gaze=(.64, .02), smile=-.75, wide=-.20, skew=.15, open=.10, cheek=-.1),
-    caught=dict(lid_r=1.04, lid_l=1.02, low_r=.0, low_l=.0, brow_r=.66, brow_l=.50, tilt_r=-1.0, tilt_l=-.85, open=.48, wide=1.0, smile=-.55, gaze=(.34, -.08), cheek=-.1, skew=.10, grit=1),
+    caught=dict(lid_r=1.04, lid_l=1.02, low_r=.0, low_l=.0, brow_r=.66, brow_l=.50, tilt_r=-1.0, tilt_l=-.85, open=.66, wide=1.05, smile=-.55, gaze=(.34, -.08), cheek=-.1, skew=.10, grit=1),
     laugh=dict(lid_r=.655, lid_l=.645, low_r=1.12, low_l=1.12, brow_r=.36, brow_l=.30, tilt_r=-.20, tilt_l=-.15, open=1.05, wide=.42, smile=.95, cheek=1.1, skew=-.04),
     touched=dict(lid_r=.88, lid_l=.90, low_r=.46, low_l=.48, brow_r=.50, brow_l=.48, tilt_r=-1.05, tilt_l=-.95, open=.16, wide=.10, smile=.40, gaze=(.02, .10), cheek=.45, chin=.8, tear=1),
     oh=dict(lid_r=1.06, lid_l=1.08, low_r=.0, low_l=.0, brow_r=1.0, brow_l=.96, tilt_r=-.15, tilt_l=-.10, open=1.15, wide=-.85, smile=-.1, cheek=-.15),

@@ -79,7 +79,7 @@ def head(E, h=.016, skin=None, parent=None, fur=1.0):
         for k, c in FH.EYE.items():
             R_ = FH.EYE_R + .070; pts = [(c[0] + x, c[1] - math.sqrt(max(R_ ** 2 - x ** 2, 1e-4)), c[2] - .005 + .060 * (1 - (x / .17) ** 2)) for x in np.linspace(-.165, .165, 15)]; keep(bl.tube_mesh('lashline', pts, np.interp(np.linspace(0, 1, 15), [0, .3, .7, 1], [.005, .016, .016, .005]), lm, seg=10))
     if E.get('tear'):                                                    # one fat tear rolling down
-        tm_, tt_ = M.new('tear'); M.out(tt_, M.principled(tt_, color=(.92, .97, 1.0), rough=.01, spec=.9, coat=1.0, trans=.92, ior=1.33, emit=(.70, .85, 1), emit_s=.06))
+        tm_, tt_ = M.new('tear'); M.out(tt_, M.principled(tt_, color=(.90, .96, 1.0), rough=.03, spec=.9, coat=1.0, trans=.45, ior=1.33, emit=(.75, .88, 1), emit_s=.38))
         c = FH.EYE['l'] + v3(.085, -.185, -.225); keep(bl.sculpt('tear', S.union(S.ellip(tuple(c), (.075, .055, .090)), S.cone(tuple(c + v3(0, .01, .02)), tuple(c + v3(-.02, .035, .150)), .055, .012), k=.03), c - .2, c + .25, .008, tm_))
     # inside the mouth
     w, mz, lowz, sk, my = hd.mouth

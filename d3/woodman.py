@@ -91,6 +91,7 @@ def wood_hand(pose, m, scale=1.0, h=.011, style=None):
                 dn = np.array(hd.dors[n][i]); sd = np.cross(d, dn); sd /= np.linalg.norm(sd)
                 pin = bl.lathe('pin', [(.001, rc * .99), (rc * .20, rc * .97), (rc * .22, rc * .90), (rc * .22, -rc * .90), (rc * .20, -rc * .97), (.001, -rc * .99)][::-1], m['brass'], seg=16); pin.rotation_euler = Matrix(S.frame(sd).tolist()).to_euler(); pin.location = [float(x) for x in c]; pin.parent = root
     w = bl.sculpt('wristball', S.sphere((0, -.40, 0), .165), (-.3, -.7, -.3), (.3, -.1, .3), .014, m['cherry']); w.parent = root
+    w = bl.sculpt('wristpeg', S.sub(S.cone((0, -.52, 0), (0, -.95, 0), .185, .205), S.sphere((0, -.40, 0), .172), k=.01), (-.35, -1.2, -.35), (.35, -.30, .35), .014, m['maple_h']); w.parent = root
     root.scale = (scale,) * 3
     return root, hd
 

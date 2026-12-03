@@ -53,7 +53,7 @@ class ToyHand(H.Style):
     length = {'index': (.40, .27, .20), 'middle': (.44, .29, .21), 'ring': (.40, .28, .20), 'little': (.31, .21, .17)}
     radius = {'index': (.160, .152, .146, .132), 'middle': (.164, .156, .149, .135), 'ring': (.160, .152, .145, .131), 'little': (.146, .138, .130, .118)}
     thumb_root = (-.26, -.16, -.07); thumb_len = (.38, .30, .22); thumb_rad = (.195, .170, .160, .142)
-    heel_y = -.30; wrist = (.25, .23, -.62, .82); plump = 1.10; nails = False; lines = False
+    heel_y = -.30; wrist = (.29, .27, -.62, .84); plump = 1.10; nails = False; lines = False; knuckle = .30; flesh = .25
 
 
 CROSS = {'E': (dict(index=(11, -3, 3, 2, 3), middle=(-10, 18, 13, 6, -19)), -.44, .04), 'F': (dict(index=(13, -4, 3, 2, 4), middle=(-11, 20, 13, 6, -22)), -.46, .05), 'A': (dict(index=(4, -3, 3, 2, 4), middle=(-8, 18, 14, 6, -24)), -.42, .02), 'B': (dict(index=(15, -3, 3, 2, 2), middle=(-14, 18, 10, 6, -8)), -.43, .03), 'C': (dict(index=(8, -3, 3, 2, 2), middle=(-6, 18, 16, 6, -32)), -.42, .04)}
@@ -63,7 +63,7 @@ def hand_for(pose, cand=''):
     st = ToyHand()
     if pose != 'cross': return pose, st
     ps, xi, xm = CROSS[cand or 'A']
-    st.mcp = dict(ToyHand.mcp, index=(xi, .40, .02), middle=(xm, .46, .05), ring=(.24, .40, .04), little=(.43, .32, -.01)); st.radius = dict(ToyHand.radius, index=(.134, .126, .118, .110), middle=(.136, .128, .120, .112)); st.length = dict(ToyHand.length, index=(.50, .34, .26), middle=(.54, .37, .28))
+    st.mcp = dict(ToyHand.mcp, index=(xi, .40, .02), middle=(xm, .46, .05), ring=(.24, .40, .04), little=(.43, .32, -.01)); st.radius = dict(ToyHand.radius, index=(.134, .126, .118, .110), middle=(.136, .128, .120, .112)); st.length = dict(ToyHand.length, index=(.50, .37, .32), middle=(.54, .37, .28))
     return dict(H.P_CROSS, **ps), st
 
 

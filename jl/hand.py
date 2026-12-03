@@ -21,6 +21,8 @@ class Style:
     nails = True
     knuckle = 1.0                        # how much the joints stand out
     crease = 1.0
+    flesh = 1.0                          # how much each phalanx swells on the palm side
+    cushion = True                       # flesh under folded fingers, so a fist isn't hollow
     lines = True
 
     def __init__(self, **kw):
@@ -125,8 +127,11 @@ class Hand:
             pa, pb = np.array(self.j[a][0]), np.array(self.j[b][0])
             palm = S.union(palm, S.cone(pa + (0.02, 0.02, -0.06), pb + (-0.02, 0.02, -0.06), .105, .105), k=0.10)
             if np.linalg.norm(pa - pb) > .34:                # knuckles set wide apart: flesh between them, no pinhole
-                palm = S.union(palm, S.cone(pa + (0, -.10, 0), pb + (0, -.10, 0), .150, .150), S.cone(pa + (0, -.02, 0), pb + (0, -.02, 0), .110, .110), k=0.12)
+                palm = S.union(palm, S.cone(pa + (.06, -.10, 0), pb + (0, -.10, 0), .125, .145), S.cone(pa + (.03, -.02, 0), pb + (0, -.02, 0), .100, .105), k=0.10)
         palm = S.sub(palm, S.ellip((0.02, 0.06, -0.40), (.20, .27, .22)), k=0.16)
+        folded = [n for n in FINGERS if np.array(self.j[n][3])[1] < np.array(self.j[n][0])[1] + .05]
+        if st.cushion and len(folded) >= 2:
+            xs = [self.j[n][0][0] for n in folded]; palm = S.union(palm, S.ellip((float(np.mean(xs)) - .04, .12, -.19), (.17 + .30 * (max(xs) - min(xs)), .25, .17)), S.ellip((-.14, .02, -.22), (.20, .19, .15)), k=0.14)
         wr, we, wy, flat = st.wrist
         wrist = S.scale3(S.cone((0, st.heel_y + 0.02, 0), (0, wy, 0), wr, we), (1, 1, flat))
         palm = S.union(palm, wrist, k=0.20)
@@ -149,7 +154,7 @@ class Hand:
             # flesh of the first two segments, palm side
             if n != 'thumb':
                 for i in (0, 1):
-                    c = (pts[i] * .45 + pts[i + 1] * .55) - np.array(self.dors[n][i]) * r[i] * 0.16
+                    c = (pts[i] * .45 + pts[i + 1] * .55) - np.array(self.dors[n][i]) * r[i] * 0.16 * st.flesh
                     L = np.linalg.norm(pts[i + 1] - pts[i])
                     ch = S.union(ch, S.ellip(c, (r[i] * .88, r[i] * .88, L * .46), S.frame(pts[i + 1] - pts[i])), k=0.04)
             if st.nails:

@@ -20,10 +20,10 @@ CROSS = {'E': (dict(index=(11, -3, 3, 2, 3), middle=(-10, 16, 13, 6, -19)), -.42
 
 def hand_for(pose, cand=''):
     """(pose, style). The hidden hand's middle finger wraps over the index, high up, tips touching."""
-    soft = dict(nails=False, lines=False, knuckle=.30, plump=1.16)
+    soft = dict(nails=False, lines=False, knuckle=.30, plump=1.16, flesh=.25)
     if pose != 'cross': return pose, HandStyle(**soft)
     ps, xi, xm = CROSS[cand or 'A']
-    return dict(H.P_CROSS, **ps), HandStyle(wrist=(.265, .24, -.70, .74), mcp=dict(index=(xi, .48, .02), middle=(xm, .55, .055), ring=(.21, .49, .04), little=(.39, .40, -.015)), radius=dict(HandStyle.radius, index=(.136, .124, .114, .104), middle=(.138, .126, .116, .106)), length=dict(HandStyle.length, index=(.47, .31, .25), middle=(.52, .35, .27)), **soft)
+    return dict(H.P_CROSS, **ps), HandStyle(wrist=(.265, .24, -.70, .74), mcp=dict(index=(xi, .48, .02), middle=(xm, .55, .055), ring=(.21, .49, .04), little=(.39, .40, -.015)), radius=dict(HandStyle.radius, index=(.136, .124, .114, .104), middle=(.138, .126, .116, .106)), length=dict(HandStyle.length, index=(.47, .34, .31), middle=(.52, .35, .27)), **soft)
 
 
 SUIT = dict(tweed_d='#2a3e4b', tweed_l='#607d8d', fleck='#e08a63', trousers_d='#2b2a2e', trousers_l='#56525a', vest='#1d6a5c', vest2='#5a2f72', coral='#e2644c', shirt='#f1ece0', thread='#d9cfb8', brass=(.82, .58, .26))

@@ -46,7 +46,7 @@ def materials():
     m['red'] = wood3d('padauk2', srgb('#7a130b'), srgb('#d63d22'), (.1, 0, 1), 17, rough=.28)
     m['hair'] = wood3d('mahogany', srgb('#2c0b09'), srgb('#7c2c1e'), (1, .2, .1), 22, rough=.32, coat=.40)
     m['walnut2'] = wood3d('walnut3', srgb('#2a140a'), srgb('#6d4022'), (.2, .1, 1), 17)
-    m['cherry'] = wood3d('cherry2', srgb('#8a3d20'), srgb('#cf7f52'), (.1, .1, 1), 16)
+    m['cherry'] = wood3d('cherry2', srgb('#46260f'), srgb('#7d4c28'), (.1, .1, 1), 16)
     m['holly'] = wood3d('holly2', srgb('#e4dcc8'), srgb('#fbf6ea'), (0, .1, 1), 14, fibre=.14)
     m['wenge'] = wood3d('wenge3', srgb('#0d0806'), srgb('#2d1d14'), (.3, 0, 1), 26)
     m['brass'] = M.metal('s_brass', (.88, .64, .26), .14, .08)
