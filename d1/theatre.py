@@ -371,13 +371,21 @@ def rr(w, h, r, n=8):
     return np.array(out)
 
 
-def cheval(m, loc, look_from, look_at, w=1.0, z0=.15, z1=2.8, power=11, bulb_gap=.30):
+def cheval(m, loc, look_from, look_at, w=1.0, z0=.15, z1=2.8, power=11, bulb_gap=.30, bevel=0.0, spots=False):
     """A full-length dressing mirror, round at the top, bulbs all the way up: turned so that look_from sees look_at in it."""
     p = np.array(loc, float); c, h = np.array(look_from, float), np.array(look_at, float); c[2] = h[2] = p[2]; n = (c - p) / np.linalg.norm(c - p) + (h - p) / np.linalg.norm(h - p); n[2] = 0; n /= np.linalg.norm(n)
     root = bl.empty('cheval', tuple(p)); root.rotation_euler = (0, 0, math.atan2(n[0], -n[1])); hw = w / 2; zc = z1 - hw
     arch = [(hw, z0)] + [(hw * math.cos(a), zc + hw * math.sin(a)) for a in np.linspace(0, math.pi, 40)] + [(-hw, z0)]; arch = np.array(arch)
-    mir, t = M.new('cheval_g'); M.out(t, M.principled(t, color=(.93, .93, .93), metal=1.0, rough=.008))
-    g = bl.make_mesh('cglass', np.stack([arch[:, 0], np.zeros(len(arch)), arch[:, 1]], 1), np.array([[0, i, i + 1] for i in range(1, len(arch) - 1)]), mir, smooth=False); g.parent = root
+    mir, t = M.new('cheval_g')
+    if spots:
+        co = M.coord(t); vo = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': co, 'Scale': 17.0}, feature='F1'); sp = M.nd(t, 'ShaderNodeSeparateXYZ', {0: co}); ed = M.maprange(t, M.mth(t, 'ABSOLUTE', sp.outputs[0]), hw * .70, hw * .98)
+        sk = M.mth(t, 'MULTIPLY', M.mth(t, 'MULTIPLY', M.maprange(t, vo.outputs['Distance'], .16, .05), M.maprange(t, M.nd(t, 'ShaderNodeSeparateColor', {0: vo.outputs['Color']}).outputs[0], .55, .75)), ed); M.out(t, M.principled(t, color=M.mixc(t, sk.outputs[0], (.93, .93, .93), (.10, .08, .06)), metal=1.0, rough=M.maprange(t, sk, 0, 1, .008, .35)))
+    else: M.out(t, M.principled(t, color=(.93, .93, .93), metal=1.0, rough=.008))
+    if bevel:
+        c_ = np.array([0, zc]); inn = np.array([(x * (hw - bevel) / hw, z0 + bevel if z <= z0 + 1e-6 else (zc + (z - zc) * (hw - bevel) / hw if z > zc else z)) for x, z in arch]); n_ = len(arch); V = np.concatenate([np.stack([arch[:, 0], np.full(n_, .0055), arch[:, 1]], 1), np.stack([inn[:, 0], np.zeros(n_), inn[:, 1]], 1)]); i_ = np.arange(n_); j_ = (i_ + 1) % n_
+        bv = bl.make_mesh('cglass_b', V, np.stack([i_, j_, j_ + n_, i_ + n_], 1), mir, smooth=False); bv.parent = root; garch = inn; _ = c_
+    else: garch = arch
+    g = bl.make_mesh('cglass', np.stack([garch[:, 0], np.zeros(len(garch)), garch[:, 1]], 1), np.array([[0, i, i + 1] for i in range(1, len(garch) - 1)]), mir, smooth=False); g.parent = root
     P = [(x, -.015, z) for x, z in arch]; L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(np.array(P), axis=0), axis=1))]); Pd = np.stack([np.interp(np.linspace(0, L[-1], 220), L, np.array(P)[:, k]) for k in range(3)], 1)
     wd = painted_wood('cheval_w', srgb('#6b1c17'), wood=(.42, .25, .10), wear=.45, scale=1.6); o = bl.tube_mesh('cframe', Pd, .062, wd, seg=20); o.parent = root
     o = bl.tube_mesh('cframe_b', [(hw + .02, -.015, z0), (0, -.015, z0 - .01), (-hw - .02, -.015, z0)], .062, wd, seg=20); o.parent = root

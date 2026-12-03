@@ -24,6 +24,14 @@ EXPR = dict(
     laugh=dict(lid_r=.655, lid_l=.645, low_r=1.12, low_l=1.12, brow_r=.36, brow_l=.30, tilt_r=-.20, tilt_l=-.15, open=1.05, wide=.42, smile=.95, cheek=1.1, skew=-.04),
     touched=dict(lid_r=.88, lid_l=.90, low_r=.46, low_l=.48, brow_r=.50, brow_l=.48, tilt_r=-1.05, tilt_l=-.95, open=.16, wide=.10, smile=.40, gaze=(.02, .10), cheek=.45, chin=.8, tear=1),
     oh=dict(lid_r=1.06, lid_l=1.08, low_r=.0, low_l=.0, brow_r=1.0, brow_l=.96, tilt_r=-.15, tilt_l=-.10, open=1.15, wide=-.85, smile=-.1, cheek=-.15),
+    # Gate 2: the opening (warm and honest, a little nervous; or a sideways glance), one face per lie, and the truth
+    warm=dict(lid_r=.80, lid_l=.83, low_r=.30, low_l=.28, brow_r=.34, brow_l=.42, tilt_r=-.52, tilt_l=-.46, open=.20, wide=.30, smile=.72, skew=.10, cheek=.55, gaze=(.02, .0)),
+    glance=dict(lid_r=.72, lid_l=.80, low_r=.22, low_l=.18, brow_r=.16, brow_l=.40, tilt_r=-.28, tilt_l=-.28, open=.18, wide=.25, smile=.55, skew=.10, cheek=.45, gaze=(.46, .0)),
+    quick=dict(lid_r=.95, lid_l=.98, low_r=.12, low_l=.10, brow_r=.62, brow_l=.70, tilt_r=-.25, tilt_l=-.20, open=.46, wide=.60, smile=.95, skew=.0, cheek=.60, gaze=(.02, .02)),
+    pious=dict(lid_r=.66, lid_l=.68, low_r=.16, low_l=.16, brow_r=.62, brow_l=.66, tilt_r=-.70, tilt_l=-.66, open=.24, wide=-.10, smile=.40, skew=.0, cheek=.30, gaze=(.0, .46)),
+    grin=dict(lid_r=.86, lid_l=.90, low_r=.55, low_l=.50, brow_r=.60, brow_l=.52, tilt_r=-.55, tilt_l=-.48, open=.52, wide=1.05, smile=.85, skew=.05, cheek=.80, gaze=(.06, .0), grit=1),
+    sheep=dict(lid_r=.72, lid_l=.75, low_r=.26, low_l=.24, brow_r=.36, brow_l=.40, tilt_r=-.85, tilt_l=-.80, open=.18, wide=.05, smile=.55, skew=.12, cheek=.45, gaze=(-.04, -.20)),
+    pinch=dict(lid_r=.46, lid_l=.80, low_r=.60, low_l=.22, brow_r=.00, brow_l=.58, tilt_r=-.10, tilt_l=-.30, open=.20, wide=.20, smile=.90, skew=.55, cheek=.75, gaze=(.02, .0)),
     think=dict(lid_r=.90, lid_l=.96, low_r=.10, low_l=.0, brow_r=-.22, brow_l=.84, tilt_r=.55, tilt_l=-.35, gaze=(-.40, .46), smile=-.10, skew=-1.1, wide=-.55, open=.18, cheek=.15),
 )
 

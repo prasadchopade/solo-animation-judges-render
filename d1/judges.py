@@ -25,8 +25,8 @@ def mats():
     m['thread'] = M.plain('j_thread', srgb('#e6dcc6'), .8, sheen=.4)
     m['wood'] = M.wood('j_wood', scale=2.2, axis='Z', rough=.35)
     pg = M.image_np('contract', faces.contract(1024, 1024, 3))
-    m['paper'] = M.paper('j_paper', srgb('#fffaf0'), pg, trans=.12)
-    m['paper2'] = M.paper('j_paper2', srgb('#fffbf2'), pg, trans=.08)
+    m['paper'] = M.paper('j_paper', srgb('#ece2cf'), pg, trans=.12)
+    m['paper2'] = M.paper('j_paper2', srgb('#d9cdb6'), pg, trans=.08)
     m['edge'] = M.plain('j_edge', srgb('#d9cdb2'), .8)
     return m
 

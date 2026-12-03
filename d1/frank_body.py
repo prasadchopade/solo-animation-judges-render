@@ -105,7 +105,7 @@ OPEN = sym([(.205, 2.16), (.185, 1.86), (.135, 1.60), (.052, 1.345), (.012, 1.28
 LAPEL = [(.020, 1.285), (.075, 1.375), (.145, 1.60), (.190, 1.83), (.205, 1.99), (.270, 1.975), (.315, 1.925), (.285, 1.868), (.440, 1.845), (.405, 1.72), (.300, 1.52), (.160, 1.365), (.060, 1.290)]
 
 
-def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, headrot=(-7, 0, 4), gaze=None, face_mirror=(.75, .66, .15), mirror_at=None):
+def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, headrot=(-7, 0, 4), gaze=None, face_mirror=(.75, .66, .15), mirror_at=None, lift=0.0):
     """The whole man. Returns the root empty and the places other things need (the crossed hand, the pin)."""
     m = materials(); root = root or bl.empty('frank'); info = {}
 
@@ -227,9 +227,15 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
     back_l = [(.77, .10, 1.60), (.885, .22, 1.30), (.66, .64, 1.02), (.395, .85, .93)]
     P = {'behind': dict(l=back_l, r=[(-.80, .14, 1.58), (-.95, .28, 1.22), (-.50, .68, 1.19), (-.02, .88, 1.255)]),
          'oath': dict(l=back_l, r=[(-.84, .0, 1.66), (-1.08, -.10, 1.42), (-1.130, -.15, 1.78), (-1.150, -.18, 2.10)]),
+         'oath2': dict(l=back_l, r=[(-.82, .0, 1.62), (-1.00, -.14, 1.36), (-.955, -.24, 1.72), (-.930, -.28, 2.04)]),
+         'both': dict(l=[(.82, .0, 1.62), (.98, -.18, 1.32), (.84, -.50, 1.36), (.66, -.76, 1.50)], r=[(-.82, .0, 1.62), (-.98, -.18, 1.30), (-.84, -.52, 1.32), (-.66, -.78, 1.44)]),
+         'press': dict(l=back_l, r=[(-.84, .0, 2.06), (-1.06, -.10, 2.36), (-.86, -.16, 2.92), (-.64, -.18, 3.24)]),
          'heart': dict(l=back_l, r=[(-.80, .02, 1.52), (-.92, -.34, 1.28), (-.60, -.74, 1.36), (-.33, -.86, 1.50)])}[pose]
     HANDS = {'behind': (('l', 1, 'cross', None, face_mirror, 50), ('r', -1, 'grip', None, (.10, -1, .10), 12)),
              'oath': (('l', 1, 'cross', None, face_mirror, 50), ('r', -1, 'oath', (.10, -.06, 1), (.06, -1, -.05), 0)),
+             'oath2': (('l', 1, 'cross', None, face_mirror, 50), ('r', -1, 'oath', (.06, -.06, 1), (.10, -1, -.05), 0)),
+             'both': (('l', 1, 'open', (.20, -.42, .88), (-.25, -.85, .30), 0), ('r', -1, 'open', (-.20, -.42, .88), (.25, -.85, .30), 0)),
+             'press': (('l', 1, 'cross', None, face_mirror, 50), ('r', -1, 'rest', (.88, -.05, .34), (.36, -.10, -.92), 0)),
              'heart': (('l', 1, 'cross', None, face_mirror, 50), ('r', -1, 'heart', (.80, .02, .60), (.1, 1, .25), 0))}[pose]
     for k, sx in (('l', 1), ('r', -1)):
         pts = [tuple(sh * [sx, 1, 1])] + P[k]; rad = [.195, .200, .185, .165, .148]
@@ -260,7 +266,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
             pp = c + nn * .168; button(pp, nn, .022, m['brass'])
     # hands
     from jl.skin import skin_paint, clay_disp
-    crossing = 'l'
+    crossing = 'l'; info['hands'] = HANDS
     for k, sx, pose_h, ydir, face, up in HANDS:
         L = info['limb_' + k]; wr = np.array(L.P[-1]); frm = np.array(L.P[-1]) - np.array(L.P[-6]); frm /= np.linalg.norm(frm)
         ps_, hst = hand_for(pose_h, 'F'); hd = H.Hand(ps_, hst); z = np.array([0, 0, 1.0]); ang = np.radians(up)
@@ -273,7 +279,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
         Mx = Matrix(R.tolist()).to_4x4()
         if sx > 0:
             Mx = Mx @ Matrix.Diagonal((-1, 1, 1, 1))
-        Mx = Matrix.Translation([float(a) for a in wr]) @ Mx @ Matrix.Scale(hs_l if sx > 0 else hs, 4) @ Matrix.Translation((0, .56, 0))
+        Mx = Matrix.Translation([float(a) for a in wr]) @ Mx @ Matrix.Scale(hs_l if pose_h == 'cross' else hs, 4) @ Matrix.Translation((0, .56, 0))
         o = bl.sculpt('hand_' + k, hd.f, (-1.35, -1.15, -1.05), (.95, 1.85, .55), .016 * d, m['hskin'], disp=clay_disp, paint=skin_paint(hd)); o.matrix_world = Mx; keep(o)
         for nf, zc in zip(hd.nails, hd.nail_c):
             q = bl.sculpt('nail', nf, np.array(zc) - .16, np.array(zc) + .16, .010, m['nail']); q.matrix_world = Mx; keep(q)
@@ -307,7 +313,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
         for q in range(3):
             pl = R @ np.array([sx * .118, -.06 + .012 * q, .085 + .058 * q]) + np.array(base); nn = R @ np.array([sx * 1.0, 0, .1]); nn /= np.linalg.norm(nn); button(pl + nn * .022, nn, .016, m['brass'])
     # ---------------------------------------------------------------- head
-    hr, hdobj = frank.head(E, h=.0165 * d, skin=m['skin'], fur=fur)
+    hr, hdobj = frank.head(E, h=.0165 * d, skin=m['skin'], fur=fur, lift=lift)
     hr.location = (0, -.015, 2.79); hr.scale = (.56,) * 3; hr.rotation_euler = [math.radians(a) for a in headrot]; hr.parent = root
     info['head'] = hr
     # a satin rosette pinned on his chest

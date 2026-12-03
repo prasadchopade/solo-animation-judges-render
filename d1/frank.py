@@ -25,7 +25,14 @@ def clay_disp(scale=1.0, amp=1.0, seed=0):
     return f
 
 
-def head(E, h=.016, skin=None, parent=None, fur=1.0):
+def lidify(p, lift):
+    """The comb-over lifts like a lid: everything turns about a hinge at his right temple, the far end most."""
+    if not lift: return p
+    h = np.array([-.585, 0, .50]); d = p - h; w = np.clip((p[..., 0] + .56) / .9, 0, 1) ** .7; a = math.radians(44) * lift * (.55 + .45 * w) * np.clip((p[..., 0] + .61) / .10, 0, 1)
+    o = p.copy(); o[..., 0] = h[0] + d[..., 0] * np.cos(a) - d[..., 2] * np.sin(a); o[..., 2] = h[2] + d[..., 0] * np.sin(a) + d[..., 2] * np.cos(a); return o
+
+
+def head(E, h=.016, skin=None, parent=None, fur=1.0, lift=0.0):
     """Head units; returns its root empty. Scale and place the root."""
     hd = FH.Head(E); root = parent or bl.empty('frank_head')
     skin = skin or M.clay('frank_skin', scale=1.0, sss=.30, rough=.56, sss_s=.06, prints=.22, lumps=.15)
@@ -45,18 +52,25 @@ def head(E, h=.016, skin=None, parent=None, fur=1.0):
         keep(bl.strands('mous', p, .0082 * np.concatenate([np.linspace(.5, 1, 5), np.linspace(1, .18, 17)]), fb, c))
         b, lock = W.along(hd.brow_path(k), hd.BROW_R, int(900 * fur), locks=10, seed=sd + 20, span=(.30, .55), start=(0, .72), tight=.5, wave=.18, freq=4, twist=.8, k=12)
         keep(bl.strands('brow', b, .0078 * np.linspace(1, .25, 12), fb, W.shade(len(b), srgb('#2a2320'), srgb('#5a4f47'), sd, lock)))
-    # the comb-over: one heroic wave from his right temple across the bald front, and thin combed lines behind it
+    # the comb-over: one heroic wave from his right temple across the bald front, tucked down behind the other one;
+    # thin combed lines behind it with the scalp showing between; a few hairs that won't lie down
     cs = np.array([.01, .06, .42]); rs = np.array([.625, .700, .600]) * 1.02
-    wavep = S.catmull([(-.600, -.06, .470), (-.565, -.28, .700), (-.390, -.430, .890), (-.110, -.500, 1.000), (.170, -.470, 1.020), (.390, -.370, .930), (.510, -.330, .800), (.590, -.360, .740), (.655, -.410, .785)], 8)
-    p, lock = W.along(wavep, (.050, .085, .112, .118, .104, .080, .052, .028, .008), int(1500 * fur), locks=11, seed=77, span=(.55, 1.0), start=(0, .42), tight=.28, wave=.16, freq=2.6, twist=1.4, flat=.78, k=24)
-    keep(bl.strands('wave', p, .0078 * np.concatenate([np.linspace(.6, 1, 4), np.linspace(1, .22, 20)]), fb, W.shade(len(p), srgb('#5d534a'), srgb('#cfc4b4'), 78, lock)))
-    for j, (y0, e0, e1, wv) in enumerate(((-.46, 172, 14, .05), (-.27, 175, 8, .05), (-.06, 178, 12, .05), (-.36, 172, 10, .04), (.12, 176, 16, .05))):
+    wavep = S.catmull([(-.600, -.06, .470), (-.565, -.28, .700), (-.390, -.430, .890), (-.110, -.500, 1.000), (.170, -.470, 1.015), (.395, -.365, .925), (.540, -.225, .775), (.622, -.075, .610), (.655, .050, .480)], 8)
+    p, lock = W.along(wavep, (.050, .085, .112, .118, .106, .088, .070, .055, .030), int(1500 * fur), locks=13, seed=77, span=(.55, 1.0), start=(0, .42), tight=.24, wave=.16, freq=2.6, twist=1.4, flat=.74, k=24)
+    keep(bl.strands('wave', lidify(p, lift), .0078 * np.concatenate([np.linspace(.6, 1, 4), np.linspace(1, .22, 20)]), fb, W.shade(len(p), srgb('#4b423a'), srgb('#d6cbbb'), 78, lock, .25)))
+    for j, (y0, e0, e1, wv, rr_) in enumerate(((-.40, 172, 12, .05, 1.1), (-.18, 175, 8, .05, 1.0), (.05, 178, 12, .05, 1.0), (.27, 176, 16, .05, .9))):
         pts = []
         for q, a in enumerate(np.linspace(e0, e1, 13)):
             an = np.radians(a); f = q / 12; yy = np.clip(y0 + .10 * f * f + wv * np.sin(f * 7.0 + j * 1.9), -.93, .9); k2 = np.sqrt(max(1 - yy * yy, .04))
             q3 = np.array([np.cos(an) * k2, yy, np.sin(an) * k2]); pts.append(cs + rs * q3 + q3 * .016)
-        p, lock = W.along(np.array(pts), (.026, .030, .028, .024, .018, .006), 150, locks=4, seed=40 + j, span=(.7, 1.0), start=(0, .25), tight=.45, wave=.14, freq=2.5, flat=.60, k=20)
-        keep(bl.strands('comb', p, .0070 * np.linspace(1, .35, 20), fb, W.shade(len(p), srgb('#5d534a'), srgb('#b5aa9a'), 50 + j, lock)))
+        p, lock = W.along(np.array(pts), tuple(v * rr_ for v in (.026, .032, .032, .028, .022, .010)), 150, locks=5, seed=40 + j, span=(.7, 1.0), start=(0, .25), tight=.45, wave=.14, freq=2.5, flat=.60, k=20)
+        keep(bl.strands('comb', lidify(p, lift), .0070 * np.linspace(1, .35, 20), fb, W.shade(len(p), srgb('#4b423a'), srgb('#bfb4a4'), 50 + j, lock)))
+    rgf = np.random.default_rng(91); n = int(46 * max(fur, .5)); ti = rgf.uniform(.18, .86, n); pw = np.stack([np.interp(ti, np.linspace(0, 1, len(wavep)), wavep[:, c_]) for c_ in range(3)], 1); up_ = pw - cs; up_ /= np.linalg.norm(up_, axis=1, keepdims=True)
+    fl_ = np.stack([rgf.uniform(-.2, 1.0, n), rgf.normal(size=n) * .45, 0 * ti], 1); u_ = np.linspace(0, 1, 9)[None, :, None]; ln_ = rgf.uniform(.07, .19, n)[:, None, None]
+    fly = pw[:, None] + up_[:, None] * (.085 + ln_ * u_ * .62) + fl_[:, None] * ln_ * u_ ** 1.6 * .9; keep(bl.strands('flyaway', lidify(fly, lift), .0042 * np.linspace(1, .3, 9), fb, W.shade(n, srgb('#6a6057'), srgb('#d6cbbb'), 92)))
+    # and three that have come loose over the forehead
+    for j, (x0, dx, ln) in enumerate(((-.20, -.05, .20), (.02, .06, .26), (.22, .04, .17))):
+        pts = S.catmull([(x0, -.50, .99), (x0 + dx * .5, -.600, .93), (x0 + dx, -.655, .86), (x0 + dx * 1.7, -.665, .97 - ln)], 6); p, lock = W.along(pts, (.010, .012, .010, .003), 9, locks=2, seed=60 + j, span=(.8, 1.0), start=(0, .1), tight=.5, wave=.2, freq=2, k=14); keep(bl.strands('loose', lidify(p, lift), .0062 * np.linspace(1, .3, 14), fb, W.shade(len(p), srgb('#5d534a'), srgb('#cfc4b4'), 61 + j, lock)))
     # bushy tufts behind the temples
     rng = np.random.default_rng(5); n = int(3000 * fur)
     sgn = rng.choice([-1, 1], n); th = np.clip(rng.normal(.30, .20, n), .02, .80); zz = rng.normal(.14, .13, n)
