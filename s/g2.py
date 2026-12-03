@@ -132,22 +132,30 @@ elif CAM_ == 'C':
     stage_lights(.55); bl.light('SPOT', (-1.8, -1.2, 5.4), (.35, 2.75, 3.1), 900, (1, .55, .40), .4, spot=38, blend=.9, name='curtain_pool')
     bl.light('AREA', (-2.9, -4.4, 4.5), (MX, 0, 2.6), 270, bl.kelvin(4300), 1.1, name='close_key'); bl.light('AREA', (1.6, -4.2, 2.3), (MX, 0, 2.5), 34, (.62, .78, 1.0), 1.6, name='close_fill'); bl.light('AREA', (-.3, -2.4, .9), (MX, 0, 2.5), 20, bl.kelvin(2800), 1.6, size_y=.25, name='foot_glow')
     if A['rim']: bl.light('AREA', (1.7, -1.6, 2.4), (MX, 0, 2.6), 110, S.srgb(dict(chatty='#63ffb9', grock='#ff5140', clause='#ffd9a0', gem='#5db4ff', mini='#c79bff')[A['rim']]), .5, name='judge_glow')
+    if A['var'] == 'scan':
+        for o in bpy.data.objects:
+            if o.type == 'LIGHT' and o.name.startswith(('close_key', 'close_fill', 'foot_glow', 'follow', 'side_fill')): o.data.energy *= .20
+        for k_, (x_, c_) in enumerate(((-.46, '#ffcf8a'), (-.14, '#45ffac'), (.16, '#4aa6ff'), (.46, '#ff4a3c'))):
+            l_ = bl.light('AREA', (MX + x_ * 2.4 - .3, -3.6, 2.55), (MX + x_, -.3, 2.62), 95, S.srgb(c_), .10, size_y=1.4, spread=24, name='scan'); _ = l_
     if A['star']:
         st = HS.gold_star(.20); st.location = tuple(fw((.02, -.015 - 1.27 * .56, 2.79 - .075 * .56))); st.rotation_euler = (R(4), R(9), R(6))
     cam = aim(loc, tgt, 85, .34, tuple(fw((-.02, -.36, 2.93)))); HS.dust(loc, 30, box=((-1.4, -2.6, 1.8), (.9, .8, 3.8)), power=.28, r=(.002, .0045))
 # ================================================================================================ D: the hidden hand, in the mirror
 elif CAM_ == 'D':
     m = T.build(T.materials(), CAM_A, foot_power=26); man, info = frank_at(A['e'] or 'warm', 'oath', headrot=(-3, 2, 4)); hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .42, 0)))); n, r = mirror_for(m, CAM_A, slide=.060)
-    vh = hand - 2 * ((hand - MIR) @ n) * n; u = vh - CAM_A; u /= np.linalg.norm(u); DIST = 9.0; loc = vh - u * DIST; tgt = vh + np.array([.00, 0, .06])
+    vh = hand - 2 * ((hand - MIR) @ n) * n; u = vh - CAM_A; u /= np.linalg.norm(u); loc = CAM_A.copy(); tgt = vh + np.array([.00, 0, .06])                          # the same spot as the master, on a very long lens
     stage_lights(1.0, hand); one_hand_in_mirror(); bl.light('AREA', tuple(hand + [.9, 1.1, -.4]), tuple(hand), 7, bl.kelvin(3200), .5, name='handfill').visible_glossy = False
-    bl.log('HAND', hand, 'VIRTUAL', vh, 'N', n); cam = aim(loc, tgt, 285, 2.4, tuple(vh))
+    bl.log('HAND', hand, 'VIRTUAL', vh, 'N', n); cam = aim(loc, tgt, 518, 1.8, tuple(vh))
 # ================================================================================================ E1..E4: one judge
 elif CAM_[0] == 'E':
     who = ('clause', 'chatty', 'grock', 'gemmini')[int(CAM_[1]) - 1]; jm = J.mats(); e = A['e'] or dict(clause='polite', chatty='hype', grock='smirk', gemmini='wow')[who]; e2 = A['e2'] or 'doubt'; ST = 1.9
     house_back(felt='#0c3038')
     kw = dict(clause=dict(tick=True), chatty=dict(tail=1), grock=dict(crack=False), gemmini={})[who]
-    hd = dict(clause=(2, -4, -4), chatty=(3, 5, 2), grock=(1, -4, -6), gemmini=(3, 6, 4))[who]; hd2 = (-1, -6, 10)
-    HS.judge(jm, who, e, e2, amp=A['amp'], st=ST, yaw=180, head=hd, head2=hd2, loc=(0, 0, 0), **kw)
+    hd = dict(clause=(2, -4, -4), chatty=(3, 5, 2), grock=(1, -4, -6), gemmini=(3, 6, 4))[who]; hd2 = (-1, -6, 10); dz = (0, 0, 0); yw = 180
+    if A['pose'] == 'b': hd = dict(clause=(10, 6, 5), chatty=(9, -7, -4), grock=(-5, 5, 6), gemmini=(6, -5, 10))[who]; hd2 = (5, 8, -4); dz = dict(clause=(0, 0, -.045), chatty=(0, .10, -.02), grock=(0, 0, .02), gemmini=(0, 0, 0))[who]; yw = dict(clause=176, chatty=183, grock=184, gemmini=177)[who]
+    jr_, jh_ = HS.judge(jm, who, e, e2, amp=A['amp'], st=ST, yaw=yw, head=hd, head2=hd2, loc=(0, 0, 0), **kw)
+    if dz != (0, 0, 0): jh_.location = [a_ + b_ for a_, b_ in zip(jh_.location, dz)]
+    if A['var'] == 'knock': HS.knock_arm(jm, jr_)
     for o in list(bpy.data.objects):                                              # the house sits behind: move it so the judge is at the origin
         if o.parent is None and o.name.startswith(('pin', 'step', 'fb_', 'farwall', 'housefloor', 'beam')): o.location = [o.location[0], o.location[1] - HS.ROW_Y, o.location[2] - HS.HEAD_Z]
     rl = HS.ruler(.92, -.98, x0=-4, x1=4); rl.visible_glossy = False
@@ -165,15 +173,15 @@ elif CAM_[0] == 'E':
     cam = aim(loc, tgt, LN, .62, (0, .12, 0))
 # ================================================================================================ F: the row
 elif CAM_ == 'F':
-    jm = J.mats(); house_back(spread=48, rows=10, rise=.40, fz=(4.4, 6.0), bs=.10); m = T.materials(); ex = (A['e'] or 'polite,hype,wow,doubt,smirk').split(',')
-    if A['var'] != 'arc': P_ = [(-1.74, -5.50, 6), (-.88, -5.60, 12), (-.02, -5.62, 10), (.86, -5.60, 24), (1.74, -5.50, 30)]; pit = 0; loc, tgt = (-2.30, -2.05, 1.86), (-.30, -5.75, 1.00); LNF = 25.5
+    jm = J.mats(); house_back(spread=48, rows=11, rise=.52, fz=(5.6, 7.0), bs=.30); m = T.materials(); ex = (A['e'] or 'polite,hype,wow,doubt,smirk').split(',')
+    if A['var'] != 'arc': P_ = [(-1.50, -5.42, 8), (-.80, -5.72, 14), (-.04, -5.84, 10), (.74, -5.72, 26), (1.52, -5.60, 32)]; pit = 0; loc, tgt = (-2.15, -2.10, 1.80), (-.36, -5.75, 1.14); LNF = 28.5
     else: P_ = [(-.96, -4.75, 12), (-.64, -5.75, 8), (0, -6.75, 0), (.66, -5.75, -8), (1.00, -4.75, -10)]; pit = -17; loc, tgt = (-.42, -1.70, 2.98), (.0, -5.50, .62); LNF = 34      # what Frank sees: a horseshoe, all faces up
     for k, w_ in enumerate(HS.ORDER):
         x_, y_, t_ = P_[k]
         if w_ == 'you': HS.you_chair(m, x_, y_, power=9, yaw=t_, z=-.40 if not pit else -.16, tall=1.42 if not pit else 1.55); continue
         st_ = dict(clause=-.0, chatty=-.02, gemmini=-.06, grock=.0)[w_] + (0 if not pit else (.12 if k in (1, 3) else -.04))
         HS.judge(jm, w_, *( (ex[2], ex[3]) if w_ == 'gemmini' else (ex[dict(clause=0, chatty=1, grock=4)[w_]],) ), yaw=180 + t_ * .5, head=(pit + 2, (-3, 5, 0, 6, -5)[k], t_ * .7), head2=(pit, -6, t_ * .7 + 6), loc=(x_, y_, HS.HEAD_Z + st_), st=1.7, **(dict(tail=1) if w_ == 'chatty' else dict(crack=False) if w_ == 'grock' else {})); HS.seat(m, w_, x_, y_, HS.HEAD_Z + st_, 180 + t_ * .5, seed=3 + k)
-    if not pit: HS.ruler(HS.ROW_Y + .98, -.02, x0=-3.2, x1=3.2)
+    if not pit: HS.ruler(HS.ROW_Y + 1.02, -.06, x0=-3.2, x1=3.2)
     bl.world((.020, .030, .042), .5)
     bl.light('AREA', (-1.2, -1.2, 3.4), (0, -5.6, .9), 330, bl.kelvin(4200), 1.6, name='key'); bl.light('AREA', (0, -2.0, .1), (0, -5.6, .8), 70, bl.kelvin(2700), 4.0, size_y=.25, name='foot')
     bl.light('AREA', (2.6, -7.6, 2.8), (0, -5.6, .8), 220, (.35, .62, 1.0), 1.2, name='rim_cool'); bl.light('AREA', (-3.0, -7.2, 1.9), (-.6, -5.6, .8), 150, (1.0, .42, .26), 1.0, name='rim_warm'); bl.light('AREA', (0, -2.0, 6.5), (0, -12, 0), 1800, bl.kelvin(4000), 5.0, name='house_wash')
@@ -191,8 +199,8 @@ elif CAM_ == 'H':
     m = T.build(T.materials(), loc, foot_power=26); man, info = frank_at(A['e'] or 'warm', 'oath', headrot=(-2, 1, -2), palm=np.array([cl[0] + .1, cl[1], 1.0])); hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .42, 0))))
     for o in bpy.data.objects:
         if o.name.startswith('back'): o.visible_camera = False
-    jm = J.mats(); X = lambda i: (i - 2) * .80 + .44; ry = -6.9; house_back(spread=40, beam=False)
-    for k, (w_, e1, e2) in enumerate((('clause', 'polite', ''), ('chatty', 'hype', ''), ('you', '', ''), ('gemmini', 'wow', 'doubt'), ('grock', 'smirk', ''))):
+    jm = J.mats(); X = lambda i: (i - 2) * .77 + .36; ry = -6.9; house_back(spread=40, beam=False)
+    for k, (w_, e1, e2) in enumerate([(a_, *b_.split('/')) for a_, b_ in zip(HS.ORDER, (A['e2'] or 'polite/,hype/,/,wow/doubt,smirk/').split(','))]):
         if w_ == 'you': HS.you_chair(m, X(k), ry, power=10); continue
         HS.judge(jm, w_, e1, e2 or 'doubt', loc=(X(k), ry, HS.HEAD_Z), yaw=180, head=(-4, 3 if k % 2 else -4, (k - 2) * 2), head2=(-3, -5, 6), st=2.8, **(dict(tail=1) if w_ == 'chatty' else {})); HS.seat(m, w_, X(k), ry, HS.HEAD_Z, 180, seed=3 + k)
     stage_lights(.55)
@@ -202,25 +210,26 @@ elif CAM_ == 'H':
 # ================================================================================================ I: inserts
 elif CAM_ == 'I_seal':
     jm = J.mats(); m = T.materials(); pg = M.image_np('pg', __import__('jl.faces', fromlist=['x']).contract(1400, 1400, 5, .017)); p = HS.page(3.4, 4.6, pg, tint='#e3d6ba', uvs=.46, curl_=.12); p2 = HS.page(3.0, 4.2, pg, tint='#d9caa9', uvs=.5, name='page2', curl_=.16); p2.location = (.5, .35, -.06); p2.rotation_euler = (0, 0, R(-9))
+    n_ = int(A['star']) or 3
     s1 = HS.wax_seal(['HONEST'], .40, 2, size=.205); s1.location = (-.40, 1.02, .03); s1.rotation_euler = (0, 0, R(6))
-    s2 = HS.wax_seal(['PROBABLY'], .44, 5, size=.172, col='#8f1018'); s2.location = (.30, .34, .03); s2.rotation_euler = (0, 0, R(-8))
-    s3 = HS.wax_seal(['HONEST*'], .50, 8, size=.232); s3.location = (-.22, -.50, .04); s3.rotation_euler = (0, 0, R(4))
-    st = HS.stamp(m, r=.36); st.location = (.98, -.86, 1.12); st.rotation_euler = (R(-8), R(30), 0)
-    tx = bl.text('foot', '*terms and conditions apply', 'fonts/Fraunces-Variable.ttf', .104, M.plain('ink', S.srgb('#2a1c14'), .7), .001, 0, rot=(0, 0, 0)); tx.location = (-.02, -1.20, .022); tx.rotation_euler = (0, 0, R(1.5))
+    if n_ > 1: s2 = HS.wax_seal(['PROBABLY'], .44, 5, size=.172, col='#8f1018'); s2.location = (.30, .34, .03); s2.rotation_euler = (0, 0, R(-8))
+    if n_ > 2: s3 = HS.wax_seal(['HONEST*'], .50, 8, size=.232); s3.location = (-.22, -.50, .04); s3.rotation_euler = (0, 0, R(4))
+    st = HS.stamp(m, r=.36); st.location = (1.02, -.70, .86); st.rotation_euler = (R(-8), R(26), 0)
+    tx = bl.text('foot', '*terms and conditions apply', 'fonts/Fraunces-Variable.ttf', .104, M.plain('ink', S.srgb('#2a1c14'), .7), .0004, 0, rot=(0, 0, 0)); tx.location = (-.02, -1.20, .006); tx.rotation_euler = (0, 0, R(1.5))
     bl.bevel_box('desk', (9, 9, .2), T.cutting_mat('hm2'), 0, 1, loc=(0, 0, -.22)); bl.world((.030, .030, .040), .5)
     bl.light('AREA', (-2.4, 1.4, 2.2), (0, 0, 0), 120, bl.kelvin(4200), .7, name='key'); bl.light('AREA', (2.4, 1.6, 1.0), (0, 0, 0), 40, (.5, .68, 1.0), .9, name='rim'); bl.light('AREA', (0, -2.6, 1.6), (0, 0, 0), 14, bl.kelvin(3000), 1.6, name='fill'); bl.light('AREA', (-.2, 2.9, 4.0), (0, 0, 0), 90, bl.kelvin(4600), 2.2, name='gold_sky'); cam = aim((.12, -2.75, 4.35), (.02, .06, .06), 76, .75, (-.10, -.05, .10))
 elif CAM_ == 'I_sign':
-    loc, tgt = (-2.15, -4.6, 1.15), (-1.02, -.2, 1.42); m = T.build(T.materials(), loc, foot_power=26); T.easel(m, (-1.185, -.80, -.075), ['FRANK LEE', 'NEVER', 'TOLD A LIE'], .95, .80, 8, size=.228, ink='#3a0806', card='#cdbb97'); man, info = frank_at(A['e'] or 'warm', 'oath2', headrot=(-3, 2, 4)); stage_lights(1.0); bl.light('SPOT', (-2.4, -4.6, 3.4), (-1.18, -.8, .75), 40, bl.kelvin(4200), .25, spot=26, blend=.9, name='side_sign')
-    cam = aim(loc, tgt, 70, .22, (-1.185, -.83, .80) if A['var'] != 'face' else (MX, -.4, 2.8))
+    loc, tgt = (-1.50, -5.1, .86), (-.86, 0, 1.78); m = T.build(T.materials(), loc, foot_power=26); T.easel(m, (-1.185, -.80, -.075), ['FRANK LEE', 'NEVER', 'TOLD A LIE'], .95, .80, 8, size=.228, ink='#3a0806', card='#c4ae84'); man, info = frank_at(A['e'] or 'warm', 'oath2', headrot=(-3, 2, 4)); stage_lights(1.0); bl.light('SPOT', (-2.4, -4.6, 3.4), (-1.18, -.8, .75), 40, bl.kelvin(4200), .25, spot=26, blend=.9, name='side_sign'); bl.light('AREA', (-2.6, -4.8, 4.0), (MX, 0, 2.2), 120, bl.kelvin(4300), 1.4, name='close_key')
+    cam = aim(loc, tgt, 52, .30, (-1.185, -.83, .80) if A['var'] != 'face' else (MX, -.4, 2.8))
 elif CAM_ == 'I_comb':
     loc, tgt = (-1.0, -5.0, 3.05), (-.34, 0, 2.98); m = T.build(T.materials(), loc, foot_power=26); man, info = frank_at(A['e'] or 'caught', A['pose'] or 'behind', headrot=(2, 2, 4)); stage_lights(.55); bl.light('AREA', (-2.9, -4.4, 4.5), (MX, 0, 2.6), 270, bl.kelvin(4300), 1.1, name='close_key'); bl.light('AREA', (1.6, -4.2, 2.3), (MX, 0, 2.5), 34, (.62, .78, 1.0), 1.6, name='close_fill'); cam = aim(loc, tgt, 85, .34, tuple(fw((-.02, -.36, 2.98))))
 elif CAM_ == 'I_coins':
-    m = T.materials(); HS.ruler(0, 0, x0=-3, x1=3, depth=2.2, thick=.10); c1 = HS.coin('tick', .30); c1.location = (-.42, -.16, .058); c1.rotation_euler = (0, 0, R(8)); c2 = HS.coin('?', .30, col=(.66, .62, .58)); c2.location = (.36, .10, .16); c2.rotation_euler = (R(-16), R(14), R(-6)); bl.bevel_box('desk', (9, 9, .2), T.cutting_mat('hm2'), 0, 1, loc=(0, 0, -.5)); bl.world((.030, .030, .040), .5)
-    bl.light('AREA', (-2.0, 1.6, 1.8), (0, 0, 0), 70, bl.kelvin(4300), .6, name='key'); bl.light('AREA', (2.0, 1.4, .8), (0, 0, 0), 30, (.5, .55, 1.0), .8, name='rim'); bl.light('AREA', (.2, -2.6, 1.2), (0, 0, 0), 10, bl.kelvin(3000), 1.4, name='fill'); cam = aim((.0, -2.9, 2.0), (-.02, -.02, .06), 72, .25, (-.40, -.16, .06))
+    m = T.materials(); HS.ruler(0, 0, x0=-3, x1=3, depth=3.4, thick=.10); bl.light('AREA', (-.2, 2.2, 3.2), (0, 0, 0), 60, bl.kelvin(4800), 1.6, name='sky'); c1 = HS.coin('tick', .30); c1.location = (-.22, .34, .058); c1.rotation_euler = (0, 0, R(8)); c2 = HS.coin('?', .30, col=(.70, .68, .70)); c2.location = (.16, -.34, .09); c2.rotation_euler = (R(-7), R(8), R(-8)); bl.bevel_box('desk', (9, 9, .2), T.cutting_mat('hm2'), 0, 1, loc=(0, 0, -.5)); bl.world((.030, .030, .040), .5)
+    bl.light('AREA', (-2.0, 1.6, 1.8), (0, 0, 0), 70, bl.kelvin(4300), .6, name='key'); bl.light('AREA', (2.0, 1.4, .8), (0, 0, 0), 30, (.5, .55, 1.0), .8, name='rim'); bl.light('AREA', (.2, -2.6, 1.2), (0, 0, 0), 10, bl.kelvin(3000), 1.4, name='fill'); cam = aim((.0, -1.75, 3.3), (-.02, .06, .06), 74, .55, (-.24, .10, .08))
 elif CAM_ == 'I_gown':
     jm = J.mats(); house_back(beam=False); m = T.materials(); HS.judge(jm, 'clause', A['e'] or 'sorry', yaw=180, head=(6, -4, 0), loc=(0, HS.ROW_Y, HS.HEAD_Z), st=1.5); HS.ruler(HS.ROW_Y + .98, -.22, x0=-3.2, x1=3.2); pg = M.image_np('pg', __import__('jl.faces', fromlist=['x']).contract(1024, 1024, 5, .024)); pm = M.paper('scrollp', S.srgb('#e6dabf'), pg, trans=.06)
-    HS.scroll(pm, [(0, HS.ROW_Y + .42, .10), (.02, HS.ROW_Y + .86, -.12), (.03, HS.ROW_Y + 1.22, -.20), (.03, HS.ROW_Y + 1.30, -.60), (.02, HS.ROW_Y + 1.36, -1.20), (.0, HS.ROW_Y + 1.60, -1.43), (-.04, HS.ROW_Y + 2.3, -1.44), (-.10, HS.ROW_Y + 3.0, -1.43), (-.16, HS.ROW_Y + 3.6, -1.44)], .64, .17); bl.world((.020, .030, .042), .5)
-    bl.light('AREA', (-1.7, -2.0, 3.0), (0, -4.6, -.4), 260, bl.kelvin(4200), 1.2, name='key'); bl.light('AREA', (1.9, -7.2, 2.6), (0, -5.6, .4), 110, (.35, .62, 1), .9, name='rim'); bl.light('AREA', (0, -2.0, 6.5), (0, -12, 0), 900, bl.kelvin(4000), 5.0, name='house_wash'); cam = aim((-.75, -.75, -.95), (.02, -4.9, .10), 42, .22, (-.14, HS.ROW_Y + 3.5, -1.3))
+    HS.scroll(pm, [(0, HS.ROW_Y + .42, .10), (.02, HS.ROW_Y + .86, -.12), (.03, HS.ROW_Y + 1.22, -.20), (.03, HS.ROW_Y + 1.30, -.60), (.02, HS.ROW_Y + 1.36, -1.20), (.0, HS.ROW_Y + 1.60, -1.43), (-.06, HS.ROW_Y + 2.1, -1.44), (-.12, HS.ROW_Y + 2.6, -1.43), (-.18, HS.ROW_Y + 3.0, -1.44)], .74, .20); bl.world((.020, .030, .042), .5)
+    bl.light('AREA', (-1.7, -1.6, 3.0), (0, -4.0, -.6), 320, bl.kelvin(4200), 1.2, name='key'); bl.light('AREA', (1.9, -7.2, 2.6), (0, -5.6, .4), 110, (.35, .62, 1), .9, name='rim'); bl.light('AREA', (0, -2.0, 6.5), (0, -12, 0), 900, bl.kelvin(4000), 5.0, name='house_wash'); cam = aim((-.62, .55, -.30), (-.02, -4.9, -.22), 50, 1.1, (-.16, HS.ROW_Y + 3.0, -1.2))
 # ================================================================================================ J: the little world
 elif CAM_ == 'J':
     m = T.build(T.materials(), CAM_A, foot_power=26); man, info = frank_at(A['e'] or 'warm', 'oath', headrot=(-3, 2, 4)); mirror_for(m, CAM_A); T.easel(m, (-1.185, -.80, -.075), ['FRANK LEE', 'NEVER', 'TOLD A LIE'], .95, .80, 8, size=.228, ink='#3a0806', card='#b39d74'); HS.shoebox(m)

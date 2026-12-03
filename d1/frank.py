@@ -65,8 +65,8 @@ def head(E, h=.016, skin=None, parent=None, fur=1.0, lift=0.0):
             q3 = np.array([np.cos(an) * k2, yy, np.sin(an) * k2]); pts.append(cs + rs * q3 + q3 * .016)
         p, lock = W.along(np.array(pts), tuple(v * rr_ for v in (.026, .032, .032, .028, .022, .010)), 150, locks=5, seed=40 + j, span=(.7, 1.0), start=(0, .25), tight=.45, wave=.14, freq=2.5, flat=.60, k=20)
         keep(bl.strands('comb', lidify(p, lift), .0070 * np.linspace(1, .35, 20), fb, W.shade(len(p), srgb('#4b423a'), srgb('#bfb4a4'), 50 + j, lock)))
-    rgf = np.random.default_rng(91); n = int(40 * max(fur, .5)); ti = rgf.uniform(.10, .74, n); pw = np.stack([np.interp(ti, np.linspace(0, 1, len(wavep)), wavep[:, c_]) for c_ in range(3)], 1); up_ = pw - cs; up_ /= np.linalg.norm(up_, axis=1, keepdims=True)
-    tg_ = np.gradient(wavep, axis=0); tg_ /= np.linalg.norm(tg_, axis=1, keepdims=True); fl_ = np.stack([np.interp(ti, np.linspace(0, 1, len(wavep)), tg_[:, c_]) for c_ in range(3)], 1) + rgf.normal(size=(n, 3)) * .22; u_ = np.linspace(0, 1, 9)[None, :, None]; ln_ = rgf.uniform(.10, .22, n)[:, None, None]
+    rgf = np.random.default_rng(91); n = int(40 * max(fur, .5)); ti = rgf.uniform(.08, .56, n); pw = np.stack([np.interp(ti, np.linspace(0, 1, len(wavep)), wavep[:, c_]) for c_ in range(3)], 1); up_ = pw - cs; up_ /= np.linalg.norm(up_, axis=1, keepdims=True)
+    tg_ = np.gradient(wavep, axis=0); tg_ /= np.linalg.norm(tg_, axis=1, keepdims=True); fl_ = np.stack([np.interp(ti, np.linspace(0, 1, len(wavep)), tg_[:, c_]) for c_ in range(3)], 1) + rgf.normal(size=(n, 3)) * .22; u_ = np.linspace(0, 1, 9)[None, :, None]; ln_ = rgf.uniform(.09, .17, n)[:, None, None]
     fly = pw[:, None] + up_[:, None] * (.078 + ln_ * u_ * .34 - ln_ * u_ ** 2 * .22) + fl_[:, None] * ln_ * u_ * 1.1; keep(bl.strands('flyaway', lidify(fly, lift), .0042 * np.linspace(1, .3, 9), fb, W.shade(n, srgb('#6a6057'), srgb('#d6cbbb'), 92)))
     # and three that have come loose over the forehead
     for j, (x0, dx, ln) in enumerate(((-.20, -.05, .20), (.02, .06, .26), (.22, .04, .17))):
