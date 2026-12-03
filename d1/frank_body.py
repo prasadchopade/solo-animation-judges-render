@@ -279,7 +279,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
             q = bl.sculpt('nail', nf, np.array(zc) - .16, np.array(zc) + .16, .010, m['nail']); q.matrix_world = Mx; keep(q)
         from jl.skin import ring_mesh
         if pose_h == 'cross':
-            V, Q, uv = ring_mesh(.156, .160, .105, -.12, .016, 2.0, flat=1.0); Rf = S.frame(frm); Rf = np.stack([Rf[:, 0], Rf[:, 2], -Rf[:, 1]], 1); o = bl.make_mesh('cuff', V, Q, m['shirt'], uv=uv); o.matrix_world = Matrix.Translation([float(a) for a in wr]) @ Matrix(Rf.tolist()).to_4x4(); keep(o)
+            o = bl.lathe('cuff', [(.090, -.040), (.148, -.040), (.160, -.022), (.161, .060), (.152, .080), (.090, .082)], m['shirt'], seg=80); o.matrix_world = Matrix.Translation([float(a) for a in wr]) @ Matrix(S.frame(frm).tolist()).to_4x4(); keep(o)
         else:
             V, Q, uv = ring_mesh(.366, .360, -.40, -.78, .026, 1.0 + sx); o = bl.make_mesh('cuff', V, Q, m['shirt'], uv=uv); o.matrix_world = Mx; keep(o)
         info['hand_' + k] = Mx
