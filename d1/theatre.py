@@ -214,7 +214,7 @@ def materials():
     m['velvet'] = M.velvet('t_velvet', srgb('#4a0c14'), srgb('#c23a36'))
     m['velvet_d'] = M.velvet('t_velvet_d', srgb('#35070f'), srgb('#99282b'))
     m['gold'] = M.fibre('t_gold', .4, .4, color=srgb('#c9982f'))
-    m['boards'] = M.wood('t_boards', srgb('#4a2a14'), srgb('#b98350'), .9, 'X', .45, coat=.12, ring=8)
+    m['boards'] = M.wood('t_boards', srgb('#4a2a14'), srgb('#b98350'), .9, 'Y', .45, coat=.12, ring=8)
     m['table'] = M.wood('t_table', srgb('#1d100a'), srgb('#5b3520'), .55, 'X', .40, coat=.25, ring=7)
     m['chairpaint'] = painted_wood('t_chair', srgb('#3f7f86'), wear=.75, scale=2.4)
     m['apron'] = painted_wood('t_apron', srgb('#24505a'), wear=.35, scale=.8)

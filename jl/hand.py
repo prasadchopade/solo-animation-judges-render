@@ -45,7 +45,8 @@ P_HEART = dict(index=(-8, 10, 14, 8), middle=(-1, 9, 16, 9), ring=(6, 12, 18, 10
 P_PINCH = dict(index=(0, 46, 56, 34), middle=(3, 24, 32, 20), ring=(9, 16, 28, 18), little=(17, 10, 24, 16), thumb='index')
 P_OATH = dict(index=(-2, 2, 5, 3), middle=(0, 0, 4, 2), ring=(1.5, 2, 6, 3), little=(5, 5, 8, 5), thumb=(34, 16, 8, 4, (0.75, 0.4, -0.5)))
 P_GRIP = dict(index=(-3, 42, 58, 34), middle=(0, 46, 60, 36), ring=(3, 48, 62, 36), little=(7, 50, 60, 36), thumb=(40, 50, 18, 22, (0.6, 0.6, -0.5)))
-POSES = dict(oath=P_OATH, grip=P_GRIP, rest=P_REST, open=P_OPEN, fist=P_FIST, point=P_POINT, up=P_UP, cross=P_CROSS, heart=P_HEART, pinch=P_PINCH)
+P_OATH_O = dict(index=(-7, 2, 5, 3), middle=(-1.5, 0, 4, 2), ring=(4.5, 2, 6, 3), little=(11, 5, 8, 5), thumb=(42, 16, 8, 4, (0.75, 0.4, -0.5)))
+POSES = dict(oath_o=P_OATH_O, oath=P_OATH, grip=P_GRIP, rest=P_REST, open=P_OPEN, fist=P_FIST, point=P_POINT, up=P_UP, cross=P_CROSS, heart=P_HEART, pinch=P_PINCH)
 
 
 def mixpose(a, b, t):

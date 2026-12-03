@@ -26,7 +26,7 @@ def mats():
     m['wood'] = M.wood('j_wood', scale=2.2, axis='Z', rough=.35)
     pg = M.image_np('contract', faces.contract(1024, 1024, 3))
     m['paper'] = M.paper('j_paper', srgb('#ece2cf'), pg, trans=.12)
-    m['paper2'] = M.paper('j_paper2', srgb('#d9cdb6'), pg, trans=.08)
+    pg2 = M.image_np('contract2', .55 + .45 * faces.contract(1024, 1024, 3)); m['paper2'] = M.paper('j_paper2', srgb('#d9cdb6'), pg2, trans=.08)
     m['edge'] = M.plain('j_edge', srgb('#d9cdb2'), .8)
     return m
 
@@ -145,13 +145,13 @@ def clause(m, e='polite', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, gown=Tru
             curl(m['paper'], ln, rad * rng.uniform(.95, 1.06), 2.8, head, (x + np.sign(x) * .030 * low + rng.normal() * .004, y + rng.normal() * .006, z + rng.normal() * .004), S.euler(0, rng.normal() * 5, 90 + rng.normal() * 5) @ S.euler(rng.normal() * 40, 0, 0), seed=sd + i)
     mane(19, .298, .378, -.400, .12, .066, .084, .000, .150, seed * 100)
     mane(9, .240, .430, .300, .12, .058, .058, .110, .110, seed * 200)
-    for row, (y, z) in enumerate(((.045, .425), (.120, .400), (.165, .310), (.175, .200), (.170, .085))):
+    for row, (y, z) in enumerate(((.045, .425), (.120, .400), (.165, .310), (.175, .200), (.170, .085), (.160, -.035), (.150, -.155), (.135, -.275))):
         for i in range(4):
             x = (i - 1.5) * .118; curl(m['paper'], .120, .055 * rng.uniform(.92, 1.08), 2.2, head, (x, y, z + rng.normal() * .006), S.euler(0, rng.normal() * 5, rng.normal() * 5), seed=seed * 300 + row * 9 + i)
     # under the chin: a fan of folded paper, and the footnotes running along a strip
     fan = pleats('c_fan', m['paper2'], .030, .235, 0, 0, 13, .030, 198, 342, head, 1.0, 2.0, nz=8); fan.rotation_euler = (math.radians(90), 0, 0); fan.location = (0, -.030, -.425)
     tk = bl.empty('tick', (0, -.082, -.385)); tk.parent = head; tk.rotation_euler = (math.radians(-8), 0, 0)
-    if tick: panel('c_tick', rrect(.43, .112, .03), .035, m['black'], .012, tk, 0); screen('clause_tick', rrect(.40, .090, .02), faces.ticker('* probably ', w=512, h=116, off=-.06 + foot), -.0185, tk, 2.2)
+    if tick: panel('c_tick', rrect(.43, .112, .03), .035, m['black'], .012, tk, 0); screen('clause_tick', rrect(.40, .090, .02), faces.ticker('*probably', w=512, h=116, center=True), -.0185, tk, 2.2)
     if gown:
         pleats('c_gown', m['paper2'], .105, .410, -.432, -1.25, 34, .034, 0, 360, root, .80, 1.3, nz=26, power=.75)
         pleats('c_cape', m['paper'], .070, .285, -.452, -.720, 26, .026, 0, 360, root, .80, 1.5, nz=14, power=.55)
@@ -173,15 +173,15 @@ def chatty(m, e='hype', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, seed=2, ta
     panel('ch_glass', rrect(w - .106, h - .106, .12), .02, m['black'], .004, head, -.070)
     screen('chatty_face', rrect(w - .112, h - .112, .118), faces.chatty(e, amp), -.0815, head, strength, dome=.010)
     # headset
-    th = np.radians(np.linspace(4, 176, 40)); band = [(.372 * np.cos(a), .01, .02 + .352 * np.sin(a)) for a in th]
-    b = bl.tube_mesh('ch_band', band, .022, m['black'], seg=18, squash=1.7); b.parent = head
-    pad = [(.355 * np.cos(a), .01, .02 + .333 * np.sin(a)) for a in np.radians(np.linspace(55, 125, 20))]
-    b = bl.tube_mesh('ch_pad', pad, .024, m['foam'], seg=16, squash=2.0); b.parent = head
+    th = np.radians(np.linspace(4, 176, 110)); band = [(.372 * np.cos(a), .01, .02 + .352 * np.sin(a)) for a in th]
+    b = bl.tube_mesh('ch_band', band, .022, m['black'], seg=30, squash=1.7); b.parent = head
+    pad = [(.352 * np.cos(a), .01, .02 + .330 * np.sin(a)) for a in np.radians(np.linspace(52, 128, 70))]
+    b = bl.tube_mesh('ch_pad', pad, .026 * np.sin(np.linspace(.18, np.pi - .18, 70)) ** .35, m['foam'], seg=32, squash=2.0); b.parent = head
     for s in (-1, 1):
         for nm, prof, mt in (('ch_cup', [(.001, .070), (.060, .072), (.104, .055), (.112, .030), (.104, .004), (.085, -.004), (.001, -.004)], 'foam'),
                              ('ch_cap', [(.001, .095), (.048, .094), (.074, .082), (.080, .064), (.001, .060)], 'black'),
                              ('ch_ring', [(.074, .084), (.082, .088), (.086, .078), (.080, .070)], 'chrome')):
-            c = bl.lathe(nm, prof[::-1], m[mt], seg=56, loc=(s * .318, .005, .0)); c.rotation_euler = (0, math.radians(90 * s), 0); c.parent = head
+            c = bl.lathe(nm, S.catmull([(a_, b_, 0) for a_, b_ in prof[::-1]], 6)[:, :2].clip(.001, None) if nm != 'ch_ring' and False else prof[::-1], m[mt], seg=120, loc=(s * .318, .005, .0)); md_ = c.modifiers.new('sub', 'SUBSURF'); md_.levels = md_.render_levels = 2; c.rotation_euler = (0, math.radians(90 * s), 0); c.parent = head
     bs = -1
     boom = S.catmull([(bs * .395, -.02, -.02), (bs * .405, -.13, -.13), (bs * .330, -.235, -.235), (bs * .185, -.275, -.262)], 12)
     b = bl.tube_mesh('ch_boom', boom, .010, m['black'], seg=12); b.parent = head
@@ -195,12 +195,14 @@ def chatty(m, e='hype', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, seed=2, ta
         q = bl.sculpt('ch_sleeve', L.f, (-.6, -.45, -1.2), (.6, .3, -.3), .010, m['felt_mint'], disp=lambda P, N, ef=ef: ef(P, N) + S.fbm(P * 6, 2, 5) * .008); q.parent = root
     col = [(.150 * np.cos(a), .01 + .125 * np.sin(a), -.405) for a in np.linspace(0, 2 * np.pi, 60, endpoint=False)]
     q = bl.tube_mesh('ch_collar', col, .042, m['felt_cream'], seg=16, closed=True, squash=1.25); q.parent = root
-    for i in range(22):
-        q = bl.bevel_box('tooth', (.020, .012, .009), m['zip'], .003, 2, loc=((.006 if i % 2 else -.006), -.2175 - .012 * np.sin(i / 22 * 3.1), -.455 - .030 * i)); q.parent = root
-    gooseneck([(0, .0, -.46), (0, .02, -.36), (-.02, .02, -.24)], .038, m['chrome'], root)
+    for i in range(58):
+        q = bl.bevel_box('tooth', (.022, .010, .0078), m['zip'], .002, 2, loc=((.0075 if i % 2 else -.0075), -.2165 - .012 * np.sin(i / 58 * 3.1), -.455 - .0114 * i)); q.parent = root
+    for s in (-1, 1):
+        q = bl.tube_mesh('ziptape', [(s * .022, -.2125 - .012 * np.sin(f * 3.1), -.450 - .668 * f) for f in np.linspace(0, 1, 24)], .0055, m['felt_cream'], seg=8); q.parent = root
+    gooseneck([(0, .0, -.46), (0, .02, -.36), (-.02, .02, -.15)], .038, m['chrome'], root)
     t = bl.text('ch_coach', '', 'fonts/BarlowCondensed-Bold.ttf', .165, m['felt_cream'], .012, .003, rot=(90, 0, 180)); t.location = (0, .222, -.640); t.parent = root
     # whistle on a red cord
-    for pts in ([(-.120, -.10, -.385), (-.135, -.235, -.56), (-.060, -.272, -.74), (.015, -.285, -.80)], [(.120, -.10, -.385), (.140, -.235, -.56), (.085, -.272, -.74), (.015, -.285, -.80)]):
+    for pts in ([(-.02, .165, -.372), (-.125, .115, -.362), (-.188, .00, -.370), (-.165, -.130, -.415), (-.150, -.238, -.56), (-.060, -.272, -.74), (.015, -.285, -.80)], [(.02, .165, -.372), (.125, .115, -.362), (.188, .00, -.370), (.165, -.130, -.415), (.152, -.238, -.56), (.085, -.272, -.74), (.015, -.285, -.80)]):
         q = bl.tube_mesh('cord', S.catmull(pts, 10), .0095, m['cord'], seg=10); q.parent = root
     wh = S.union(S.move(S.scale3(S.sphere((0, 0, 0), .052), (1, .75, 1)), (.030, -.285, -.860)), S.box((-.030, -.285, -.828), (.062, .026, .019), .012), k=.012)
     wh = S.sub(wh, S.box((.005, -.285, -.806), (.018, .05, .014), .004), k=.006)
@@ -355,7 +357,7 @@ def gemmini(m, eg='wow', em='doubt', amp=.15, turn=(0.0, 0.0), strength=3.6, til
         def sd(P, N, L=L):
             return knit_disp(L.uv(P)) + S.fbm(P * 5, 2, 8) * .010
         ob2, V2, Q2, N2, c2 = bl.sculpt('jsleeve', L.f, (-.6, -.45, -1.25), (.6, .3, -.35), .0072, M.felt('jumper2', use_col=True, scale=2.0, sheen=.4), disp=sd, paint=col, keep=True); ob2.parent = root
-        fz = bl.fuzz('jfz', V2, Q2, 3500, .030, .0011, M.fibre('jf'), c2, seed=5, lift=.6, curl=.9); fz.parent = root
-    fz = bl.fuzz('jfz', V, Q, 9000, .030, .0011, M.fibre('jf'), c, seed=6, lift=.6, curl=.9); fz.parent = root
+        fz = bl.fuzz('jfz', V2, Q2, 7000, .020, .00062, M.fibre('jf', .95, .7), c2, seed=5, lift=.45, curl=1.3, k=7); fz.parent = root
+    fz = bl.fuzz('jfz', V, Q, 19000, .020, .00062, M.fibre('jf', .95, .7), c, seed=6, lift=.45, curl=1.3, k=7); fz.parent = root
     hg.rotation_euler = (math.radians(tilt[0][0]), math.radians(tilt[0][1]), math.radians(turn[0])); hm.rotation_euler = (math.radians(tilt[1][0]), math.radians(tilt[1][1]), math.radians(turn[1]))
     return root, (hg, hm)

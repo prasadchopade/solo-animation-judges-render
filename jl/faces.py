@@ -131,7 +131,7 @@ def _cracks(core, n, seed=11):
         for k in range(m): q = p + np.array([np.cos(an), np.sin(an)]) * L * (.34, .28, .22, .16)[k]; an += rng.normal() * .16; pts.append(q); p = q
         rays.append((np.radians((228, 196, 262, 211, 245, 183, 280)[i % 7]), pts))
         for k in range(m):
-            w = (5.2, 4.0, 2.8, 1.8)[k] * W / 768 * s; A, B = pts[k] * W * s, pts[k + 1] * W * s; d.line((*A, *B), fill=255, width=max(1, int(round(w)))); o = np.array([1.5, -1.5]) * s; g.line((*(A + o), *(B + o)), fill=(255, 210, 150, 100)[k], width=max(1, int(round(w * .42))))
+            w = (7.5, 5.0, 2.8, 1.3)[k] * W / 768 * s; A, B = pts[k] * W * s, pts[k + 1] * W * s; d.line((*A, *B), fill=255, width=max(1, int(round(w)))); o = np.array([1.5, -1.5]) * s; g.line((*(A + o), *(B + o)), fill=(255, 210, 150, 100)[k], width=max(1, int(round(w * .42))))
     rays.sort(key=lambda r: r[0])
     for (f1, f2) in ((.10, .13), (.21, .18)):                                  # short cracks that join neighbouring splinters
         for (_, r1), (_, r2) in zip(rays[:-1], rays[1:]):
@@ -139,7 +139,7 @@ def _cracks(core, n, seed=11):
                 u1 = hit + (r1[1] - hit) / np.linalg.norm(r1[1] - hit) * f1; u2 = hit + (r2[1] - hit) / np.linalg.norm(r2[1] - hit) * f2; d.line((*(u1 * W * s), *(u2 * W * s)), fill=255, width=int(2.6 * s * W / 768)); g.line((*(u1 * W * s + s), *(u2 * W * s + s)), fill=150, width=int(1.2 * s * W / 768))
     d.ellipse((*((hit - .012) * W * s), *((hit + .012) * W * s)), fill=255)
     k_ = np.asarray(im.resize((W, H), Image.LANCZOS), float) / 255; h_ = np.asarray(hi.resize((W, H), Image.LANCZOS), float) / 255
-    yy, xx = np.mgrid[0:H, 0:W]; sh = np.roll(core, (5, -6), (0, 1)); far = (np.hypot(xx / W - hit[0], yy / W - hit[1]) < .34) & (yy / W > .18 + xx / W * .62); core = np.where(far[..., None], sh, core)      # one shard has slipped
+    yy, xx = np.mgrid[0:H, 0:W]; sh = np.roll(core, (5, -6), (0, 1)); far = (np.hypot(xx / W - hit[0], yy / W - hit[1]) < .34) & (yy / W > .18 + xx / W * .62); core = np.where((far & (n >= 7))[..., None], sh, core)      # with the last blow one shard slips
     return (core * (1 - .97 * k_)[..., None] + h_[..., None] * np.array([.34, .27, .26])).astype(np.float32)
 
 
@@ -153,7 +153,7 @@ def grock(e='roast', amp=.0, style='oled', gaze=0.0, cracks=4):
         for s in (-1, 1):
             x = .5 + s * .185 + gx; c.poly([(x + .088 * np.cos(t), y - .005 + .078 * np.sin(t)) for t in np.linspace(0, np.pi, 24)])
         c.line([(.595, .285), (.690, .235), (.790, .255)], .032); c.line([(.215, .325), (.315, .335), (.410, .350)], .032)
-        c.line(wave(.25, .76, .685, .0 + amp * .02, bend=.075, skew=.050), .036); c.poly([(.590, .742), (.655, .726), (.632, .800)])
+        c.line(wave(.25, .76, .685, .0 + amp * .02, bend=.075, skew=.050), .036); c.poly([(.580, .694), (.662, .676), (.634, .780)])
     elif e == 'bored':
         for s in (-1, 1):
             c.rr((.5 + s * .185 + gx, y + .02), .085, .022, .022)
@@ -223,26 +223,32 @@ def words(who, lines, size=.16, tick=False, gap=1.02, y=None):
     return c.done(COL[who], HOT[who])
 
 
-def ticker(text='1. may contain opinions   2. see footnote 1   3. not a judge   ', w=1024, h=96, col='#ffd9a0', off=0.0):
-    c = C(w, h); c.text((-off, h / w / 2), (text * 3), h / w * .74, 'Inconsolata.ttf', anchor='lm')
+def ticker(text='1. may contain opinions   2. see footnote 1   3. not a judge   ', w=1024, h=96, col='#ffd9a0', off=0.0, center=False):
+    c = C(w, h); sz = h / w * .74
+    if center:
+        t = text.strip(); tk = t.endswith('+'); t = t.rstrip('+').rstrip(); f = ImageFont.truetype(os.path.join(FD, 'Inconsolata.ttf'), int(sz * c.w)); tw = f.getlength(t) / c.w; tk_w = sz * .55 if tk else 0; k = min(1.0, .90 / (tw + tk_w * 1.4)); sz *= k; tw *= k; tk_w *= k; x = .5 - (tw + tk_w * 1.4) / 2; c.text((x, h / w / 2), t, sz, 'Inconsolata.ttf', anchor='lm')
+        if tk: a = x + tw + tk_w * .4; y = h / w / 2; c.line([(a, y + sz * .02), (a + tk_w * .36, y + sz * .24), (a + tk_w, y - sz * .28)], sz * .12)
+    else: c.text((-off, h / w / 2), (text * 3), sz, 'Inconsolata.ttf', anchor='lm')
     return c.done(col, '#fff3dc', glow=(.003, .010, .03), back=.02)
 
 
+CLAUSES = ("The Judge may agree.", "The Judge may also disagree.", "Nothing in clause 2 stops the Judge from agreeing with clause 1.", "A score is not a score until the Judge has said sorry for it.", "Honest means honest, or nearly, or it looked that way from the front.", "The Judge looks at the front.", "Backs are not covered by this agreement.",
+           "See clause 7. Nobody does.", "By sitting down you accept that the chair is mostly cushion.", "The Performer shall not perform anything the Judge would have to look up.", "The Judge reserves the right to be right.", "If the Judge is wrong, the Judge was being balanced.", "Footnotes may have footnotes of their own.", "Any moustache is worn at the owner\u2019s risk.",
+           "The pins are an audience. Please do not lean on the audience.", "The Judge has read this page. The Judge wrote this page. The Judge would like to apologise for this page.", "No part of clause 17 may be read aloud.", "Gold stars are not legal tender.", "A machine may change its mind, provided it kept a copy.", "The human always has the last word, subject to terms.", "There are terms.",
+           "Probably is a whole word and may be used as a whole answer.", "The Judge is not responsible for hair that moves by itself.", "Applause is welcome. Applause is not evidence.", "If you are reading this you are the first.", "Thank you for reading this.", "The Judge did not expect you to get this far and has nothing prepared.", "Please continue anyway.", "This clause is here to keep the others company.",
+           "Where the Judge says yes, the Judge means yes, unless the Judge meant it politely.", "A promise is a promise until clause 30.", "The Performer agrees that a raised hand proves there is a hand.", "One hand. The agreement says nothing about the other one.", "The ruler is for measuring. It has measured this page. The page is too long.", "So is this clause.")
+
+
 def contract(w=1024, h=1024, seed=3, size=.0185):
-    """A page of made-up small print, dark ink on white: multiply it onto paper."""
-    im = Image.new('L', (w, h), 255); d = ImageDraw.Draw(im); f = ImageFont.truetype(os.path.join(FD, 'Fraunces-Variable.ttf'), int(size * w))
-    words = ('the party of the first part hereinafter the Judge shall without limitation and subject to Clause seven notwithstanding any prior opinion '
-             'neither agree nor disagree save as set out below provided always that the foregoing may or may not apply in whole or in part to the extent '
-             'that it does and the Performer accepts that a score is not a score unless scored in good faith see Schedule B footnote nine').split()
-    rng = np.random.default_rng(seed); y = int(.02 * h); n = 1
-    while y < h - size * h * 1.4:
-        x = int(.03 * w)
-        if rng.random() < .12:
-            d.text((x, y), f'{n}.', fill=40, font=f); n += 1; x += int(.05 * w)
-        while x < w * .95:
-            t = words[rng.integers(len(words))] + ' '
-            d.text((x, y), t, fill=int(50 + rng.random() * 50), font=f); x += int(d.textlength(t, font=f))
-            if rng.random() < .015: break
-        y += int(size * h * 1.55)
-        if rng.random() < .08: y += int(size * h * 1.2)
-    return np.repeat((np.asarray(im, np.float32) / 255)[..., None], 3, 2)
+    """A page of real small print (our own jokes), dark ink on white: multiply it onto paper."""
+    ss = 2; im = Image.new('L', (w * ss, h * ss), 255); d = ImageDraw.Draw(im); f = ImageFont.truetype(os.path.join(FD, 'Fraunces-Variable.ttf'), int(size * w * ss)); fb = ImageFont.truetype(os.path.join(FD, 'Fraunces-Variable.ttf'), int(size * w * ss)); lh = int(size * h * ss * 1.52); y = int(.018 * h * ss); k = (seed * 7) % len(CLAUSES) if seed != 5 else 0; x0, x1 = int(.045 * w * ss), int(.965 * w * ss)
+    try: fb.set_variation_by_axes([144, 700, 0, 0])
+    except Exception: pass
+    while y < h * ss - lh:
+        n = k % len(CLAUSES) + 1; d.text((x0, y), f'{n}.', fill=34, font=fb); x = x0 + int(.052 * w * ss)
+        for t in CLAUSES[k % len(CLAUSES)].split():
+            tl = d.textlength(t + ' ', font=f)
+            if x + tl > x1: x = x0 + int(.052 * w * ss); y += lh
+            d.text((x, y), t, fill=62, font=f); x += tl
+        y += int(lh * 1.42); k += 1
+    im = im.resize((w, h), Image.LANCZOS); return np.repeat((np.asarray(im, np.float32) / 255)[..., None], 3, 2)

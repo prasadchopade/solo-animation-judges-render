@@ -69,13 +69,13 @@ def lamp(p, r=.16, power=34):
     o = bl.sculpt('lampdisc', S.sphere((0, 0, 0), r), (-r * 1.3,) * 3, (r * 1.3,) * 3, r / 4, M.emit('lampdisc', bl.kelvin(4300), power)); o.location = p; o.visible_glossy = False; return o
 
 
-def fairy(n=16, y=-15.5, z=(2.6, 4.6), x=7.5, seed=8, power=9, r=.075):
+def fairy(n=16, y=-15.5, z=(2.6, 4.6), x=7.5, seed=8, power=9, r=.075, dy=1.6):
     """A string of little warm bulbs at the back of the house (balcony lights)."""
     rng = np.random.default_rng(seed); e = M.emit('fairy', bl.kelvin(2600), power)
-    for k in range(2):
+    for k in range(len(z)):
         pts = []
         for i in range(n):
-            f = i / (n - 1); sag = .55 * (1 - (2 * ((f * 3) % 1) - 1) ** 2); p = (-x + 2 * x * f, y - k * 1.6 + rng.normal() * .1, z[k] - sag + rng.normal() * .03); pts.append(p)
+            f = i / (n - 1); sag = .55 * (1 - (2 * ((f * 3) % 1) - 1) ** 2); p = (-x + 2 * x * f, y - k * dy + rng.normal() * .1, z[k] - sag + rng.normal() * .03); pts.append(p)
             b = bl.sculpt('fb_', S.sphere((0, 0, 0), r), (-.12,) * 3, (.12,) * 3, .025, e); b.location = p
 
 
@@ -103,6 +103,7 @@ def seat(m, who, x, y=ROW_Y, hz=HEAD_Z, yaw=180.0, cs=1.04, seed=3):
 def you_chair(m, x=0.0, y=ROW_Y, power=9, sign='both', cs=1.04, z=-.40, tall=1.42, sign_at=1.10, sign_w=.72, yaw=0.0):
     c = T.chair(m, power=power, sign=sign, sign_at=sign_at, sign_w=sign_w, tall=tall, foot=(FLOOR - z) / cs); c.scale = (cs,) * 3; c.location = (x, y, z); c.rotation_euler = (0, 0, math.radians(yaw))
     cu = bl.sculpt('cushion', S.union(S.box((0, 0, .10), (.265, .235, .085), .075), S.ellip((0, 0, .10), (.285, .25, .135)), k=.06), (-.4, -.4, -.05), (.4, .4, .4), .009, M.velvet('cushion', S.srgb('#6a1210'), S.srgb('#d4432c'), 6), disp=lambda P, N: S.fbm(P * 5, 2, 4) * .012 - .030 * np.exp(-((P[:, 0] ** 2 + (P[:, 2] - .11) ** 2) / .004)) * (P[:, 1] < 0)); cu.parent = c
+    pv = M.velvet('cushion_pipe', S.srgb('#4c0b0c'), S.srgb('#a8301f'), 8); rrp = [(x_, y_, .10) for x_, y_ in J.rrect(.548, .478, .12, 14)]; q_ = bl.tube_mesh('cupipe', rrp, .013, pv, seg=12, closed=True); q_.parent = c; q_ = bl.sculpt('cubutton', S.ellip((0, 0, .205), (.034, .034, .016)), (-.06, -.06, .16), (.06, .06, .25), .005, pv); q_.parent = c
     return c
 
 
@@ -208,7 +209,7 @@ def wax_seal(lines, r=.5, seed=2, col='#a3131a', size=.15, gold=True):
     gilt = M.metal('gilt', (.93, .68, .26), .24, .10) if gold else wax
     o = bl.tube_mesh('waxring', [(r * .64 * math.cos(a), r * .64 * math.sin(a), .066) for a in np.linspace(0, 2 * math.pi, 90, endpoint=False)], .013, gilt, seg=10, closed=True); o.parent = root
     for i, l in enumerate(lines):
-        tx = bl.text('waxt', l, 'fonts/BarlowCondensed-Bold.ttf', size, gilt, .03, .007, rot=(0, 0, 0)); tx.location = (0, ((len(lines) - 1) / 2 - i) * size * 1.02, .070); tx.parent = root; tx.data.space_character = 1.04
+        tx = bl.text('waxt', l, 'fonts/BarlowCondensed-Bold.ttf', size, gilt, .03, .007, rot=(0, 0, 0)); tx.location = (0, ((len(lines) - 1) / 2 - i) * size * 1.02, .064); tx.parent = root; tx.data.space_character = 1.04
     return root
 
 
