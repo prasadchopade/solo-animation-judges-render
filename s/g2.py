@@ -57,6 +57,11 @@ def one_hand_in_mirror():
             if sum(v_.x for v_ in bx) / 8 < MX - .45 and sum(v_.y for v_ in bx) / 8 > -2: o.visible_glossy = False
 
 
+def scan_bars(z, span=.92, power=46, sy=1.5):
+    for k_, c_ in enumerate(('#ffb04a', '#18ff8c', '#2a86ff', '#ff2a1e')):
+        x_ = (k_ - 1.5) * span / 3; bl.light('AREA', (MX + x_ * 1.25 - .25, -3.9, z), (MX + x_, -.3, z), power, S.srgb(c_), .05, size_y=sy, spread=7, name='scan')
+
+
 def screens(prefix=('clause_face', 'chatty_face', 'grock_face', 'gem_face', 'mini_face', 'clause_tick')):
     return [o for o in bpy.data.objects if o.name.startswith(prefix)]
 
@@ -122,6 +127,10 @@ if CAM_ == 'B':
         r1, _ = HS.judge(jm, 'clause', 'polite', loc=tuple(p1), sc=.52, yaw=188, st=1.0, head=(0, 5, 0)); r2, _ = HS.judge(jm, 'chatty', 'hype', loc=tuple(p2), sc=.56, yaw=170, st=1.0, head=(0, -5, 0)); skip = [o for o in family(r1) + family(r2) if o.type != 'EMPTY']
     bl.light('AREA', (-2.6, -4.8, 4.0), (MX, 0, 2.2), 120, bl.kelvin(4300), 1.4, name='close_key'); bl.light('AREA', (.2, -2.2, .3), (MX, 0, 1.6), 22, bl.kelvin(2800), 2.2, size_y=.25, name='foot_glow'); stage_lights(1.0, hand, skip)
     one_hand_in_mirror()
+    if A['var'] == 'scan':
+        for o in bpy.data.objects:
+            if o.type == 'LIGHT' and o.name.startswith(('close_key', 'foot_glow', 'follow', 'side_fill')): o.data.energy *= .16
+        scan_bars(1.95, span=1.25, power=120, sy=2.4)
     if skip: bl.light('AREA', tuple(p1 + [.5, 1.5, 1.0]), tuple((p1 + p2) / 2 + [0, 0, .1]), 11, bl.kelvin(3000), .5, name='heads_rim'); bl.light('AREA', tuple(p1 + [-.2, -1.2, .9]), tuple((p1 + p2) / 2), .9, (.45, .65, 1), .8, name='heads_fill')
     cam = aim(loc, tgt, 58, .62, (MX, -.45, 2.75)); HS.dust(loc, 46, axis=((-1.6, -5.5, 4.2), (MX, 0, 1.8)), width=1.0, power=.30, r=(.003, .007))
 # ================================================================================================ C: Frank, close
@@ -135,8 +144,7 @@ elif CAM_ == 'C':
     if A['var'] == 'scan':
         for o in bpy.data.objects:
             if o.type == 'LIGHT' and o.name.startswith(('close_key', 'close_fill', 'foot_glow', 'follow', 'side_fill')): o.data.energy *= .20
-        for k_, (x_, c_) in enumerate(((-.46, '#ffcf8a'), (-.14, '#45ffac'), (.16, '#4aa6ff'), (.46, '#ff4a3c'))):
-            l_ = bl.light('AREA', (MX + x_ * 2.4 - .3, -3.6, 2.55), (MX + x_, -.3, 2.62), 7.5, S.srgb(c_), .10, size_y=1.4, spread=24, name='scan'); _ = l_
+        scan_bars(2.62)
     if A['star']:
         bpy.context.view_layer.update(); st = HS.gold_star(.175); hm_ = info['head'].matrix_world; np_ = np.array(hm_ @ Vector((.03, -1.292, -.085))); st.location = tuple(np_); st.rotation_euler = (R(8), R(9), R(4)); FOC = np_
     cam = aim(loc, tgt, 85, .34 if not A['star'] else .70, tuple(fw((-.02, -.36, 2.93))) if not A['star'] else tuple(FOC * .55 + np.array(fw((-.02, -.36, 2.93))) * .45)); HS.dust(loc, 30, box=((-1.4, -2.6, 1.8), (.9, .8, 3.8)), power=.28, r=(.002, .0045))
@@ -174,7 +182,7 @@ elif CAM_[0] == 'E':
 # ================================================================================================ F: the row
 elif CAM_ == 'F':
     jm = J.mats(); house_back(spread=48, rows=11, rise=.52, fz=(5.6, 7.0), bs=.30); m = T.materials(); ex = (A['e'] or 'polite,hype,wow,doubt,smirk').split(',')
-    if A['var'] != 'arc': P_ = [(-1.62, -5.36, 10), (-.74, -5.72, 14), (.04, -5.86, 10), (.80, -5.72, 26), (1.62, -5.62, 34)]; pit = 0; loc, tgt = (-2.05, -1.95, 1.84), (-.34, -5.75, 1.16); LNF = 27
+    if A['var'] != 'arc': P_ = [(-1.62, -5.36, 10), (-.74, -5.72, 14), (.04, -5.86, 10), (.80, -5.72, 26), (1.62, -5.62, 34)]; pit = 0; loc, tgt = (-2.00, -1.85, 1.84), (-.40, -5.75, 1.18); LNF = 25.5
     else: P_ = [(-.96, -4.75, 12), (-.64, -5.75, 8), (0, -6.75, 0), (.66, -5.75, -8), (1.00, -4.75, -10)]; pit = -17; loc, tgt = (-.42, -1.70, 2.98), (.0, -5.50, .62); LNF = 34      # what Frank sees: a horseshoe, all faces up
     for k, w_ in enumerate(HS.ORDER):
         x_, y_, t_ = P_[k]

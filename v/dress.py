@@ -103,13 +103,13 @@ def dress(who, x, seed=1, extras=True):
     if who == 'chatty':
         y = lp(hp(x, 250, 2), 6200, 3); y = np.tanh(level(y, -14) * 2.2) / 2.2; y = peak(peak(y, 1900, 2.5, 1.1), 3600, 1.5, 1.2); d = int(.058 * SR); sl = np.zeros(len(y) + d); sl[d:] = lp(y, 3800) * db(-19); y = np.pad(y, (0, d)) + sl; return level(pan(y, 0), -20)
     if who == 'grock':
-        y = lp(hp(x, 95, 2), 6800, 2); y = peak(peak(y, 180, 5.0, 1.1), 900, -2.0, .9); y = np.tanh(level(y, -13) * 2.6) / 2.6; d = int(.0031 * SR); z = np.pad(y, (0, d)); z[d:] += y * -.22; y = peak(z, 2800, 2.0, 1.1); y = level(y, -20)
+        y = lp(hp(x, 105, 2), 8200, 2); y = peak(peak(comp(y, -26, 3.0), 180, 3.6, 1.1), 700, -2.5, .8); y = np.tanh(level(y, -14) * 2.0) / 2.0; d = int(.0031 * SR); z = np.pad(y, (0, d)); z[d:] += y * -.14; y = peak(peak(z, 2600, 4.5, .9), 4300, 3.0, 1.0); y = level(y, -20)
         if extras:
             for k, (a, b) in enumerate(gaps(y)[:4]):
                 L = min(b - a, int(.16 * SR))
                 if L > .06 * SR: y[a:a + L] += (crackle(L / SR, seed + k, -32) * np.hanning(L)[:int(L / SR * SR)])[:L]
         return level(pan(y, 0), -20)
     if who in ('gem', 'mini'):
-        y = lp(hp(x, 210, 2), 7200 if who == 'gem' else 6200, 2); y = peak(peak(y, 1250, 3.0, 2.0), 2500, 1.0 if who == 'gem' else -1.0, 1.0); y = np.tanh(level(y, -15) * 1.7) / 1.7; y = room(level(y, -20), 'headset', -20, 11)
+        y = lp(hp(x, 190, 2), 9000 if who == 'gem' else 6400, 2); y = peak(peak(y, 1250, 2.2 if who == 'gem' else 3.0, 2.0), 2500, 1.0 if who == 'gem' else -1.0, 1.0); y = np.tanh(level(y, -15) * (1.2 if who == 'gem' else 1.7)) / (1.2 if who == 'gem' else 1.7); y = room(level(y, -20), 'headset', -28 if who == 'gem' else -20, 11)
         return level(pan(y, -.20 if who == 'gem' else .20), -20)
     return pan(level(x, -20), 0)
