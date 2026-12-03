@@ -38,39 +38,51 @@
  },
  "lines": [
   [
-   "n3b",
+   "n1c",
    "narrator",
-   "Frank Lee says he's never told a lie. Catch him before they do.",
+   "You're the fifth judge. The rest are machines.",
    1.0
   ],
   [
-   "n6b",
+   "n2c",
    "narrator",
-   "They all missed it.",
+   "The rest are machines.",
    1.0
   ],
   [
-   "n7b",
+   "n9c",
    "narrator",
-   "Did you?",
+   "Fingers crossed. Behind his back. Twice.",
    1.0
   ],
   [
-   "n6c",
+   "n9d",
    "narrator",
-   "They all missed one thing.",
+   "Fingers crossed. Behind his back. Every answer.",
    1.0
   ],
   [
-   "n7c",
+   "n15",
    "narrator",
-   "Did you see it?",
+   "Behind his back.",
    1.0
   ],
   [
-   "n14",
+   "n10c",
    "narrator",
-   "It was there in the first second.",
+   "Twice.",
+   1.0
+  ],
+  [
+   "n10d",
+   "narrator",
+   "Both times.",
+   1.0
+  ],
+  [
+   "n11c",
+   "narrator",
+   "They heard every word. Root cause: nobody told them people have backs.",
    1.0
   ]
  ]
