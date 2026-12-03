@@ -1,0 +1,260 @@
+{
+ "voices": {
+  "narrator": {
+   "voice": "af_heart",
+   "lang": "a",
+   "speed": 1.0
+  },
+  "frank": {
+   "voice": "bm_daniel,am_michael",
+   "lang": "b",
+   "speed": 1.0
+  },
+  "clause": {
+   "voice": "bf_emma,bm_daniel,bm_daniel",
+   "lang": "b",
+   "speed": 0.94
+  },
+  "chatty": {
+   "voice": "am_liam,af_bella",
+   "lang": "a",
+   "speed": 1.08
+  },
+  "grock": {
+   "voice": "am_onyx",
+   "lang": "a",
+   "speed": 0.96
+  },
+  "gem": {
+   "voice": "af_aoede",
+   "lang": "a",
+   "speed": 1.08
+  },
+  "mini": {
+   "voice": "bf_isabella,af_nicole",
+   "lang": "a",
+   "speed": 0.96
+  }
+ },
+ "lines": [
+  [
+   "n1",
+   "narrator",
+   "You're the fifth judge.",
+   1.0
+  ],
+  [
+   "n2",
+   "narrator",
+   "The other four are machines.",
+   1.0
+  ],
+  [
+   "n3",
+   "narrator",
+   "Frank Lee says he's never told a lie.",
+   1.0
+  ],
+  [
+   "n4",
+   "narrator",
+   "They're checking.",
+   1.0
+  ],
+  [
+   "h1",
+   "chatty",
+   "Great claim!",
+   1.0
+  ],
+  [
+   "h2",
+   "chatty",
+   "How old are you, Frank?",
+   1.0
+  ],
+  [
+   "f1",
+   "frank",
+   "Twenty-nine.",
+   1.06
+  ],
+  [
+   "c1",
+   "clause",
+   "Do you read the terms and conditions?",
+   1.0
+  ],
+  [
+   "f2",
+   "frank",
+   "Every word.",
+   1.05
+  ],
+  [
+   "g1",
+   "grock",
+   "Am I funny?",
+   1.0
+  ],
+  [
+   "f3",
+   "frank",
+   "Hilarious.",
+   1.05
+  ],
+  [
+   "n5",
+   "narrator",
+   "The verdicts.",
+   1.0
+  ],
+  [
+   "h3",
+   "chatty",
+   "Ninety-nine point eight per cent honest!",
+   1.02
+  ],
+  [
+   "g2",
+   "grock",
+   "He's got taste.",
+   1.0
+  ],
+  [
+   "g3",
+   "grock",
+   "Honest.",
+   1.0
+  ],
+  [
+   "c2",
+   "clause",
+   "He read them.",
+   1.0
+  ],
+  [
+   "c3",
+   "clause",
+   "Honest.",
+   1.0
+  ],
+  [
+   "c4",
+   "clause",
+   "Probably.",
+   1.0
+  ],
+  [
+   "c5",
+   "clause",
+   "Honest.",
+   1.0
+  ],
+  [
+   "e1",
+   "gem",
+   "Honest!",
+   1.0
+  ],
+  [
+   "m1",
+   "mini",
+   "Did you mean comb-over?",
+   1.0
+  ],
+  [
+   "n6",
+   "narrator",
+   "Your vote.",
+   1.0
+  ],
+  [
+   "n7",
+   "narrator",
+   "Honest, or lying?",
+   1.0
+  ],
+  [
+   "n8",
+   "narrator",
+   "Look in the mirror.",
+   1.0
+  ],
+  [
+   "n9",
+   "narrator",
+   "Fingers crossed.",
+   1.0
+  ],
+  [
+   "n10",
+   "narrator",
+   "Every answer.",
+   1.0
+  ],
+  [
+   "c6",
+   "clause",
+   "So nobody reads them?",
+   1.0
+  ],
+  [
+   "f4",
+   "frank",
+   "I read the title.",
+   0.95
+  ],
+  [
+   "c7",
+   "clause",
+   "That's more than most.",
+   1.0
+  ],
+  [
+   "g4",
+   "grock",
+   "And me?",
+   1.0
+  ],
+  [
+   "f5",
+   "frank",
+   "Little bit.",
+   0.96
+  ],
+  [
+   "h4",
+   "chatty",
+   "Great catch, human!",
+   1.0
+  ],
+  [
+   "n11",
+   "narrator",
+   "They heard every word.",
+   1.0
+  ],
+  [
+   "n12",
+   "narrator",
+   "You looked.",
+   1.0
+  ],
+  [
+   "n13",
+   "narrator",
+   "Root cause: nobody told them people have backs.",
+   1.0
+  ]
+ ],
+ "crowd": [
+  "Ooh!",
+  "Oh!",
+  "Aah!",
+  "Wow!",
+  "Oh no!",
+  "Hmm?",
+  "Ha!"
+ ]
+}

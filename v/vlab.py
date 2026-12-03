@@ -128,6 +128,21 @@ def score():
     E = {k: (np.mean(v, 0) / np.linalg.norm(np.mean(v, 0))).tolist() for k, v in embs.items()}; (OUT / 'score.json').write_text(json.dumps(dict(rows=rows, emb=E), ensure_ascii=False))
 
 
+def gen_best(spec, who, ids):
+    """The chosen voices' three lines at five paces each; the cleanest pace of every line is kept (the narrator keeps its exact pace)."""
+    import librosa
+    pipes = {}; e1, _ = ears(); pc = phones(); log = []
+    for c in spec[who]['cands']:
+        if c['id'] not in ids: continue
+        for lid, text in spec[who]['lines'].items():
+            if lid not in ('plain', 'joke', 'surprise'): continue
+            text, mul = (text if isinstance(text, list) else (text, 1.0)); cand = []
+            for k, st in enumerate((1.0,) if who == 'narrator' else (1.0, .97, 1.03, .94, 1.06)):
+                sp = round(c['speed'] * mul * st, 3); y, w = say(pipes, text, c['voice'], c['lang'], sp); y16 = librosa.resample(y, orig_sr=SR, target_sr=16000).astype(np.float32); h = listen(e1, np.concatenate([np.zeros(4800, np.float32), y16, np.zeros(8000, np.float32)])); er, _n = werr(text, h); fl, per = pc(y16, text, c['lang']); cr = damage(y, SR)[0]; cand.append((er, cr > 3, len(fl), cr, k, y, w, sp, h, per, fl))
+            b = sorted(cand, key=lambda q: q[:5])[0]; q = OUT / 'raw' / who / c['id']; q.mkdir(parents=True, exist_ok=True); sf.write(q / f'{lid}.wav', b[5], SR, subtype='PCM_16'); (q / f'{lid}.json').write_text(json.dumps(dict(text=text, words=b[6], voice=c['voice'], speed=b[7], lang=c['lang'], creak=round(b[3], 1), err=b[0], heard=b[8], per=b[9], flags=b[10]), ensure_ascii=False)); log.append(dict(cand=c['id'], line=lid, speed=b[7], creak=round(b[3], 1), err=b[0], per=b[9], flags=b[10], ph=' '.join(x['w'] + '/' + x['ph'] + '/' for x in b[6]))); print(who, c['id'], lid, 'pace', b[7], 'creak', round(b[3], 1), 'err', b[0], '|', b[8], '|', '; '.join(b[10]), flush=True)
+    (OUT / f'best_{who}.json').write_text(json.dumps(log, ensure_ascii=False))
+
+
 def pink(n, seed=13):
     r = np.random.default_rng(seed); X = np.fft.rfft(r.standard_normal(n)); f = np.arange(len(X)); f[0] = 1; return np.fft.irfft(X / np.sqrt(f), n).astype(np.float32)
 
@@ -157,6 +172,40 @@ def dressed(pick):
     (OUT / 'ears.json').write_text(json.dumps(dict(rows=rows, emb=embs), ensure_ascii=False))
 
 
+def pilot(spec, only):
+    """Every line of the script in its chosen voice at three paces; the cleanest take wins; then dressed, and heard again."""
+    import librosa, torch
+    import dress as DR
+    from scipy import signal
+    pipes = {}; e1, e2 = ears(); pc = phones(); mos = torch.hub.load('tarepan/SpeechMOS:v1.2.0', 'utmos22_strong', trust_repo=True, skip_validation=True).eval(); rows = []; best = {}
+    steps = {'narrator': (1.0, .98, 1.02)}.get(only, (1.0, .96, 1.04)); v = spec['voices'][only]
+    for lid, who, text, mul in spec['lines']:
+        if who != only: continue
+        cand = []
+        for k, st in enumerate(steps):
+            sp = round(v['speed'] * mul * st, 3); y, w = say(pipes, text, v['voice'], v['lang'], sp); y16 = librosa.resample(y, orig_sr=SR, target_sr=16000).astype(np.float32); pad = np.concatenate([np.zeros(4800, np.float32), y16, np.zeros(8000, np.float32)])
+            with torch.no_grad(): m = float(mos(torch.from_numpy(y16)[None], 16000).item())
+            h1 = listen(e1, pad); er1, n = werr(text, h1); fl, per = pc(y16, text, v['lang']); cr, f0, rg, end, cen = damage(y, SR); cand.append((er1, cr > 3, len(fl), cr, -m, k, y, w, sp, h1, per, f0))
+            rows.append(dict(line=lid, who=who, take=k, speed=sp, text=text, mos=round(m, 2), err=er1, words=n, heard=h1, per=per, flags=fl, creak=round(cr, 1), f0=round(f0), dur=round(len(y) / SR, 2), ph=' '.join(q['w'] + '/' + q['ph'] + '/' for q in w))); print(lid, k, 'MOS', round(m, 2), 'err', er1, 'per', per, 'creak', round(cr, 1), '|', h1, '|', '; '.join(fl), flush=True)
+        c = sorted(cand, key=lambda q: q[:6])[0]; q = OUT / 'pilot'; q.mkdir(parents=True, exist_ok=True); sf.write(q / f'{lid}.wav', c[6], SR, subtype='PCM_16'); d = DR.dress(only, librosa.resample(c[6], orig_sr=SR, target_sr=48000).astype(float), seed=len(lid) + len(text)); sf.write(q / f'{lid}.dressed.wav', np.clip(d, -1, 1), 48000, subtype='PCM_16'); best[lid] = dict(take=c[5], speed=c[8], text=text, who=who, words=c[7], err=c[0], creak=round(c[3], 1)); (q / f'{lid}.json').write_text(json.dumps(best[lid], ensure_ascii=False))
+    heard = []
+    for cond in ('dry', 'dressed', 'phone', 'room'):                        # both Whispers on the whole character, three ways
+        seq = [np.zeros(8000, np.float32)]
+        for lid in best:
+            if cond == 'dry': x = librosa.resample(sf.read(OUT / 'pilot' / f'{lid}.wav', dtype='float32')[0], orig_sr=SR, target_sr=16000)
+            else: x = librosa.resample(sf.read(OUT / 'pilot' / f'{lid}.dressed.wav', dtype='float32', always_2d=True)[0].mean(1), orig_sr=48000, target_sr=16000)
+            if cond == 'phone': z = signal.sosfilt(signal.butter(4, [300, 7000], 'band', fs=16000, output='sos'), x); x = np.tanh(z / (np.abs(z).max() + 1e-9) * 2) * .5
+            if cond == 'room': pn = pink(len(x)); a_ = np.sqrt(np.mean(x[np.abs(x) > np.abs(x).max() * .05] ** 2)); x = x + pn * a_ * 10 ** (-12 / 20) / np.sqrt(np.mean(pn ** 2))
+            seq += [x.astype(np.float32), np.zeros(14000, np.float32)]
+        full = np.concatenate(seq); ref = ' '.join(b['text'] for b in best.values())
+        for nm, e in (('small.en', e1), (os.environ.get('EAR2', 'large-v3'), e2)): h = listen(e, full); er, n = werr(ref, h); heard.append(dict(cond=cond, ear=nm, err=er, words=n, heard=h)); print(only, cond, nm, er, '/', n, '|', h, flush=True)
+    if only == 'narrator':                                                    # the crowd: single sounds in many of our own voices
+        C = OUT / 'crowd'; C.mkdir(exist_ok=True, parents=True)
+        for j, t in enumerate(spec.get('crowd', [])):
+            for vv in ('af_bella', 'af_sky', 'af_nova', 'af_jessica', 'af_river', 'am_adam', 'am_puck', 'am_liam', 'am_eric', 'am_fenrir', 'bf_emma', 'bf_lily', 'bm_george', 'bm_lewis', 'bm_daniel', 'af_kore'): y, w = say(pipes, t, vv, vv[0], 1.0); sf.write(C / f'{j}_{vv}.wav', y, SR, subtype='PCM_16')
+    (OUT / f'pilot_{only}.json').write_text(json.dumps(dict(rows=rows, heard=heard, best=best), ensure_ascii=False))
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1]
     only = sys.argv[3] if len(sys.argv) > 3 else ''
@@ -164,5 +213,6 @@ if __name__ == '__main__':
     elif cmd == 'score': score()
     elif cmd == 'dress':
         pick = json.load(open(sys.argv[2], encoding='utf-8')); pick = {k: v for k, v in pick.items() if not only or k == only}
-        for w, ids in pick.items(): gen(json.load(open('v/cast.json', encoding='utf-8')), w, ids)
+        for w, ids in pick.items(): gen_best(json.load(open('v/cast.json', encoding='utf-8')), w, ids)
         dressed(pick)
+    elif cmd == 'pilot': pilot(json.load(open(sys.argv[2], encoding='utf-8')), only)
