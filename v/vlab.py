@@ -28,7 +28,7 @@ def gen(spec, only='', ids=None):
         for c in d['cands']:
             if ids and c['id'] not in ids: continue
             for lid, text in d['lines'].items():
-                text = c.get('say', {}).get(lid, text); y, w = say(pipes, text, c['voice'], c['lang'], c['speed']); q = OUT / 'raw' / who / c['id']; q.mkdir(parents=True, exist_ok=True); sf.write(q / f'{lid}.wav', y, SR, subtype='PCM_16'); (q / f'{lid}.json').write_text(json.dumps(dict(text=text, words=w, voice=c['voice'], speed=c['speed'], lang=c['lang'])))
+                text, mul = (text if isinstance(text, list) else (text, 1.0)); text = c.get('say', {}).get(lid, text); y, w = say(pipes, text, c['voice'], c['lang'], round(c['speed'] * mul, 3)); q = OUT / 'raw' / who / c['id']; q.mkdir(parents=True, exist_ok=True); sf.write(q / f'{lid}.wav', y, SR, subtype='PCM_16'); (q / f'{lid}.json').write_text(json.dumps(dict(text=text, words=w, voice=c['voice'], speed=c['speed'], lang=c['lang'])))
         print(who, 'done', flush=True)
 
 
