@@ -179,15 +179,15 @@ def pilot(spec, only):
     from scipy import signal
     pipes = {}; e1, e2 = ears(); pc = phones(); mos = torch.hub.load('tarepan/SpeechMOS:v1.2.0', 'utmos22_strong', trust_repo=True, skip_validation=True).eval(); rows = []; best = {}
     steps = {'narrator': (1.0, .98, 1.02)}.get(only, (1.0, .96, 1.04)); v = spec['voices'][only]
-    for lid, who, text, mul in spec['lines']:
+    for lid, who, text, mul, *alts in spec['lines']:
         if who != only: continue
-        cand = []
-        for k, st in enumerate(steps):
+        cand = []; plain = text; tries = [(a_, st_) for a_ in [text] + (alts[0] if alts else []) for st_ in steps]
+        for k, (text, st) in enumerate(tries):
             sp = round(v['speed'] * mul * st, 3); y, w = say(pipes, text, v['voice'], v['lang'], sp); y16 = librosa.resample(y, orig_sr=SR, target_sr=16000).astype(np.float32); pad = np.concatenate([np.zeros(4800, np.float32), y16, np.zeros(8000, np.float32)])
             with torch.no_grad(): m = float(mos(torch.from_numpy(y16)[None], 16000).item())
             h1 = listen(e1, pad); er1, n = werr(text, h1); fl, per = pc(y16, text, v['lang']); cr, f0, rg, end, cen = damage(y, SR); cand.append((er1, cr > 3, len(fl), cr, -m, k, y, w, sp, h1, per, f0))
             rows.append(dict(line=lid, who=who, take=k, speed=sp, text=text, mos=round(m, 2), err=er1, words=n, heard=h1, per=per, flags=fl, creak=round(cr, 1), f0=round(f0), dur=round(len(y) / SR, 2), ph=' '.join(q['w'] + '/' + q['ph'] + '/' for q in w))); print(lid, k, 'MOS', round(m, 2), 'err', er1, 'per', per, 'creak', round(cr, 1), '|', h1, '|', '; '.join(fl), flush=True)
-        c = sorted(cand, key=lambda q: q[:6])[0]; q = OUT / 'pilot'; q.mkdir(parents=True, exist_ok=True); sf.write(q / f'{lid}.wav', c[6], SR, subtype='PCM_16'); d = DR.dress(only, librosa.resample(c[6], orig_sr=SR, target_sr=48000).astype(float), seed=len(lid) + len(text)); sf.write(q / f'{lid}.dressed.wav', np.clip(d, -1, 1), 48000, subtype='PCM_16'); best[lid] = dict(take=c[5], speed=c[8], text=text, who=who, words=c[7], err=c[0], creak=round(c[3], 1)); (q / f'{lid}.json').write_text(json.dumps(best[lid], ensure_ascii=False))
+        c = sorted(cand, key=lambda q: q[:6])[0]; q = OUT / 'pilot'; q.mkdir(parents=True, exist_ok=True); sf.write(q / f'{lid}.wav', c[6], SR, subtype='PCM_16'); d = DR.dress(only, librosa.resample(c[6], orig_sr=SR, target_sr=48000).astype(float), seed=len(lid) + len(text)); sf.write(q / f'{lid}.dressed.wav', np.clip(d, -1, 1), 48000, subtype='PCM_16'); best[lid] = dict(take=c[5], speed=c[8], text=plain, said=tries[c[5]][0], who=who, words=c[7], err=c[0], creak=round(c[3], 1)); (q / f'{lid}.json').write_text(json.dumps(best[lid], ensure_ascii=False))
     heard = []
     for cond in ('dry', 'dressed', 'phone', 'room'):                        # both Whispers on the whole character, three ways
         seq = [np.zeros(8000, np.float32)]
@@ -199,7 +199,7 @@ def pilot(spec, only):
             seq += [x.astype(np.float32), np.zeros(14000, np.float32)]
         full = np.concatenate(seq); ref = ' '.join(b['text'] for b in best.values())
         for nm, e in (('small.en', e1), (os.environ.get('EAR2', 'large-v3'), e2)): h = listen(e, full); er, n = werr(ref, h); heard.append(dict(cond=cond, ear=nm, err=er, words=n, heard=h)); print(only, cond, nm, er, '/', n, '|', h, flush=True)
-    if only == 'narrator':                                                    # the crowd: single sounds in many of our own voices
+    if only == 'narrator' and spec.get('crowd'):                              # the crowd: single sounds in many of our own voices
         C = OUT / 'crowd'; C.mkdir(exist_ok=True, parents=True)
         for j, t in enumerate(spec.get('crowd', [])):
             for vv in ('af_bella', 'af_sky', 'af_nova', 'af_jessica', 'af_river', 'am_adam', 'am_puck', 'am_liam', 'am_eric', 'am_fenrir', 'bf_emma', 'bf_lily', 'bm_george', 'bm_lewis', 'bm_daniel', 'af_kore'): y, w = say(pipes, t, vv, vv[0], 1.0); sf.write(C / f'{j}_{vv}.wav', y, SR, subtype='PCM_16')

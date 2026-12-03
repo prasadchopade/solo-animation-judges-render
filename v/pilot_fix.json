@@ -1,0 +1,97 @@
+{
+ "voices": {
+  "narrator": {
+   "voice": "af_heart",
+   "lang": "a",
+   "speed": 1.0
+  },
+  "frank": {
+   "voice": "bm_daniel,am_michael",
+   "lang": "b",
+   "speed": 1.0
+  },
+  "clause": {
+   "voice": "bf_emma,bm_daniel,bm_daniel",
+   "lang": "b",
+   "speed": 0.94
+  },
+  "chatty": {
+   "voice": "am_liam,af_bella",
+   "lang": "a",
+   "speed": 1.08
+  },
+  "grock": {
+   "voice": "am_onyx",
+   "lang": "a",
+   "speed": 0.96
+  },
+  "gem": {
+   "voice": "af_aoede",
+   "lang": "a",
+   "speed": 1.08
+  },
+  "mini": {
+   "voice": "bf_isabella,af_nicole",
+   "lang": "a",
+   "speed": 0.96
+  }
+ },
+ "lines": [
+  [
+   "n4",
+   "narrator",
+   "They're checking.",
+   1.0,
+   [
+    "They're checking!",
+    "They're checking,",
+    "They're checking...",
+    "They're checking;"
+   ]
+  ],
+  [
+   "n5",
+   "narrator",
+   "The verdicts.",
+   1.0,
+   [
+    "The verdicts!",
+    "The verdicts,"
+   ]
+  ],
+  [
+   "e1",
+   "gem",
+   "Honest!",
+   1.0,
+   [
+    "Honest.",
+    "Honest!!"
+   ]
+  ],
+  [
+   "g1",
+   "grock",
+   "Am I funny?",
+   1.0
+  ],
+  [
+   "g2",
+   "grock",
+   "He's got taste.",
+   1.0
+  ],
+  [
+   "g3",
+   "grock",
+   "Honest.",
+   1.0
+  ],
+  [
+   "g4",
+   "grock",
+   "And me?",
+   1.0
+  ]
+ ]
+}
