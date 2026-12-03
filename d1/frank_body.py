@@ -225,7 +225,8 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
     # ---------------------------------------------------------------- arms
     sh = np.array([.520, .06, 1.90])
     back_l = [(.79, .10, 1.56), (.885, .24, 1.20), (.69, .62, .95), (.42, .84, 1.05)]
-    P = {'behind': dict(l=back_l, r=[(-.80, .14, 1.58), (-.95, .28, 1.22), (-.50, .68, 1.19), (-.02, .88, 1.255)]),
+    back_lo = [(.79, .10, 1.56), (.885, .25, 1.14), (.69, .64, .84), (.43, .86, .83)]
+    P = {'oathlow': dict(l=back_lo, r=[(-.84, .0, 1.66), (-1.08, -.10, 1.42), (-1.130, -.15, 1.78), (-1.150, -.18, 2.10)]), 'behind': dict(l=back_l, r=[(-.80, .14, 1.58), (-.95, .28, 1.22), (-.50, .68, 1.19), (-.02, .88, 1.255)]),
          'oath': dict(l=back_l, r=[(-.84, .0, 1.66), (-1.08, -.10, 1.42), (-1.130, -.15, 1.78), (-1.150, -.18, 2.10)]),
          'oath2': dict(l=back_l, r=[(-.81, .0, 1.61), (-.99, -.15, 1.35), (-.905, -.28, 1.72), (-.845, -.36, 2.03)]),
          'both': dict(l=[(.80, .0, 1.60), (.95, -.18, 1.28), (.82, -.50, 1.27), (.69, -.78, 1.36)], r=[(-.80, .0, 1.60), (-.95, -.18, 1.26), (-.83, -.52, 1.24), (-.71, -.80, 1.32)]),
@@ -233,6 +234,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
          'heart': dict(l=back_l, r=[(-.80, .02, 1.52), (-.92, -.34, 1.28), (-.60, -.74, 1.36), (-.33, -.86, 1.50)])}[pose]
     HANDS = {'behind': (('l', 1, 'cross', None, face_mirror, 50), ('r', -1, 'grip', None, (.10, -1, .10), 12)),
              'oath': (('l', 1, 'cross', None, face_mirror, 50), ('r', -1, 'oath', (.10, -.06, 1), (.06, -1, -.05), 0)),
+             'oathlow': (('l', 1, 'cross', None, face_mirror, 50), ('r', -1, 'oath', (.10, -.06, 1), (.06, -1, -.05), 0)),
              'oath2': (('l', 1, 'cross', None, face_mirror, 50), ('r', -1, 'oath_o', (.06, -.06, 1), (.10, -1, -.05), 0)),
              'both': (('l', 1, 'open', (.22, -.55, .80), (-.22, -.66, .60), 0), ('r', -1, 'open', (-.22, -.55, .80), (.22, -.66, .60), 0)),
              'press': (('l', 1, 'cross', None, face_mirror, 50), ('r', -1, 'rest', (.88, -.05, .34), (.36, -.10, -.92), 0)),
@@ -273,7 +275,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
         ps_, hst = hand_for(pose_h, 'F'); z = np.array([0, 0, 1.0]); ang = np.radians(up)
         Y = frm * np.cos(ang) + (z - (z @ frm) * frm) / np.linalg.norm(z - (z @ frm) * frm) * np.sin(ang); Y /= np.linalg.norm(Y)
         if mirror_at is not None and pose_h == 'cross':             # the palm looks straight at the mirror, the hand stands upright in it
-            face = np.asarray(mirror_at, float) - (wr + np.array([0, .02, .24])); face /= np.linalg.norm(face); y_ = z - (z @ face) * face; y_ /= np.linalg.norm(y_); fp_ = frm - (frm @ face) * face; fp_ /= np.linalg.norm(fp_); ydir = y_ * .84 + fp_ * .54
+            face = np.asarray(mirror_at, float) - (wr + np.array([0, .02, .24])); face /= np.linalg.norm(face); y_ = z - (z @ face) * face; y_ /= np.linalg.norm(y_); fp_ = frm - (frm @ face) * face; fp_ /= np.linalg.norm(fp_); ydir = y_ * .90 + fp_ * .44
         if ydir is not None:
             Y = np.asarray(ydir, float); Y /= np.linalg.norm(Y)
         bent = pose_h == 'cross' or float(frm @ Y) < .85; hst.wrist = (.265, .25, -.42, .80) if bent else hst.wrist; hd = H.Hand(ps_, hst); hsc = hs_l if pose_h == 'cross' else hs; wk = hsc / .47

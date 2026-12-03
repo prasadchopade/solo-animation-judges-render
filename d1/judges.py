@@ -176,7 +176,7 @@ def chatty(m, e='hype', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, seed=2, ta
     th = np.radians(np.linspace(4, 176, 110)); band = [(.372 * np.cos(a), .01, .02 + .352 * np.sin(a)) for a in th]
     b = bl.tube_mesh('ch_band', band, .022, m['black'], seg=30, squash=1.7); b.parent = head
     pad = [(.352 * np.cos(a), .01, .02 + .330 * np.sin(a)) for a in np.radians(np.linspace(52, 128, 70))]
-    b = bl.tube_mesh('ch_pad', pad, .026 * np.sin(np.linspace(.18, np.pi - .18, 70)) ** .35, m['foam'], seg=32, squash=2.0); b.parent = head
+    b = bl.tube_mesh('ch_pad', pad, .021 * np.sin(np.linspace(.18, np.pi - .18, 70)) ** .35, m['foam'], seg=32, squash=1.9); b.parent = head
     for s in (-1, 1):
         for nm, prof, mt in (('ch_cup', [(.001, .070), (.060, .072), (.104, .055), (.112, .030), (.104, .004), (.085, -.004), (.001, -.004)], 'foam'),
                              ('ch_cap', [(.001, .095), (.048, .094), (.074, .082), (.080, .064), (.001, .060)], 'black'),

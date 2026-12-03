@@ -102,8 +102,8 @@ def seat(m, who, x, y=ROW_Y, hz=HEAD_Z, yaw=180.0, cs=1.04, seed=3):
 
 def you_chair(m, x=0.0, y=ROW_Y, power=9, sign='both', cs=1.04, z=-.40, tall=1.42, sign_at=1.10, sign_w=.72, yaw=0.0):
     c = T.chair(m, power=power, sign=sign, sign_at=sign_at, sign_w=sign_w, tall=tall, foot=(FLOOR - z) / cs); c.scale = (cs,) * 3; c.location = (x, y, z); c.rotation_euler = (0, 0, math.radians(yaw))
-    cu = bl.sculpt('cushion', S.union(S.box((0, 0, .10), (.265, .235, .085), .075), S.ellip((0, 0, .10), (.285, .25, .135)), k=.06), (-.4, -.4, -.05), (.4, .4, .4), .009, M.velvet('cushion', S.srgb('#6a1210'), S.srgb('#d4432c'), 6), disp=lambda P, N: S.fbm(P * 5, 2, 4) * .012 - .030 * np.exp(-((P[:, 0] ** 2 + (P[:, 2] - .11) ** 2) / .004)) * (P[:, 1] < 0)); cu.parent = c
-    pv = M.velvet('cushion_pipe', S.srgb('#4c0b0c'), S.srgb('#a8301f'), 8); rrp = [(x_, y_, .10) for x_, y_ in J.rrect(.548, .478, .12, 14)]; q_ = bl.tube_mesh('cupipe', rrp, .013, pv, seg=12, closed=True); q_.parent = c; q_ = bl.sculpt('cubutton', S.ellip((0, 0, .205), (.034, .034, .016)), (-.06, -.06, .16), (.06, .06, .25), .005, pv); q_.parent = c
+    cu = bl.sculpt('cushion', S.union(S.box((0, 0, .10), (.265, .235, .075), .070), S.ellip((0, 0, .10), (.285, .25, .125)), k=.06), (-.4, -.4, -.05), (.4, .4, .4), .009, M.velvet('cushion', S.srgb('#6a1210'), S.srgb('#d4432c'), 6), disp=lambda P, N: S.fbm(P * 5, 2, 4) * .010 - .034 * np.exp(-((P[:, 0] ** 2 + P[:, 1] ** 2) / .006)) * (P[:, 2] > .12)); cu.parent = c
+    pv = M.velvet('cushion_pipe', S.srgb('#4c0b0c'), S.srgb('#a8301f'), 8); q_ = bl.sculpt('cubutton', S.ellip((0, 0, .196), (.034, .034, .016)), (-.06, -.06, .16), (.06, .06, .25), .005, pv); q_.parent = c
     return c
 
 
