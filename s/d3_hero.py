@@ -31,7 +31,7 @@ MX, MS = -.42, .93; mp = np.array([.985, 2.20, 0.0])
 man, info = WM.build(A['e'], detail=A['detail'], mirror_at=(np.array([mp[0], mp[1], 1.70]) - [MX, 0, 0]) / MS); man.location = (MX, 0, -.12); man.scale = (MS,) * 3
 bpy.context.view_layer.update(); hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .40, 0))))
 # a wall of smoked mirror tiles at the right, turned toward him
-Cz = np.array([CAM[0], CAM[1], 0.0]); n = (Cz - mp) / np.linalg.norm(Cz - mp) + (np.array([MX + .02, .28, 0]) - mp) / np.linalg.norm(np.array([MX + .02, .28, 0]) - mp); n[2] = 0; n /= np.linalg.norm(n)
+Cz = np.array([CAM[0], CAM[1], 0.0]); n = (Cz - mp) / np.linalg.norm(Cz - mp) + (np.array([MX - .06, .28, 0]) - mp) / np.linalg.norm(np.array([MX - .06, .28, 0]) - mp); n[2] = 0; n /= np.linalg.norm(n)
 mir, mt = M.new('mirror'); M.out(mt, M.principled(mt, color=(.90, .84, .76), metal=1.0, rough=.012))
 tang = np.array([-n[1], n[0], 0]); ang = math.atan2(tang[1], tang[0]); ts = .46
 hw, z0, z1 = .445, .10, 2.98; root_m = bl.empty('tall', tuple(mp)); root_m.rotation_euler = (0, 0, math.atan2(n[0], -n[1]))
@@ -114,6 +114,8 @@ armx = [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith(('
 for o in armx:                                                                   # his raised arm stays out of the mirror: one hand in there, not two
     bx = [o.matrix_world @ Vector(c_) for c_ in o.bound_box]
     if sum(v_.x for v_ in bx) / 8 < MX - .40 and sum(v_.y for v_ in bx) / 8 > -2: o.visible_glossy = False
+for o in bpy.data.objects:
+    if o.name.startswith('s_bow'): o.visible_glossy = False
 # the glass of the tube: two faint streaks and a line of light along its top edge
 gst, t_ = M.new('tubeglass'); tr_ = M.nd(t_, 'ShaderNodeBsdfTransparent'); em_ = M.nd(t_, 'ShaderNodeEmission', {0: (.85, .97, 1, 1), 1: 1.0}); M.out(t_, M.nd(t_, 'ShaderNodeMixShader', {0: .055, 1: tr_, 2: em_}))
 gw1, gz1 = ob[0], ob[2]; gy = TY + .20                                            # only across the top right corner, behind the rim, clear of him and the mirror

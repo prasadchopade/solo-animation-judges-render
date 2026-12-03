@@ -43,9 +43,9 @@ top = M.plain('top', (.075, .078, .10), .34, coat=.35); STAGE = bl.lathe('stage'
 bl.tube_mesh('edge', [(SX + (R - .015) * np.cos(a), .1 + (R - .015) * np.sin(a), zt + .004) for a in np.linspace(0, 2 * np.pi, 200, endpoint=False)], .016, M.emit('edge', (1, .42, .18), 2.6), seg=8, closed=True)
 bl.tube_mesh('edge2', [(SX + (R + .02) * np.cos(a), .1 + (R + .02) * np.sin(a), -.335) for a in np.linspace(0, 2 * np.pi, 200, endpoint=False)], .012, M.emit('edge2', (1, .30, .14), 1.6), seg=8, closed=True)
 from PIL import Image, ImageDraw, ImageFont
-W_, H_ = 2180, 448; im = Image.new('L', (W_, H_), 0); d = ImageDraw.Draw(im); f1 = ImageFont.truetype('fonts/BarlowCondensed-Bold.ttf', 236); f2 = ImageFont.truetype('fonts/BarlowCondensed-Bold.ttf', 232)
-d.text((W_ / 2, 112), 'FRANK LEE', fill=255, font=f1, anchor='mm'); d.text((W_ / 2, 334), 'HAS NEVER TOLD A LIE', fill=215, font=f2, anchor='mm')
-yy, xx = np.mgrid[0:H_, 0:W_]; k = 9.6; nw_, nh_ = int(W_ / k), int(H_ / k); sm = np.asarray(im.resize((nw_, nh_), Image.BOX, box=(0, 0, nw_ * k, nh_ * k)), np.float32) / 255; sm = np.where(sm > .42, np.clip(sm * 1.6, 0, 1), 0); dm = sm[np.clip((yy // k).astype(int), 0, nh_ - 1), np.clip((xx // k).astype(int), 0, nw_ - 1)] * np.clip(1.30 - np.hypot((xx / k) % 1 - .5, (yy / k) % 1 - .5) * 2.2, 0, 1) ** .6
+W_, H_ = 2180, 448; im = Image.new('L', (W_, H_), 0); d = ImageDraw.Draw(im); f1 = ImageFont.truetype('fonts/BarlowCondensed-Bold.ttf', 236); f2 = ImageFont.truetype('fonts/BarlowCondensed-Bold.ttf', 236)
+d.text((W_ / 2, 112), 'FRANK LEE', fill=255, font=f1, anchor='mm'); d.text((W_ / 2, 330), 'HAS NEVER TOLD A LIE', fill=255, font=f2, anchor='mm')
+yy, xx = np.mgrid[0:H_, 0:W_]; k = 9.6; nw_, nh_ = int(W_ / k), int(H_ / k); sm = np.asarray(im.resize((nw_, nh_), Image.BOX, box=(0, 0, nw_ * k, nh_ * k)), np.float32) / 255; sm = np.where(sm > .55, np.where(np.arange(nh_)[:, None] < nh_ / 2, 1.0, .84), 0); dm = sm[np.clip((yy // k).astype(int), 0, nh_ - 1), np.clip((xx // k).astype(int), 0, nw_ - 1)] * np.clip(1.30 - np.hypot((xx / k) % 1 - .5, (yy / k) % 1 - .5) * 2.2, 0, 1) ** .6
 led = (dm[..., None] * np.where((yy < H_ / 2)[..., None], np.array(S.srgb('#ffffff')), np.array(S.srgb('#ffc95a')))).astype(np.float32); bd0, bd1 = px(167, 398, 10.6), px(783, 271, 10.6)
 P_ = np.array([(bd0[0], bd0[2]), (bd1[0], bd0[2]), (bd1[0], bd1[2]), (bd0[0], bd1[2])]); by_ = bd0[1]
 BOARD = bl.bevel_box('board', (bd1[0] - bd0[0] + .10, .12, bd1[2] - bd0[2] + .08), M.glossblack('bboard'), .02, 3, loc=((bd0[0] + bd1[0]) / 2, by_ + .07, (bd0[2] + bd1[2]) / 2))
