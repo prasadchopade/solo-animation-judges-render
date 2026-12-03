@@ -38,28 +38,52 @@
  },
  "lines": [
   [
-   "h5",
+   "h5c",
    "chatty",
-   "And twenty-nine?",
+   "But you really are twenty-nine?",
    1.0
   ],
   [
-   "h5b",
+   "h5d",
    "chatty",
-   "And the twenty-nine?",
+   "But you are twenty-nine?",
    1.0
   ],
   [
-   "f6",
+   "h5e",
+   "chatty",
+   "So you are twenty-nine?",
+   1.0
+  ],
+  [
+   "f6c",
+   "frank",
+   "That one is true.",
+   1.06
+  ],
+  [
+   "f6d",
    "frank",
    "That one's true.",
-   0.96
+   1.08
   ],
   [
-   "f6b",
+   "f6e",
    "frank",
-   "That one's true!",
-   0.98
+   "Oh, that one's true!",
+   1.06
+  ],
+  [
+   "f6f",
+   "frank",
+   "That one I meant.",
+   1.04
+  ],
+  [
+   "f6g",
+   "frank",
+   "Oh yes. That one's true.",
+   1.06
   ]
  ]
 }
