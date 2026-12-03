@@ -38,52 +38,28 @@
  },
  "lines": [
   [
-   "n1c",
-   "narrator",
-   "You're the fifth judge. The rest are machines.",
+   "h5",
+   "chatty",
+   "And twenty-nine?",
    1.0
   ],
   [
-   "n2c",
-   "narrator",
-   "The rest are machines.",
+   "h5b",
+   "chatty",
+   "And the twenty-nine?",
    1.0
   ],
   [
-   "n9c",
-   "narrator",
-   "Fingers crossed. Behind his back. Twice.",
-   1.0
+   "f6",
+   "frank",
+   "That one's true.",
+   0.96
   ],
   [
-   "n9d",
-   "narrator",
-   "Fingers crossed. Behind his back. Every answer.",
-   1.0
-  ],
-  [
-   "n15",
-   "narrator",
-   "Behind his back.",
-   1.0
-  ],
-  [
-   "n10c",
-   "narrator",
-   "Twice.",
-   1.0
-  ],
-  [
-   "n10d",
-   "narrator",
-   "Both times.",
-   1.0
-  ],
-  [
-   "n11c",
-   "narrator",
-   "They heard every word. Root cause: nobody told them people have backs.",
-   1.0
+   "f6b",
+   "frank",
+   "That one's true!",
+   0.98
   ]
  ]
 }
