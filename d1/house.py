@@ -98,7 +98,7 @@ def seat(m, who, x, y=ROW_Y, hz=HEAD_Z, yaw=180.0, cs=1.04, seed=3):
 
 def you_chair(m, x=0.0, y=ROW_Y, power=9, sign='both', cs=1.04, z=-.40, tall=1.42, sign_at=1.10, sign_w=.72, yaw=0.0):
     c = T.chair(m, power=power, sign=sign, sign_at=sign_at, sign_w=sign_w, tall=tall, foot=(FLOOR - z) / cs); c.scale = (cs,) * 3; c.location = (x, y, z); c.rotation_euler = (0, 0, math.radians(yaw))
-    cu = bl.sculpt('cushion', S.union(S.box((0, 0, .15), (.265, .235, .085), .075), S.ellip((0, 0, .15), (.285, .25, .135)), k=.06), (-.4, -.4, -.05), (.4, .4, .4), .009, M.velvet('cushion', S.srgb('#6a1210'), S.srgb('#d4432c'), 6), disp=lambda P, N: S.fbm(P * 5, 2, 4) * .012 - .030 * np.exp(-((P[:, 0] ** 2 + (P[:, 2] - .16) ** 2) / .004)) * (P[:, 1] < 0)); cu.parent = c
+    cu = bl.sculpt('cushion', S.union(S.box((0, 0, .10), (.265, .235, .085), .075), S.ellip((0, 0, .10), (.285, .25, .135)), k=.06), (-.4, -.4, -.05), (.4, .4, .4), .009, M.velvet('cushion', S.srgb('#6a1210'), S.srgb('#d4432c'), 6), disp=lambda P, N: S.fbm(P * 5, 2, 4) * .012 - .030 * np.exp(-((P[:, 0] ** 2 + (P[:, 2] - .11) ** 2) / .004)) * (P[:, 1] < 0)); cu.parent = c
     return c
 
 
@@ -147,7 +147,7 @@ def beam(a, b, r0, r1, strength=.10, color=(1, .86, .62), power=1.6, name='beam'
 # ------------------------------------------------------------------------------------------------ the shoebox and the table
 def kraft(name='kraft', col='#a97c4d'):
     m, t = M.new(name); co = M.coord(t); n1 = M.noise(t, co, 6, 5, .65); n2 = M.noise(t, M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (2, 2, 60)}, operation='MULTIPLY'), 3.0, 3, .6)
-    c = M.mixc(t, n1.outputs[0], tuple(v * .72 for v in srgb(col)), tuple(min(1, v * 1.15) for v in srgb(col))); c = M.mixc(t, M.maprange(t, n2.outputs[0], .55, .8, 0, .25).outputs[0], c, srgb('#6d4c2c'))
+    n3 = M.noise(t, co, 90, 3, .6); c = M.mixc(t, n1.outputs[0], tuple(v * .86 for v in srgb(col)), tuple(min(1, v * 1.06) for v in srgb(col))); c = M.mixc(t, M.maprange(t, n3.outputs[0], .62, .72, 0, .35).outputs[0], c, srgb('#7d5a36')); _ = n2
     M.out(t, M.principled(t, color=c, rough=.85, spec=.15, normal=M.bump(t, M.noise(t, co, 120, 3, .7), .12, .004))); return m
 
 
@@ -183,7 +183,7 @@ def gold_star(r=.2, name='star'):
     o = bl.make_mesh(name, np.array(V), np.array(Q), foil, smooth=False); md = o.modifiers.new('b', 'BEVEL'); md.width = .02 * r; md.segments = 2; _ = c; return o
 
 
-def wax_seal(lines, r=.5, seed=2, col='#a3131a', size=.15, foot=''):
+def wax_seal(lines, r=.5, seed=2, col='#a3131a', size=.15, gold=True):
     """A puddle of sealing wax with raised words pressed into it. Lies flat: faces +Z."""
     root = bl.empty('seal'); rng = np.random.default_rng(seed); ph = rng.random(6) * 6.28
 
@@ -195,9 +195,10 @@ def wax_seal(lines, r=.5, seed=2, col='#a3131a', size=.15, foot=''):
     wax, t = M.new('wax'); co = M.coord(t); n = M.noise(t, co, 7, 4, .6)
     M.out(t, M.principled(t, color=M.mixc(t, n.outputs[0], tuple(v * .7 for v in srgb(col)), srgb(col)), rough=.30, spec=.5, sss=.12, sss_r=(1, .2, .15), sss_s=.03, coat=.35, coat_rough=.15, normal=M.bump(t, M.noise(t, co, 22, 3, .6), .18, .01)))
     o = bl.sculpt('wax', f, (-r * 1.3, -r * 1.3, -.06), (r * 1.3, r * 1.3, .16), r / 60, wax, disp=lambda P, N: S.fbm(P * 8, 3, 5) * .006); o.parent = root
-    o = bl.tube_mesh('waxring', [(r * .64 * math.cos(a), r * .64 * math.sin(a), .066) for a in np.linspace(0, 2 * math.pi, 90, endpoint=False)], .013, wax, seg=10, closed=True); o.parent = root
+    gilt = M.metal('gilt', (.93, .68, .26), .24, .10) if gold else wax
+    o = bl.tube_mesh('waxring', [(r * .64 * math.cos(a), r * .64 * math.sin(a), .066) for a in np.linspace(0, 2 * math.pi, 90, endpoint=False)], .013, gilt, seg=10, closed=True); o.parent = root
     for i, l in enumerate(lines):
-        tx = bl.text('waxt', l, 'fonts/BarlowCondensed-Bold.ttf', size, wax, .03, .007, rot=(0, 0, 0)); tx.location = (0, ((len(lines) - 1) / 2 - i) * size * 1.02, .070); tx.parent = root; tx.data.space_character = 1.04
+        tx = bl.text('waxt', l, 'fonts/BarlowCondensed-Bold.ttf', size, gilt, .03, .007, rot=(0, 0, 0)); tx.location = (0, ((len(lines) - 1) / 2 - i) * size * 1.02, .070); tx.parent = root; tx.data.space_character = 1.04
     return root
 
 

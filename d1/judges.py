@@ -217,13 +217,13 @@ def grock(m, e='roast', amp=.2, turn=0.0, tilt=(0, 0), strength=4.0, seed=3, bac
     q = bl.bevel_box('g_rim', (a - .055, .03, a - .055), m['alu'], .012, 3, loc=(0, -a / 2 + .001, 0)); q.parent = head
     screen('grock_face', rrect(a - .085, a - .085, .045), faces.grock(e, amp), -a / 2 - .016, head, strength, rough=.04)
     # cracks: thin raised splinters of glass catching the light, from one blow at the lower right
-    rng = np.random.default_rng(11); hit = np.array([.205, -.205]); gm = M.plain('crack', (.40, .43, .47), .10, coat=1.0)
-    for i in range(5 if crack else 0):
-        an = math.radians((98, 118, 140, 158, 176)[i]); p = hit.copy(); pts = [p.copy()]; L = (.16, .09, .13, .07, .15)[i]
-        for k in range(6):
-            p = p + np.array([np.cos(an), np.sin(an)]) * L / 6; an += (.05, -.07, .03, .06, -.04, .02)[k]
+    rng = np.random.default_rng(11); hit = np.array([.205, -.205]); gm = M.plain('crack', (.20, .21, .23), .12, coat=1.0)
+    for i in range(7 if crack else 0):
+        an = math.radians((92, 109, 121, 138, 150, 163, 178)[i]); p = hit.copy(); pts = [p.copy()]; L = (.21, .08, .15, .10, .19, .07, .17)[i]
+        for k in range(9):
+            p = p + np.array([np.cos(an), np.sin(an)]) * L / 9; an += rng.normal() * .22
             p = np.clip(p, -(a - .10) / 2, (a - .10) / 2); pts.append(p.copy())
-        q = bl.tube_mesh('crk', [(x, -a / 2 - .0185, z) for x, z in pts], np.linspace(.0032, .0010, 7), gm, seg=6); q.parent = head
+        q = bl.tube_mesh('crk', [(x, -a / 2 - .0178, z) for x, z in pts], np.linspace(.0019, .0005, 10), gm, seg=6); q.parent = head
     for r in ():
         an = np.linspace(0, 2 * np.pi, 10) + .3
         pts = [(hit[0] + r * (1 + .25 * np.sin(k * 2.3)) * np.cos(t), -a / 2 - .0185, hit[1] + r * (1 + .25 * np.sin(k * 2.3)) * np.sin(t)) for k, t in enumerate(an)]

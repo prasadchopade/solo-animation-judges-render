@@ -41,7 +41,7 @@ def materials():
     m['sole'] = M.plain('f_sole', srgb('#2a1a10'), .7)
     m['satin'] = satin('f_satin', srgb('#d7a52a'))
     m['vest'] = shot_silk('f_vest', srgb(SUIT['vest']), srgb(SUIT['vest2']))
-    m['skin'] = M.clay('f_skin', scale=1.0, sss=.18, rough=.60, sss_s=.035, prints=.50, lumps=.30)
+    m['skin'] = M.clay('f_skin', scale=1.0, sss=.18, rough=.60, sss_s=.035, prints=.14, lumps=.30)
     m['hskin'] = M.clay('f_hskin', scale=1.4, sss=.18, rough=.60, sss_s=.035, prints=.45, lumps=.28)
     m['nail'] = M.plain('f_nail', srgb('#dfa88c'), .50, sss=.3)
     m['fz'] = M.fibre('f_fz', .9, .5)
@@ -227,7 +227,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
     back_l = [(.77, .10, 1.60), (.885, .22, 1.30), (.66, .64, 1.02), (.395, .85, .93)]
     P = {'behind': dict(l=back_l, r=[(-.80, .14, 1.58), (-.95, .28, 1.22), (-.50, .68, 1.19), (-.02, .88, 1.255)]),
          'oath': dict(l=back_l, r=[(-.84, .0, 1.66), (-1.08, -.10, 1.42), (-1.130, -.15, 1.78), (-1.150, -.18, 2.10)]),
-         'oath2': dict(l=back_l, r=[(-.82, .0, 1.62), (-1.00, -.14, 1.36), (-.955, -.24, 1.72), (-.930, -.28, 2.04)]),
+         'oath2': dict(l=back_l, r=[(-.81, .0, 1.61), (-.985, -.15, 1.35), (-.880, -.28, 1.72), (-.805, -.36, 2.03)]),
          'both': dict(l=[(.82, .0, 1.62), (.98, -.18, 1.32), (.84, -.50, 1.36), (.66, -.76, 1.50)], r=[(-.82, .0, 1.62), (-.98, -.18, 1.30), (-.84, -.52, 1.32), (-.66, -.78, 1.44)]),
          'press': dict(l=back_l, r=[(-.84, .0, 2.06), (-1.06, -.10, 2.36), (-.86, -.16, 2.92), (-.64, -.18, 3.24)]),
          'heart': dict(l=back_l, r=[(-.80, .02, 1.52), (-.92, -.34, 1.28), (-.60, -.74, 1.36), (-.33, -.86, 1.50)])}[pose]
@@ -256,7 +256,8 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
         def fcut(Pp, L=L, T=T.astype(np.float32), e=e.astype(np.float32), bore=bore, near=near):
             plane = np.where(near(Pp) < 0, (Pp - e) @ T, np.float32(-1.0))       # cut only near the wrist
             return S.smax(S.smax(L.f(Pp), plane.astype(np.float32), .020), -bore(Pp), .012)
-        A = bl.sculpt('sleeve_' + k, fcut, (-1.35, -.35, .85), (1.35, 1.25, 2.25), .0135 * d, m['tweed'], disp=fold, uv=L.uv, keep=True); keep(A[0])
+        lo_ = np.minimum((L.P - L.R[:, None]).min(0) - .08, (-1.35, -.35, .85)) if pose not in ('behind', 'oath') else np.array((-1.35, -.35, .85)); hi_ = np.maximum((L.P + L.R[:, None]).max(0) + .08, (1.35, 1.25, 2.25)) if pose not in ('behind', 'oath') else np.array((1.35, 1.25, 2.25))
+        A = bl.sculpt('sleeve_' + k, fcut, tuple(lo_), tuple(hi_), .0135 * d, m['tweed'], disp=fold, uv=L.uv, keep=True); keep(A[0])
         info['sleeve_' + k] = A
         e__, a_, b_ = info['elbow_' + k]; od = 2 * e__ - a_ - b_; od = od / np.linalg.norm(od); ax = (b_ - a_) / np.linalg.norm(b_ - a_); sd = np.cross(od, ax); pc = e__ + od * .165
         patch = S.inter(S.grow(L.f, .012), S.move(S.scale3(S.sphere((0, 0, 0), 1.0), (.105, .165, .16)), tuple(pc), np.stack([sd, ax, od], 1).astype(np.float32)), k=.012)
