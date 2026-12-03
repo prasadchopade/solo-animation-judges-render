@@ -14,17 +14,17 @@ NEUTRAL = dict(
     cheek=.20, chin=.0, nose=.0, gaze=(0.0, 0.0), puff=0.0, tongue=0.0)
 
 EXPR = dict(
-    smug=dict(),
+    smug=dict(lid_r=.40, lid_l=.44, low_r=.42, low_l=.40, brow_r=-.05, brow_l=.50, tilt_l=-.25, smile=1.0, wide=.30, cheek=.75, skew=.30, gaze=(0., -.05)),
     oath=dict(lid_r=.66, lid_l=.80, low_r=.20, low_l=.14, brow_r=.06, brow_l=.58, tilt_r=-.10, tilt_l=-.25, smile=.95, wide=.42, open=.36, skew=.12, cheek=.75, gaze=(.46, .0)),
     beam=dict(lid_r=.69, lid_l=.68, low_r=.96, low_l=.98, brow_r=.22, brow_l=.28, tilt_r=-.10, tilt_l=-.10, open=.50, wide=.40, smile=1.0, cheek=1.0, skew=.02),
     outrage=dict(lid_r=.95, lid_l=.98, low_r=.05, low_l=.05, brow_r=.02, brow_l=-.02, tilt_r=.85, tilt_l=.90, open=.72, wide=.0, smile=-.55, cheek=.1, skew=-.05, puff=.35),
     innocent=dict(lid_r=.92, lid_l=.94, low_r=.02, low_l=.02, brow_r=.62, brow_l=.66, tilt_r=-.70, tilt_l=-.70, open=.0, wide=-.45, smile=.30, gaze=(0.0, .48), cheek=.30, skew=0),
-    sideeye=dict(lid_r=.44, lid_l=.58, low_r=.30, low_l=.22, brow_r=-.16, brow_l=.46, tilt_r=.30, tilt_l=-.05, gaze=(.60, .0), smile=.10, skew=.35, open=.0),
+    sideeye=dict(lid_r=.62, lid_l=.64, low_r=.20, low_l=.18, brow_r=-.24, brow_l=-.18, tilt_r=.45, tilt_l=.40, gaze=(.64, .02), smile=-.35, wide=-.30, skew=.10, open=.0, cheek=-.1),
     caught=dict(lid_r=1.02, lid_l=1.0, low_r=.0, low_l=.0, brow_r=.62, brow_l=.44, tilt_r=-1.0, tilt_l=-.85, open=.26, wide=.75, smile=-.35, gaze=(.30, -.08), cheek=-.1, skew=.16),
     laugh=dict(lid_r=.655, lid_l=.645, low_r=1.12, low_l=1.12, brow_r=.36, brow_l=.30, tilt_r=-.20, tilt_l=-.15, open=1.05, wide=.42, smile=.95, cheek=1.1, skew=-.04),
-    touched=dict(lid_r=.62, lid_l=.60, low_r=.46, low_l=.48, brow_r=.42, brow_l=.40, tilt_r=-1.15, tilt_l=-1.10, open=.0, wide=-.12, smile=-.55, gaze=(-.1, .25), cheek=.35, chin=.6),
+    touched=dict(lid_r=.86, lid_l=.88, low_r=.40, low_l=.42, brow_r=.55, brow_l=.55, tilt_r=-1.30, tilt_l=-1.30, open=.0, wide=-.20, smile=-.75, gaze=(.02, .10), cheek=.30, chin=1.0, tear=1),
     oh=dict(lid_r=1.0, lid_l=1.02, low_r=.0, low_l=.0, brow_r=.78, brow_l=.72, tilt_r=-.20, tilt_l=-.15, open=.85, wide=-.60, smile=.0, cheek=-.1),
-    think=dict(lid_r=.60, lid_l=.66, low_r=.30, low_l=.15, brow_r=-.05, brow_l=.55, tilt_r=.35, tilt_l=-.10, gaze=(-.42, .42), smile=.05, skew=-.45, wide=-.30, open=.0),
+    think=dict(lid_r=.90, lid_l=.96, low_r=.10, low_l=.0, brow_r=-.22, brow_l=.80, tilt_r=.55, tilt_l=-.35, gaze=(-.40, .46), smile=-.10, skew=-.95, wide=-.55, open=.0, cheek=.15),
 )
 
 

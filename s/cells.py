@@ -31,7 +31,7 @@ if A['what'] == 'judge':
     bl.camera((0, -6.2, .15), (0, 0, -.40 if D != 3 else -.10), 92 if D != 3 else 108, fstop=2.6, focus=(0, -.2, 0))
 else:
     if D == 1:
-        POSE = dict(smug=(-9, -2, 4), beam=(-4, 5, 8), outrage=(7, 3, -5), caught=(5, -4, 8), laugh=(-17, 5, -8), touched=(9, 8, 12), oath=(-6, 1, 5)); root, info = FB.build(FH.expr(A['e']), pose='oath' if A['what'] == 'man' else 'behind', detail=A['detail'], fur=1.0, headrot=POSE.get(A['e'], (-6, 1, 5))); zc, zt = 1.70, 2.66
+        POSE = dict(smug=(-13, -3, 6), beam=(-4, 5, 8), outrage=(7, 3, -5), caught=(5, -4, 8), laugh=(-17, 5, -8), touched=(7, 9, 5), oath=(-6, 1, 5)); root, info = FB.build(FH.expr(A['e']), pose='oath' if A['what'] == 'man' else 'behind', detail=A['detail'], fur=1.0, headrot=POSE.get(A['e'], (-6, 1, 5))); zc, zt = 1.70, 2.66
     elif D == 2:
         root, info = TM.build(A['e'], detail=A['detail']); zc, zt = 1.68, 2.72
     else:

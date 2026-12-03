@@ -383,7 +383,7 @@ def cheval(m, loc, look_from, look_at, w=1.0, z0=.15, z1=2.8, power=11, bulb_gap
     o = bl.tube_mesh('cframe_b', [(hw + .02, -.015, z0), (0, -.015, z0 - .01), (-hw - .02, -.015, z0)], .062, wd, seg=20); o.parent = root
     b = bl.make_mesh('cback', np.stack([arch[:, 0], np.full(len(arch), .05), arch[:, 1]], 1), np.array([[0, i, i + 1] for i in range(1, len(arch) - 1)]), wd, smooth=False); b.parent = root
     e = M.emit('cbulb', bl.kelvin(2800), power); k = int(L[-1] / bulb_gap)
-    for i in range(k + 1):
+    for i in range(k + 1 if power > 0 else 0):
         s = L[-1] * i / k; q = [np.interp(s, L, np.array(P)[:, j]) for j in range(3)]
         bb = bl.lathe('cb', [(.001, .060), (.026, .052), (.042, .020), (.034, -.015), (.001, -.03)][::-1], e, seg=24); bb.rotation_euler = (math.radians(90), 0, 0); bb.location = (q[0], q[1] - .075, q[2]); bb.parent = root
     for s in (-1, 1):

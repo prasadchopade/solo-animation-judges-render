@@ -74,6 +74,10 @@ def head(E, h=.016, skin=None, parent=None, fur=1.0):
     nn = S.grad(hd.f, q, .02); fl = np.stack([.10 * np.sign(q[:, 0]), .30 + 0 * q[:, 0], 0 * q[:, 0] - 1.0], 1); fl = fl - (fl * nn).sum(1, keepdims=True) * nn; fl /= np.maximum(np.linalg.norm(fl, axis=1, keepdims=True), 1e-6)
     p = W.on_surface(q, nn, fl, .15, seed=16, lift=.03, curl=.02, spread=.045, k=10, jitter=.20)
     keep(bl.strands('nape', p, .0082 * np.linspace(1, .45, 10), fb, W.shade(len(p), srgb('#85796b'), srgb('#d2c8b9'), 17, None, .6)))
+    if E.get('tear'):                                                    # one fat tear rolling down
+        tm_, tt_ = M.new('tear'); M.out(tt_, M.principled(tt_, color=(.80, .92, 1.0), rough=.02, spec=.8, coat=1.0, trans=.75, ior=1.33, emit=(.55, .75, 1), emit_s=.18))
+        c = FH.EYE['l'] + v3(.085, -.185, -.225); keep(bl.sculpt('tear', S.union(S.ellip(tuple(c), (.075, .055, .090)), S.cone(tuple(c + v3(0, .01, .02)), tuple(c + v3(-.02, .035, .150)), .055, .012), k=.03), c - .2, c + .25, .008, tm_))
+        c2 = c + v3(.075, -.030, -.330); keep(bl.sculpt('tear', S.ellip(tuple(c2), (.050, .040, .066)), c2 - .12, c2 + .12, .008, tm_))
     # inside the mouth
     w, mz, lowz, sk, my = hd.mouth
     if E['open'] > .12:

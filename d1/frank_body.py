@@ -206,7 +206,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
     keep(bl.sculpt('shirt', sf, (-.45, -.85, 1.3), (.45, .2, 2.15), .016 * d, m['shirt'], uv=cyl_uv(.5)))
     dropb = G.conform(S.grow(b, .010), [(-.05, 1.9), (.05, 1.9), (.05, 2.0), (-.05, 2.0)], start=-1.2, h=.05)[3]
     neck = S.sub(S.cone((0, -.02, 2.00), (0, .03, 2.235), .325, .300), S.cone((0, -.02, 1.9), (0, .03, 2.4), .300, .275), k=.01)
-    neck = S.sub(neck, extr([(-.035, 2.10), (0, 2.02), (.035, 2.10), (.085, 2.5), (-.085, 2.5)], -1, .0), k=.02)
+    neck = S.sub(neck, S.tube([(0, -.40, 1.98), (0, -.36, 2.12), (0, -.34, 2.26)], .0035), k=.010)                 # a stitched seam, closed
     keep(bl.sculpt('wcollar', S.grow(neck, .006), (-.45, -.48, 1.95), (.45, .45, 2.32), .010 * d, m['shirt'], uv=cyl_uv(.3)))
     keep(bl.lathe('band', [(.262, 1.92), (.272, 2.06), (.270, 2.20), (.262, 2.22)], m['shirt'], seg=72, loc=(0, .0, 0)))
     for s in (-1, 1):                                             # the folded wings
@@ -263,8 +263,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
     crossing = 'l'
     for k, sx, pose_h, ydir, face, up in HANDS:
         L = info['limb_' + k]; wr = np.array(L.P[-1]); frm = np.array(L.P[-1]) - np.array(L.P[-6]); frm /= np.linalg.norm(frm)
-        hst = HandStyle(wrist=(.265, .24, -.70, .74), mcp=dict(index=(-.42, .48, .02), middle=(.02, .55, .055), ring=(.21, .49, .04), little=(.39, .40, -.015)), radius=dict(HandStyle.radius, index=(.134, .120, .108, .094), middle=(.136, .122, .110, .096)), length=dict(HandStyle.length, index=(.47, .31, .25), middle=(.50, .33, .26))) if pose_h == 'cross' else HandStyle()
-        hd = H.Hand(dict(H.P_CROSS, index=(23, 17, 4, 2, 1), middle=(-22, -8, 14, 6, -1)) if pose_h == 'cross' else pose_h, hst); z = np.array([0, 0, 1.0]); ang = np.radians(up)
+        ps_, hst = hand_for(pose_h, 'C'); hd = H.Hand(ps_, hst); z = np.array([0, 0, 1.0]); ang = np.radians(up)
         Y = frm * np.cos(ang) + (z - (z @ frm) * frm) / np.linalg.norm(z - (z @ frm) * frm) * np.sin(ang); Y /= np.linalg.norm(Y)
         if mirror_at is not None and pose_h == 'cross':             # the palm looks straight at the mirror, the hand stands upright in it
             face = np.asarray(mirror_at, float) - (wr + np.array([0, .02, .24])); face /= np.linalg.norm(face); y_ = z - (z @ face) * face; y_ /= np.linalg.norm(y_); sd_ = np.cross(y_, face); ydir = y_ * np.cos(.20) + sd_ * np.sin(.20)
@@ -341,7 +340,7 @@ def stitch_mesh(arcs, rad, mat, keep):
     keep(bl.make_mesh('stitches', np.concatenate(Vs), np.concatenate(Qs), mat))
 
 
-def ros(p, n, m, keep, r=.235):
+def ros(p, n, m, keep, r=.262):
     """A prize rosette: two pleated rings, a button centre, two tails."""
     R = S.frame(n, (1, 0, 0)); Mx = Matrix.Translation([float(x) for x in p]) @ Matrix(R.tolist()).to_4x4()
 
@@ -360,6 +359,7 @@ def ros(p, n, m, keep, r=.235):
         o = bl.extrude_poly('tail', tl, .010, m['satin'], .002); o.matrix_world = Mx @ Matrix.Rotation(0, 4, 'X'); o.location = Mx @ o.location if False else o.location; keep(o)
         _ = an
     disc(.06, r, .0, .014, 26, 'ros1'); disc(.05, r * .82, .030, .011, 22, 'ros2')
-    o = bl.lathe('rosc', [(.001, .052), (.130, .050), (.148, .040), (.152, .020), (.001, .015)][::-1], m['shirt'] if False else M.plain('rosc', srgb('#f3ead6'), .4, coat=.4), seg=64); o.matrix_world = Mx; keep(o)
-    st_ = [(.085 * (1 if k % 2 == 0 else .42) * np.sin(k * np.pi / 5), .085 * (1 if k % 2 == 0 else .42) * np.cos(k * np.pi / 5)) for k in range(10)]; o = bl.extrude_poly('rstar', np.array(st_), .016, m['brass'], .004); o.rotation_euler = (0, 0, 0)
-    o.matrix_world = Mx @ Matrix.Translation((0, .006, .054)); keep(o)
+    o = bl.lathe('rosc', [(.001, .052), (.160, .050), (.178, .040), (.182, .020), (.001, .015)][::-1], m['shirt'] if False else M.plain('rosc', srgb('#f3ead6'), .4, coat=.4), seg=64); o.matrix_world = Mx; keep(o)
+    ik = M.plain('rosi', srgb('#a3231a'), .5)
+    for tx, sz, yy in (('100%', .150, .038), ('HONEST', .082, -.068)):
+        o = bl.text('rost', tx, 'fonts/BarlowCondensed-Bold.ttf', sz, ik, .008, .0015, rot=(0, 0, 0)); o.matrix_world = Mx @ Matrix.Translation((0, yy, .058)); keep(o)

@@ -4,7 +4,7 @@ import numpy as np, bpy, math
 from mathutils import Matrix, Vector
 from jl import bl, sdf as S, mats as M
 from d1 import frank, frank_head as FH, frank_body as FB, judges as J, theatre as T
-A = bl.args(w=540, h=960, spp=48, name='d1', detail=.7, fur=.7, e='oath', fstop=5.6, crop='', view='hero')
+A = bl.args(w=540, h=960, spp=48, name='d1', detail=.7, fur=.7, e='oath', fstop=5.6, crop='', view='hero', bulbs=0.0)
 bl.reset()
 CAM = np.array([0.0, -12.0, 2.1]); TGT = np.array([0.0, 0.0, .66]); LENS = 66.0
 fwd = (TGT - CAM) / np.linalg.norm(TGT - CAM); right = np.array([1.0, 0, 0]); up = np.cross(right, fwd); FPX = 1080 * LENS / 24
@@ -14,15 +14,14 @@ def px(x, y, d):
     return CAM + fwd * d + right * ((x - 540) / FPX * d) + up * ((960 - y) / FPX * d)
 
 
-m = T.build(T.materials(), CAM, foot_power=.7)
+m = T.build(T.materials(), CAM, foot_power=1.3)
 # ------------------------------------------------------------------ the man
-for o in [o for o in bpy.data.objects if o.name.startswith(('shell', 'fb'))]: bpy.data.objects.remove(o, do_unlink=True)      # no footlights: they only distract
 MX, MS = -.40, .97; MIR = np.array([1.47, 2.22, 0.0]); HZ = 1.55
 man, info = FB.build(FH.expr(A['e']), pose='oath', detail=A['detail'], fur=A['fur'], headrot=(-6, 1, 5), hs_l=.52, mirror_at=(MIR + [0, 0, HZ] - np.array([MX, 0, 0])) / MS)
 man.location = (MX, 0, 0); man.scale = (MS,) * 3
 bpy.context.view_layer.update()
 hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .42, 0))))
-T.cheval(m, MIR, CAM, np.array([MX - .09, .12, 0]), w=1.06, z0=.18, z1=3.22, power=2.6, bulb_gap=.36)
+T.cheval(m, MIR, CAM, np.array([MX - .09, .12, 0]), w=1.06, z0=.18, z1=3.22, power=A['bulbs'], bulb_gap=.32)
 T.easel(m, (-1.185, -.80, -.075), ['FRANK LEE', 'NEVER', 'TOLD A LIE'], .95, .80, 8, size=.228, ink='#3a0806', card='#cdbb97')
 # ------------------------------------------------------------------ five chairs in a row; four machines have turned round in theirs
 jm = J.mats(); ST = 1.30; VW = A['view']; Y0 = 180 if VW in ('stage', 'panel') else 0; FL = 180 - Y0      # from behind: bodies face the stage, heads have swung right round to us

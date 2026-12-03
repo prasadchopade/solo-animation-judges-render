@@ -163,9 +163,7 @@ def build(E='oath', root=None, detail=1.0, headrot=(-4, 0, 7), hs=.44, hs_l=.62,
         def ff(P, L=L, e_=e_, T=T): return S.smax(L.f(P), np.where(S.sphere(e_, .40)(P) < 0, (P - e_) @ T, np.float32(-1)).astype(np.float32), .03)
         keep(bl.sculpt('t_arm', ff, (-1.7, -.6, .9), (1.6, 1.4, 2.6), .015 * d, m['suit']))
         R_ = S.frame(T if k == 'r' else (T * .5 + np.array([0, 0, 1]) * .5)); cf = bl.lathe('t_cuff', [(.10, -.05), (.168, -.045), (.180, -.01), (.180, .07), (.168, .10), (.10, .105)], m['white'], seg=56); cf.rotation_euler = Matrix(R_.tolist()).to_euler(); cf.location = [float(x) for x in e_]; keep(cf)
-        st_ = ToyHand()
-        if k == 'l': st_.mcp = dict(ToyHand.mcp, index=(-.43, .40, .02), middle=(.03, .46, .05), ring=(.24, .40, .04), little=(.43, .32, -.01)); st_.radius = dict(ToyHand.radius, index=(.134, .126, .118, .108), middle=(.136, .128, .120, .110)); st_.length = dict(ToyHand.length, index=(.52, .36, .28), middle=(.54, .37, .28))
-        hd = H.Hand(dict(H.P_CROSS, index=(23, 30, 4, 2, 1), middle=(-22, -10, 14, 6, -1)) if k == 'l' else 'oath', st_); wr = np.array(pts[-1]) + np.array(T) * .10; z = np.array([0, 0, 1.0])
+        ps_, st_ = hand_for('cross' if k == 'l' else 'oath', 'C'); hd = H.Hand(ps_, st_); wr = np.array(pts[-1]) + np.array(T) * .10; z = np.array([0, 0, 1.0])
         if k == 'l':
             face = (np.asarray(mirror_at, float) if mirror_at is not None else np.array([1.2, 1.6, 2.0])) - (wr + [0, .02, .26]); face /= np.linalg.norm(face); y_ = z - (z @ face) * face; y_ /= np.linalg.norm(y_); Y = y_ * np.cos(.20) + np.cross(y_, face) * np.sin(.20)
         else:
