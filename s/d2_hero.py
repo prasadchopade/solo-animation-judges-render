@@ -95,6 +95,8 @@ r, (hg, hm) = J.gemmini(jm, 'wow', 'doubt', .12, strength=1.75); put(r, px(652, 
 r, h = J.grock(jm, 'smirk', .10, strength=1.95, crack=VW != 'hero'); put(r, px(842, 1240, 6.25), .56, -8); hd(h, 2, -6, -2)
 for x0, x1 in ((6, 374), (580, 948)):
     p0, p1 = px(x0, 1508, 6.02), px(x1, 1508, 6.02); bl.bevel_box('bench', (p1[0] - p0[0], .06, .30), M.glossblack('bench'), .03, 5, loc=((p0[0] + p1[0]) / 2, p0[1], p0[2] - .055)); bl.bevel_box('benchseat', (p1[0] - p0[0], 1.10, .05), M.plain('bseat', (.010, .010, .013), .6), .02, 4, loc=((p0[0] + p1[0]) / 2, p0[1] + .56, p0[2] - .16))
+    if VW != 'hero':
+        bl.bevel_box('benchped', ((p1[0] - p0[0]) * .62, .62, p0[2] - .185 + .32), M.plain('bped', (.012, .012, .015), .5), .03, 4, loc=((p0[0] + p1[0]) / 2, p0[1] + .58, (p0[2] - .185 - .32) / 2))
     bl.tube_mesh('benchline', [(p0[0] + .05, p0[1] - .034, p0[2] - .175), ((p0[0] + p1[0]) / 2, p0[1] - .034, p0[2] - .175), (p1[0] - .05, p0[1] - .034, p0[2] - .175)], .008, M.emit('bl', (.35, .60, 1), 1.2), seg=8)
 for nm, x, col, w in (('CLAUSE', 112, '#ffd9a0', .335), ('CHATTY', 290, '#63ffb9', .315), ('GEM & MINI', 668, '#b4c2ff', .40), ('GROCK', 850, '#ff5140', .30)):
     p = px(x, 1508, 5.98); f = ImageFont.truetype('fonts/BarlowCondensed-Bold.ttf', 200); sz_ = .115; k_ = min(1.0, w * .92 / (f.getlength(nm) / 200 * sz_)); tt = bl.text('nm', nm, 'fonts/BarlowCondensed-Bold.ttf', sz_, M.emit('nm' + nm, S.srgb(col), 1.9), .004); tt.location = (p[0], p[1] - .004, p[2]); tt.scale = (k_, 1, 1)
