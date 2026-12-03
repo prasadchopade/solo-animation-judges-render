@@ -115,9 +115,9 @@ bl.tube_mesh('cring', [(float(cp[0]) + .375 * np.cos(a), float(by) + .20 + .375 
 # ------------------------------------------------------------------ light
 bl.world((.010, .011, .020), .5)
 bl.light('SPOT', (cp[0] - 1.35, cp[1] - .9, 3.7), (cp[0], cp[1] + .12, .20), 400, bl.kelvin(4800), .06, spot=13.5, blend=.45, name='chairspot'); bl.light('AREA', (2.6, -4.6, 1.5), (.9, -5.8, .45), 70, (1, .55, .42), .8, name='grockrim'); bl.light('AREA', (-.6, -4.2, 3.4), tuple(MIR), 70, bl.kelvin(5600), 1.0, name='mirlight')
-bl.light('SPOT', (SX - 1.7, -5.2, 5.6), (MX, 0, 1.9), 2250, bl.kelvin(5200), .35, spot=32, blend=.8, name='key')
+bl.light('SPOT', (SX - 1.7, -5.2, 5.6), (MX, 0, 1.9), 2550, bl.kelvin(5200), .35, spot=32, blend=.8, name='key')
 bl.light('AREA', (SX + 1.5, 2.4, 3.8), (MX, 0, 2.0), 150, (1, .78, .60), 1.2, name='rim_r'); bl.light('AREA', (SX - 2.0, 2.2, 2.6), (MX, 0, 1.8), 190, (1, .42, .42), 1.0, name='rim_l'); bl.light('AREA', (SX, 2.6, .9), (MX, 0, .6), 70, (1, .88, .78), 1.6, name='rim_low'); bl.light('AREA', (MX - .5, -6.8, 2.75), (MX, 0, 2.35), 210, bl.kelvin(5400), 1.6, name='facefill'); bl.light('SPOT', (SX + .6, 3.4, 3.6), tuple(hand), 120, bl.kelvin(5600), .12, spot=26, blend=.8, name='handlight')
-for nm_, lo_, pw_, co_, sz_ in (('judges', (-1.0, -9.0, 4.4), 240, bl.kelvin(6500), 1.4), ('judges_f', (1.6, -10.6, 2.0), 48, (.70, .80, 1), 1.4), ('jrim_l', (-2.6, -3.2, 2.2), 210, (1, .42, .18), .7), ('jrim_r', (2.8, -3.2, 2.2), 210, (1, .34, .22), .7), ('jtop', (0, -5.2, 3.4), 120, (.55, .70, 1), 2.4)):
+for nm_, lo_, pw_, co_, sz_ in (('judges', (-1.0, -9.0, 4.4), 195, bl.kelvin(6500), 1.4), ('judges_f', (1.6, -10.6, 2.0), 48, (.70, .80, 1), 1.4), ('jrim_l', (-2.6, -3.2, 2.2), 150, (1, .42, .18), .7), ('jrim_r', (2.8, -3.2, 2.2), 210, (1, .34, .22), .7), ('jtop', (0, -5.2, 3.4), 120, (.55, .70, 1), 2.4)):
     l_ = bl.light('AREA', lo_, (0, -5.6, .5), pw_, co_, sz_, name=nm_); pass
 sp_ = bl.light('AREA', (0, -2.2, 1.3), (0, -5.6, .5), 60, (1, .50, .28), 3.2, size_y=.8, name='spill'); sp_.visible_glossy = False
 for (x, y, d_, col, pw) in ((108, 1258, 5.95, '#ffd9a0', 1.4), (298, 1244, 6.3, '#63ffb9', 1.4), (850, 1240, 5.95, '#ff5140', 1.8), (690, 1180, 6.3, '#5db4ff', 1.2)):

@@ -9,7 +9,7 @@ from .toyman import vinyl
 
 def mats():
     m = {}
-    m['white'] = vinyl('w2', srgb('#d9d5ca'), .24, .5)
+    m['white'] = vinyl('w2', srgb('#cbc6ba'), .26, .4)
     m['cream'] = vinyl('c2', srgb('#efe3c8'), .24, .6)
     m['mint'] = vinyl('m2', srgb('#ffc21f'), .20, .7)
     m['yellow'] = vinyl('y2', srgb('#1aa38a'), .22, .6)

@@ -23,7 +23,7 @@ man.location = (MX, 0, 0); man.scale = (MS,) * 3
 bpy.context.view_layer.update()
 hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .42, 0))))
 T.cheval(m, MIR, CAM, np.array([MX - .09, .12, 0]), w=1.06, z0=.18, z1=3.22, power=2.6, bulb_gap=.36)
-T.easel(m, (-1.185, -.80, -.075), ['FRANK LEE', 'NEVER', 'TOLD A LIE'], .95, .80, 8, size=.228, ink='#3a0806', card='#fff1d6')
+T.easel(m, (-1.185, -.80, -.075), ['FRANK LEE', 'NEVER', 'TOLD A LIE'], .95, .80, 8, size=.228, ink='#3a0806', card='#cdbb97')
 # ------------------------------------------------------------------ five chairs in a row; four machines have turned round in theirs
 jm = J.mats(); ST = 1.30; VW = A['view']; Y0 = 180 if VW in ('stage', 'panel') else 0; FL = 180 - Y0      # from behind: bodies face the stage, heads have swung right round to us
 ROW = [('CLAUSE', 112, 1258, 6.25, .56, '#5b4a2c', '#2a1d12', '#e9d9b4'), ('CHATTY', 298, 1240, 6.60, .58, '#2c5f57', '#14302c', '#bff0da'), ('GEM & MINI', 654, 1252, 6.60, .58, '#39396f', '#1c1b40', '#f0eeff'), ('GROCK', 850, 1238, 6.25, .62, '#4f1b18', '#140d0b', '#ff6a50')]
@@ -51,7 +51,7 @@ bl.bevel_box('deskfront', (5.0, .06, .9), m['apron'], .02, 3, loc=(0, dk[1] + .2
 bl.bevel_box('tabletop', (16, 9, .2), M.plain('baize', S.srgb('#0b2620'), .95, spec=.1), .02, 2, loc=(0, -6.5, ZF - .10))
 # ------------------------------------------------------------------ light: one follow spot, the footlights, two rims; the near half falls to dark
 bl.world((.030, .030, .045), .42)
-bl.light('SPOT', (-1.6, -9.8, 6.2), (MX + .12, 0, 1.72), 5600, bl.kelvin(4300), .16, spot=23.5, blend=.22, name='follow')
+bl.light('SPOT', (-1.6, -9.8, 6.2), (MX + .12, 0, 1.72), 6300, bl.kelvin(4300), .16, spot=23.5, blend=.22, name='follow')
 bl.light('SPOT', (-.2, -.9, 5.6), (-.1, 2.75, 1.5), 420, (1, .50, .42), .5, spot=58, blend=1.0, name='glow_curtain')
 bl.light('AREA', (-3.0, -4.6, 2.6), (-.4, 0, 1.8), 85, bl.kelvin(4200), 1.2, name='side_fill')
 bl.light('AREA', (1.9, 2.0, 4.4), (-.2, 0, 2.0), 235, bl.kelvin(5400), 1.0, name='rim_cool')
@@ -60,7 +60,7 @@ bl.light('SPOT', (.15, 2.35, 3.5), tuple(hand), 300, bl.kelvin(4600), .20, spot=
 bl.light('AREA', (-1.2, -9.0, 4.4), (0, -5.6, .5), 185, bl.kelvin(5600), 2.0, name='judge_top').visible_glossy = False
 bl.light('AREA', (0, -7.6, 1.6), (0, -6.4, -.8), 14, bl.kelvin(5200), 3.0, size_y=1.0, name='mat_glow')
 bl.light('AREA', (1.6, -10.4, 1.9), (0, -5.6, .5), 66, bl.kelvin(6400), 1.8, name='judge_front')
-bl.light('SPOT', (-1.9, -4.6, 3.2), (-1.18, -.8, .75), 120, bl.kelvin(4200), .25, spot=22, blend=.9, name='side_sign')
+bl.light('SPOT', (-1.9, -4.6, 3.2), (-1.18, -.8, .75), 26, bl.kelvin(4200), .25, spot=22, blend=.9, name='side_sign')
 for sx in (-1, 1): bl.light('AREA', (sx * 2.4, -3.6, 2.2), (sx * .6, -5.8, .4), 70, bl.kelvin(3200), .8, name='judge_rim')
 for (x, y, d, col, pw) in ((108, 1258, 5.95, '#ffd9a0', 1.5), (298, 1240, 6.3, '#63ffb9', 1.4), (846, 1240, 5.95, '#ff5140', 1.9), (690, 1170, 6.3, '#5db4ff', 1.2)):
     l = bl.light('POINT', tuple(px(x, y, d)), None, pw, S.srgb(col), .12, name='glow'); l.visible_glossy = False

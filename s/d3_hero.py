@@ -94,14 +94,14 @@ bl.light('POINT', tuple(px(-120, 900, 8.0)), None, 11, (1, .55, .22), .5, name='
 # ------------------------------------------------------------------ light
 bl.world((.020, .018, .030), .6)
 bl.light('SPOT', (-1.0, .15, 3.85), (-.30, .1, 1.7), 300, bl.kelvin(4600), .14, spot=74, blend=1.0, name='key')
-bl.light('SPOT', (-.75, -6.6, 3.1), (MX + .05, 0, 1.95), 1850, bl.kelvin(4600), .45, spot=25, blend=.75, name='front')
+bl.light('SPOT', (-.75, -6.6, 3.1), (MX + .05, 0, 1.95), 2250, bl.kelvin(4600), .45, spot=25, blend=.75, name='front')
 bl.light('SPOT', (.20, 2.40, 3.30), tuple(hand), 210, bl.kelvin(5400), .10, spot=26, blend=.7, name='handlight')
 bl.light('AREA', (1.0, 2.3, 4.2), (-.2, 0, 2.0), 34, bl.kelvin(6500), .8, name='rim').visible_glossy = False
 bl.light('AREA', (-1.4, 1.8, 3.6), (-.2, 0, 1.6), 90, (1, .55, .28), .7, name='rim2')
 bl.light('AREA', (-.2, 1.8, 4.6), (-.2, 2.9, 1.6), 95, (.5, .95, 1), 2.0, size_y=.5, name='curt')
 bl.light('AREA', (-.2, -1.1, 2.0), (-.1, -5.4, .6), 135, (.52, .86, 1.0), 2.4, size_y=2.2, name='spill').visible_glossy = False
-bl.light('AREA', (-1.4, -9.2, 4.4), (-.1, -5.4, .5), 92, bl.kelvin(5000), 2.2, name='room_top')
-bl.light('AREA', (1.8, -10.5, 1.9), (0, -5.6, .5), 60, bl.kelvin(6800), 1.8, name='room_front')
+bl.light('AREA', (-1.4, -9.2, 4.4), (-.1, -5.4, .5), 76, bl.kelvin(5000), 2.2, name='room_top')
+bl.light('AREA', (1.8, -10.5, 1.9), (0, -5.6, .5), 48, bl.kelvin(6800), 1.8, name='room_front')
 for (x, y, d, col, pw) in ((128, 1250, 6.2, '#ffd9a0', .9), (318, 1230, 6.5, '#63ffb9', .7), (850, 1250, 6.1, '#ff5140', 1.0), (700, 1215, 6.4, '#5db4ff', .7), (585, 1300, 6.4, '#c79bff', .4)):
     g = bl.light('POINT', tuple(px(x, y, d)), None, pw, S.srgb(col), .12, name='glow'); g.visible_glossy = False
 bl.unlink_light([o for o in bpy.data.objects if o.type == 'LIGHT'], [glass])
