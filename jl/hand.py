@@ -162,7 +162,7 @@ class Hand:
                 for i in (1, 2):
                     a0, a1 = norm(pts[i] - pts[i - 1]), norm(pts[i + 1] - pts[i]); ax_ = norm(a0 + a1); dn_ = np.array(self.dors[n][i - 1]) + np.array(self.dors[n][min(i, 2)]); dn_ = norm(dn_ - (dn_ @ ax_) * ax_); sd_ = np.cross(ax_, dn_)
                     arc = [pts[i] + r[i] * 1.03 * (-np.cos(t_) * dn_ + np.sin(t_) * sd_) + ax_ * (.018 * np.cos(2 * t_)) for t_ in np.radians(np.linspace(-92, 92, 22))]
-                    ch = S.sub(ch, S.tube(np.array(arc), .0125), k=.030)
+                    ch = S.sub(ch, S.tube(np.array(arc), .0095), k=.026)
             if st.nails:
                 w = r[3] * (0.80 if n != 'thumb' else 0.86)
                 zc = pts[3] + dn * r[3] * 0.80 + dl * r[3] * 0.18

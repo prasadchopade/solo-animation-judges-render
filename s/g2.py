@@ -8,7 +8,7 @@ from mathutils import Matrix, Vector
 from jl import bl, sdf as S, mats as M, skin as HP
 from d1 import frank, frank_head as FH, frank_body as FB, judges as J, theatre as T, house as HS
 A = bl.args(cam='B', w=540, h=960, spp=48, name='', detail=.8, fur=.45, e='', e2='', pose='', passes='full', fstop=0.0, lens=0.0, loc='', tgt='', crop='', lift=0.0, star=0, amp=.12, look='', hx=0.0, gaze=0.0, var='', rim='', bulbs=0.0, palm='', cand='', lean='')
-FB.CAND = A['cand']; CAM_ = A['cam']; NAME = A['name'] or CAM_
+CAM_ = A['cam']; FB.CAND = A['cand'] or ('K' if CAM_ in ('D', 'H') else ''); NAME = A['name'] or CAM_
 bl.reset(); R = math.radians; V3 = lambda s_: np.array([float(v) for v in s_.split(',')])
 MX, MS = -.40, .97; MIR = np.array([1.47, 2.22, 0.0]); HZ = 1.55; CAM_A = np.array([0.0, -12.0, 2.1]); SPINE = np.array([MX - .09, .12, 0])
 fw = lambda p: np.array(p, float) * MS + np.array([MX, 0, 0])                       # Frank's own units -> the world
@@ -203,13 +203,13 @@ elif CAM_ == 'G':
     if A['star']: st = HS.gold_star(.235); st.location = (.02, HS.ROW_Y + .03, -.020); st.rotation_euler = (R(-34), R(5), R(180 + 12)); bl.light('AREA', (.42, HS.ROW_Y + .45, 2.0), (0, HS.ROW_Y, -.02), 20, bl.kelvin(4200), .9, name='starlight'); bl.light('AREA', (-1.0, HS.ROW_Y + 2.2, .7), (0, HS.ROW_Y, -.02), 8, bl.kelvin(3600), .6, name='starkick')
     loc, tgt = (-.80, -1.35, -.30), (.03, HS.ROW_Y, .02); bl.world((.016, .026, .038), .45)
     bl.light('SPOT', (.05, HS.ROW_Y + .5, 6.6), (0, HS.ROW_Y, -.6), 1700, bl.kelvin(4600), .10, spot=15, blend=.35, name='top'); bl.light('AREA', (-1.2, -2.6, 2.4), (0, -5.6, .2), 46, bl.kelvin(4800), 1.0, name='front'); bl.light('AREA', (-2.4, -3.0, 1.2), (0, -5.6, 0), 24, bl.kelvin(3400), 1.2, name='fill'); bl.light('AREA', (1.8, -7.4, 1.6), (0, -5.6, .2), 60, (.55, .74, 1.0), .9, name='rim_cool'); bl.light('AREA', (-2.0, -7.2, .9), (0, -5.6, 0), 60, (1, .42, .26), .8, name='rim_warm'); bl.light('AREA', (0, -2.0, 6.5), (0, -12, 0), 620, bl.kelvin(4000), 5.0, name='house_wash')
-    bl.light('SPOT', (.04, HS.ROW_Y + .3, 6.6), (0, HS.ROW_Y, HS.FLOOR), 2600, bl.kelvin(4300), .08, spot=13.5, blend=.22, name='pool')
+    bl.light('SPOT', (.04, HS.ROW_Y + .3, 6.6), (0, HS.ROW_Y, HS.FLOOR), 15000, bl.kelvin(4300), .08, spot=13.5, blend=.22, name='pool'); bl.unlink_light([bpy.data.objects['pool']], [o for o in bpy.data.objects if o.type in ('MESH', 'CURVES', 'CURVE', 'FONT') and not o.name.startswith('housefloor')])
     HS.beam((.04, HS.ROW_Y + .25, 6.6), (0, HS.ROW_Y, HS.FLOOR), .05, .92, .16, power=2.4); cam = aim(loc, tgt, 50, .46, (0, HS.ROW_Y + .25, .5)); HS.dust(loc, 46, axis=((.04, HS.ROW_Y - .15, 5.6), (.0, HS.ROW_Y - .55, 1.5)), width=.42, power=.6, r=(.003, .007))
 # ================================================================================================ H: behind Frank
 elif CAM_ == 'H':
-    loc, tgt = (.60, 2.85, .40), (-.30, -3, 2.22); cl = V3(A['palm']) if A['palm'] else np.array([1.7, 2.4, .45])
+    loc, tgt = (.60, 2.85, .40), (-.30, -3, 2.22); cl = V3(A['palm']) if A['palm'] else np.array([1.25, 2.55, .44])
     FB.LEAN = tuple(V3(A['lean'])) if A['lean'] else (.82, .57)
-    m = T.build(T.materials(), loc, foot_power=26); man, info = frank_at(A['e'] or 'warm', 'oathlow', headrot=(-2, 1, -15), palm=cl, hs_l=.40); hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .42, 0))))
+    m = T.build(T.materials(), loc, foot_power=26); man, info = frank_at(A['e'] or 'warm', 'oathlow', headrot=(-2, 1, -27), palm=cl, hs_l=.40); hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .42, 0))))
     for o in bpy.data.objects:
         if o.name.startswith('back'): o.visible_camera = False
     jm = J.mats(); X = lambda i: (i - 2) * .735 + .30; ry = -6.9; house_back(spread=40, beam=False)
@@ -244,7 +244,7 @@ elif CAM_ == 'I_sign':
     cam = aim(loc, tgt, 52, .30, (-1.185, -.83, .80) if A['var'] != 'face' else (MX, -.4, 2.8))
 elif CAM_ == 'I_card':
     m = T.build(T.materials(), CAM_A, foot_power=26); T.easel(m, (-1.185, -.80, -.075), ['HUMANS 1', 'MACHINES 0'], .95, .80, 8, size=.228, ink='#3a0806', card='#c4ae84'); man, info = frank_at(A['e'] or 'caught', 'both', headrot=(3, -4, 6)); stage_lights(1.0); bl.light('SPOT', (-1.9, -4.6, 3.4), (-1.18, -.8, .80), 60, bl.kelvin(4200), .25, spot=22, blend=.9, name='side_sign')
-    cam = aim(CAM_A, (-1.16, -.80, .86), 258, 1.1, (-1.185, -.84, .80))
+    cam = aim(CAM_A, (-1.16, -.80, .70), 258, .8, (-1.185, -.84, .80))
 elif CAM_ == 'I_ros':
     m = T.build(T.materials(), CAM_A, foot_power=26); man, info = frank_at(A['e'] or 'caught', 'both', headrot=(3, -4, 6)); stage_lights(.9); bl.light('AREA', (-2.6, -4.8, 3.4), (MX, 0, 1.7), 130, bl.kelvin(4300), 1.2, name='close_key'); bl.light('AREA', (1.4, -3.4, 2.0), (MX, 0, 1.6), 26, (.62, .78, 1.0), 1.2, name='close_fill')
     ro = [o for o in bpy.data.objects if o.name.startswith(('ros1', 'ros2', 'rosc', 'rost', 'tail'))]; bpy.context.view_layer.update(); c0 = np.array(next(o for o in ro if o.name.startswith('rosc')).matrix_world.translation); nz_ = np.array(next(o for o in ro if o.name.startswith('rosc')).matrix_world.to_3x3() @ Vector((0, 0, 1))); nz_ /= np.linalg.norm(nz_)

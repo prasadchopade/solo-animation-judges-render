@@ -17,7 +17,7 @@ class HandStyle(H.Style):
 
 LEAN = (.90, .44)                                                      # the hidden hand: upright, and along the forearm
 CAND = ''                                                              # another way of crossing the fingers, for tests
-CROSS = {'G': (dict(index=(9, -3, 3, 2, 4), middle=(-9, 17, 13, 6, -21)), -.405, -.035), 'H': (dict(index=(7, -3, 4, 2, 3), middle=(-7, 17, 14, 7, -25)), -.40, -.055), 'E': (dict(index=(11, -3, 3, 2, 3), middle=(-10, 16, 13, 6, -19)), -.42, .02), 'F': (dict(index=(13, -4, 3, 2, 4), middle=(-11, 18, 13, 6, -22)), -.44, .03), 'A': (dict(index=(4, -3, 3, 2, 4), middle=(-8, 16, 14, 6, -24)), -.40, .00), 'B': (dict(index=(15, -3, 3, 2, 2), middle=(-14, 16, 10, 6, -8)), -.41, .01), 'C': (dict(index=(8, -3, 3, 2, 2), middle=(-6, 16, 16, 6, -32)), -.40, .02)}
+CROSS = {'K': (dict(index=(8.5, -3, 3, 2, 4), middle=(-8.5, 17, 13.5, 6.5, -19)), -.405, -.038), 'G': (dict(index=(9, -3, 3, 2, 4), middle=(-9, 17, 13, 6, -21)), -.405, -.035), 'H': (dict(index=(7, -3, 4, 2, 3), middle=(-7, 17, 14, 7, -25)), -.40, -.055), 'E': (dict(index=(11, -3, 3, 2, 3), middle=(-10, 16, 13, 6, -19)), -.42, .02), 'F': (dict(index=(13, -4, 3, 2, 4), middle=(-11, 18, 13, 6, -22)), -.44, .03), 'A': (dict(index=(4, -3, 3, 2, 4), middle=(-8, 16, 14, 6, -24)), -.40, .00), 'B': (dict(index=(15, -3, 3, 2, 2), middle=(-14, 16, 10, 6, -8)), -.41, .01), 'C': (dict(index=(8, -3, 3, 2, 2), middle=(-6, 16, 16, 6, -32)), -.40, .02)}
 
 
 def hand_for(pose, cand=''):
