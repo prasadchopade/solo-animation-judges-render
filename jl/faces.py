@@ -171,6 +171,11 @@ def grock(e='roast', amp=.0, style='oled', gaze=0.0, cracks=4):
         for s in (-1, 1):
             c.arc((.5 + s * .185, y + .03), .085, .07, 205, 335, .034)
         c.line(wave(.32, .68, .70, .012 + amp * .05, jag=8, bend=.05), .032)
+    elif e == 'hurt':
+        for s in (-1, 1):
+            x = .5 + s * .185; c.poly([(x + .086 * np.cos(t), y + .010 + .060 * np.sin(t)) for t in np.linspace(0, np.pi, 24)]); c.ell((x - .030, y + .030), .024, v=0)
+            c.line([(x - s * .105, y - .100), (x + s * .085, y - .045)], .030)
+        c.line(wave(.41, .59, .715, .006 + amp * .04, 2, bend=-.030), .030)
     elif e == 'ten':
         c.text((.5, .50), '10', .62)
     out = c.done(COL['grock'], HOT['grock'], style=style); return _cracks(out, cracks) if cracks else out
@@ -239,9 +244,9 @@ CLAUSES = ("The Judge may agree.", "The Judge may also disagree.", "Nothing in c
            "Where the Judge says yes, the Judge means yes, unless the Judge meant it politely.", "A promise is a promise until clause 30.", "The Performer agrees that a raised hand proves there is a hand.", "One hand. The agreement says nothing about the other one.", "The ruler is for measuring. It has measured this page. The page is too long.", "So is this clause.")
 
 
-def contract(w=1024, h=1024, seed=3, size=.0185):
+def contract(w=1024, h=1024, seed=3, size=.0185, mx=(.045, .965)):
     """A page of real small print (our own jokes), dark ink on white: multiply it onto paper."""
-    ss = 2; im = Image.new('L', (w * ss, h * ss), 255); d = ImageDraw.Draw(im); f = ImageFont.truetype(os.path.join(FD, 'Fraunces-Variable.ttf'), int(size * w * ss)); fb = ImageFont.truetype(os.path.join(FD, 'Fraunces-Variable.ttf'), int(size * w * ss)); lh = int(size * h * ss * 1.52); y = int(.018 * h * ss); k = (seed * 7) % len(CLAUSES) if seed != 5 else 0; x0, x1 = int(.045 * w * ss), int(.965 * w * ss)
+    ss = 2; im = Image.new('L', (w * ss, h * ss), 255); d = ImageDraw.Draw(im); f = ImageFont.truetype(os.path.join(FD, 'Fraunces-Variable.ttf'), int(size * w * ss)); fb = ImageFont.truetype(os.path.join(FD, 'Fraunces-Variable.ttf'), int(size * w * ss)); lh = int(size * h * ss * 1.52); y = int(.018 * h * ss); k = (seed * 7) % len(CLAUSES) if seed != 5 else 0; x0, x1 = int(mx[0] * w * ss), int(mx[1] * w * ss)
     try: fb.set_variation_by_axes([144, 700, 0, 0])
     except Exception: pass
     while y < h * ss - lh:

@@ -22,7 +22,7 @@ man, info = FB.build(FH.expr(A['e'], **(dict(gaze=(-.035, .0)) if A['e'] == 'ope
 man.location = (MX, 0, 0); man.scale = (MS,) * 3
 bpy.context.view_layer.update()
 hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .42, 0))))
-T.cheval(m, MIR, CAM, np.array([MX - .09, .12, 0]), w=1.06, z0=.18, z1=3.22, power=A['bulbs'], bulb_gap=.32, bevel=.045, spots=True)
+T.cheval(m, MIR, CAM, np.array([MX - .09, .12, 0]), w=1.06, z0=.18, z1=3.22, power=A['bulbs'], bulb_gap=.32, bevel=.045, spots=True, glare=.05); HS.mirror_house(MIR, [MX - .09, .12, 0])
 T.easel(m, (-1.185, -.80, -.075), A['card'].replace('_', ' ').split('|'), .95, .80, 8, size=.228 if 'MACHINES' not in A['card'] else .204, ink='#3a0806', card='#a58f66')
 # ------------------------------------------------------------------ five chairs in a row; four machines have turned round in theirs
 jm = J.mats(); ST = 1.30 if BEAT != 'vote' else .55; VW = A['view']; Y0 = 180 if VW in ('stage', 'panel') else 0; FL = 180 - Y0      # from behind: bodies face the stage, heads have swung right round to us
@@ -54,7 +54,7 @@ bl.world((.030, .030, .045), .42)
 bl.light('SPOT', (-1.6, -9.8, 6.2), (MX + .12, 0, 1.72), 6300, bl.kelvin(4300), .16, spot=23.5, blend=.22, name='follow')
 bl.light('SPOT', (-.2, -.9, 5.6), (-.1, 2.75, 1.5), 420, (1, .50, .42), .5, spot=58, blend=1.0, name='glow_curtain')
 bl.light('AREA', (-3.0, -4.6, 2.6), (-.4, 0, 1.8), 85, bl.kelvin(4200), 1.2, name='side_fill')
-bl.light('AREA', (1.9, 2.0, 4.4), (-.2, 0, 2.0), 235, bl.kelvin(5400), 1.0, name='rim_cool')
+bl.light('AREA', (1.9, 2.0, 4.4), (-.2, 0, 2.0), 200, bl.kelvin(4600), 1.0, name='rim_cool')
 bl.light('AREA', (-2.4, 2.0, 2.9), (-.2, 0, 1.6), 150, (1, .36, .22), .9, name='rim_red')
 bl.light('SPOT', (.15, 2.35, 3.5), tuple(hand), 300, bl.kelvin(4600), .20, spot=46, blend=.8, name='handlight')
 bl.light('AREA', (-1.2, -9.0, 4.4), (0, -5.6, .5), 185, bl.kelvin(5600), 2.0, name='judge_top').visible_glossy = False

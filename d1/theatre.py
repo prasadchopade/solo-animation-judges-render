@@ -371,7 +371,7 @@ def rr(w, h, r, n=8):
     return np.array(out)
 
 
-def cheval(m, loc, look_from, look_at, w=1.0, z0=.15, z1=2.8, power=11, bulb_gap=.30, bevel=0.0, spots=False):
+def cheval(m, loc, look_from, look_at, w=1.0, z0=.15, z1=2.8, power=11, bulb_gap=.30, bevel=0.0, spots=False, glare=0.0):
     """A full-length dressing mirror, round at the top, bulbs all the way up: turned so that look_from sees look_at in it."""
     p = np.array(loc, float); c, h = np.array(look_from, float), np.array(look_at, float); c[2] = h[2] = p[2]; n = (c - p) / np.linalg.norm(c - p) + (h - p) / np.linalg.norm(h - p); n[2] = 0; n /= np.linalg.norm(n)
     root = bl.empty('cheval', tuple(p)); root.rotation_euler = (0, 0, math.atan2(n[0], -n[1])); hw = w / 2; zc = z1 - hw
@@ -386,6 +386,11 @@ def cheval(m, loc, look_from, look_at, w=1.0, z0=.15, z1=2.8, power=11, bulb_gap
         bv = bl.make_mesh('cglass_b', V, np.stack([i_, j_, j_ + n_, i_ + n_], 1), mir, smooth=False); bv.parent = root; garch = inn; _ = c_
     else: garch = arch
     g = bl.make_mesh('cglass', np.stack([garch[:, 0], np.zeros(len(garch)), garch[:, 1]], 1), np.array([[0, i, i + 1] for i in range(1, len(garch) - 1)]), mir, smooth=False); g.parent = root
+    if glare:                                                            # stage light lying across the glass: two soft slanting bands
+        gm, gt = M.new('cglare'); gc = M.coord(gt); gs = M.nd(gt, 'ShaderNodeSeparateXYZ', {0: gc}); v_ = M.mth(gt, 'ADD', M.mth(gt, 'MULTIPLY', gs.outputs[0], .86), M.mth(gt, 'MULTIPLY', gs.outputs[2], -.50))
+        bands = [M.mth(gt, 'MULTIPLY', M.maprange(gt, v_, a_, a_ + .05), M.maprange(gt, v_, b_, b_ - .05)) for a_, b_ in ((-1.62, -1.30), (-1.22, -1.13), (-.62, -.40))]
+        al = M.mth(gt, 'MULTIPLY', M.mth(gt, 'ADD', M.mth(gt, 'ADD', bands[0], bands[1]), M.mth(gt, 'MULTIPLY', bands[2], .55)), glare); em = M.nd(gt, 'ShaderNodeEmission', {'Color': (1.0, .90, .78, 1), 'Strength': al}); ad = M.nd(gt, 'ShaderNodeAddShader', {}); gt.links.new(M.nd(gt, 'ShaderNodeBsdfTransparent', {}).outputs[0], ad.inputs[0]); gt.links.new(em.outputs[0], ad.inputs[1]); M.out(gt, ad)
+        gp = bl.make_mesh('cglare_p', np.stack([garch[:, 0], np.full(len(garch), -.004), garch[:, 1]], 1), np.array([[0, i, i + 1] for i in range(1, len(garch) - 1)]), gm, smooth=False); gp.parent = root; gp.visible_shadow = False; gp.visible_diffuse = False
     P = [(x, -.015, z) for x, z in arch]; L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(np.array(P), axis=0), axis=1))]); Pd = np.stack([np.interp(np.linspace(0, L[-1], 220), L, np.array(P)[:, k]) for k in range(3)], 1)
     wd = painted_wood('cheval_w', srgb('#6b1c17'), wood=(.42, .25, .10), wear=.45, scale=1.6); o = bl.tube_mesh('cframe', Pd, .062, wd, seg=20); o.parent = root
     o = bl.tube_mesh('cframe_b', [(hw + .02, -.015, z0), (0, -.015, z0 - .01), (-hw - .02, -.015, z0)], .062, wd, seg=20); o.parent = root

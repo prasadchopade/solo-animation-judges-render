@@ -47,6 +47,7 @@ def head(E, h=.016, skin=None, parent=None, fur=1.0, lift=0.0):
     for k in 'rl':
         sd = 3 if k == 'r' else 8
         p, lock = W.along(hd.mous_path(k), hd.MOUS_R, int(2600 * fur), locks=19, seed=sd, span=(.55, 1.05), start=(0, .40), tight=.26, wave=.15, freq=3.0, twist=1.5, k=22)
+        q_ = np.clip((np.abs(p[:, :, 0]) - .22) / .45, 0, 1); p[:, :, 1] += .036 * q_ * q_ * (3 - 2 * q_)
         c = W.shade(len(p), HAIR_D, HAIR_L, sd, lock)
         tipm = np.clip((np.abs(p[:, -1, 0]) - .72) / .25, 0, 1)[:, None]; c = c + (np.array(HAIR_T) - c) * tipm * .75
         keep(bl.strands('mous', p, .0082 * np.concatenate([np.linspace(.5, 1, 5), np.linspace(1, .18, 17)]), fb, c))

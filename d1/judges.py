@@ -173,9 +173,9 @@ def chatty(m, e='hype', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, seed=2, ta
     panel('ch_glass', rrect(w - .106, h - .106, .12), .02, m['black'], .004, head, -.070)
     screen('chatty_face', rrect(w - .112, h - .112, .118), faces.chatty(e, amp), -.0815, head, strength, dome=.010)
     # headset
-    th = np.radians(np.linspace(4, 176, 110)); band = [(.372 * np.cos(a), .01, .02 + .352 * np.sin(a)) for a in th]
+    th = np.radians(np.linspace(4, 176, 110)); band = [(.372 * np.cos(a), .01, .02 + .312 * np.sin(a)) for a in th]
     b = bl.tube_mesh('ch_band', band, .022, m['black'], seg=30, squash=1.7); b.parent = head
-    pad = [(.352 * np.cos(a), .01, .02 + .330 * np.sin(a)) for a in np.radians(np.linspace(52, 128, 70))]
+    pad = [(.352 * np.cos(a), .01, .02 + .290 * np.sin(a)) for a in np.radians(np.linspace(52, 128, 70))]
     b = bl.tube_mesh('ch_pad', pad, .021 * np.sin(np.linspace(.18, np.pi - .18, 70)) ** .35, m['foam'], seg=32, squash=1.9); b.parent = head
     for s in (-1, 1):
         for nm, prof, mt in (('ch_cup', [(.001, .070), (.060, .072), (.104, .055), (.112, .030), (.104, .004), (.085, -.004), (.001, -.004)], 'foam'),

@@ -15,13 +15,16 @@ class HandStyle(H.Style):
     plump = 1.12
 
 
-CROSS = {'E': (dict(index=(11, -3, 3, 2, 3), middle=(-10, 16, 13, 6, -19)), -.42, .02), 'F': (dict(index=(13, -4, 3, 2, 4), middle=(-11, 18, 13, 6, -22)), -.44, .03), 'A': (dict(index=(4, -3, 3, 2, 4), middle=(-8, 16, 14, 6, -24)), -.40, .00), 'B': (dict(index=(15, -3, 3, 2, 2), middle=(-14, 16, 10, 6, -8)), -.41, .01), 'C': (dict(index=(8, -3, 3, 2, 2), middle=(-6, 16, 16, 6, -32)), -.40, .02)}
+LEAN = (.90, .44)                                                      # the hidden hand: upright, and along the forearm
+CAND = ''                                                              # another way of crossing the fingers, for tests
+CROSS = {'G': (dict(index=(9, -3, 3, 2, 4), middle=(-9, 17, 13, 6, -21)), -.405, -.035), 'H': (dict(index=(7, -3, 4, 2, 3), middle=(-7, 17, 14, 7, -25)), -.40, -.055), 'E': (dict(index=(11, -3, 3, 2, 3), middle=(-10, 16, 13, 6, -19)), -.42, .02), 'F': (dict(index=(13, -4, 3, 2, 4), middle=(-11, 18, 13, 6, -22)), -.44, .03), 'A': (dict(index=(4, -3, 3, 2, 4), middle=(-8, 16, 14, 6, -24)), -.40, .00), 'B': (dict(index=(15, -3, 3, 2, 2), middle=(-14, 16, 10, 6, -8)), -.41, .01), 'C': (dict(index=(8, -3, 3, 2, 2), middle=(-6, 16, 16, 6, -32)), -.40, .02)}
 
 
 def hand_for(pose, cand=''):
     """(pose, style). The hidden hand's middle finger wraps over the index, high up, tips touching."""
-    soft = dict(nails=False, lines=False, knuckle=.30, plump=1.16, flesh=.25)
+    soft = dict(nails=True, lines=True, creases=True, knuckle=.50, plump=1.14, flesh=.60)
     if pose != 'cross': return pose, HandStyle(**soft)
+    cand = CAND or cand
     ps, xi, xm = CROSS[cand or 'A']
     return dict(H.P_CROSS, **ps), HandStyle(wrist=(.265, .25, -.42, .80), mcp=dict(index=(xi, .48, .02), middle=(xm, .55, .055), ring=(.21, .49, .04), little=(.39, .40, -.015)), radius=dict(HandStyle.radius, index=(.136, .124, .114, .104), middle=(.138, .126, .116, .106)), length=dict(HandStyle.length, index=(.47, .34, .31), middle=(.52, .35, .27)), **soft)
 
@@ -225,7 +228,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
     # ---------------------------------------------------------------- arms
     sh = np.array([.520, .06, 1.90])
     back_l = [(.79, .10, 1.56), (.885, .24, 1.20), (.69, .62, .95), (.42, .84, 1.05)]
-    back_lo = [(.79, .10, 1.56), (.895, .25, 1.14), (.76, .66, .84), (.55, .90, .83)]
+    back_lo = [(.79, .10, 1.56), (.93, .30, 1.04), (.80, .72, .78), (.56, .95, .82)]
     P = {'oathlow': dict(l=back_lo, r=[(-.84, .0, 1.66), (-1.08, -.10, 1.42), (-1.130, -.15, 1.78), (-1.150, -.18, 2.10)]), 'behind': dict(l=back_l, r=[(-.80, .14, 1.58), (-.95, .28, 1.22), (-.50, .68, 1.19), (-.02, .88, 1.255)]),
          'oath': dict(l=back_l, r=[(-.84, .0, 1.66), (-1.08, -.10, 1.42), (-1.130, -.15, 1.78), (-1.150, -.18, 2.10)]),
          'oath2': dict(l=back_l, r=[(-.81, .0, 1.61), (-.99, -.15, 1.35), (-.905, -.28, 1.72), (-.845, -.36, 2.03)]),
@@ -263,7 +266,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
         info['sleeve_' + k] = A
         e__, a_, b_ = info['elbow_' + k]; od = 2 * e__ - a_ - b_; od = od / np.linalg.norm(od); ax = (b_ - a_) / np.linalg.norm(b_ - a_); sd = np.cross(od, ax); pc = e__ + od * .165
         patch = S.inter(S.grow(L.f, .012), S.move(S.scale3(S.sphere((0, 0, 0), 1.0), (.105, .165, .16)), tuple(pc), np.stack([sd, ax, od], 1).astype(np.float32)), k=.012)
-        keep(bl.sculpt('patch', patch, pc - .30, pc + .30, .010 * d, M.felt('suede' + k, srgb('#6e4426'), scale=2.5), disp=lambda Pp, N, fold=fold: fold(Pp, N)))
+        keep(bl.sculpt('patch', patch, pc - .30, pc + .30, .010 * d, M.felt('suede' + k, srgb('#38231a'), scale=2.5), disp=lambda Pp, N, fold=fold: fold(Pp, N)))
         for q in range(3 if k == 'r' else 0):                         # cuff buttons on the outside
             c = L.at(L.L[-1] - .07 - .055 * q); nn = S.grad(L.f, (c + np.array([sx * .2, .16, -.22])).reshape(1, 3).astype(np.float32), .01)[0]
             pp = c + nn * .168; button(pp, nn, .022, m['brass'])
@@ -275,7 +278,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
         ps_, hst = hand_for(pose_h, 'F'); z = np.array([0, 0, 1.0]); ang = np.radians(up)
         Y = frm * np.cos(ang) + (z - (z @ frm) * frm) / np.linalg.norm(z - (z @ frm) * frm) * np.sin(ang); Y /= np.linalg.norm(Y)
         if mirror_at is not None and pose_h == 'cross':             # the palm looks straight at the mirror, the hand stands upright in it
-            face = np.asarray(mirror_at, float) - (wr + np.array([0, .02, .24])); face /= np.linalg.norm(face); y_ = z - (z @ face) * face; y_ /= np.linalg.norm(y_); fp_ = frm - (frm @ face) * face; fp_ /= np.linalg.norm(fp_); ydir = y_ * .90 + fp_ * .44
+            face = np.asarray(mirror_at, float) - (wr + np.array([0, .02, .24])); face /= np.linalg.norm(face); y_ = z - (z @ face) * face; y_ /= np.linalg.norm(y_); fp_ = frm - (frm @ face) * face; fp_ /= np.linalg.norm(fp_); ydir = y_ * LEAN[0] + fp_ * LEAN[1]
         if ydir is not None:
             Y = np.asarray(ydir, float); Y /= np.linalg.norm(Y)
         bent = pose_h == 'cross' or float(frm @ Y) < .85; hst.wrist = (.265, .25, -.42, .80) if bent else hst.wrist; hd = H.Hand(ps_, hst); hsc = hs_l if pose_h == 'cross' else hs; wk = hsc / .47
@@ -292,7 +295,7 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
             q = bl.sculpt('nail', nf, np.array(zc) - .16, np.array(zc) + .16, .010, m['nail']); q.matrix_world = Mx; keep(q)
         from jl.skin import ring_mesh
         if bent:
-            o = bl.lathe('cuff', [(.112, -.045), (.128, -.030), (.134, .000), (.140, .020), (.143, .034), (.143, .074), (.138, .088), (.129, .092), (.120, .084), (.116, .050), (.112, -.045)], m['shirt'], seg=96); o.matrix_world = Matrix.Translation([float(a) for a in wr + frm * .004]) @ Matrix(S.frame(frm).tolist()).to_4x4(); keep(o)
+            o = bl.lathe('cuff', [(.104, -.050), (.119, -.034), (.125, .000), (.129, .020), (.131, .034), (.131, .072), (.126, .086), (.118, .090), (.110, .082), (.107, .050), (.104, -.050)], m['shirt'], seg=96); o.matrix_world = Matrix.Translation([float(a) for a in wr + frm * .004]) @ Matrix(S.frame(frm).tolist()).to_4x4(); keep(o)
         else:
             V, Q, uv = ring_mesh(.366, .360, -.40, -.78, .026, 1.0 + sx); o = bl.make_mesh('cuff', V, Q, m['shirt'], uv=uv); o.matrix_world = Mx; keep(o)
         info['hand_' + k] = Mx

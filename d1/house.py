@@ -206,10 +206,10 @@ def wax_seal(lines, r=.5, seed=2, col='#a3131a', size=.15, gold=True):
     wax, t = M.new('wax'); co = M.coord(t); n = M.noise(t, co, 7, 4, .6)
     M.out(t, M.principled(t, color=M.mixc(t, n.outputs[0], tuple(v * .7 for v in srgb(col)), srgb(col)), rough=.30, spec=.5, sss=.12, sss_r=(1, .2, .15), sss_s=.03, coat=.35, coat_rough=.15, normal=M.bump(t, M.noise(t, co, 22, 3, .6), .18, .01)))
     o = bl.sculpt('wax', f, (-r * 1.3, -r * 1.3, -.06), (r * 1.3, r * 1.3, .16), r / 60, wax, disp=lambda P, N: S.fbm(P * 8, 3, 5) * .006); o.parent = root
-    gilt = M.metal('gilt', (.93, .68, .26), .24, .10) if gold else wax
+    gilt = M.metal('gilt', (.80, .55, .20), .40, .16, dark=(.38, .22, .07)) if gold else wax
     o = bl.tube_mesh('waxring', [(r * .64 * math.cos(a), r * .64 * math.sin(a), .066) for a in np.linspace(0, 2 * math.pi, 90, endpoint=False)], .013, gilt, seg=10, closed=True); o.parent = root
     for i, l in enumerate(lines):
-        tx = bl.text('waxt', l, 'fonts/BarlowCondensed-Bold.ttf', size, gilt, .03, .007, rot=(0, 0, 0)); tx.location = (0, ((len(lines) - 1) / 2 - i) * size * 1.02, .064); tx.parent = root; tx.data.space_character = 1.04
+        tx = bl.text('waxt', l, 'fonts/BarlowCondensed-Bold.ttf', size, gilt, .014, .006, rot=(0, 0, 0)); tx.location = (0, ((len(lines) - 1) / 2 - i) * size * 1.02, .062); tx.parent = root; tx.data.space_character = 1.04
     return root
 
 
@@ -240,15 +240,26 @@ def fly_board(m, text, w=.95, h=.40, board='#24333a', ink='#f0dfb4', size=.25, u
     return root
 
 
+def mirror_house(mir, spine, t0=8.4):
+    """The house as the mirror sees it: strings of bulbs and some pins, beyond Frank's back. Out of every camera's own view."""
+    m0, sp = np.array(mir, float), np.array(spine, float); d = sp - m0; d[2] = 0; d /= np.linalg.norm(d); pr = np.array([-d[1], d[0], 0.0]); rg = np.random.default_rng(4); em = M.emit('mh_bulb', bl.kelvin(2500), 16)
+    for k in range(5):
+        for j in range(9): u = (j - 4) * .52 + .13 * (k % 2); q = m0 + d * (t0 + 1.5 * k) + pr * u; o = bl.sculpt('mh_b', S.sphere((0, 0, 0), .050), (-.06,) * 3, (.06,) * 3, .016, em); o.location = (float(q[0]), float(q[1]), 2.55 + .62 * k + .10 * u * u - .06 * (j % 2)); o.visible_diffuse = False
+    for k in range(70):
+        q = m0 + d * rg.uniform(t0 - .6, t0 + 5) + pr * rg.uniform(-2.4, 2.4); o = bl.sculpt('mh_p', S.sphere((0, 0, 0), .105), (-.12,) * 3, (.12,) * 3, .030, M.plain('mhp%d' % (k % 8), srgb(PIN_COLS[k % 8]), .14, coat=1.0)); o.location = (float(q[0]), float(q[1]), float(rg.uniform(-.1, 1.5)))
+    q = m0 + d * (t0 + 1.5); bl.light('AREA', (float(q[0]), float(q[1]), 4.6), (float(q[0]), float(q[1]), .5), 150, bl.kelvin(3800), 3.0, name='mh_light')
+
+
 def coin(sym, r=.3, col=(.80, .55, .24)):
     """A worn coin, its mark raised. Lies flat: faces +Z."""
     root = bl.empty('coin'); mt = M.metal('coin_' + sym, col, .26, .16, dark=tuple(c * .45 for c in col))
     o = bl.lathe('coin_b', [(.001, .0), (r * .97, .0), (r, .012), (r, .050), (r * .975, .062), (r * .88, .062), (r * .85, .046), (.001, .044)][::-1], mt, seg=96); o.parent = root
     for k in range(64):
         a = k / 64 * 2 * math.pi; q = bl.lathe('bead', [(.001, .016), (.012, .010), (.014, 0)][::-1], mt, seg=10, loc=(r * .80 * math.cos(a), r * .80 * math.sin(a), .045)); q.parent = root
-    if sym == 'tick': q = bl.tube_mesh('cs', [(-r * .38, .0, .052), (-r * .10, -r * .30, .054), (r * .44, r * .36, .052)], r * .105, mt, seg=14, squash=.5); q.parent = root
+    en = M.plain('enamel_' + sym, srgb('#123f9a' if sym == 'tick' else '#4a1f96'), .22, coat=1.0)
+    if sym == 'tick': q = bl.tube_mesh('cs', [(-r * .40, .0, .052), (-r * .10, -r * .32, .054), (r * .46, r * .38, .052)], r * .125, en, seg=14, squash=.5); q.parent = root
     else:
-        q = bl.text('cs', sym, 'fonts/BarlowCondensed-Bold.ttf', r * 1.25, mt, .03, .008, rot=(0, 0, 0)); q.location = (0, 0, .052); q.parent = root
+        q = bl.text('cs', sym, 'fonts/BarlowCondensed-Bold.ttf', r * 1.42, en, .022, .008, rot=(0, 0, 0)); q.location = (0, 0, .052); q.parent = root
     return root
 
 
