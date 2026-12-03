@@ -4,7 +4,7 @@ import numpy as np, bpy, math
 from mathutils import Matrix, Vector
 from jl import bl, sdf as S, mats as M
 from d1 import frank, frank_head as FH, frank_body as FB, judges as J, theatre as T, house as HS
-A = bl.args(w=540, h=960, spp=48, name='A', detail=.7, fur=.45, e='warm', pose='oath', fstop=5.6, crop='', view='hero', bulbs=0.0, beat='open', faces='polite,hype,wow,doubt,smirk', boards='', lift=0.0, star=0)
+A = bl.args(w=540, h=960, spp=48, name='A', detail=.7, fur=.45, e='warm', pose='oath', fstop=5.6, crop='', view='hero', bulbs=0.0, beat='open', faces='polite,hype,wow,doubt,smirk', card='FRANK LEE|NEVER|TOLD A LIE', lift=0.0, star=0)
 BEAT = A['beat']; FC = A['faces'].split(',')
 bl.reset()
 CAM = np.array([0.0, -12.0, 2.1]); TGT = np.array([0.0, 0.0, .66]); LENS = 66.0
@@ -23,7 +23,7 @@ man.location = (MX, 0, 0); man.scale = (MS,) * 3
 bpy.context.view_layer.update()
 hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .42, 0))))
 T.cheval(m, MIR, CAM, np.array([MX - .09, .12, 0]), w=1.06, z0=.18, z1=3.22, power=A['bulbs'], bulb_gap=.32, bevel=.045, spots=True)
-T.easel(m, (-1.185, -.80, -.075), ['FRANK LEE', 'NEVER', 'TOLD A LIE'], .95, .80, 8, size=.228, ink='#3a0806', card='#a58f66')
+T.easel(m, (-1.185, -.80, -.075), A['card'].replace('_', ' ').split('|'), .95, .80, 8, size=.228, ink='#3a0806', card='#a58f66')
 # ------------------------------------------------------------------ five chairs in a row; four machines have turned round in theirs
 jm = J.mats(); ST = 1.30; VW = A['view']; Y0 = 180 if VW in ('stage', 'panel') else 0; FL = 180 - Y0      # from behind: bodies face the stage, heads have swung right round to us
 ROW = [('CLAUSE', 112, 1258, 6.25, .56, '#5b4a2c', '#2a1d12', '#e9d9b4'), ('CHATTY', 298, 1240, 6.60, .58, '#2c5f57', '#14302c', '#bff0da'), ('GEM & MINI', 654, 1252, 6.60, .58, '#39396f', '#1c1b40', '#f0eeff'), ('GROCK', 850, 1238, 6.25, .62, '#4f1b18', '#140d0b', '#ff6a50')]
@@ -67,10 +67,7 @@ for (x, y, d, col, pw) in ((108, 1258, 5.95, '#ffd9a0', 1.5), (298, 1240, 6.3, '
 if BEAT == 'vote':
     for o in bpy.data.objects:
         if o.type == 'LIGHT' and o.name.startswith(('judge', 'glow', 'mat_glow')): o.data.energy *= .22
-    q_ = px(476, 1500, 5.9); bl.light('SPOT', tuple(q_ + np.array([0, -.2, 3.4])), tuple(q_), 300, bl.kelvin(4300), .10, spot=15, blend=.5, name='chairspot'); HS.beam(tuple(q_ + np.array([.10, 0, 3.0])), tuple(q_ + np.array([0, 0, -.9])), .03, .34, .05, power=2.6)
-if A['boards']:
-    for k_, (tx_, x_, col_, ink_) in enumerate(zip(A['boards'].split(','), (-1.14, 1.16), ('#1f4a3c', '#5a1a18'), ('#e9f2d6', '#f6dcc4'))):
-        fb_ = HS.fly_board(m, tx_.replace('_', ' '), w=1.02 if k_ == 0 else .98, h=.40, size=.26, up=3.4, board=col_, ink=ink_, seed=k_ + 1); fb_.location = (x_, -.10 if k_ == 0 else 1.2, 3.34 if k_ == 0 else 3.62); fb_.rotation_euler = (0, math.radians((2, -2.4)[k_]), math.radians((-3, 4)[k_]))
+    q_ = px(476, 1500, 5.9); bl.light('SPOT', tuple(q_ + np.array([-.5, -1.6, 3.2])), tuple(q_ + np.array([0, 0, .25])), 820, bl.kelvin(4300), .10, spot=14, blend=.5, name='chairspot'); bl.light('SPOT', (-1.9, -4.6, 3.2), (-1.18, -.8, .75), 30, bl.kelvin(4200), .25, spot=22, blend=.9, name='side_sign2')
 bl.unlink_light([o for o in bpy.data.objects if o.name.startswith(('rim_', 'handlight', 'side_fill'))], [o for o in bpy.data.objects if o.name.startswith(('back', 'wing', 'cglass'))])
 bl.unlink_light([o for o in bpy.data.objects if o.name.startswith(('judge', 'follow', 'mat_glow', 'glow', 'L'))and o.type == 'LIGHT'], [o for o in bpy.data.objects if o.name.startswith('cglass')])
 for o in bpy.data.objects:

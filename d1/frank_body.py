@@ -23,7 +23,7 @@ def hand_for(pose, cand=''):
     soft = dict(nails=False, lines=False, knuckle=.30, plump=1.16, flesh=.25)
     if pose != 'cross': return pose, HandStyle(**soft)
     ps, xi, xm = CROSS[cand or 'A']
-    return dict(H.P_CROSS, **ps), HandStyle(wrist=(.265, .24, -.70, .74), mcp=dict(index=(xi, .48, .02), middle=(xm, .55, .055), ring=(.21, .49, .04), little=(.39, .40, -.015)), radius=dict(HandStyle.radius, index=(.136, .124, .114, .104), middle=(.138, .126, .116, .106)), length=dict(HandStyle.length, index=(.47, .34, .31), middle=(.52, .35, .27)), **soft)
+    return dict(H.P_CROSS, **ps), HandStyle(wrist=(.265, .25, -.42, .80), mcp=dict(index=(xi, .48, .02), middle=(xm, .55, .055), ring=(.21, .49, .04), little=(.39, .40, -.015)), radius=dict(HandStyle.radius, index=(.136, .124, .114, .104), middle=(.138, .126, .116, .106)), length=dict(HandStyle.length, index=(.47, .34, .31), middle=(.52, .35, .27)), **soft)
 
 
 SUIT = dict(tweed_d='#2a3e4b', tweed_l='#607d8d', fleck='#e08a63', trousers_d='#2b2a2e', trousers_l='#56525a', vest='#1d6a5c', vest2='#5a2f72', coral='#e2644c', shirt='#f1ece0', thread='#d9cfb8', brass=(.82, .58, .26))
@@ -281,13 +281,15 @@ def build(E, pose='oath', root=None, fur=1.0, hs=.375, hs_l=.45, detail=1.0, hea
         if sx > 0:
             Mx = Mx @ Matrix.Diagonal((-1, 1, 1, 1))
         Mx = Matrix.Translation([float(a) for a in wr]) @ Mx @ Matrix.Scale(hs_l if pose_h == 'cross' else hs, 4) @ Matrix.Translation((0, .56, 0))
-        o = bl.sculpt('hand_' + k, hd.f, (-1.35, -1.15, -1.05), (.95, 1.85, .55), .016 * d, m['hskin'], disp=clay_disp, paint=skin_paint(hd)); o.matrix_world = Mx; keep(o)
+        hf_ = hd.f
+        if pose_h == 'cross':
+            iv_ = np.array(Mx.inverted()); hy_ = Y / np.linalg.norm(Y); wp_ = [wr + hy_ * .150, wr + hy_ * .060 - frm * .004, wr + hy_ * .006 - frm * .040, wr - frm * .13]; lp_ = [tuple((iv_ @ np.append(q_, 1.0))[:3]) for q_ in wp_]; hf_ = S.union(hd.f, S.tube(S.catmull(lp_, 6), np.interp(np.linspace(0, 1, len(S.catmull(lp_, 6))), [0, .5, 1], [.262, .250, .246])), k=.12)
+        o = bl.sculpt('hand_' + k, hf_, (-1.35, -1.25, -1.05), (1.15, 1.85, .75), .016 * d, m['hskin'], disp=clay_disp, paint=skin_paint(hd)); o.matrix_world = Mx; keep(o)
         for nf, zc in zip(hd.nails, hd.nail_c):
             q = bl.sculpt('nail', nf, np.array(zc) - .16, np.array(zc) + .16, .010, m['nail']); q.matrix_world = Mx; keep(q)
         from jl.skin import ring_mesh
         if pose_h == 'cross':
-            hy_ = Y / np.linalg.norm(Y); cf_ = S.union(S.cone(tuple(wr - frm * .075), tuple(wr + frm * .020), .146, .156), S.cone(tuple(wr + frm * .010), tuple(wr + hy_ * .050), .152, .138), k=.05); cf_ = S.disp(cf_, lambda P_, w_=wr.astype(np.float32), f_=frm.astype(np.float32): -.0035 * np.sin(((P_ - w_) @ f_) * 95) + 0 * P_[:, 0])
-            o = bl.sculpt('cuff', cf_, tuple(wr - .30), tuple(wr + .30), .0090 * d, m['shirt'], disp=lambda P_, N_: S.fbm(P_ * 9, 2, 4) * .004); keep(o)
+            o = bl.lathe('cuff', [(.104, -.050), (.146, -.052), (.157, -.040), (.159, .040), (.154, .058), (.138, .066), (.122, .058), (.112, .030), (.104, -.050)], m['shirt'], seg=96); o.matrix_world = Matrix.Translation([float(a) for a in wr - frm * .055]) @ Matrix(S.frame(frm).tolist()).to_4x4(); keep(o)
         else:
             V, Q, uv = ring_mesh(.366, .360, -.40, -.78, .026, 1.0 + sx); o = bl.make_mesh('cuff', V, Q, m['shirt'], uv=uv); o.matrix_world = Mx; keep(o)
         info['hand_' + k] = Mx
