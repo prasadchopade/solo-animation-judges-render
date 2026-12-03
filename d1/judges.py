@@ -17,6 +17,7 @@ def mats():
     m['white'] = M.plain('j_white', srgb('#bfe6d4'), .12, coat=1.0)
     m['foam'] = M.plain('j_foam', (.012, .012, .014), .95, sheen=.5, bump_s=.9, scale=3)
     m['leather'] = tartan('j_tartan')
+    m['collar'] = M.felt('j_collar', srgb('#24222c'), scale=2)
     m['zip'] = M.metal('j_zip', (.72, .70, .66), .25)
     m['cord'] = M.felt('j_cord', srgb('#c8382f'), scale=3)
     m['felt_mint'] = M.felt('j_mint', srgb('#6fc9b4'), scale=1.4)
@@ -30,7 +31,7 @@ def mats():
     return m
 
 
-def tartan(name, base='#1b1a1f', mid='#33161a', line='#8e1f1a', thin='#c9b27a'):
+def tartan(name, base='#2a2832', mid='#54202a', line='#a8332b', thin='#d6c08a'):
     """A dark punk tartan, woven: bands both ways, a red line, a thin straw line."""
     m, t = M.new(name); co = M.coord(t); sp = M.nd(t, 'ShaderNodeSeparateXYZ', {0: co})
 
@@ -209,7 +210,7 @@ def chatty(m, e='hype', amp=.15, turn=0.0, tilt=(0, 0), strength=3.6, seed=2, ta
 
 
 # ------------------------------------------------------------------------------------------------ GROCK
-def grock(m, e='roast', amp=.2, turn=0.0, tilt=(0, 0), strength=4.0, seed=3, back=''):
+def grock(m, e='roast', amp=.2, turn=0.0, tilt=(0, 0), strength=4.0, seed=3, back='', crack=True):
     root = bl.empty('grock'); head = bl.empty('grock_head', (0, 0, -.015)); head.parent = root
     a = .56
     q = bl.bevel_box('g_cube', (a, a, a), m['black'], .050, 6); q.parent = head
@@ -217,7 +218,7 @@ def grock(m, e='roast', amp=.2, turn=0.0, tilt=(0, 0), strength=4.0, seed=3, bac
     screen('grock_face', rrect(a - .085, a - .085, .045), faces.grock(e, amp), -a / 2 - .016, head, strength, rough=.04)
     # cracks: thin raised splinters of glass catching the light, from one blow at the lower right
     rng = np.random.default_rng(11); hit = np.array([.205, -.205]); gm = M.plain('crack', (.40, .43, .47), .10, coat=1.0)
-    for i in range(5):
+    for i in range(5 if crack else 0):
         an = math.radians((98, 118, 140, 158, 176)[i]); p = hit.copy(); pts = [p.copy()]; L = (.16, .09, .13, .07, .15)[i]
         for k in range(6):
             p = p + np.array([np.cos(an), np.sin(an)]) * L / 6; an += (.05, -.07, .03, .06, -.04, .02)[k]
@@ -265,13 +266,13 @@ def grock(m, e='roast', amp=.2, turn=0.0, tilt=(0, 0), strength=4.0, seed=3, bac
     for s in (-1, 1):
         poly = [(s * .035, -.48), (s * .175, -.335), (s * .395, -.180), (s * .425, -.300), (s * .330, -.470), (s * .120, -.640), (s * .050, -.700)]
         V, Q, xz, _ = G.conform(cf, poly, start=-1.0, offset=.012, thick=.028, h=.010, swell=.012)
-        q = bl.make_mesh('g_lapel', V, Q, m['leather'], uv=xz); q.parent = root
+        q = bl.make_mesh('g_lapel', V, Q, m['collar'], uv=xz); q.parent = root
         bx = S.catmull([(s * .365, -.10, -.36), (s * .395, .06, -.335), (s * .300, .235, -.335), (s * .130, .295, -.345), (0, .305, -.350)], 8)
         wall = []
         for q_, p_ in enumerate(bx):
             f_ = q_ / (len(bx) - 1); out_ = np.array([p_[0], p_[1] - .02, 0]); out_ /= np.linalg.norm(out_); hgt = .30 - .13 * f_
             wall.append(S.cone(tuple(p_ - out_ * .05 + np.array([0, 0, -.12])), tuple(p_ + out_ * .045 + np.array([0, 0, hgt - .12])), .040, .026))
-        q = bl.sculpt('g_collar', S.union(*wall, k=.035), (-.7, -.3, -.6), (.7, .5, .1), .010, m['leather'], disp=lambda P, N: S.fbm(P * 6, 2, 4) * .010); q.parent = root
+        q = bl.sculpt('g_collar', S.union(*wall, k=.035), (-.7, -.3, -.6), (.7, .5, .1), .010, m['collar'], disp=lambda P, N: S.fbm(P * 6, 2, 4) * .010); q.parent = root
         for k in range(5):                                              # studs
             f = .2 + .15 * k; p = np.array(poly[2]) * f + np.array(poly[0]) * (1 - f)
             pp, nn = dd([(p[0] + s * .020, p[1] - .035)])

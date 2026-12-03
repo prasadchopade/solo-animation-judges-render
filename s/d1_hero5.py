@@ -16,12 +16,13 @@ def px(x, y, d):
 
 m = T.build(T.materials(), CAM, foot_power=.7)
 # ------------------------------------------------------------------ the man
+for o in [o for o in bpy.data.objects if o.name.startswith(('shell', 'fb'))]: bpy.data.objects.remove(o, do_unlink=True)      # no footlights: they only distract
 MX, MS = -.40, .97; MIR = np.array([1.47, 2.22, 0.0]); HZ = 1.55
 man, info = FB.build(FH.expr(A['e']), pose='oath', detail=A['detail'], fur=A['fur'], headrot=(-6, 1, 5), hs_l=.52, mirror_at=(MIR + [0, 0, HZ] - np.array([MX, 0, 0])) / MS)
 man.location = (MX, 0, 0); man.scale = (MS,) * 3
 bpy.context.view_layer.update()
 hand = np.array(man.matrix_world @ (info['hand_l'] @ Vector((0, .42, 0))))
-T.cheval(m, MIR, CAM, np.array([MX - .09, .12, 0]), w=1.06, z0=.18, z1=3.22, power=1.6, bulb_gap=.36)
+T.cheval(m, MIR, CAM, np.array([MX - .09, .12, 0]), w=1.06, z0=.18, z1=3.22, power=2.6, bulb_gap=.36)
 T.easel(m, (-1.185, -.80, -.075), ['FRANK LEE', 'NEVER', 'TOLD A LIE'], .95, .80, 8, size=.228, ink='#3a0806', card='#fff1d6')
 # ------------------------------------------------------------------ five chairs in a row; four machines have turned round in theirs
 jm = J.mats(); ST = 1.30; VW = A['view']; Y0 = 180 if VW in ('stage', 'panel') else 0; FL = 180 - Y0      # from behind: bodies face the stage, heads have swung right round to us
@@ -38,8 +39,8 @@ def put(root, p, sc, yaw, pitch=0, roll=0):
 
 r, h = J.clause(jm, 'polite', .12, strength=ST, tick=VW != 'hero'); put(r, PLC['CLAUSE'], .56, 14 + FL); h.rotation_euler = (math.radians(3), math.radians(-5), math.radians(-14 - FL + 22))
 r, h = J.chatty(jm, 'hype', .12, strength=ST, tail=1); BT = 112 if FL else 10; put(r, PLC['CHATTY'], .56, BT, 0, 0); h.rotation_euler = (math.radians(4), math.radians(8), math.radians(14 - BT))      # sideways on the chair, looking over a shoulder
-r, (hg, hm) = J.gemmini(jm, 'wow', 'doubt', .12, strength=ST); put(r, PLC['GEM & MINI'], .60, -6); hg.rotation_euler = (math.radians(4), math.radians(8), math.radians(6 - 8)); hm.rotation_euler = (math.radians(0), math.radians(-6), math.radians(6 + 42))
-r, h = J.grock(jm, 'smirk', .10, strength=ST * .82, back=''); BT = -118 if FL else -10; put(r, PLC['GROCK'], .53, BT, 0, 0); h.scale = (1.17,) * 3; h.location = (0, 0, .03); h.rotation_euler = (math.radians(2), math.radians(-6), math.radians(-12 - BT))
+r, (hg, hm) = J.gemmini(jm, 'wow', 'doubt', .12, strength=ST); put(r, PLC['GEM & MINI'], .60, -6); hg.rotation_euler = (math.radians(4), math.radians(8), math.radians(6 - 8)); hm.rotation_euler = (math.radians(0), math.radians(-6), math.radians(6 + 34)); hm.scale = (1.18,) * 3; hm.location = (-.262, -.02, -.005)
+r, h = J.grock(jm, 'smirk', .10, strength=ST * .82, back='', crack=VW != 'hero'); BT = -118 if FL else -10; put(r, PLC['GROCK'], .53, BT, 0, 0); h.scale = (1.17,) * 3; h.location = (0, 0, .03); h.rotation_euler = (math.radians(2), math.radians(-6), math.radians(-12 - BT))
 # ------------------------------------------------------------------ your chair, empty, its sign at head height
 sc = .62; p = px(476, 1345, 5.9); c = T.chair(m, power=9, sign='both' if VW in ('stage', 'panel') else True, sign_at=.80, sign_w=.70, tall=1.18, foot=(ZF - (float(p[2]) - .80 * sc)) / sc)
 c.scale = (sc,) * 3; c.location = [float(a) for a in (p - np.array([0, -.285, .80]) * sc)]; c.rotation_euler = (0, 0, math.radians(-3))
