@@ -7,7 +7,8 @@ from mathutils import Matrix, Vector
 from jl import bl, sdf as S, mats as M
 from d1 import gran_head as GH, gran_body as GB, props as P, flats as F, theatre as T
 A = bl.args(w=1080, h=1920, spp=72, name='frame0', detail=1.0, fur=1.0, lens=52.0, bag=.95, ban=1.25, bx=.40, by=.55, hx=-.36, hy=-.62, yaw=55.0, look=-24.0,
-            mx=-1.15, my=.30, cx=.02, cy=-6.6, cz=2.215, tx=.06, tz=1.715, face=1.0, glove=.72, variants='AB', bell=.40)
+            mx=-1.15, my=.30, cx=.02, cy=-6.6, cz=2.151, tx=.06, tz=1.651, face=1.0, glove=.72, variants='AB', bell=.40,
+            strap=1.0, rest=.093, hook_at=.60, mug_lean=10.0)
 bl.reset(); R = math.radians
 CAM = np.array([A['cx'], A['cy'], A['cz']]); TGT = np.array([A['tx'], 0.0, A['tz']])
 m = T.build(T.materials(), tuple(CAM), foot_power=26)
@@ -25,7 +26,10 @@ if gm is not None and A['glove'] < 1:
         nt.links.new(src, mx_.inputs[6]); mx_.inputs[7].default_value = (A['glove'],) * 3 + (1,); nt.links.new(mx_.outputs[2], pb.inputs['Base Color'])
 # her: on tiptoe, the banana up like a pistol, grinning round at us; the bag on her near arm, its front (her chipped mug) to us
 hr = list(GH.POSE['robber']); hr[2] += A['look']
-root, info = GB.build(GH.expr('robber'), 'rob', mask='bandit', detail=A['detail'], fur=A['fur'], headrot=tuple(hr), bag_sc=A['bag'], bag_yaw=-A['yaw'], ban_sc=A['ban'])
+root, info = GB.build(GH.expr('robber'), 'rob', mask='bandit', detail=A['detail'], fur=A['fur'], headrot=tuple(hr), bag_sc=A['bag'], bag_yaw=-A['yaw'], ban_sc=A['ban'],
+                      strap=A['strap'], rest=A['rest'], hook_at=A['hook_at'], mug_lean=A['mug_lean'])
+# (the bag rides up her arm ~40 px: the strap on top of her sleeve, not sunk into it, the mugs leaning apart round her arm; a shorter
+#  strap would push the mug rims into the sleeve. With the camera ~.15 lower the mugs rise ~100 px in all; BANK's letters stay below y 290)
 HER = np.array([A['hx'], A['hy'], 0]); root.location = tuple(HER); root.rotation_euler = (0, 0, R(A['yaw']))
 bpy.context.view_layer.update()
 try:
@@ -49,6 +53,7 @@ rr = bl.light('AREA', (-2.4, 2.0, 2.9), tuple(face), 130, (1, .36, .22), .9, nam
 mf = bl.light('AREA', tuple(bag + np.array([-.55, -.75, .9])), tuple(bag), 22, bl.kelvin(4600), .9, name='bag_fill'); mf.visible_glossy = False
 ls = bl.light('AREA', tuple(bag + np.array([.10, -.70, -.12])), tuple(bag), 12, bl.kelvin(5200), .9, size_y=.05, name='low_strip'); ls.visible_diffuse = False   # glossy-only: white enamel
 for o in bpy.data.objects:                                              # she's three-quarters to us: thin glass, so both eyes read
+    if o.name == 'fb' or o.name.startswith('fb.'): o.visible_camera = False   # the footlights' bulbs, now just in at the bottom: their light, not their glare
     if o.name.startswith('g_lensM'): o.hide_render = True
     if o.name.startswith('g_lensT'): o.hide_render = False
 cam = bl.camera(tuple(CAM), tuple(TGT), A['lens'], fstop=4.5, focus=tuple(face))
@@ -56,7 +61,7 @@ cam = bl.camera(tuple(CAM), tuple(TGT), A['lens'], fstop=4.5, focus=tuple(face))
 
 def safe(tag, vis=True):
     """Where what matters lands in the frame, against the safe zone (x <= 950, 269 <= y <= 1536 of 1080 x 1920). Counts what the camera
-    sees: mesh points with nothing in front of them (a mug's bottom inside the bag doesn't count); hair by its box. The bag's body and her
+    sees: mesh and strand points with nothing in front of them (a mug's bottom inside the bag doesn't count). The bag's body and her
     shoes are logged too, as context."""
     from bpy_extras.object_utils import world_to_camera_view
     sc = bpy.context.scene; sc.render.resolution_x, sc.render.resolution_y = A['w'], A['h']; bpy.context.view_layer.update()
@@ -84,6 +89,13 @@ def safe(tag, vis=True):
                     mw = np.array(o.matrix_world); co = co @ mw[:3, :3].T + mw[:3, 3]
                     pts += [p for p in (Vector(c.tolist()) for c in co) if seen(p, prefixes)]
                 ev.to_mesh_clear()
+            elif o.type == 'CURVES' and vis:                        # fuzz and hair: their own points, not their box
+                try:
+                    at_ = o.data.attributes['position'].data; co = np.empty(len(at_) * 3, np.float32); at_.foreach_get('vector', co)
+                    co = co.reshape(-1, 3); co = co[::max(1, len(co) // n)]; mw = np.array(o.matrix_world); co = co @ mw[:3, :3].T + mw[:3, 3]
+                    pts += [p for p in (Vector(c.tolist()) for c in co) if seen(p, prefixes)]
+                except Exception:
+                    pts += [o.matrix_world @ Vector(c) for c in o.bound_box]
             elif o.type in ('MESH', 'CURVES'): pts += [o.matrix_world @ Vector(c) for c in o.bound_box]
         return px_(pts) if pts else None
     fy = A['by'] + .30

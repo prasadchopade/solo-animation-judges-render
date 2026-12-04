@@ -92,7 +92,8 @@ POSES = dict(
 )
 
 
-def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=None, aim=(0.1, -1.0, .30), bag_sc=None, bag_yaw=0.0, ban_sc=1.0):
+def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=None, aim=(0.1, -1.0, .30), bag_sc=None, bag_yaw=0.0, ban_sc=1.0,
+          strap=1.0, rest=0.0, hook_at=.55, mug_lean=0.0):
     """The whole woman. Returns the root empty and the places other things need (the banana's grip, the bag)."""
     m = m or materials(); root = bl.empty('gran'); info = {}; d = 1 / detail; po = POSES[pose]
 
@@ -209,13 +210,32 @@ def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=N
     # ---------------------------------------------------------------- the handbag, over her left forearm, the mugs in it
     if po.get('bag'):
         bsc = bag_sc or BAG_SC; pm = P.materials(); bag = P.handbag(pm, 'gran_bag'); bs = 1 if po['bag'] == 'l' else -1
-        el, wr = np.array(po[po['bag']][0]), np.array(po[po['bag']][1]); hook = el + (wr - el) * .55 + v3(0, 0, .015)        # the handle over her forearm, resting on it
-        top = (.40 + .43 + .019) * bsc
+        if strap != 1.0: short_strap(bag, pm, strap)
+        if mug_lean:                                                       # her arm between the mugs: each leans a little further out
+            for o in list(bag.children):
+                for nm_, a_ in (('gran_bag_mug_a', (-.163, .362, 180, -6 - mug_lean, 3)), ('gran_bag_mug_b', (.160, .372, 0, 6 + mug_lean, 3))):
+                    if o.name == nm_ or o.name.startswith(nm_ + '.'): o.matrix_world = Matrix(np.asarray(P.mug_in_bag(*a_)).tolist())
+        # the handle over her forearm, hook_at along it (rest = how far it rides up from the arm's middle: .093 puts it on top of the sleeve)
+        el, wr = np.array(po[po['bag']][0]), np.array(po[po['bag']][1]); hook = el + (wr - el) * hook_at + v3(0, 0, .015 + rest)
+        top = (.41 + .42 * strap + .019) * bsc
         # it hangs from the forearm, front to the front, and rests against her skirt, so its bottom swings out a little
         Mb = Matrix.Translation([float(a) for a in hook]) @ Matrix.Rotation(R(-18 * bs), 4, 'Y') @ Matrix.Rotation(R(-14 * bs + bag_yaw), 4, 'Z') @ Matrix.Translation((0, 0, -top)) @ Matrix.Scale(bsc, 4)
         bag.matrix_world = Mb; bag.parent = up; bag.matrix_parent_inverse = Matrix.Translation([-float(a) for a in off]); info['bag'] = bag
     root['pose'] = pose; info['up'] = up
     return root, info
+
+
+def short_strap(bag, pm, k, at=.340, zh=.40):
+    """Her handbag's handle made shorter: its arch above the hinges brought down to k of its height, the brass loops with it.
+    (The same handle as props.handbag draws; down to about k = .8 it still clears the mugs' rims.)"""
+    for o in list(bag.children):
+        if o.name.startswith(('gran_bag_handle', 'gran_bag_loop')): bpy.data.objects.remove(o, do_unlink=True)
+    hp = [(-at - .004, 0, zh + .010), (-at * .86, 0, zh + .20), (-at * .52, 0, zh + .37), (0, 0, zh + .43), (at * .52, 0, zh + .37), (at * .86, 0, zh + .20), (at + .004, 0, zh + .010)]
+    hp = [(x, y, zh + .010 + (z - zh - .010) * k) for x, y, z in hp]; C = S.catmull(hp, 12)
+    q = bl.tube_mesh('gran_bag_handle', C, .019, pm['leather'], seg=16); q.parent = bag
+    for s in (-1, 1):
+        a = np.array(C[3 if s < 0 else -4]); ring = [tuple(a + .027 * np.array([math.cos(u), math.sin(u), 0])) for u in np.linspace(0, 2 * np.pi, 24, endpoint=False)]
+        q = bl.tube_mesh('gran_bag_loop', ring, .0055, pm['brass'], seg=8, closed=True); q.parent = bag
 
 
 def put_hand(pose, Rm, wrist, left, m, keep, d=1.0, hs=.185, ring=None):
