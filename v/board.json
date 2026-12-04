@@ -163,6 +163,181 @@
    "how": "Handing you the power, warmly.",
    "gap": 0.6,
    "speed": 0.98
+  },
+  "v_hook1": {
+   "who": "narrator",
+   "text": "Every Friday, this grandma robs the same bank.",
+   "gap": 0.55
+  },
+  "v_hook2": {
+   "who": "narrator",
+   "text": "Different banana.",
+   "gap": 0.5,
+   "speed": 0.98
+  },
+  "v_vote1": {
+   "who": "narrator",
+   "text": "Four say guilty.",
+   "gap": 0.45,
+   "speed": 0.98
+  },
+  "v_vote1b": {
+   "who": "narrator",
+   "text": "You're the fifth.",
+   "gap": 0.6,
+   "speed": 0.98
+  },
+  "v_vote2": {
+   "who": "narrator",
+   "text": "Guilty, there's a policeman at her door every Friday.",
+   "gap": 0.45
+  },
+  "v_vote3": {
+   "who": "narrator",
+   "text": "Not guilty, they leave her alone.",
+   "gap": 0.0,
+   "speed": 0.98
+  },
+  "v_turn1": {
+   "who": "narrator",
+   "text": "Then you made it legal.",
+   "gap": 0.6,
+   "speed": 0.97
+  },
+  "v_turn2": {
+   "who": "narrator",
+   "text": "Nobody comes for a lady with a banana.",
+   "gap": 0.0,
+   "speed": 0.98
+  },
+  "v_rude1": {
+   "who": "narrator",
+   "text": "She won't start hers without him.",
+   "gap": 0.45,
+   "speed": 0.97
+  },
+  "v_rude2": {
+   "who": "narrator",
+   "text": "That'd be rude.",
+   "gap": 0.0,
+   "speed": 0.97
+  },
+  "v_mugs": {
+   "who": "narrator",
+   "text": "She'd packed two mugs.",
+   "gap": 0.5,
+   "speed": 0.97
+  },
+  "v_fridays": {
+   "who": "narrator",
+   "text": "He thought it was just Fridays.",
+   "gap": 0.6
+  },
+  "v_root1": {
+   "who": "narrator",
+   "text": "Root cause:",
+   "gap": 0.5,
+   "speed": 0.98
+  },
+  "v_root2": {
+   "who": "narrator",
+   "text": "the rest of the week, she had to remain silent.",
+   "gap": 0.0,
+   "speed": 0.97
+  },
+  "gv_stick": {
+   "who": "grandma",
+   "text": "Stick 'em up, dear.",
+   "how": "A little giggle first, which she tries to hide behind her hand; then grand and theatrical, chin up, thrilled with herself; not scary.",
+   "laugh": true,
+   "gap": 0.3
+  },
+  "gv_stick2": {
+   "who": "grandma",
+   "text": "Stick 'em up, dear.",
+   "qtext": "Ha ha! Stick 'em up, dear.",
+   "ctext": "Ha ha! Stick 'em up, dear.",
+   "how": "Grand and theatrical on the first sentence, and she giggles behind her hand.",
+   "laugh": true,
+   "gap": 0.3
+  },
+  "gv_trouble": {
+   "who": "grandma",
+   "text": "That's the trouble, dear.",
+   "how": "Delighted, teasing him.",
+   "gap": 0.3
+  },
+  "gv_tuesday": {
+   "who": "grandma",
+   "text": "It's Tuesday, dear.",
+   "qtext": "Ha ha ha! It's Tuesday, dear.",
+   "ctext": "Ha ha ha! It's Tuesday, dear.",
+   "how": "She is laughing for real, breathless with delight, and still laughing as she speaks.",
+   "laugh": true,
+   "gap": 0.3
+  },
+  "gv_rather": {
+   "who": "grandma",
+   "text": "I'd rather rob a bank.",
+   "how": "A proud little sniff first, chin up, teasing.",
+   "gap": 0.0
+  },
+  "ov_silent": {
+   "who": "officer_v3",
+   "text": "You have the right to remain silent.",
+   "qtext": "Heh. You have the right to remain silent.",
+   "how": "Trying not to smile; a half-laugh through his nose slips out first, then he says it properly.",
+   "laugh": true,
+   "gap": 0.3
+  },
+  "ov_stick": {
+   "who": "officer_v3",
+   "text": "Stick 'em up, dear.",
+   "how": "Doing an old lady's voice, badly, to make her laugh; a bit nervous.",
+   "gap": 0.3
+  },
+  "ov_know": {
+   "who": "officer_v3",
+   "text": "I know.",
+   "how": "Quiet and plain: he came on purpose.",
+   "gap": 0.3
+  },
+  "ov_asked": {
+   "who": "officer_v3",
+   "text": "You could've just asked.",
+   "how": "Scolding her gently, relieved.",
+   "gap": 0.3
+  },
+  "j_chatty": {
+   "who": "chatty",
+   "text": "Perfect attendance!",
+   "gap": 0.25
+  },
+  "j_grock": {
+   "who": "grock",
+   "text": "I've been mugged better by monkeys.",
+   "gap": 0.25
+  },
+  "j_gem1": {
+   "who": "gem",
+   "text": "GUILTY! NOT a loan!",
+   "gap": 0.2
+  },
+  "j_mini": {
+   "who": "mini",
+   "text": "Did you mean... alone?",
+   "gap": 0.2
+  },
+  "j_gem2": {
+   "who": "gem",
+   "text": "OVERRULED!",
+   "gap": 0.0
+  },
+  "j_sustained": {
+   "who": "gem",
+   "text": "Sustained.",
+   "gap": 0.0,
+   "speed": 0.9
   }
  },
  "narrator_units": [
@@ -195,7 +370,8 @@
  "desc": {
   "narrator": "A woman in her thirties with a warm, low, friendly voice, talking quietly to one friend sitting next to her in a dark cinema. Natural and unhurried, never like an announcer.",
   "grandma": "A tiny English grandmother in her eighties: a light, slightly thin and breathy old voice, warm, mischievous and very pleased with herself.",
-  "officer": "A polite young English police constable in his twenties, a soft, kind voice, always trying not to smile."
+  "officer": "A polite young English police constable in his twenties, a soft, kind voice, always trying not to smile.",
+  "officer_v3": "A young English policeman in his twenties, polite and kind, always trying not to smile."
  },
  "entries": {
   "nar_kokoro": {
@@ -261,7 +437,141 @@
    "takes": 2,
    "laugh_takes": 6,
    "refs_from": "cast"
+  },
+  "v3_nar": {
+   "engine": "kokoro",
+   "who": "narrator",
+   "voice": "af_heart",
+   "lang": "a",
+   "units": "v3_narrator",
+   "takes": 4
+  },
+  "v3_gran_design": {
+   "engine": "qwen",
+   "who": "grandma",
+   "units": "v3_gran",
+   "takes": 3,
+   "laugh_takes": 4,
+   "seeds": [
+    7,
+    1007,
+    2007,
+    3007
+   ],
+   "lang": "b"
+  },
+  "v3_gran_clone": {
+   "engine": "qwen_clone",
+   "who": "grandma",
+   "units": "v3_gran",
+   "takes": 3,
+   "laugh_takes": 4,
+   "lang": "b",
+   "clone_ref": {
+    "audio": [
+     "refs/gran_approved_stick.wav",
+     "refs/gran_approved_rather.wav",
+     "refs/gran_approved_tuesday.wav"
+    ],
+    "text": "Ha ha, stick 'em up, dear. Is that rude? I'd rather rob a bank. Ha ha ha! It's Tuesday, dear."
+   }
+  },
+  "v3_off_fable": {
+   "engine": "kokoro",
+   "who": "officer",
+   "voice": "bm_fable",
+   "lang": "b",
+   "units": "v3_officer",
+   "takes": 2
+  },
+  "v3_off_lewis": {
+   "engine": "kokoro",
+   "who": "officer",
+   "voice": "bm_lewis",
+   "lang": "b",
+   "units": "v3_officer",
+   "takes": 2
+  },
+  "v3_off_qwen": {
+   "engine": "qwen",
+   "who": "officer",
+   "units": "v3_officer",
+   "takes": 3,
+   "laugh_takes": 4,
+   "seeds": [
+    7,
+    1007,
+    2007,
+    3007
+   ],
+   "lang": "b"
+  },
+  "v3_judges": {
+   "engine": "kokoro",
+   "who": "judges",
+   "units": "v3_judges",
+   "takes": 2,
+   "lang": "a",
+   "voices": {
+    "chatty": {
+     "voice": "am_liam,af_bella",
+     "lang": "a",
+     "speed": 1.08
+    },
+    "grock": {
+     "voice": "am_onyx",
+     "lang": "a",
+     "speed": 0.96
+    },
+    "gem": {
+     "voice": "af_aoede",
+     "lang": "a",
+     "speed": 1.08
+    },
+    "mini": {
+     "voice": "bf_isabella,af_nicole",
+     "lang": "a",
+     "speed": 0.96
+    }
+   }
   }
  },
- "qwen_passage_how": "She starts amused, trying not to laugh, and a small giggle gets out after the first sentence. From 'You made it legal' on she is plain, calm and gentle, the calmest voice in the room, and she ends very quietly. Never like an announcer, never selling."
+ "qwen_passage_how": "She starts amused, trying not to laugh, and a small giggle gets out after the first sentence. From 'You made it legal' on she is plain, calm and gentle, the calmest voice in the room, and she ends very quietly. Never like an announcer, never selling.",
+ "v3_narrator": [
+  "v_hook1",
+  "v_hook2",
+  "v_vote1",
+  "v_vote1b",
+  "v_vote2",
+  "v_vote3",
+  "v_turn1",
+  "v_turn2",
+  "v_rude1",
+  "v_rude2",
+  "v_mugs",
+  "v_fridays",
+  "v_root1",
+  "v_root2"
+ ],
+ "v3_gran": [
+  "gv_stick",
+  "gv_stick2",
+  "gv_trouble",
+  "gv_tuesday",
+  "gv_rather"
+ ],
+ "v3_officer": [
+  "ov_silent",
+  "ov_stick",
+  "ov_know",
+  "ov_asked"
+ ],
+ "v3_judges": [
+  "j_chatty",
+  "j_grock",
+  "j_gem1",
+  "j_mini",
+  "j_gem2",
+  "j_sustained"
+ ]
 }

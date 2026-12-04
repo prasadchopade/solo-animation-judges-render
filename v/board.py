@@ -14,7 +14,8 @@ LAUGHS = ('Laughter', 'Baby laughter', 'Giggle', 'Snicker', 'Belly laugh', 'Chuc
 
 def entry(name): return B['entries'][name]
 def unit_list(e): return B[e['units']]
-def said(u, eng): return U[u].get({'turbo': 'turbo', 'qwen': 'qtext'}.get(eng, 'text'), U[u]['text'])     # what the engine is given
+def said(u, eng): return U[u].get({'turbo': 'turbo', 'qwen': 'qtext', 'qwen_clone': 'ctext'}.get(eng, 'text'), U[u]['text'])     # what the engine is given
+def seed(e, k): return e['seeds'][k % len(e['seeds'])] if 'seeds' in e else 1000 * k + 7
 def takes_for(e, u): return e.get('laugh_takes', e['takes']) if U[u].get('laugh') else e['takes']
 
 
@@ -38,8 +39,10 @@ def gen(name):
         pipes = {}
         for u in unit_list(e):
             for k in range(takes_for(e, u)):
-                sp = float(np.clip(U[u].get('speed', 1.0) * (1.0, .975, 1.025, .99)[k % 4], .96, 1.04)); y, w = say(pipes, said(u, eng), e['voice'], e['lang'], round(sp, 3))
-                save(name, u, k, np.asarray(y, np.float32), SR, dict(said=said(u, eng), speed=round(sp, 3), engine='kokoro', voice=e['voice'], lang=e['lang']))
+                v = e.get('voices', {}).get(U[u]['who'], dict(voice=e.get('voice'), lang=e.get('lang'), speed=1.0)); base = U[u].get('speed', v.get('speed', 1.0))
+                sp = float(np.clip(base * (1.0, .975, 1.025, .99)[k % 4], .96, 1.04)) if U[u]['who'] == 'narrator' else round(base * (1.0, .97, 1.03, 1.0)[k % 4], 3)
+                y, w = say(pipes, said(u, eng), v['voice'], v['lang'], round(sp, 3))
+                save(name, u, k, np.asarray(y, np.float32), SR, dict(said=said(u, eng), speed=round(sp, 3), engine='kokoro', voice=v['voice'], lang=v['lang']))
     elif eng == 'turbo':
         import torch
         from chatterbox.tts_turbo import ChatterboxTurboTTS
@@ -49,11 +52,22 @@ def gen(name):
             for k in range(takes_for(e, u)):
                 torch.manual_seed(1000 * k + 7); t = time.time(); w = m.generate(said(u, eng), audio_prompt_path=ref)
                 save(name, u, k, w.squeeze(0).cpu().numpy().astype(np.float32), m.sr, dict(said=said(u, eng), engine='turbo', ref=ref, gen=round(time.time() - t, 1)))
+    elif eng == 'qwen_clone':
+        import torch
+        from qwen_tts import Qwen3TTSModel
+        torch.set_num_threads(os.cpu_count() or 4); m = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base", device_map="cpu", dtype=torch.float32, attn_implementation="sdpa")
+        ys = [];
+        for p in e['clone_ref']['audio']: y, sr0 = sf.read(os.path.join(HERE, p), dtype='float32'); ys += [y, np.zeros(int(.3 * sr0), np.float32)]
+        prompt = m.create_voice_clone_prompt(ref_audio=(np.concatenate(ys), sr0), ref_text=e['clone_ref']['text'])
+        for u in unit_list(e):
+            for k in range(takes_for(e, u)):
+                torch.manual_seed(1000 * k + 7); t = time.time(); wavs, sr = m.generate_voice_clone(text=said(u, eng), language="English", voice_clone_prompt=prompt)
+                save(name, u, k, np.asarray(wavs[0], np.float32), sr, dict(said=said(u, eng), engine='qwen_clone', gen=round(time.time() - t, 1)))
     elif eng == 'qwen':
         import torch
         from qwen_tts import Qwen3TTSModel
         torch.set_num_threads(os.cpu_count() or 4); m = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", device_map="cpu", dtype=torch.float32, attn_implementation="sdpa")
-        def q(text, how, k): torch.manual_seed(1000 * k + 7); wavs, sr = m.generate_voice_design(text=text, language="English", instruct=how); return np.asarray(wavs[0], np.float32), sr
+        def q(text, how, k): torch.manual_seed(seed(e, k)); wavs, sr = m.generate_voice_design(text=text, language="English", instruct=how); return np.asarray(wavs[0], np.float32), sr
         for who in e.get('design_refs', []):                                  # a sample clip in the described voice, for Chatterbox to copy
             d = OUT / name / 'refs'; d.mkdir(parents=True, exist_ok=True); y, sr = q(B['ref_text'], B['desc'][who] + " Reading aloud to a friend, warm and amused.", 0); sf.write(d / f'{who}.wav', y, sr); print(name, 'designed ref', who, flush=True)
         if e.get('who') == 'narrator':                                         # the narrator's whole part in one go, so it stays one voice
@@ -132,7 +146,14 @@ def check(name):
         on = np.flatnonzero(np.abs(y) > np.abs(y).max() * .01); y = y[max(0, on[0] - 240):on[-1] + 480] if len(on) else y
         parts += [y / (np.abs(y).max() + 1e-9) * .7, np.zeros(int((0 if u == 'passage' else U[u].get('gap', .4)) * SR), np.float32)]
     pas = np.concatenate([np.zeros(int(.3 * SR), np.float32)] + parts); sf.write(d / 'passage.wav', pas, SR)
-    who = e.get('who') or 'cast'; y48 = librosa.resample(pas, orig_sr=SR, target_sr=48000).astype(float); dr = DR.dress('narrator' if who == 'narrator' else 'frank', y48, seed=3, extras=False); sf.write(d / 'passage_dressed.wav', np.clip(dr, -1, 1), 48000, subtype='PCM_16')
+    who = e.get('who') or 'cast'; y48 = librosa.resample(pas, orig_sr=SR, target_sr=48000).astype(float)
+    if who == 'judges':
+        segs = []
+        for u in order:
+            y, sr = sf.read(d / 'takes' / f"{u}_t{best[u]['take']}.wav", dtype='float32'); y = librosa.resample(y, orig_sr=sr, target_sr=48000).astype(float); segs += [DR.dress(U[u]['who'], y / (np.abs(y).max() + 1e-9) * .7, seed=3, extras=False), np.zeros((int(.3 * 48000), 2))]
+        dr = np.concatenate(segs)
+    else: dr = DR.dress('narrator' if who == 'narrator' else 'frank', y48, seed=3, extras=False)
+    dr = dr / max(1.0, np.abs(dr).max() / .89); sf.write(d / 'passage_dressed.wav', dr, 48000, subtype='PCM_16')
     x16 = librosa.resample(dr.mean(1), orig_sr=48000, target_sr=16000).astype(np.float32); words_ref = ' '.join(U[u]['text'] for u in unit_list(e) if U[u].get('words', True)); ears = []
     for cond in ('clean', 'phone', 'room'):
         if cond == 'phone': z = signal.sosfilt(signal.butter(4, [300, 7000], 'band', fs=16000, output='sos'), x16); z = (np.tanh(z / (np.abs(z).max() + 1e-9) * 2) * .5).astype(np.float32)
