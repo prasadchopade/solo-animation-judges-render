@@ -35,8 +35,8 @@ bl.light('SPOT', (-.2, -.9, 5.6), (-.1, 2.75, 1.5), 420, (1, .50, .42), .5, spot
 bl.light('AREA', (-3.0, -4.6, 2.6), tuple(her), 85, bl.kelvin(4200), 1.2, name='side_fill')
 bl.light('AREA', (1.9, 2.0, 4.4), tuple(her), 200, bl.kelvin(4600), 1.0, name='rim_cool')
 bl.light('AREA', (-2.4, 2.0, 2.9), tuple(her), 150, (1, .36, .22), .9, name='rim_red')
-mf = bl.light('AREA', tuple(MIR + (bag - MIR) * .45 + np.array([0, 0, 1.2])), tuple(bag + [0, 0, .5]), 30, bl.kelvin(4400), 1.0, name='mirror_fill'); mf.visible_glossy = False
-ls = bl.light('AREA', tuple(MIR + (bag - MIR) * .55 + np.array([0, 0, -.15])), tuple(bag), 18, bl.kelvin(5200), .9, size_y=.05, name='low_strip'); ls.visible_diffuse = False
+mf = bl.light('AREA', tuple(MIR + (bag - MIR) * .45 + np.array([0, 0, 1.2])), tuple(bag + [0, 0, .2]), 16, bl.kelvin(4400), 1.0, name='mirror_fill'); mf.visible_glossy = False
+ls = bl.light('AREA', tuple(MIR + (bag - MIR) * .55 + np.array([0, 0, -.15])), tuple(bag), 10, bl.kelvin(5200), .9, size_y=.05, name='low_strip'); ls.visible_diffuse = False
 bl.light('AREA', (1.2, -2.4, 2.4), (1.0, .2, 2.0), 50, bl.kelvin(4300), .9, name='window_key')
 for o in bpy.data.objects:                                              # she's three-quarters to us: thin glass, so both eyes read
     if o.name.startswith('g_lensM'): o.hide_render = True

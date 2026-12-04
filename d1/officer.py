@@ -467,11 +467,11 @@ def uniform(keep, m, d, info):
     for s in (-1, 1):                                                   # epaulettes: plain straps, a plain button
         c = np.array([s * .305, .045, 2.700]); ax = np.array([s * 1.0, .0, -.42]); ax /= np.linalg.norm(ax)
         Rr = S.frame(ax, (0, 1, 0))
-        epf = lambda P, c=c, Rr=Rr: S.smax(S.shell(S.grow(jo, .016), .020)(P), S.box((0, 0, 0), (.058, .075, .150), .025)(((P - c) @ Rr).astype(np.float32)), .01)
+        epf = lambda P, c=c, Rr=Rr: S.smax(S.shell(S.grow(jo, .036), .026)(P), S.box((0, 0, 0), (.058, .075, .150), .025)(((P - c) @ Rr).astype(np.float32)), .01)
         keep(bl.sculpt('o_epaulette', epf, tuple(c - .3), tuple(c + .3), .0080 * d, m['navy'], uv=cyl_uv(.5)))
         q = c + Rr @ np.array([0, 0, -.105]); nn = S.grad(jo, (q + np.array([0, 0, .2]))[None].astype(np.float32), .01)[0]
         qq = q.copy()
-        for _ in range(30): qq = qq + nn * (-float(jo(qq[None].astype(np.float32))[0]) + .038) * .8
+        for _ in range(30): qq = qq + nn * (-float(jo(qq[None].astype(np.float32))[0]) + .036) * .8                # resting on the strap
         button(keep, m, qq, nn, .022)
     col = S.catmull([(-.252, -.040, 2.770), (-.205, .165, 2.840), (0, .238, 2.862), (.205, .165, 2.840), (.252, -.040, 2.770)], 6)
     cL = G.Limb(col, [.040] * len(col), smooth=0)
