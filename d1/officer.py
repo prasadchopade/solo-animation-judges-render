@@ -20,8 +20,8 @@ except ImportError:                                                     # outsid
     bpy = None
 
 HS = .58                                 # head units -> theatre units
-HEAD = np.array([0, -.035, 3.44])        # the head's centre when he stands
-NECK = np.array([0, .035, 2.81])         # he nods and tilts from here
+HEAD = np.array([0, -.035, 3.40])        # the head's centre when he stands
+NECK = np.array([0, .035, 2.79])         # he nods and tilts from here
 SH = np.array([.440, .05, 2.53])         # his left shoulder joint (the right is the mirror)
 JG = .056                                # the jumper's stitch: chunky
 COLS = dict(navy_d='#121a2d', navy_l='#26314f', shirt='#f2efe8', jumper='#4f8f3a', jumper2='#6aa64a', cord_d='#5e3f25', cord_l='#87603c',
@@ -251,6 +251,10 @@ def hair(hd, m, keep, fur, d=1.0):
     for _ in range(10):                                                # combed: they lie on the clay
         P = P - S.grad(hd.hair_f, P, .006) * (hd.hair_f(P) - (F(.004) + F(.006) * u))[:, None]
     p = P.reshape(p.shape)
+    out = (hd.hair_region(P) > .012).reshape(len(p), -1)                 # stop each strand at the hairline (and under the cap's band)
+    if hd.capped: out |= ((P - hd.cap_o) @ hd.cap_n > -.015).reshape(len(p), -1)
+    k = p.shape[1]; cut = np.where(out.any(1), np.maximum(out.argmax(1) - 1, 0), k - 1)
+    j = np.minimum(np.arange(k)[None, :], cut[:, None]); p = p[np.arange(len(p))[:, None], j]; p = p[cut >= 3]
     lock = np.random.default_rng(13).integers(0, 40, len(p))
     keep(bl.strands('o_hair', p, .0050 * np.linspace(1, .35, 9), m['hair'], W.shade(len(p), srgb(COLS['hair_d']), srgb(COLS['hair_l']), 14, lock, .45)))
 
@@ -450,10 +454,10 @@ def uniform(keep, m, d, info):
     dropj = G.conform(jo, [(-.05, 1.4), (.05, 1.4), (.05, 2.2), (-.05, 2.2)], start=-1.2, h=.04)[3]
     for z in (2.080, 1.905, 1.730, 1.575):                              # four plain buttons down the front
         p, n = dropj([(.022, z)]); button(keep, m, p[0] + n[0] * .010, n[0], .036)
-    # a whistle chain from the top button into his left breast pocket: the one thing on him that says police, and it isn't a badge
+    # a whistle chain from the top button into his right breast pocket: the one thing on him that says police, and it isn't a badge
     ch = []
     for t in np.linspace(0, 1, 50):
-        x = .030 + .175 * t; z = 2.080 + .190 * t - .085 * np.sin(np.pi * t); q, nq = dropj([(x, z)]); ch.append(q[0] + nq[0] * (.024 + .010 * np.sin(np.pi * t)))
+        x = -.030 - .175 * t; z = 2.080 + .190 * t - .085 * np.sin(np.pi * t); q, nq = dropj([(x, z)]); ch.append(q[0] + nq[0] * (.024 + .010 * np.sin(np.pi * t)))
     ch = np.array(ch); Lc = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(ch, axis=0), axis=1))]); nl = int(Lc[-1] / .020)
     for i in range(nl):
         s0 = (i + .5) / nl * Lc[-1]; c = np.array([np.interp(s0, Lc, ch[:, k]) for k in range(3)]); t2 = np.array([np.interp(min(s0 + .01, Lc[-1]), Lc, ch[:, k]) for k in range(3)]) - c
@@ -469,9 +473,9 @@ def uniform(keep, m, d, info):
         qq = q.copy()
         for _ in range(30): qq = qq + nn * (-float(jo(qq[None].astype(np.float32))[0]) + .038) * .8
         button(keep, m, qq, nn, .022)
-    col = S.catmull([(-.215, -.130, 2.715), (-.250, .02, 2.785), (-.170, .190, 2.835), (0, .245, 2.850), (.170, .190, 2.835), (.250, .02, 2.785), (.215, -.130, 2.715)], 6)
-    cL = G.Limb(col, [.048] * len(col), smooth=0)
-    keep(bl.sculpt('o_collar', S.tube(col, .050), (-.40, -.30, 2.55), (.40, .40, 3.0), .0090 * d, m['navy'], uv=cL.uv))
+    col = S.catmull([(-.252, -.040, 2.770), (-.205, .165, 2.840), (0, .238, 2.862), (.205, .165, 2.840), (.252, -.040, 2.770)], 6)
+    cL = G.Limb(col, [.040] * len(col), smooth=0)
+    keep(bl.sculpt('o_collar', S.scale3(S.tube(col, .042), (1, 1, 1.25)), (-.40, -.30, 2.55), (.40, .40, 3.05), .0085 * d, m['navy'], uv=cL.uv))
     # the shirt, its collar, the tie
     sf = lambda P: S.smax(S.smax(S.grow(b, .012)(P), P[:, 1] - np.float32(.05), .02), np.abs(P[:, 0]) - np.float32(.24), .02)
     keep(bl.sculpt('o_shirt', sf, (-.35, -.45, 2.0), (.35, .2, 2.90), .012 * d, m['shirt'], uv=cyl_uv(.5)))
