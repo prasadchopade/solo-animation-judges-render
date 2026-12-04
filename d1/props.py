@@ -47,6 +47,7 @@ def materials(tm=None):
     pm['brass_b'] = M.metal('p_brass_b', (.88, .64, .30), .11, .07, dark=(.56, .37, .14))
     pm['tea'] = tea_mat()
     pm['banana'] = banana_mat()
+    pm['stalk'] = stalk_mat()
     pm['twine'] = M.felt('p_twine', srgb('#c3a771'), scale=7, sheen=.4)
     pm['japan'] = M.glossblack('p_japan', (.010, .009, .010), .16, coat=.7)
     pm['ivory'] = M.plain('p_ivory', srgb('#efe6cf'), .25, coat=.6, sss=.1)
@@ -74,22 +75,23 @@ def enamel_mat(name, h, r=.15, chip=None, allblue=False, old=False, blue='#0f2a6
     if old:                                                                       # a little grey where hands and shelves rub
         g = M.mth(t, 'MULTIPLY', M.maprange(t, M.noise(t, co, 5, 3, .6).outputs[0], .58, .78), .22)
         col = M.mixc(t, g, col, srgb('#c4c2bc'))
-    rg = M.maprange(t, n1.outputs[0], .3, .7, .10, .24); coat = 1.0; metal = 0.0; height = M.noise(t, co, 150, 3, .6)
+    rg = M.maprange(t, n1.outputs[0], .3, .7, .30, .42); coat = .45; metal = 0.0; height = M.noise(t, co, 150, 3, .6)   # old enamel: satin, not chrome
     if chip is not None:
         a0, size = R(chip[0]), chip[1]
         xr = M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', x, math.cos(a0)), M.mth(t, 'MULTIPLY', y, math.sin(a0)))
         yr = M.mth(t, 'SUBTRACT', M.mth(t, 'MULTIPLY', y, math.cos(a0)), M.mth(t, 'MULTIPLY', x, math.sin(a0)))
         arc = M.mth(t, 'MULTIPLY', M.mth(t, 'ARCTAN2', yr, xr), r)                 # along the rim, from the chip's middle
-        dz = M.mth(t, 'MULTIPLY', M.mth(t, 'SUBTRACT', h + .003, z), 1.10)          # down from the top of the lip
+        dz = M.mth(t, 'MULTIPLY', M.mth(t, 'SUBTRACT', h + .003, z), 1.45)          # down from the top of the lip: a flake, wider than deep
         d = M.mth(t, 'SQRT', M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', arc, arc), M.mth(t, 'MULTIPLY', dz, dz)))
-        j1 = M.mth(t, 'MULTIPLY', M.mth(t, 'SUBTRACT', M.noise(t, co, 55, 2, .5).outputs[0], .5), .030)
-        j2 = M.mth(t, 'MULTIPLY', M.mth(t, 'SUBTRACT', M.noise(t, co, 190, 2, .5).outputs[0], .5), .011)
+        j1 = M.mth(t, 'MULTIPLY', M.mth(t, 'SUBTRACT', M.noise(t, co, 40, 2, .5).outputs[0], .5), .040)
+        fv = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': co, 'Scale': 75.0}, feature='DISTANCE_TO_EDGE')                  # a broken, faceted edge
+        j2 = M.mth(t, 'MULTIPLY', M.maprange(t, fv.outputs['Distance'], 0, .5), .022)
         dj = M.mth(t, 'ADD', M.mth(t, 'ADD', d, j1), j2)
-        cm = M.mth(t, 'LESS_THAN', dj, size); ring = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', dj, size + .0055), M.mth(t, 'SUBTRACT', 1.0, cm))
-        iron = M.mixc(t, M.maprange(t, M.noise(t, co, 80, 3, .6).outputs[0], .72, .86).outputs[0], (.0045, .0042, .005), srgb('#3a1a0a'))
-        col = M.mixc(t, ring, col, srgb('#141a2a')); col = M.mixc(t, cm, col, iron)
+        cm = M.mth(t, 'LESS_THAN', dj, size); ring = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', dj, size + .0028), M.mth(t, 'SUBTRACT', 1.0, cm))
+        iron = M.mixc(t, M.maprange(t, M.noise(t, co, 80, 3, .6).outputs[0], .78, .90).outputs[0], (.006, .007, .011), srgb('#2a1a10'))   # the black ground coat
+        col = M.mixc(t, ring, col, srgb('#e3e1da')); col = M.mixc(t, cm, col, iron)                                                      # the white enamel's broken lip
         rg = M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', rg, M.mth(t, 'SUBTRACT', 1.0, cm)), cm)
-        coat = M.mth(t, 'MULTIPLY', M.mth(t, 'SUBTRACT', 1.0, cm), .9); metal = 0.0
+        coat = M.mth(t, 'MULTIPLY', M.mth(t, 'SUBTRACT', 1.0, cm), .45); metal = 0.0
         b = M.bump(t, M.mth(t, 'SUBTRACT', 1.0, cm), .7, .0022, M.bump(t, height, .05, .0016))
     else: b = M.bump(t, height, .05, .0016)
     if scuff is not None:
@@ -98,12 +100,11 @@ def enamel_mat(name, h, r=.15, chip=None, allblue=False, old=False, blue='#0f2a6
         yr = M.mth(t, 'SUBTRACT', M.mth(t, 'MULTIPLY', y, math.cos(a1)), M.mth(t, 'MULTIPLY', x, math.sin(a1)))
         u = M.mth(t, 'DIVIDE', M.mth(t, 'MULTIPLY', M.mth(t, 'ARCTAN2', yr, xr), r), sw); v = M.mth(t, 'DIVIDE', M.mth(t, 'SUBTRACT', z, zc), shh)
         e = M.mth(t, 'ADD', M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', u, u), M.mth(t, 'MULTIPLY', v, v)), M.mth(t, 'MULTIPLY', M.mth(t, 'SUBTRACT', M.noise(t, co, 22, 3, .6).outputs[0], .5), 1.2))
-        streak = M.noise(t, M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (9.0, 9.0, 55.0)}, operation='MULTIPLY'), 1.0, 4, .65, .8)   # scratches mostly round the mug, broken up
-        blot = M.maprange(t, M.noise(t, co, 40, 3, .6).outputs[0], .38, .58)
-        sm = M.mth(t, 'MULTIPLY', M.maprange(t, e, 1.0, .50), M.mth(t, 'MAXIMUM', M.maprange(t, streak.outputs[0], .42, .60), M.mth(t, 'MULTIPLY', blot, .7)))
-        col = M.mixc(t, sm, col, srgb('#1c2230')); rg = M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', rg, M.mth(t, 'SUBTRACT', 1.0, sm)), M.mth(t, 'MULTIPLY', sm, .85))
+        streak = M.noise(t, M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (5.0, 5.0, 150.0)}, operation='MULTIPLY'), 1.0, 4, .65, .5)   # fine scratches running round the mug
+        sm = M.mth(t, 'MULTIPLY', M.maprange(t, e, 1.0, .30), M.maprange(t, streak.outputs[0], .52, .64))
+        col = M.mixc(t, M.mth(t, 'MULTIPLY', sm, .80), col, srgb('#3b404c')); rg = M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', rg, M.mth(t, 'SUBTRACT', 1.0, sm)), M.mth(t, 'MULTIPLY', sm, .85))
         coat = M.mth(t, 'MULTIPLY', coat, M.mth(t, 'SUBTRACT', 1.0, M.mth(t, 'MULTIPLY', sm, .9)))
-    M.out(t, M.principled(t, color=col, rough=rg, metal=metal, spec=.22, coat=coat, coat_rough=.02, normal=b)); return m
+    M.out(t, M.principled(t, color=col, rough=rg, metal=metal, spec=.22, coat=coat, coat_rough=.10, normal=b)); return m
 
 
 def tea_mat(name='p_tea'):
@@ -127,15 +128,29 @@ def steam_mat(name, k=1.0, col=(1.0, .95, .88)):
 
 
 def banana_mat(name='p_banana'):
-    """The skin: its painted colour (vertex colour), sugar freckles, a waxy sheen."""
-    m, t = M.new(name); base = M.attr(t, 'Col'); co = M.coord(t)
-    vo = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': co, 'Scale': 52.0}, feature='F1'); cr = M.nd(t, 'ShaderNodeSeparateColor', {0: vo.outputs['Color']})
-    rad = M.maprange(t, cr.outputs[1], 0, 1, .12, .34)
-    spot = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', vo.outputs['Distance'], rad), M.mth(t, 'GREATER_THAN', cr.outputs[0], .87))
-    soft = M.mth(t, 'MULTIPLY', M.maprange(t, vo.outputs['Distance'], .46, .20), M.mth(t, 'GREATER_THAN', cr.outputs[0], .87))
-    col = M.mixc(t, M.mth(t, 'MULTIPLY', soft, .35), base, srgb('#9a6a1e')); col = M.mixc(t, M.mth(t, 'MULTIPLY', spot, .92), col, srgb('#3a2010'))
+    """The skin: its painted colour (vertex colour), sugar freckles in uneven clusters, most of them toward the two ends and few
+    in the middle, every one a different size and a little out of round; a waxy sheen. (Local X runs along the fruit, -.28 to .28.)"""
+    m, t = M.new(name); base = M.attr(t, 'Col'); co = M.coord(t); sp = M.nd(t, 'ShaderNodeSeparateXYZ', {0: co})
+    ends = M.maprange(t, M.mth(t, 'ABSOLUTE', sp.outputs[0]), .07, .25)                 # 0 in the middle, 1 toward either end
+    clus = M.maprange(t, M.noise(t, co, 7.0, 3, .6).outputs[0], .52, .66)              # patches where they gather
+    dens = M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', ends, .80), M.mth(t, 'MULTIPLY', clus, .45), clamp=True)
+    wco = M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: M.nd(t, 'ShaderNodeVectorMath', {0: M.noise(t, co, 26, 2, .5).outputs['Color'], 3: .011}, operation='SCALE')}, operation='ADD')   # out of round
+    vo = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': wco, 'Scale': 64.0}, feature='F1'); cr = M.nd(t, 'ShaderNodeSeparateColor', {0: vo.outputs['Color']})
+    keep = M.mth(t, 'LESS_THAN', cr.outputs[0], M.mth(t, 'MULTIPLY', dens, .30))
+    rad = M.maprange(t, M.mth(t, 'POWER', cr.outputs[1], 2.2), 0, 1, .05, .34)                   # most small, a few big
+    spot = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', vo.outputs['Distance'], rad), keep)
+    soft = M.mth(t, 'MULTIPLY', M.maprange(t, vo.outputs['Distance'], M.mth(t, 'ADD', rad, .18), rad), keep)
+    vo2 = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': wco, 'Scale': 190.0}, feature='F1'); cr2 = M.nd(t, 'ShaderNodeSeparateColor', {0: vo2.outputs['Color']})
+    spk = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', vo2.outputs['Distance'], M.maprange(t, cr2.outputs[1], 0, 1, .10, .24)), M.mth(t, 'LESS_THAN', cr2.outputs[0], M.mth(t, 'MULTIPLY', M.mth(t, 'MULTIPLY', dens, clus), .45)))   # specks, in the clusters
+    col = M.mixc(t, M.mth(t, 'MULTIPLY', soft, .40), base, srgb('#9a6a1e')); col = M.mixc(t, M.mth(t, 'MULTIPLY', spot, .92), col, srgb('#3a2010')); col = M.mixc(t, M.mth(t, 'MULTIPLY', spk, .80), col, srgb('#4a2a12'))
     n = M.noise(t, co, 90, 3, .6); b = M.bump(t, n, .10, .002); b = M.bump(t, M.noise(t, co, 14, 3, .5), .12, .01, b)
     M.out(t, M.principled(t, color=col, rough=M.maprange(t, n.outputs[0], .3, .7, .36, .52), spec=.4, coat=.12, coat_rough=.25, sss=.05, sss_r=(1, .8, .3), sss_s=.01, normal=b)); return m
+
+
+def stalk_mat(name='p_stalk'):
+    """The banana's stalk: matte and fibrous, its colour from the vertices (green at the fruit, brown, a dark cut tip)."""
+    m, t = M.new(name); co = M.coord(t); n = M.noise(t, M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (40.0, 40.0, 40.0)}, operation='MULTIPLY'), 1.0, 3, .6)
+    M.out(t, M.principled(t, color=M.attr(t, 'Col'), rough=.86, spec=.15, normal=M.bump(t, n, .25, .003))); return m
 
 
 def bag_leather(name, col='#3a1d12', worn='#7a5236'):
@@ -270,12 +285,14 @@ def banana_geo(chord=.56, bow=.088, seed=3):
     n = S.fbm((V * 9).astype(np.float32), 3, seed); col = yel * (1 + .07 * n[:, None])
     col = col + (grn - col) * (np.clip((.15 - tt) / .15, 0, 1) ** 1.1 * .85)[:, None]
     ridge = np.clip((np.cos(5 * aa) - .86) / .14, 0, 1) * (.35 + .65 * np.clip(np.maximum(.20 - tt, tt - .78) / .18, 0, 1)); col = col + (brn - col) * (ridge * .55)[:, None]
-    col = col + (tip - col) * np.clip((tt - .962) / .024, 0, 1)[:, None]
+    col = col + (brn - col) * (np.clip((tt - .885) / .045, 0, 1) * .55)[:, None]            # the blossom end browns, then goes dark
+    col = col + (tip - col) * np.clip((tt - .935) / .040, 0, 1)[:, None]
     out = [(V, Q, uv, np.clip(col, 0, 1))]
     T0 = unit(C[1] - C[0]); s = np.linspace(0, 1, 30); Cs = C[0][None] - T0[None] * (.085 * s)[:, None] + np.array([0, 0, 1.0])[None] * (.016 * s ** 2)[:, None]
     Rs = .0160 - .0012 * s; Rs[-1] *= .97; Vs, Qs, uvs, ts, as_ = loft(Cs, Rs, pent(4, .7, .4), 40, caps=(False, True))
-    cs = np.tile(np.array(srgb('#5d5a24')), (len(Vs), 1)) * (1 + .10 * S.fbm((Vs * 30).astype(np.float32), 2, seed + 1))[:, None]
-    cs[ts > .985] = srgb('#3b2a14'); cs[-1] = srgb('#3b2a14')
+    g0, b0, d0 = (np.array(srgb(c)) for c in ('#5d5a24', '#6b4a22', '#2c1a0b'))          # the stalk: green at the fruit, brown, a dark cut tip
+    f = np.clip((ts - .25) / .55, 0, 1)[:, None]; cs = g0 * (1 - f) + b0 * f; cs = cs + (d0 - cs) * np.clip((ts - .82) / .14, 0, 1)[:, None]
+    cs = cs * (1 + .10 * S.fbm((Vs * 30).astype(np.float32), 2, seed + 1))[:, None]; cs[-1] = d0
     out.append((Vs, Qs, uvs, np.clip(cs, 0, 1)))
     return out
 
@@ -284,7 +301,7 @@ def banana(pm, name='banana', seed=3):
     """The banana, its middle at the origin, along X (the stalk at -X), its back up."""
     root = bl.empty(name)
     for i, (V, Q, uv, col) in enumerate(banana_geo(seed=seed)):
-        o = bl.make_mesh(name + ('_skin', '_stalk')[i], V, Q, pm['banana'], cols=col, uv=uv); o.parent = root
+        o = bl.make_mesh(name + ('_skin', '_stalk')[i], V, Q, pm['banana'] if i == 0 else (pm.get('stalk') or pm['banana']), cols=col, uv=uv); o.parent = root
     return root
 
 
@@ -395,7 +412,7 @@ def evidence(pm, name='evidence', w=.46, hh=.80, seed=5, ban_at=(.0, -.05), ban_
 
 
 # ------------------------------------------------------------------------------------------------ the handbag
-def handbag_geo(ab=.365, bb=.185, nb=3.4, at=.340, zh=.40, H=.260, phi=70, nt=160, nz=50, bulge=.030, th=.013):
+def handbag_geo(ab=.365, bb=.185, nb=2.6, at=.340, zh=.40, H=.260, phi=70, nt=160, nz=50, bulge=.040, th=.013):
     """A frame bag, its frame open: rings from the flat bottom (a rounded oblong) up to the mouth, which the two halves of
     the arched frame make as they swing open about the hinge line. Outer leather, inner lining, the rim between."""
     t = np.linspace(0, 2 * np.pi, nt, endpoint=False); ct, st = np.cos(t), np.sin(t)
@@ -405,8 +422,8 @@ def handbag_geo(ab=.365, bb=.185, nb=3.4, at=.340, zh=.40, H=.260, phi=70, nt=16
     tau = np.linspace(0, 1, nz) ** 1.15; rings = []
     for k, ta in enumerate(tau):
         P = B * (1 - ta) + Mo * ta; d = np.roll(P, -1, 0) - np.roll(P, 1, 0); nrm = np.stack([d[:, 1], -d[:, 0], 0 * t], 1); nrm /= np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-9)
-        P = P + nrm * (bulge * math.sin(math.pi * ta) ** .9 * (.35 + .65 * np.abs(st)))[:, None]
-        if ta < .10: P[:, :2] *= 1 - .10 * (1 - ta / .10) ** 2
+        P = P + nrm * (bulge * math.sin(math.pi * ta ** .8) ** .9 * (.35 + .65 * np.abs(st)))[:, None]      # the belly sits low: it sags
+        if ta < .12: P[:, :2] *= 1 - .14 * (1 - ta / .12) ** 2
         rings.append(P)
     O = np.array(rings); I = O.copy()
     for k in range(nz):
@@ -429,11 +446,11 @@ def handbag(pm, name='handbag', mugs=True, seed=7, chip_front=True):
     at, zh, H, phi = g['at'], g['zh'], g['H'], g['phi']; sp, cp = math.sin(R(phi)), math.cos(R(phi))
     for s in (-1, 1):                                                         # the two halves of the frame, the hinges, the clasp
         tt = np.linspace(0, np.pi, 70); ct, st = np.cos(tt), np.sin(tt)
-        bar = np.stack([at * ct, s * H * sp * st ** 2 + s * .006, zh + H * cp * st ** 2 + .010], 1); q = bl.tube_mesh(name + '_frame', bar, .0125, pm['brass'], seg=14); q.parent = root
-        q = bl.tube_mesh(name + '_hinge', [(s * at, -.026, zh + .010), (s * at, 0, zh + .012), (s * at, .026, zh + .010)], .017, pm['brass'], seg=16); q.parent = root
-        c = np.array([0, s * (H * sp + .006), zh + H * cp + .010]); tip = c + [0, -s * .020, .028]
-        q = bl.tube_mesh(name + '_stem', [tuple(c), tuple((c + tip) / 2), tuple(tip)], .0055, pm['brass'], seg=10); q.parent = root
-        q = bl.sculpt(name + '_ball', S.sphere(tuple(tip + [0, -s * .004, .010]), .019), tuple(tip - .04), tuple(tip + .05), .0025, pm['brass_b']); q.parent = root
+        bar = np.stack([at * ct, s * H * sp * st ** 2 + s * .008, zh + H * cp * st ** 2 + .013], 1); q = bl.tube_mesh(name + '_frame', bar, .017, pm['brass'], seg=14); q.parent = root
+        q = bl.tube_mesh(name + '_hinge', [(s * at, -.028, zh + .010), (s * at, 0, zh + .012), (s * at, .028, zh + .010)], .021, pm['brass'], seg=16); q.parent = root
+        c = np.array([0, s * (H * sp + .008), zh + H * cp + .013]); tip = c + [0, -s * .022, .036]
+        q = bl.tube_mesh(name + '_stem', [tuple(c), tuple((c + tip) / 2), tuple(tip)], .0085, pm['brass'], seg=10); q.parent = root
+        q = bl.sculpt(name + '_ball', S.sphere(tuple(tip + [0, -s * .004, .016]), .029), tuple(tip - .05), tuple(tip + .06), .003, pm['brass_b']); q.parent = root
     hp = [(-at - .004, 0, zh + .010), (-at * .86, 0, zh + .20), (-at * .52, 0, zh + .37), (0, 0, zh + .43), (at * .52, 0, zh + .37), (at * .86, 0, zh + .20), (at + .004, 0, zh + .010)]
     q = bl.tube_mesh(name + '_handle', S.catmull(hp, 12), .019, pm['leather'], seg=16); q.parent = root
     for s in (-1, 1):
@@ -458,9 +475,9 @@ def mug_in_bag(x, z, yaw, lean, fwd):
     return np.array(Matrix.Translation((x, .012, z)) @ Matrix.Rotation(R(fwd), 4, 'X') @ Matrix.Rotation(R(lean), 4, 'Y') @ Matrix.Rotation(R(yaw), 4, 'Z'))
 
 
-MUG_IN_BAG = [mug_in_bag(-.163, .362, 180, -6, 3), mug_in_bag(.160, .372, 0, 6, 3)]   # handles out over the hinges
+MUG_IN_BAG = [mug_in_bag(-.163, .362, 180, -16, 9), mug_in_bag(.160, .372, 0, 16, 9)]   # a V, handles out over the hinges, rims tipped to the front (was lean -6/6, fwd 3)
 HIS = dict(r=.150, h=.300)                                                    # the pair: his a touch taller and unmarked;
-HERS = dict(r=.146, h=.272, chipped=True, dent=1.0, scuff=(-62, .42, .050, .036))   # hers shorter, chipped, dented, scuffed
+HERS = dict(r=.146, h=.272, chipped=True, dent=1.0, scuff=(-60, .40, .085, .030))   # hers shorter, chipped, dented, scuffed
 
 
 # ------------------------------------------------------------------------------------------------ the teller's gloves
@@ -535,8 +552,17 @@ TELLER = {                                                                    # 
     'up': [(False, 'spread', (-.44, -.10, .64), (-.30, -.12, 1), (0, 1, 0), 0), (True, 'spread', (.44, -.10, .64), (.30, -.12, 1), (0, 1, 0), 0)],
     'giggle': [(False, 'soft', (-.05, -.20, .74), (.58, -.06, .81), (0, -1, 0), 8), (True, 'soft', (.09, -.27, .62), (-.55, -.06, .83), (0, -1, 0), -6)],
     'ring': [(False, 'spread', (-.42, -.10, .62), (-.30, -.12, 1), (0, 1, 0), 0), (True, 'point', ('tip', -.004), (.10, -.80, -.59), (0, -.59, .80), 0)],
-    'hover': [(False, 'spread', (-.42, -.10, .62), (-.30, -.12, 1), (0, 1, 0), 0), (True, 'point', ('tip', .075), (.10, -.80, -.59), (0, -.59, .80), 0)],
+    'hover': [(False, 'spread', (-.42, -.10, .62), (-.30, -.12, 1), (0, 1, 0), 0), (True, 'point', ('tip', .16), (.10, -.80, -.59), (0, -.59, .80), 0)],
 }
+
+
+def clasp(c=(-.04, -.17, .64), yaw=40.0, tilt=17.0, d=.060, pose='flat'):
+    """Two gloves palm to palm (delight: a little clap held), turned yaw so the near glove's back is to us, tilted."""
+    Rz, Ry = S.rot((0, 0, 1), yaw), S.rot((0, 1, 0), tilt); n = Ry @ (Rz @ np.array([1.0, 0, 0])); F = Ry @ np.array([0, -.10, 1.0]); c = np.array(c)
+    return [(False, pose, tuple(c - n * d), tuple(F), tuple(-n), 0), (True, pose, tuple(c + n * d), tuple(F), tuple(n), 0)]
+
+
+TELLER['giggle'] = clasp()
 
 
 def index_tip(pose):
@@ -545,10 +571,13 @@ def index_tip(pose):
     return j[3] + unit(j[3] - j[2]) * GloveStyle.radius['index'][3] * .92
 
 
-def teller(pm, pose, at, bell_top, hs=.37, fuzz=4000, seed=11):
+def teller(pm, pose, at, bell_top, hs=.37, fuzz=4000, seed=11, sleeves=False):
     """The teller: two white gloves and nobody in them, at the window. at = the middle of the window's sill at the card's
-    front face; bell_top = the top of the bell's plunger."""
+    front face; bell_top = the top of the bell's plunger. sleeves: a white shirt cuff and a dark sleeve on each, back through the
+    window and down out of sight (as frame 0's gloves_b draws them)."""
     out = []
+    if sleeves:
+        slv = pm.get('sleeve') or M.felt('t_sleeve', srgb('#1f2538'), scale=4, sheen=.3); cuf = pm.get('cuff') or M.plain('t_cuff', srgb('#f2eee6'), .55, sheen=.2)
     for i, (left, fp, off, fd, bk, roll) in enumerate(TELLER[pose]):
         o = glove(pm, fp, 'glove_%s_%d' % (pose, i), fuzz=fuzz, seed=seed)
         if isinstance(off, tuple) and off and off[0] == 'tip':
@@ -556,6 +585,10 @@ def teller(pm, pose, at, bell_top, hs=.37, fuzz=4000, seed=11):
             tl = index_tip(fp) * ([-1, 1, 1] if left else 1) - np.array(GLOVE_PC); pos = np.array(bell_top) + [0, 0, off[1]] - Rm @ (tl * hs)
         else: pos = np.array(at, float) + off
         place_glove(o, pos, fd, bk, hs, left, roll); out.append(o)
+        if sleeves:
+            Y = unit(fd) if not roll else S.rot((0, 1, 0), roll) @ unit(fd); c0 = np.asarray(pos, float) - Y * .93 * hs; k = hs / .37; A0 = np.asarray(at, float)
+            out.append(bl.tube_mesh('cuff_t', [c0 + Y * .01, c0 - Y * .055], .133 * k, cuf, seg=24))
+            out.append(bl.tube_mesh('sleeve_t', S.catmull([c0 - Y * .05, c0 - Y * .16, c0 + np.array([0, .20, -.22]), np.array([c0[0] * .9 + A0[0] * .1, A0[1] + .32, A0[2] - .26])], 8), .124 * k, slv, seg=24))
     return out
 
 
