@@ -42,11 +42,12 @@ EXPR = dict(
     scold=dict(lid_r=.78, lid_l=.80, low_r=.38, low_l=.37, brow_r=.60, brow_l=.46, tilt_r=-.75, tilt_l=-.60, smile=.26, open=.07, wide=.04, cheek=.40,
                skew=-.22, teeth=0, gaze=(.0, -.20)),
 )
+EXPR['stifle_c'] = dict(EXPR['stifle'], gaze=(-.12, .30))                # the same, the irises nearly centred in the crescents (the head still turned away)
 LABEL = dict(neutral='neutral', polite='polite (on duty)', watch='checking his watch', stifle='hiding a laugh behind his fist', halflaugh="the half-laugh he can't hold in", mug='finding the mug', voice="doing her voice",
              iknow='"I know."', scold='"You could\'ve just asked."')
 
 # how he holds his head for each face: degrees about X (minus = chin up), Y (roll), Z (turn to his left)
-POSE = dict(neutral=(-2, 1, 2), polite=(-3, -2, 3), watch=(7, 2, -7), halflaugh=(-6, 4, 8), stifle=(7, -5, -9), mug=(11, 3, -5), voice=(-9, -13, 6), iknow=(10, 7, 3), scold=(6, -9, -5))
+POSE = dict(neutral=(-2, 1, 2), polite=(-3, -2, 3), watch=(7, 2, -7), halflaugh=(-6, 4, 8), stifle=(7, -5, -9), stifle_c=(7, -5, -9), mug=(11, 3, -5), voice=(-9, -13, 6), iknow=(10, 7, 3), scold=(6, -9, -5))
 
 
 def expr(name, **kw):
