@@ -25,8 +25,8 @@ def knit_mat(name='g_knit', g=GH.GAUGE):
     leg = M.mth(t, 'POWER', M.mth(t, 'MULTIPLY', l1, l2), .7)
     ply = M.mth(t, 'SINE', M.mth(t, 'MULTIPLY', M.mth(t, 'ADD', r, M.mth(t, 'MULTIPLY', ac, 1.6)), 18.0))           # the twist of the plies
     h = M.mth(t, 'ADD', leg, M.mth(t, 'MULTIPLY', M.mth(t, 'MULTIPLY', ply, leg), .14))
-    co = M.coord(t)
-    fz = M.noise(t, co, 140, 4, .7)
+    co = M.attr(t, 'uv2', 'Vector')                                    # (in the knit's own coordinates: it travels with a moving sleeve)
+    fz = M.noise(t, co, 58, 4, .7)
     b = M.bump(t, h, .62, .010)
     b = M.bump(t, fz, .30, .003, b)
     shade = M.maprange(t, leg, 0, 1, .74, 1.04)
@@ -218,7 +218,11 @@ def knit_mask(hd, E, m, keep, d=1.0, fur=1.0):
     ob, V, Q, N, cols = bl.sculpt('g_mask', hd.mask, lo, hi, .0088 * d, m['knit'], disp=hd.knit_disp, paint=hd.mask_paint, uv=lambda P, N: hd.knit_uv(P), keep=True)
     keep(ob)
     out = np.clip((N * S.grad(hd.under if hood else hd.band_form, V.astype(np.float32), .01)).sum(1) * 2, 0, 1)
-    keep(bl.fuzz('g_maskfz', V, Q, int((20000 if hood else 7000) * fur), .030, .0010, m['fz'], cols, seed=17, lift=.45, curl=1.1, k=6, weight=out + .001, col_jitter=.08))
+    if hood:
+        keep(bl.fuzz('g_maskfz', V, Q, int(20000 * fur), .030, .0010, m['fz'], cols, seed=17, lift=.45, curl=1.1, k=6, weight=out + .001, col_jitter=.08))
+    else:                                                             # fibres fixed on her stitches: they move with the mask, not swarm
+        Pf, Nf, Cf = hd.mask_fuzz_roots(int(7000 * fur))
+        keep(bl.fuzz_at('g_maskfz', Pf, Nf, .030, .0010, m['fz'], Cf, seed=17, lift=.45, curl=1.1, k=6, col_jitter=.08))
     if not hood:
         return
     # the end of the yarn she never wove in, hanging at the back of her neck

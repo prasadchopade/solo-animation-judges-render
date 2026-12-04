@@ -420,6 +420,28 @@ class Head:
         self.mask = knit
         self._ties()
 
+    def mask_fuzz_roots(self, n, seed=171):
+        """Where the mask's stray fibres grow: points fixed in the mask's own angles (q), found on its outer surface by a ray from OC, so
+        fibre i sits on the same stitch whatever her face does (a fresh scatter on each rebuilt mesh would swarm in motion)."""
+        rng = np.random.default_rng(seed); m = int(n * 1.8)
+        q = np.stack([rng.uniform(-1.30, 1.30, m), rng.uniform(-.40, 1.10, m)], 1); lottery = rng.random(m)
+        dr = np.stack([np.sin(q[:, 0]) * np.cos(q[:, 1]), -np.cos(q[:, 0]) * np.cos(q[:, 1]), np.sin(q[:, 1])], 1).astype(F)
+        ts = np.linspace(1.7, .2, 160).astype(F); hit = np.full(m, -1.0, np.float32)
+        for c0 in range(0, m, 2000):                                    # march in from outside; the first step inside is the outer surface
+            d_ = dr[c0:c0 + 2000]; Pq = (OC[None, None] + ts[None, :, None] * d_[:, None]).reshape(-1, 3).astype(F)
+            inside = (self.mask(Pq) < 0).reshape(len(d_), len(ts)); first = np.argmax(inside, 1); got = inside[np.arange(len(d_)), first]
+            hit[c0:c0 + 2000] = np.where(got, ts[np.maximum(first - 1, 0)], -1.0)
+        ok = hit > 0; lo = hit.copy(); hi = hit - (ts[0] - ts[1])           # refine: outside at lo, inside at hi
+        for _ in range(10):
+            mid = (lo + hi) / 2; Pm = (OC[None] + mid[:, None] * dr).astype(F); ins = self.mask(Pm) < 0
+            hi = np.where(ins, mid, hi); lo = np.where(ins, lo, mid)
+        P = (OC[None] + lo[:, None] * dr).astype(F)[ok]; lottery = lottery[ok]
+        Nn = S.grad(self.mask, P, .004); Nn = Nn / np.maximum(np.linalg.norm(Nn, axis=1, keepdims=True), 1e-9)
+        out = np.clip((Nn * S.grad(self.band_form, P, .01)).sum(1) * 2, 0, 1)
+        sel = np.where(lottery < out + .02)[0][:n]
+        P, Nn = P[sel], Nn[sel]
+        return P, Nn, self.mask_paint(P, Nn)
+
     def _band_disp(self, P, N):
         """The domino mask's knit: V stitches in rows across it, a twisted look on its rolled edges, a little lumpy."""
         h, row, col = knit_cells(self.knit_uv(P))
@@ -463,8 +485,9 @@ class Head:
         """Her silver hair, combed back from the hairline into the bun: strands (n, k, 3) lying on her scalp, layered."""
         rng = np.random.default_rng(seed); HC = v3(0, .06, .12)
         d = rng.normal(size=(n * 4, 3)).astype(F); d /= np.linalg.norm(d, axis=1, keepdims=True)
-        roots = snap(self.scalp, HC + d * .7, it=8)
-        roots = roots[self.hair_w(roots) > .005][:n]; n = len(roots)
+        ref = snap(S.ellip((0, .05, .20), (.715, .665, .615)), HC + d * .7, it=8)   # which strands grow is decided on a fixed skull, so the
+        pick = np.where(self.hair_w(ref) > .005)[0][:n]                              # same ones grow whatever her face does (none pop at the hairline)
+        roots = snap(self.scalp, (HC + d * .7)[pick], it=8); n = len(roots)
         top, bd = self.bun(); base = top - bd * HAIR_T
         tg = roots - base; tg = tg - (tg @ bd)[:, None] * bd; tg /= np.maximum(np.linalg.norm(tg, axis=1, keepdims=True), 1e-6)
         ends = base + tg * (.18 + .03 * rng.random(n))[:, None]

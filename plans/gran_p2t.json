@@ -1,0 +1,1 @@
+{"jobs": [{"name": "p2t", "script": "s/gran_giggle.py", "args": "w=270 h=480 spp=8 detail=.5 fur=.4 ks=0,4,7 whole=0,7 margin=6 ext_r=15 ext_d=15 feather=4 mask_spp=2 name=p2t"}]}

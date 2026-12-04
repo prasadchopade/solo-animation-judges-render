@@ -94,11 +94,13 @@ POSES = dict(
 
 
 def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=None, aim=(0.1, -1.0, .30), bag_sc=None, bag_yaw=0.0, ban_sc=1.0,
-          strap=1.0, rest=-.065, hook_at=.70, mug_lean=0.0, gun=None):
+          strap=1.0, rest=-.065, hook_at=.70, mug_lean=0.0, gun=None, arms=None, neck_off=(0.0, 0.0, 0.0), bag_swing=0.0):
     """The whole woman. Returns the root empty and the places other things need (the banana's grip, the bag)."""
     m = m or materials(); root = bl.empty('gran'); info = {}; d = 1 / detail; po = POSES[pose]
     if gun:                                                                     # the scene poses her banana arm: elbow, wrist, aim, back of the hand
         po = dict(po); po['l'] = (gun['el'], gun['wr'], 'gun', None, None); po['aim'] = gun['aim']; po['back'] = gun.get('back', (0, 0, 1.0))
+    if arms:                                                                    # the scene poses an arm: (elbow, wrist, hand pose or blend, fingers, palm)
+        po = dict(po); po.update(arms)
 
     def keep(o, p=root):
         o.parent = p; return o
@@ -190,7 +192,7 @@ def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=N
         else:
             Y = np.asarray(fy, float); Y /= np.linalg.norm(Y); f_ = np.asarray(fc, float); f_ = f_ - (f_ @ Y) * Y; f_ /= np.linalg.norm(f_)
             X = np.cross(Y, -f_); Rm = np.stack([X, Y, -f_], 1)
-        Mx = put_hand({'gun': 'point', 'hold': 'grip'}.get(hp, hp), Rm, wr, sx > 0, m, kup, d, ring=('garnet', 'middle') if k == 'r' else ('gold', 'ring'))
+        Mx = put_hand({'gun': 'point', 'hold': 'grip'}.get(hp, hp) if isinstance(hp, str) else hp, Rm, wr, sx > 0, m, kup, d, ring=('garnet', 'middle') if k == 'r' else ('gold', 'ring'))
         info['hand_' + k] = Mx
         if hp == 'gun':
             ban = P.banana(P.materials(), 'gran_banana'); hsc = .185
@@ -209,7 +211,7 @@ def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=N
         wr, T = info['wrist_l'], info['fore_l']; nn = np.cross(T, (0, 0, 1.0)); nn /= np.linalg.norm(nn)
         tis.location = [float(x) for x in (wr - T * .015 + nn * .050 + v3(0, 0, .02))]; tis.rotation_euler = Matrix(S.frame(T).tolist()).to_euler(); tis.scale = (.42,) * 3; kup(tis)
     # ---------------------------------------------------------------- the head
-    neck = bl.empty('gran_neck', parent=up); neck.matrix_parent_inverse = Matrix.Translation([-float(a) for a in off]); neck.location = [float(a) for a in NECK]
+    neck = bl.empty('gran_neck', parent=up); neck.matrix_parent_inverse = Matrix.Translation([-float(a) for a in off]); neck.location = [float(a) + float(b_) for a, b_ in zip(NECK, neck_off)]
     neck.rotation_euler = [R(a) for a in (headrot if headrot is not None else GH.POSE.get('neutral'))]
     hr, hd = gran.head(E, detail=detail, fur=fur, m=m, mask=mask); hr.parent = neck; hr.location = HEAD_AT; hr.scale = (HSC,) * 3
     info['head'] = hr; info['hd'] = hd
@@ -234,7 +236,7 @@ def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=N
         el, wr = np.array(po[po['bag']][0]), np.array(po[po['bag']][1]); hook = el + (wr - el) * hook_at + v3(0, 0, .015 + rest)
         top = (.41 + .42 * strap + .019) * bsc
         # it hangs from the forearm, front to the front, and rests against her skirt, so its bottom swings out a little
-        Mb = Matrix.Translation([float(a) for a in hook]) @ Matrix.Rotation(R(-18 * bs), 4, 'Y') @ Matrix.Rotation(R(-14 * bs + bag_yaw), 4, 'Z') @ Matrix.Translation((0, 0, -top)) @ Matrix.Scale(bsc, 4)
+        Mb = Matrix.Translation([float(a) for a in hook]) @ Matrix.Rotation(R(bag_swing), 4, 'X') @ Matrix.Rotation(R(-18 * bs), 4, 'Y') @ Matrix.Rotation(R(-14 * bs + bag_yaw), 4, 'Z') @ Matrix.Translation((0, 0, -top)) @ Matrix.Scale(bsc, 4)
         bag.matrix_world = Mb; bag.parent = up; bag.matrix_parent_inverse = Matrix.Translation([-float(a) for a in off]); info['bag'] = bag
     root['pose'] = pose; info['up'] = up
     return root, info
