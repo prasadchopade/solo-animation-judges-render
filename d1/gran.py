@@ -5,7 +5,7 @@ from jl import bl, sdf as S, mats as M, wool as W
 from jl.sdf import srgb, v3
 from . import frank, gran_head as GH
 
-HAIR_D, HAIR_L, HAIR_T = srgb('#676b71'), srgb('#dde0e4'), srgb('#f2f4f6')       # silver, a few darker threads in it
+HAIR_D, HAIR_L, HAIR_T = srgb('#585c62'), srgb('#c9ccd1'), srgb('#e9ecef')       # silver, a few darker threads in it
 SCALE = .50                         # her head in the film (Frank's is .56); the face sheet uses Frank's, for the same framing
 
 
@@ -124,7 +124,7 @@ def brows(hd, E, fur, keep):
         nn = S.grad(hd.f, path.astype(np.float32), .01)
         path = GH.snap(hd.f, path) + nn * .016
         b, lock = W.along(path, GH.Head.BROW_R, int(800 * fur), locks=10, seed=sd + 20, span=(.30, .55), start=(0, .72), tight=.5, wave=.16, freq=4, twist=.8, k=12)
-        keep(bl.strands('g_brow', b, .0066 * np.linspace(1, .25, 12), fb, W.shade(len(b), srgb('#5a534c'), srgb('#b3aca3'), sd, lock)))
+        keep(bl.strands('g_brow', b, .0070 * np.linspace(1, .25, 12), fb, W.shade(len(b), srgb('#3d3631'), srgb('#7a7069'), sd, lock)))      # pencilled in, darker than her hair
 
 
 def mouth(hd, E, m, keep):
@@ -189,11 +189,11 @@ def bun(hd, m, keep, fur=1.0):
     def L(p):
         return np.asarray(p, float) @ R.T + top
     t = np.linspace(0, 1, 80); ph = t * 2.3 * 2 * np.pi + .6
-    rho = .128 + .052 * np.sin(np.clip(t / .35, 0, 1) * np.pi / 2) - .160 * np.clip((t - .35) / .65, 0, 1) ** 1.15
-    hgt = .075 + .220 * (1 - (1 - t) ** 1.6)
+    rho = .100 + .085 * np.sin(np.clip(t / .40, 0, 1) * np.pi / 2) - .165 * np.clip((t - .40) / .60, 0, 1) ** 1.1
+    hgt = .090 + .260 * (1 - (1 - t) ** 1.5)
     path = L(np.stack([rho * np.cos(ph), rho * np.sin(ph), hgt], 1))
-    p, lock = W.along(path, (.072, .076, .074, .066, .056, .040), int(6400 * fur), locks=30, seed=101, span=(.22, .48), start=(0, .80), tight=.28, wave=.05,
-                      freq=6, twist=2.4, k=36)
+    p, lock = W.along(path, (.074, .084, .086, .078, .064, .044), int(7600 * fur), locks=34, seed=101, span=(.22, .48), start=(0, .80), tight=.30, wave=.06,
+                      freq=6, twist=2.0, k=36)
     c = W.shade(len(p), HAIR_D, HAIR_L, 102, lock, .30)
     keep(bl.strands('g_bun', p, .0058 * np.concatenate([np.linspace(.6, 1, 4), np.ones(28), np.linspace(1, .3, 4)]), m['hair'], c))
     # the hair gathered up from her scalp, showing in the ring of the hole
@@ -202,8 +202,8 @@ def bun(hd, m, keep, fur=1.0):
     r0 = .215 + rng.normal(size=n) * .012
     roots = L(np.stack([r0 * np.cos(a), r0 * np.sin(a), np.full(n, -.03)], 1))
     roots = GH.snap(hd.f, roots)
-    mid = L(np.stack([.190 * np.cos(a + sw * .5), .190 * np.sin(a + sw * .5), np.full(n, .040)], 1))
-    end = L(np.stack([.135 * np.cos(a + sw), .135 * np.sin(a + sw), np.full(n, .075)], 1))
+    mid = L(np.stack([.180 * np.cos(a + sw * .5), .180 * np.sin(a + sw * .5), np.full(n, .045)], 1))
+    end = L(np.stack([.110 * np.cos(a + sw), .110 * np.sin(a + sw), np.full(n, .090)], 1))
     uu = np.linspace(0, 1, 9)[None, :, None]
     gp = (1 - uu) ** 2 * roots[:, None] + 2 * (1 - uu) * uu * mid[:, None] + uu ** 2 * end[:, None]
     keep(bl.strands('g_gather', gp, .0052 * np.linspace(1, .5, 9), m['hair'], W.shade(n, HAIR_D, HAIR_L, 104, None, .9)))
@@ -215,8 +215,8 @@ def bun(hd, m, keep, fur=1.0):
     fly = base[:, None] + (up_[:, None] * (.7 - .3 * u_) + side[:, None] * u_) * ln * u_ * 1.4
     keep(bl.strands('g_fly', fly, .0034 * np.linspace(1, .3, 8), m['hair'], W.shade(n2, HAIR_D, HAIR_T, 105)))
     # two bobby pins
-    for j, (ang, hh, tw) in enumerate(((.9, .14, .35), (3.6, .17, -.25))):
-        o = L((.235 * np.cos(ang), .235 * np.sin(ang), hh)); i_ = L((.08 * np.cos(ang + tw), .08 * np.sin(ang + tw), hh + .05))
+    for j, (ang, hh, tw) in enumerate(((.9, .19, .35), (3.6, .22, -.25))):
+        o = L((.255 * np.cos(ang), .255 * np.sin(ang), hh)); i_ = L((.09 * np.cos(ang + tw), .09 * np.sin(ang + tw), hh + .05))
         dv = i_ - o; dv /= np.linalg.norm(dv); sd = np.cross(dv, d); sd /= np.linalg.norm(sd)
         pin = [o + dv * .11 + sd * .010, o + sd * .010 - dv * .004, o - dv * .012, o - sd * .010 - dv * .004, o - sd * .010 + dv * .11]
         keep(bl.tube_mesh('g_pin', S.catmull(pin, 5), .0055, m['pin'], seg=8))
