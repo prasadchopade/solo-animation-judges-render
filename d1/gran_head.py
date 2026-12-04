@@ -43,7 +43,8 @@ EXPR = dict(
     wait=dict(lid_r=.90, lid_l=.90, low_r=.30, low_l=.30, brow_r=.60, brow_l=.64, tilt_r=-.40, tilt_l=-.38, smile=.55, cheek=.55, gaze=(.55, .16)),
     empty=dict(lid_r=.58, lid_l=.58, low_r=.36, low_l=.36, brow_r=.42, brow_l=.42, tilt_r=-.05, tilt_l=-.05, smile=.30, press=.70, cheek=.35, chin=.05,
                gaze=(.06, -.46)),
-    curtsy=dict(lid_r=.30, lid_l=.30, low_r=.55, low_l=.55, brow_r=.62, brow_l=.62, tilt_r=-.12, tilt_l=-.12, smile=.80, wide=.15, cheek=.80, gaze=(.0, -.30)),
+    curtsy=dict(lid_r=.80, lid_l=.80, low_r=.52, low_l=.52, brow_r=.58, brow_l=.58, tilt_r=-.22, tilt_l=-.22, smile=.80, wide=.15, cheek=.80,
+                gaze=(.0, .10)),                                      # she curtsies to you: the one face that looks straight at you
     # at her door
     oh=dict(lid_r=1.08, lid_l=1.09, low_r=.0, low_l=.0, brow_r=1.10, brow_l=1.10, tilt_r=-.10, tilt_l=-.08, open=.48, wide=-.85, purse=.60, smile=.0, cheek=.10),
     moved=dict(lid_r=.86, lid_l=.84, low_r=.74, low_l=.74, brow_r=1.0, brow_l=1.05, tilt_r=-1.45, tilt_l=-1.40, press=.80, chin=1.0, smile=.75, nose=.60,
@@ -307,7 +308,6 @@ class Head:
     # ==================================================================== the glasses
     def _glasses(self):
         """Big round frames, a little crooked, resting on her nose and pushed out by her cheeks and the knit."""
-        e = self.E
         self.RL, self.RR = .200, .031                                 # lens radius, rim thickness
         R = S.euler(-8, 3.5, 0)                                       # tilted in at the bottom; crooked
         sep, x0 = .330, .004
@@ -373,7 +373,7 @@ class Head:
 
     # ==================================================================== the bun
     def bun(self):
-        """Where the bun sits: its base centre on the scalp, its axis, its radius."""
+        """Where the bun sits: its base centre on the scalp, and its axis (gran.bun winds the hair)."""
         d = BUN_D
         top = snap(self.under, [BUN_C + d * .75])[0]
         return top, d
