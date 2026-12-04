@@ -11,9 +11,9 @@ from jl.sdf import srgb, v3
 from . import gran, gran_head as GH, props as P
 
 R = math.radians
-HSC = .48                                                     # her head's scale (head units -> the stage)
-NECK = np.array([0, .03, 1.15])                               # where her head tilts from
-HEAD_AT = (0, -.035, .46)                                     # the head's centre, from the neck
+HSC = .46                                                     # her head's scale (head units -> the stage)
+NECK = np.array([0, .03, 1.10])                               # where her head tilts from: a short old neck, her chin near her collar
+HEAD_AT = (0, -.035, .40)                                     # the head's centre, from the neck
 BAG_SC = .62                                                  # the props' bag is twice life size against her: this much of it
 
 
@@ -79,20 +79,20 @@ def core():
 POSES = dict(
     stand=dict(r=((-.385, .07, .745), (-.37, .01, .535), 'rest', (0, -.12, -1), (1, .15, 0)),
                l=((.430, .08, .775), (.470, -.16, .790), 'rest', (.05, -1, -.20), (-.6, 0, -.8)), bag='l', lift=0.0, lean=0.0, legs='stand'),
-    giggle=dict(r=((-.30, -.24, .92), (-.105, -.51, 1.295), 'heart', (.32, -.15, .93), (.08, 1, .05)),
+    giggle=dict(r=((-.29, -.20, .88), (-.10, -.44, 1.17), 'heart', (.30, -.10, .95), (.05, 1, .05)),
                 l=((.430, .08, .775), (.470, -.16, .790), 'rest', (.05, -1, -.20), (-.6, 0, -.8)), bag='l', lift=0.0, lean=0.0, legs='stand'),
-    laugh=dict(r=((-.455, -.01, 1.03), (-.44, -.13, 1.32), 'open', (-.12, -.12, 1), (0, -1, .12)),
-               l=((.455, -.01, 1.03), (.44, -.13, 1.32), 'open', (.12, -.12, 1), (0, -1, .12)), bag=None, lift=0.0, lean=-4.0, legs='stand'),
-    moved=dict(r=((-.40, -.20, 1.10), (-.235, -.47, 1.475), 'pinch', (.18, .05, 1), (.25, 1, 0)),
+    laugh=dict(r=((-.445, -.02, .97), (-.41, -.15, 1.23), 'open', (-.14, -.12, 1), (0, -1, .12)),
+               l=((.445, -.02, .97), (.41, -.15, 1.23), 'open', (.14, -.12, 1), (0, -1, .12)), bag=None, lift=0.0, lean=-4.0, legs='stand'),
+    moved=dict(r=((-.37, -.17, 1.00), (-.20, -.38, 1.33), 'pinch', (.12, .10, 1), (.2, 1, .1)),
                l=((.37, .06, .78), (.12, -.27, .86), 'rest', (-1, -.15, .05), (0, 1, .1)), bag=None, lift=0.0, lean=-3.0, legs='stand', tissue='r'),
     curtsy=dict(r=((-.385, -.02, .74), (-.44, -.14, .53), 'pinch', (-.25, -.3, -1), (1, .2, 0)),
                 l=((.385, -.02, .74), (.44, -.14, .53), 'pinch', (.25, -.3, -1), (-1, .2, 0)), bag=None, lift=-.06, lean=6.0, legs='curtsy'),
-    rob=dict(r=((-.31, -.24, 1.30), (-.27, -.47, 1.53), 'grip', None, None),
+    rob=dict(r=((-.33, -.12, 1.12), (-.29, -.31, 1.33), 'grip', None, None),
              l=((.430, .08, .775), (.470, -.16, .790), 'rest', (.05, -1, -.20), (-.6, 0, -.8)), bag='l', lift=.085, lean=7.0, legs='tiptoe'),
 )
 
 
-def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=None, aim=(0.1, -1.0, .30)):
+def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=None, aim=(0.1, -1.0, .30), bag_sc=None):
     """The whole woman. Returns the root empty and the places other things need (the banana's grip, the bag)."""
     m = m or materials(); root = bl.empty('gran'); info = {}; d = 1 / detail; po = POSES[pose]
 
@@ -106,7 +106,7 @@ def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=N
         o.parent = up; o.matrix_parent_inverse = Matrix.Translation([-float(a) for a in off]); return o
     b = core()
     # ---------------------------------------------------------------- the dress: a bodice under the cardigan, the skirt below it
-    skirt = S.union(S.grow(b, .016), S.cone((0, .035, .70), (0, .045, .345), .345, .405), k=.10)
+    skirt = S.union(S.grow(b, .016), S.scale3(S.cone((0, .045, .64), (0, .055, .345), .330, .400), (1, .80, 1)), k=.08)
     skirt = S.inter(skirt, S.halfspace((0, 0, -1), -.355 + .006), k=.01)
 
     def sfold(P, N):
@@ -178,6 +178,10 @@ def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=N
             X = np.cross(Y, -f_); Rm = np.stack([X, Y, -f_], 1)
         Mx = put_hand(hp, Rm, wr, sx > 0, m, kup, d, ring=('garnet', 'middle') if k == 'r' else ('gold', 'ring'))
         info['hand_' + k] = Mx
+        if hp == 'grip':                                                       # the banana, gripped near its stalk, pointing out past her index finger
+            ban = P.banana(P.materials(), 'gran_banana')
+            Rb = Matrix(((-1, 0, 0), (0, 0, -1), (0, -1, 0))).to_4x4()
+            ban.matrix_world = Mx @ Matrix.Translation((-.60, .40, -.34)) @ Rb @ Matrix.Scale(1 / .185, 4); kup(ban); info['banana'] = ban
     # the tissue: up her left sleeve, or in her right hand dabbing her eye
     tis = tissue(m)
     if po.get('tissue') == 'r':
@@ -191,18 +195,18 @@ def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=N
     neck.rotation_euler = [R(a) for a in (headrot if headrot is not None else GH.POSE.get('neutral'))]
     hr, hd = gran.head(E, detail=detail, fur=fur, m=m, mask=mask); hr.parent = neck; hr.location = HEAD_AT; hr.scale = (HSC,) * 3
     info['head'] = hr; info['hd'] = hd
-    kup(bl.sculpt('g_neck', S.cone((0, .035, 1.00), (0, .035, 1.24), .115, .100), (-.2, -.2, .95), (.2, .25, 1.3), .010 * d, m['skin'], disp=clay_disp, paint=lambda P, N: np.tile(np.array(srgb('#e4a787')), (len(P), 1))))
+    kup(bl.sculpt('g_neck', S.cone((0, .035, 1.00), (0, .035, 1.17), .115, .100), (-.2, -.2, .95), (.2, .25, 1.3), .010 * d, m['skin'], disp=clay_disp, paint=lambda P, N: np.tile(np.array(srgb('#e4a787')), (len(P), 1))))
     # ---------------------------------------------------------------- legs, tights, shoes
     legs(po, m, keep, d, info)
     # ---------------------------------------------------------------- the handbag, over her left forearm, the mugs in it
     if po.get('bag'):
-        pm = P.materials(); bag = P.handbag(pm, 'gran_bag'); bag.scale = (BAG_SC,) * 3
+        bsc = bag_sc or BAG_SC; pm = P.materials(); bag = P.handbag(pm, 'gran_bag')
         el, wr = np.array(po['l'][0]), np.array(po['l'][1]); hook = el + (wr - el) * .42 - v3(0, 0, .050)        # the handle in the crook of her arm
-        top = (.40 + .43 + .019) * BAG_SC
+        top = (.40 + .43 + .019) * bsc
         # it hangs from the forearm, front to the front, and rests against her skirt, so its bottom swings out a little
-        Mb = Matrix.Translation([float(a) for a in hook]) @ Matrix.Rotation(R(-18), 4, 'Y') @ Matrix.Rotation(R(-14), 4, 'Z') @ Matrix.Translation((0, 0, -top)) @ Matrix.Scale(BAG_SC, 4)
+        Mb = Matrix.Translation([float(a) for a in hook]) @ Matrix.Rotation(R(-18), 4, 'Y') @ Matrix.Rotation(R(-14), 4, 'Z') @ Matrix.Translation((0, 0, -top)) @ Matrix.Scale(bsc, 4)
         bag.matrix_world = Mb; bag.parent = up; bag.matrix_parent_inverse = Matrix.Translation([-float(a) for a in off]); info['bag'] = bag
-    root['pose'] = pose
+    root['pose'] = pose; info['up'] = up
     return root, info
 
 

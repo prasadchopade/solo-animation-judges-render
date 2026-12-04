@@ -32,7 +32,7 @@ for v in A['views'].split(','):
     root.rotation_euler = (0, 0, R({'front': 0.0, '34': A['turn34'], 'back': 180.0, 'back34': 150.0}[v]))
     if A['view'] == 'face':
         hz = O.HEAD[2]
-        bl.camera((0, -11, hz + .10), (0, 0, hz + .02), 150, fstop=1.6, focus=(0, -.45, hz))
+        bl.camera((0, -11, hz + .06), (0, 0, hz - .04), 138, fstop=1.6, focus=(0, -.45, hz))
     else:
         bl.camera((0, -14, 2.15), (0, 0, 2.02), 104, fstop=3.2, focus=(0, -.40, 2.2))
     bl.render(f"out/{A['name']}_{v}", A['w'], A['h'], A['spp'])
