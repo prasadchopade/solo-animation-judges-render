@@ -1,5 +1,6 @@
-# Direction 1, the Friday robber, assembled: her head under the balaclava she knitted, her big round glasses on top of it,
-# her silver bun out through the hole she left in the top. The body comes later, in the same clay as Frank.
+# Direction 1, the Friday robber, assembled: her head under the mask she knitted (mask='hood': a balaclava, her silver bun out
+# through the hole she left in the top; mask='bandit': a domino mask tied at the back, her silver hair combed back into the bun),
+# her big round magnifying glasses on top. The body comes later, in the same clay as Frank.
 import numpy as np, bpy, math
 from jl import bl, sdf as S, mats as M, wool as W
 from jl.sdf import srgb, v3
@@ -43,13 +44,19 @@ def tortoise(name='g_tort'):
     M.out(t, M.principled(t, color=base, rough=.20, spec=.55, coat=1.0, coat_rough=.04, sss=.20, sss_r=(1, .45, .2), sss_s=.01)); return m
 
 
-def lens_mat(name='g_lens'):
-    """Thin glass: lets light (and shadow rays) straight through, reflects at a glance."""
+def lens_mat(name='g_lens', ior=1.6):
+    """Magnifying glass: the camera sees through it bent (her eyes a little bigger), shadow rays pass straight through so her eyes
+    stay lit, and it reflects at a glance, less than real glass would: her eyes matter more."""
     m, t = M.new(name)
-    tr = M.nd(t, 'ShaderNodeBsdfTransparent', {0: (.965, .975, .96, 1)})
+    tr = M.nd(t, 'ShaderNodeBsdfTransparent', {0: (1, 1, 1, 1)})
+    try:
+        rf = M.nd(t, 'ShaderNodeBsdfRefraction', {0: (.985, .99, .985, 1), 1: 0.0, 2: ior})
+    except Exception:
+        rf = M.nd(t, 'ShaderNodeBsdfGlass', {0: (.985, .99, .985, 1), 1: 0.0, 2: ior})
     gl = M.principled(t, color=(1, 1, 1), metal=1.0, rough=.03)
-    fr = M.nd(t, 'ShaderNodeFresnel', {0: 1.25})                     # weaker than real glass: her eyes matter more
-    mx = M.nd(t, 'ShaderNodeMixShader', {0: M.mth(t, 'MULTIPLY', fr, .55), 1: tr, 2: gl})
+    fr = M.nd(t, 'ShaderNodeFresnel', {0: 1.25})
+    look = M.nd(t, 'ShaderNodeMixShader', {0: M.mth(t, 'MULTIPLY', fr, .55), 1: rf, 2: gl})
+    mx = M.nd(t, 'ShaderNodeMixShader', {0: M.nd(t, 'ShaderNodeLightPath').outputs['Is Shadow Ray'], 1: look, 2: tr})
     M.out(t, mx); return m
 
 
@@ -74,10 +81,10 @@ def materials():
 
 
 # ------------------------------------------------------------------------------------------------ the head
-def head(E, h=.0125, detail=1.0, fur=1.0, parent=None, m=None):
-    """Head units; returns its root empty and the Head. Scale and place the root."""
+def head(E, h=.0125, detail=1.0, fur=1.0, parent=None, m=None, mask='hood'):
+    """Head units; returns its root empty and the Head. Scale and place the root. mask: 'hood' or 'bandit'."""
     m = m or materials(); d = 1 / detail
-    hd = GH.Head(E); root = parent or bl.empty('gran_head')
+    hd = GH.Head(E, mask=mask); root = parent or bl.empty('gran_head')
 
     def keep(o): o.parent = root; return o
     keep(bl.sculpt('g_head', hd.f, (-.95, -1.12, -1.14), (.95, .86, 1.02), h * d, m['skin'], disp=frank.clay_disp(amp=.8), paint=hd.paint))
@@ -86,10 +93,12 @@ def head(E, h=.0125, detail=1.0, fur=1.0, parent=None, m=None):
         th = np.linspace(.001, np.pi - .001, 48); o = bl.lathe('g_eye', [(GH.EYE_R * np.sin(a), GH.EYE_R * np.cos(a)) for a in th[::-1]], m['eye'], seg=64)
         o.location = [float(x) for x in c]; g = E['gaze']; o.rotation_euler = (-g[1], 0, g[0] + (.04 if k == 'r' else -.04)); keep(o)
     lids(hd, E, m, keep)
-    brows(hd, E, fur, keep)
+    if mask == 'hood': brows(hd, E, fur, keep)                        # under the bandit mask they don't show: the mask's edge does their work
     mouth(hd, E, m, keep)
-    mask(hd, E, m, keep, d, fur)
+    knit_mask(hd, E, m, keep, d, fur)
     glasses(hd, m, keep)
+    if mask != 'hood':
+        hair(hd, m, keep, fur); ties(hd, m, keep, fur)
     bun(hd, m, keep, fur)
     return root, hd
 
@@ -147,13 +156,16 @@ def mouth(hd, E, m, keep):
             keep(bl.sculpt('g_teeth', bot, (-.6, -1.1, -1.3), (.6, .1, .1), .010, m['teeth']))
 
 
-def mask(hd, E, m, keep, d=1.0, fur=1.0):
+def knit_mask(hd, E, m, keep, d=1.0, fur=1.0):
     """The balaclava: knitted, fuzzy, a bit wonky."""
-    ob, V, Q, N, cols = bl.sculpt('g_mask', hd.mask, (-1.0, -1.12, -1.21), (1.0, 1.0, 1.10), .0088 * d, m['knit'], disp=hd.knit_disp, paint=hd.mask_paint,
-                                  uv=lambda P, N: GH.knit_uv(P), keep=True)
+    hood = hd.kind == 'hood'
+    lo, hi = ((-1.0, -1.12, -1.21), (1.0, 1.0, 1.10)) if hood else ((-1.0, -1.12, -.30), (1.0, .35, 1.0))
+    ob, V, Q, N, cols = bl.sculpt('g_mask', hd.mask, lo, hi, .0088 * d, m['knit'], disp=hd.knit_disp, paint=hd.mask_paint, uv=lambda P, N: hd.knit_uv(P), keep=True)
     keep(ob)
-    out = np.clip((N * S.grad(hd.under, V.astype(np.float32), .01)).sum(1) * 2, 0, 1)
-    keep(bl.fuzz('g_maskfz', V, Q, int(20000 * fur), .030, .0010, m['fz'], cols, seed=17, lift=.45, curl=1.1, k=6, weight=out + .001, col_jitter=.08))
+    out = np.clip((N * S.grad(hd.under if hood else hd.band_form, V.astype(np.float32), .01)).sum(1) * 2, 0, 1)
+    keep(bl.fuzz('g_maskfz', V, Q, int((20000 if hood else 7000) * fur), .030, .0010, m['fz'], cols, seed=17, lift=.45, curl=1.1, k=6, weight=out + .001, col_jitter=.08))
+    if not hood:
+        return
     # the end of the yarn she never wove in, hanging at the back of her neck
     start = GH.snap(hd.mask_solid, [(.20, .50, -.52)], off=.012)[0]
     path = np.array([start, start + v3(.03, .06, -.07), start + v3(.06, .085, -.18), start + v3(.05, .085, -.30), start + v3(.09, .070, -.40), start + v3(.12, .08, -.46)], float)
@@ -168,7 +180,7 @@ def glasses(hd, m, keep):
     keep(bl.tube_mesh('g_bridge', hd.bridge, .021, m['tort'], seg=12))
     for k, c in hd.lens_frames.items():
         c, Rk = c
-        keep(lens(c, Rk, hd.RL - .004, m['lens']))
+        keep(lens(c, Rk, hd.RL - .006, m['lens']))
     for j, tp in enumerate(hd.temples):
         keep(bl.tube_mesh('g_temple', tp, np.concatenate([[.030, .027], np.full(len(tp) - 2, .022)]), m['tort'], seg=12, squash=.62))
         s = -1 if j == 0 else 1
@@ -179,17 +191,52 @@ def glasses(hd, m, keep):
             o.location = [float(x) for x in p]; o.rotation_euler = (math.radians(90), 0, 0); keep(o)
 
 
-def lens(c, Rk, rad, mat, bulge=.016, n=7, seg=48):
-    th = np.linspace(0, 2 * np.pi, seg, endpoint=False); V = []
-    for i in range(n + 1):
-        f = max(i / n, .02); y = -bulge * (1 - f * f)
-        V.append(np.stack([rad * f * np.cos(th), np.full(seg, y), rad * f * np.sin(th)], 1))
-    V = np.concatenate(V) @ np.asarray(Rk, float).T + c
-    q = []
+def lens(c, Rk, rad, mat, power=1.3, ior=1.6, edge=.008, n=9, seg=56):
+    """A magnifier: flat at the back, domed at the front (her eyes come out about 1.2 times bigger: warm, not bug-eyed)."""
+    R1 = (ior - 1) / power; e0 = math.sqrt(max(R1 * R1 - rad * rad, 1e-6))
+    th = np.linspace(0, 2 * np.pi, seg, endpoint=False); rr = [rad * max(i / n, .02) for i in range(n + 1)]; V = []
+    for r in rr:
+        V.append(np.stack([r * np.cos(th), np.full(seg, -edge / 2 - (math.sqrt(R1 * R1 - r * r) - e0)), r * np.sin(th)], 1))
+    for r in rr:
+        V.append(np.stack([r * np.cos(th), np.full(seg, edge / 2), r * np.sin(th)], 1))
+    V = np.concatenate(V) @ np.asarray(Rk, float).T + np.asarray(c, float)
+    q = []; nb = (n + 1) * seg
     for i in range(n):
         a = i * seg + np.arange(seg); b = i * seg + (np.arange(seg) + 1) % seg
-        q.append(np.stack([a, b, b + seg, a + seg], 1))
+        q.append(np.stack([a, a + seg, b + seg, b], 1))                   # the front faces forward
+        q.append(np.stack([nb + a, nb + b, nb + b + seg, nb + a + seg], 1))  # the back faces her eye
+    a = n * seg + np.arange(seg); b = n * seg + (np.arange(seg) + 1) % seg
+    q.append(np.stack([a, nb + a, nb + b, b], 1))                         # the edge faces out
     return bl.make_mesh('g_lens', V, np.concatenate(q), mat)
+
+
+def hair(hd, m, keep, fur=1.0):
+    """Her silver hair, combed back neatly from her hairline into the bun."""
+    P = hd.hair_cap(int(11000 * fur), 16, seed=11)
+    lock = np.random.default_rng(12).integers(0, 48, len(P))
+    keep(bl.strands('g_hair', P, .0060 * np.concatenate([np.linspace(.45, 1, 3), np.ones(13)]), m['hair'], W.shade(len(P), HAIR_D, HAIR_L, 13, lock, .45)))
+
+
+def ties(hd, m, keep, fur=1.0):
+    """The mask's knitted ties round the back of her head, the knot, and the two ends she never wove in."""
+    col = (srgb('#a8204f'), srgb('#d4497c'))
+    for j, path in enumerate(hd.ties):
+        p, lock = W.along(S.catmull(path, 3), (GH.CORD_R, GH.CORD_R * 1.05, GH.CORD_R), int(240 * fur), locks=3, seed=40 + j, span=(.95, 1.0), start=(0, .03),
+                          tight=.12, wave=.0, twist=26.0, k=60)
+        keep(bl.strands('g_tie', p, .0050, m['fz'], W.shade(len(p), *col, 41 + j, lock, .3)))
+    # the knot: two loops of the same cord, pulled tight
+    kc = hd.knot; out = kc - GH.v3(0, .06, .12); out /= np.linalg.norm(out)
+    e1 = np.cross(out, (0, 0, 1)); e1 /= np.linalg.norm(e1); e2 = np.cross(out, e1)
+    for j, (a, b) in enumerate(((e1, e2), (e1 * .7 + out * .7, e2))):
+        a = a / np.linalg.norm(a); ang = np.linspace(0, 2 * np.pi * 1.15, 30)
+        loop = kc + out * .012 + .030 * (np.cos(ang)[:, None] * a + np.sin(ang)[:, None] * b)
+        p, lock = W.along(loop, (.018, .020, .018), int(160 * fur), locks=3, seed=50 + j, span=(.95, 1.0), start=(0, .03), tight=.12, wave=.0, twist=18.0, k=30)
+        keep(bl.strands('g_knot', p, .0050, m['fz'], W.shade(len(p), *col, 51 + j, lock, .3)))
+    # the two loose ends, hanging, fraying at the tips
+    for j, path in enumerate(hd.tie_ends):
+        p, lock = W.along(S.catmull(path, 6), (.017, .017, .016, .014, .010), int(150 * fur), locks=3, seed=60 + j, span=(.82, 1.0), start=(0, .05),
+                          tight=.15, wave=.03, twist=16.0, k=30)
+        keep(bl.strands('g_end', p, .0048 * np.concatenate([np.ones(24), np.linspace(1, .4, 6)]), m['fz'], W.shade(len(p), *col, 61 + j, lock, .3)))
 
 
 def bun(hd, m, keep, fur=1.0):
@@ -219,16 +266,17 @@ def bun(hd, m, keep, fur=1.0):
     path = L(np.stack([(.258 + .014 * np.sin(t * 9)) * np.cos(a), (.258 + .014 * np.sin(t * 9)) * np.sin(a), .125 + .065 * t], 1))
     p2, lock2 = W.along(path, (.052, .060, .060, .052), int(2600 * fur), locks=14, seed=106, span=(.30, .55), start=(0, .7), tight=.3, wave=.05, freq=5, twist=2.6, k=24)
     keep(bl.strands('g_twist', p2, .0056 * np.linspace(1, .4, 24), m['hair'], W.shade(len(p2), HAIR_D, HAIR_L, 107, lock2, .3)))
-    # the hair gathered up from her scalp, showing in the ring of the hole
-    n = int(1400 * fur)
-    a = rng.uniform(0, 2 * np.pi, n); sw = .25 + rng.normal(size=n) * .05
-    r0 = .262 + rng.normal(size=n) * .012
-    roots = GH.snap(hd.f, L(np.stack([r0 * np.cos(a), r0 * np.sin(a), np.full(n, -.03)], 1)))
-    mid = L(np.stack([.245 * np.cos(a + sw * .5), .245 * np.sin(a + sw * .5), np.full(n, .045)], 1))
-    end = L(np.stack([.215 * np.cos(a + sw), .215 * np.sin(a + sw), np.full(n, .095)], 1))
-    uu = np.linspace(0, 1, 9)[None, :, None]
-    gp = (1 - uu) ** 2 * roots[:, None] + 2 * (1 - uu) * uu * mid[:, None] + uu ** 2 * end[:, None]
-    keep(bl.strands('g_gather', gp, .0052 * np.linspace(1, .5, 9), m['hair'], W.shade(n, HAIR_D, HAIR_L, 104, None, .9)))
+    # the hair gathered up from her scalp, showing in the ring of the hole (with the bandit mask her combed hair does this)
+    if hd.kind == 'hood':
+        n = int(1400 * fur)
+        a = rng.uniform(0, 2 * np.pi, n); sw = .25 + rng.normal(size=n) * .05
+        r0 = .262 + rng.normal(size=n) * .012
+        roots = GH.snap(hd.f, L(np.stack([r0 * np.cos(a), r0 * np.sin(a), np.full(n, -.03)], 1)))
+        mid = L(np.stack([.245 * np.cos(a + sw * .5), .245 * np.sin(a + sw * .5), np.full(n, .045)], 1))
+        end = L(np.stack([.215 * np.cos(a + sw), .215 * np.sin(a + sw), np.full(n, .095)], 1))
+        uu = np.linspace(0, 1, 9)[None, :, None]
+        gp = (1 - uu) ** 2 * roots[:, None] + 2 * (1 - uu) * uu * mid[:, None] + uu ** 2 * end[:, None]
+        keep(bl.strands('g_gather', gp, .0052 * np.linspace(1, .5, 9), m['hair'], W.shade(n, HAIR_D, HAIR_L, 104, None, .9)))
     # a few that won't stay put
     n2 = int(16 * max(fur, .5)); a = rng.uniform(0, 2 * np.pi, n2); pp = rng.uniform(-.2, 1.1, n2)
     base = L(np.stack([(rx + .012) * np.cos(pp) * np.cos(a), (rx + .012) * np.cos(pp) * np.sin(a), zc + rz * np.sin(pp)], 1))

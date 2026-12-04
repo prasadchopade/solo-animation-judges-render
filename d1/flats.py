@@ -234,8 +234,7 @@ def steps_sdf(w=2.7, rise=.25, tread=.33, top=.66, y0=-.55, seed=5, dents=((-.44
         for x in rng.uniform(-w / 2 + .12, w / 2 - .12, 5):
             if k == 2 and -.92 < x < .82: continue                                   # the dents have that edge
             chips.append(S.ellip((x, yk + .004, zk - .004), (rng.uniform(.03, .06), rng.uniform(.022, .036), rng.uniform(.022, .036))))
-        for sx in (-1, 1):
-            chips.append(S.ellip((sx * (w / 2 - .008 * k), yk + .01, zk - rng.uniform(.04, rise - .04)), (rng.uniform(.022, .035), rng.uniform(.03, .05), rng.uniform(.03, .05))))
+        rng.uniform(size=6)                                                       # (corner chips read as drilled holes: left out, same seeds after)
     f1 = S.sub(f1, bounded(S.union(*chips), (-w / 2 - .1, y0 - .1, -.05), (w / 2 + .1, y2 + .1, z3 + .05)), k=.012)
     cx = crack_x
     cp = np.array([(cx - .02, y1 + .004, rise + .015), (cx + .015, y1 + .004, rise + .07), (cx - .03, y1 + .004, rise + .14), (cx + .01, y1 + .004, rise + .20), (cx - .005, y1 + .022, 2 * rise - .012),
@@ -268,11 +267,11 @@ def sandstone_mat(name='p_sandstone'):
     moss = M.mth(t, 'MULTIPLY', M.maprange(t, ao.outputs['AO'], .55, .30), M.maprange(t, M.noise(t, co, 18, 3, .6).outputs[0], .45, .62))
     base = M.mixc(t, M.mth(t, 'MULTIPLY', moss, .7), base, srgb('#56622a'))
     base = M.mixc(t, M.mth(t, 'MULTIPLY', M.maprange(t, geo.outputs['Pointiness'], .51, .56), .5), base, srgb('#e4cda2'))
-    base = M.mixc(t, M.mth(t, 'MULTIPLY', dent, .85), base, srgb('#7f5c3a'))
-    rough = M.mth(t, 'ADD', M.maprange(t, n3.outputs[0], .3, .7, .80, .94), M.mth(t, 'MULTIPLY', dent, -.62))
+    base = M.mixc(t, M.mth(t, 'MULTIPLY', dent, .95), base, srgb('#5e4126'))            # sat in for years: darker, satin
+    rough = M.mth(t, 'ADD', M.maprange(t, n3.outputs[0], .3, .7, .80, .94), M.mth(t, 'MULTIPLY', dent, -.50))
     smooth = M.mth(t, 'MAXIMUM', dent, M.mth(t, 'MULTIPLY', up, .55))
     b = M.bump(t, n3, M.mth(t, 'SUBTRACT', .36, M.mth(t, 'MULTIPLY', smooth, .32)), .006); b = M.bump(t, n2, M.mth(t, 'SUBTRACT', .25, M.mth(t, 'MULTIPLY', smooth, .20)), .02, b)
-    M.out(t, M.principled(t, color=base, rough=M.mth(t, 'SUBTRACT', rough, M.mth(t, 'MULTIPLY', up, .10)), spec=.40, coat=M.mth(t, 'MULTIPLY', dent, .35), coat_rough=.25, normal=b)); return m
+    M.out(t, M.principled(t, color=base, rough=M.mth(t, 'SUBTRACT', rough, M.mth(t, 'MULTIPLY', up, .10)), spec=.40, coat=M.mth(t, 'MULTIPLY', dent, .10), coat_rough=.30, normal=b)); return m
 
 
 def weed(loc, seed=9, k=1.0):
