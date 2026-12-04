@@ -131,16 +131,16 @@ def banana_mat(name='p_banana'):
     in the middle, every one a different size and a little out of round; a waxy sheen. (Local X runs along the fruit, -.28 to .28.)"""
     m, t = M.new(name); base = M.attr(t, 'Col'); co = M.coord(t); sp = M.nd(t, 'ShaderNodeSeparateXYZ', {0: co})
     ends = M.maprange(t, M.mth(t, 'ABSOLUTE', sp.outputs[0]), .07, .25)                 # 0 in the middle, 1 toward either end
-    clus = M.maprange(t, M.noise(t, co, 4.5, 3, .6).outputs[0], .48, .72)              # patches where they gather
+    clus = M.maprange(t, M.noise(t, co, 7.0, 3, .6).outputs[0], .52, .66)              # patches where they gather
     dens = M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', ends, .80), M.mth(t, 'MULTIPLY', clus, .45), clamp=True)
     wco = M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: M.nd(t, 'ShaderNodeVectorMath', {0: M.noise(t, co, 26, 2, .5).outputs['Color'], 3: .011}, operation='SCALE')}, operation='ADD')   # out of round
     vo = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': wco, 'Scale': 64.0}, feature='F1'); cr = M.nd(t, 'ShaderNodeSeparateColor', {0: vo.outputs['Color']})
-    keep = M.mth(t, 'LESS_THAN', cr.outputs[0], M.mth(t, 'MULTIPLY', dens, .20))
-    rad = M.maprange(t, cr.outputs[1], 0, 1, .07, .36)
+    keep = M.mth(t, 'LESS_THAN', cr.outputs[0], M.mth(t, 'MULTIPLY', dens, .30))
+    rad = M.maprange(t, M.mth(t, 'POWER', cr.outputs[1], 2.2), 0, 1, .05, .34)                   # most small, a few big
     spot = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', vo.outputs['Distance'], rad), keep)
     soft = M.mth(t, 'MULTIPLY', M.maprange(t, vo.outputs['Distance'], M.mth(t, 'ADD', rad, .18), rad), keep)
     vo2 = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': wco, 'Scale': 190.0}, feature='F1'); cr2 = M.nd(t, 'ShaderNodeSeparateColor', {0: vo2.outputs['Color']})
-    spk = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', vo2.outputs['Distance'], M.maprange(t, cr2.outputs[1], 0, 1, .10, .24)), M.mth(t, 'LESS_THAN', cr2.outputs[0], M.mth(t, 'MULTIPLY', dens, .16)))
+    spk = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', vo2.outputs['Distance'], M.maprange(t, cr2.outputs[1], 0, 1, .10, .24)), M.mth(t, 'LESS_THAN', cr2.outputs[0], M.mth(t, 'MULTIPLY', M.mth(t, 'MULTIPLY', dens, clus), .45)))   # specks, in the clusters
     col = M.mixc(t, M.mth(t, 'MULTIPLY', soft, .40), base, srgb('#9a6a1e')); col = M.mixc(t, M.mth(t, 'MULTIPLY', spot, .92), col, srgb('#3a2010')); col = M.mixc(t, M.mth(t, 'MULTIPLY', spk, .80), col, srgb('#4a2a12'))
     n = M.noise(t, co, 90, 3, .6); b = M.bump(t, n, .10, .002); b = M.bump(t, M.noise(t, co, 14, 3, .5), .12, .01, b)
     M.out(t, M.principled(t, color=col, rough=M.maprange(t, n.outputs[0], .3, .7, .36, .52), spec=.4, coat=.12, coat_rough=.25, sss=.05, sss_r=(1, .8, .3), sss_s=.01, normal=b)); return m

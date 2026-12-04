@@ -11,6 +11,10 @@ from jl import sdf as S, garment as G
 from jl.sdf import F, v3, norm
 
 # l = her left = +X (picture right); r = -X
+# what a scene can choose before it builds her: the brows (the mask's top edge as two arches that act, and/or a fine silver line
+# above it), the mask's pointed ends standing out past her glasses, the mask's wool (raspberry or black)
+OPTS = dict(brows='arch', fins=True, wool='rasp')
+
 NEUTRAL = dict(
     lid_r=.80, lid_l=.78,          # upper lid: 0 shut .. 1 wide open
     low_r=.34, low_l=.32,          # lower lid push (a smile pushes it up)
@@ -22,12 +26,14 @@ NEUTRAL = dict(
     puff=.0,                       # cheeks full of a held-in laugh
     chin=.0,                       # the chin pushed up: holding something in
     nose=.0,                       # the nose wrinkled up: a sniff
-    squeeze=0, gaze=(0.0, 0.0), teeth=0, tongue=0, glint=0)
+    squeeze=0, gaze=(0.0, 0.0), teeth=0, tongue=0, glint=0,
+    lips=.4,                       # how full her lips are (lipstick needs somewhere to go)
+    teethw=1.0)                    # how much of the top row a grin shows
 
 EXPR = dict(
     # the bank: planning it, doing it, the giggle she can't hold, the laugh
-    robber=dict(lid_r=.74, lid_l=.62, low_r=.60, low_l=.68, brow_r=.92, brow_l=.18, tilt_r=-.30, tilt_l=.55, smile=1.15, wide=.70, open=.18, teeth=1,
-                cheek=1.05, skew=.55, gaze=(.0, .05)),
+    robber=dict(lid_r=.72, lid_l=.66, low_r=.62, low_l=.66, brow_r=.34, brow_l=.40, tilt_r=.62, tilt_l=.55, smile=1.15, wide=.30, open=.13, teeth=1,
+                cheek=1.15, skew=.35, gaze=(.0, .05), lips=1.0, teethw=.55),
     mischief=dict(lid_r=.76, lid_l=.68, low_r=.50, low_l=.56, brow_r=.02, brow_l=.95, tilt_r=.70, tilt_l=-.20, purse=.70, smile=.80, skew=1.0, wide=-.25,
                   cheek=.80, gaze=(.72, .05)),
     giggle=dict(squeeze=1, lid_r=.0, lid_l=.0, low_r=1.15, low_l=1.15, brow_r=.70, brow_l=.74, tilt_r=-.55, tilt_l=-.52, press=1.0, smile=1.0, wide=.35,
@@ -43,8 +49,8 @@ EXPR = dict(
                gaze=(.0, -.30), chin=.25, skew=.25),
     # the Fridays
     wait=dict(lid_r=.90, lid_l=.90, low_r=.30, low_l=.30, brow_r=.60, brow_l=.64, tilt_r=-.40, tilt_l=-.38, smile=.55, cheek=.55, gaze=(.55, .16)),
-    empty=dict(lid_r=.58, lid_l=.58, low_r=.36, low_l=.36, brow_r=.42, brow_l=.42, tilt_r=-.05, tilt_l=-.05, smile=.30, press=.70, cheek=.35, chin=.05,
-               gaze=(.06, -.46)),
+    empty=dict(lid_r=.58, lid_l=.58, low_r=.36, low_l=.36, brow_r=.50, brow_l=.52, tilt_r=-.55, tilt_l=-.50, smile=.22, press=.95, cheek=.35, chin=.10,
+               gaze=(.0, -.55), lips=.7),
     curtsy=dict(lid_r=.80, lid_l=.80, low_r=.52, low_l=.52, brow_r=.58, brow_l=.58, tilt_r=-.22, tilt_l=-.22, smile=.80, wide=.15, cheek=.80,
                 gaze=(.0, .10)),                                      # she curtsies to you: the one face that looks straight at you
     # at her door
@@ -54,8 +60,8 @@ EXPR = dict(
 )
 
 # how she holds her head for each face: degrees about X (minus = chin up), Y (roll), Z (turn to her left)
-POSE = dict(neutral=(-5, 2, 3), robber=(-12, 4, 6), mischief=(8, -9, -14), giggle=(7, 11, -4), laugh=(-20, -5, 4), caught=(12, 12, 8),
-            tease=(-4, -10, 10), sniff=(-22, 6, -20), wait=(-4, 3, 22), empty=(2, -3, 30), curtsy=(11, -13, 3), oh=(-7, 0, -2), moved=(-15, 8, 7))
+POSE = dict(neutral=(-5, 2, 3), robber=(-17, 4, 6), mischief=(8, -9, -14), giggle=(7, 11, -4), laugh=(-20, -5, 4), caught=(12, 12, 8),
+            tease=(-4, -10, 10), sniff=(-22, 6, -20), wait=(-4, 3, 22), empty=(9, -3, 30), curtsy=(11, -13, 3), oh=(-7, 0, -2), moved=(-15, 8, 7))
 
 
 def expr(name, **kw):
@@ -207,8 +213,9 @@ class Head:
         else:
             seam = S.bez(cr, v3(sk, my - .045, mz - .005 - .02 * sm), cl, n=12)
             base = S.sub(base, S.tube(seam, .010 + .006 * pr), k=.035 + .015 * pr); self.hole = None
-        lowlip = S.tube(self.low_pts + v3(0, 0, -.026), [(.019 + .023 * np.sin(np.pi * t)) * thin + .03 * pu * np.sin(np.pi * t) for t in tt])
-        uplip = S.tube(self.up_pts + v3(0, -.004, .018), [(.014 + .018 * np.sin(np.pi * t) - .005 * np.sin(np.pi * t) ** 8) * thin + .026 * pu * np.sin(np.pi * t) for t in tt])
+        fl = 1 + .55 * e.get('lips', .4)                                # fuller lips: the lipstick reads, the teeth don't read as a moustache
+        lowlip = S.tube(self.low_pts + v3(0, 0, -.026), [(.019 + .023 * np.sin(np.pi * t)) * thin * fl + .03 * pu * np.sin(np.pi * t) for t in tt])
+        uplip = S.tube(self.up_pts + v3(0, -.004, .018 - .010 * (fl - 1)), [(.014 + .018 * np.sin(np.pi * t) - .005 * np.sin(np.pi * t) ** 8) * thin * fl + .026 * pu * np.sin(np.pi * t) for t in tt])
         base = S.union(base, lowlip, k=.030)
         base = S.union(base, uplip, k=.026)
         # the dip between the lower lip and the chin
@@ -451,7 +458,7 @@ class Head:
         P = np.stack(P, 1).reshape(-1, 3).astype(F)
         front = np.clip(-(roots[:, 1] + .15) / .35, 0, 1)            # swept back from the front with a little lift, so it shows from the front
         side = np.clip((np.abs(roots[:, 0]) - .38) / .22, 0, 1) * np.clip((roots[:, 2] + .1) / .3, 0, 1)    # soft waves at the temples
-        wave = 1 + .55 * side[:, None] * np.sin(tt[None] * np.pi * 3.2 + roots[:, 2:3] * 9) * np.sin(np.pi * np.clip(tt[None] * 1.4, 0, 1))
+        wave = (1 + .85 * side[:, None] * np.sin(tt[None] * np.pi * 3.2 + roots[:, 2:3] * 9) * np.sin(np.pi * np.clip(tt[None] * 1.4, 0, 1))) * (1 + 1.8 * side[:, None])
         lift = (HAIR_T * (.25 + .75 * lay)[:, None] * (.55 + .45 * np.sin(np.pi * np.clip(tt[None] * 1.3, 0, 1))) * (1 + 1.1 * front[:, None]
                 * np.sin(np.pi * np.clip(tt[None] * 1.6, 0, 1))) * wave).reshape(-1).astype(F)
         for _ in range(8):
@@ -545,21 +552,21 @@ class Head:
     def paint(self, P, N):
         srgb = S.srgb
         c = np.tile(np.array(srgb('#e4a787')), (len(P), 1))
-        rosy = np.array(srgb('#d34b45')); pale = np.array(srgb('#f1cdb6')); lip = np.array(srgb('#c23a58')); lid = np.array(srgb('#bf8079'))
+        rosy = np.array(srgb('#dc5466')); pale = np.array(srgb('#f1cdb6')); lip = np.array(srgb('#d9487a')); lid = np.array(srgb('#bf8079'))
 
         def blob(p, r):
             d = P - v3(*p); return np.exp(-(d * d).sum(1) / (r * r))[:, None]
         n = S.fbm(P * 3.1, 3, 8)[:, None]; n2 = S.fbm(P * 9, 2, 21)[:, None]
         c = c * (1 + .08 * n) * (1 + .04 * n2)
         ck = self.E['cheek']
-        for p, r, a in (((-.38, -.76, -.08 + .09 * ck), .24, 1.0), ((.38, -.76, -.07 + .09 * ck), .24, 1.0), ((.01, -1.04, -.01), .14, .70), ((0, -.75, -.74), .18, .30)):
+        for p, r, a in (((-.38, -.76, -.08 + .09 * ck), .29, 1.0), ((.38, -.76, -.07 + .09 * ck), .29, 1.0), ((.01, -1.04, -.01), .14, .60), ((0, -.75, -.74), .18, .25)):
             c = c + (rosy - c) * blob(p, r) * np.clip(a + .25 * n2 + .12 * n, 0, 1)
         for k in EYE:
             c = c + (lid - c) * blob(EYE[k] + v3(0, -.10, .13), .12) * .45                # mauve lids
             c = c + (np.array(srgb('#d39a8a')) - c) * blob(EYE[k] + v3(0, -.12, -.18), .12) * .30
         lz = np.min(np.stack([np.linalg.norm(P - (q + np.array([0, 0, -.022])), axis=1) for q in self.low_pts]), 0)
         uz = np.min(np.stack([np.linalg.norm(P - (q + np.array([0, -.004, .016])), axis=1) for q in self.up_pts]), 0)
-        c = c + (lip - c) * (np.clip(1.30 - np.minimum(lz, uz * 1.10) / .042, 0, 1) * .92)[:, None]           # she put lipstick on for this
+        c = c + (lip - c) * (np.clip(1.30 - np.minimum(lz, uz * 1.10) / (.042 * (1 + .45 * self.E.get('lips', .4))), 0, 1) * .96)[:, None]   # she put lipstick on for this
         if self.hole is not None:
             inside = np.clip(1.2 - np.abs(self.hole(P)) / .030, 0, 1) * np.clip((P[:, 1] - (self.mouth[4] + .03)) / .05, 0, 1)
             c = c + (np.array(srgb('#3a0e10')) - c) * inside[:, None]
