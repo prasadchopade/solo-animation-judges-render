@@ -1,0 +1,4 @@
+{"jobs": [
+ {"name": "keys_steps", "script": "s/fr_keys_gran.py", "args": "name=keys sets=steps keys=HC_a,HC_b,S2,SL spp=24"},
+ {"name": "keys_other", "script": "s/fr_keys_gran.py", "args": "name=keys sets=bank,door keys=GC,MM spp=24"}
+]}

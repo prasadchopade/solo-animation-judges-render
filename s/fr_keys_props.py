@@ -31,10 +31,10 @@ YS = (.30 - 1.32 - .015) + .55                                              # th
 CAMERAS = {
     'TG':   ((.07, -5.6, 2.30), (.07, .30, 2.38), 100, 8.0, (.05, .10, 2.20)),         # the teller's window, square on
     'TG2':  ((.07, -5.6, 2.30), (.07, .30, 2.38), 100, 8.0, (.05, .10, 2.20)),
-    'MI':   ((.15, -1.55, 1.22), (-.879, 2.969, 1.12), 62, 4.0, (-.687, 3.005, 1.12)),   # into the mirror: the focus is the bag's image
+    'MI':   ((.15, -1.55, 1.22), (-.687, 3.005, 1.12), 40, 4.0, (-.687, 3.005, 1.12)),   # into the mirror, both sides of its frame in shot: the focus is the bag's image
     'MC':   ((.22, -2.60, 1.12), (.22, .115, 1.14), 70, 5.6, (.165, .08, .95)),        # low and close on the two mugs
     'MH':   ((-.36, -2.25, 1.32), (-.40, -.185, .80), 80, 5.6, (-.44, -.20, .80)),     # his mug in his dent
-    'GK':   ((-.25, -2.85, .95), (.92, .12, .62), 38, 5.6, (.55, .10, .40)),          # her doorstep, GROCK reaching in from the right
+    'GK':   ((-.20, -4.00, 1.00), (.85, .10, .72), 38, 5.6, (.55, .10, .45)),         # her doorstep, GROCK reaching in from the right, all of it
     'G':    ((-.80, -1.35, -.30), (.03, -5.60, -.11), 50, .9, (0, -5.80, .45)),        # Gate 2's G (aim .13 lower, so V's card fits)
     'V':    ((-.80, -1.35, -.30), (.03, -5.60, -.11), 50, 1.4, (0, -5.40, .10)),
     'card': ((.087, -3.30, .95), (.087, 0, .79), 54, 8.0, (0, -.04, .86)),            # one easel card
@@ -221,9 +221,9 @@ def scene_grock():
     g = GROCK; jm = J.mats(); r, h = J.grock(jm, 'soft', .10, strength=4.0 * .82, back='', crack=True, arms=(-1,))
     r.location = g['at']; r.rotation_euler = (R(g['lean']), 0, R(g['yaw'])); h.rotation_euler = (R(-6), 0, R(g['turn']))   # its face round to us
     bpy.context.view_layer.update(); Mg = np.array(r.matrix_world)
-    bis = np.array(g['biscuit']); fist_w = bis + np.array([.10, -.04, .075])                      # knuckles to the biscuit's far edge
+    bis = np.array(g['biscuit']); fist_w = bis + np.array([.14, -.04, .085])                      # knuckles to the biscuit's far edge
     reach_arm(jm, r, np.linalg.inv(Mg[:3, :3]) @ (fist_w - Mg[:3, 3]))
-    b = P.shortbread(); b.location = tuple(bis); b.rotation_euler = (0, 0, R(17))
+    b = P.shortbread(r=.10, th=.026); b.location = tuple(bis); b.rotation_euler = (0, 0, R(17))
     set_light((.4, .1, .8), k=.85, kelvin=4000)
     bl.light('AREA', (-.6, -1.9, 1.6), (.45, .1, .25), 40, bl.kelvin(4300), .8, name='step_key')
     l = bl.light('POINT', tuple(np.array(g['at']) + Mg[:3, :3] @ np.array([.10, -.65, 0.0])), None, 2.2, S.srgb('#ff5140'), .12, name='grock_glow'); l.visible_glossy = False

@@ -18,21 +18,22 @@ BAG_ON_STEP = (.60, .14, .75 - SIT_LOC[2], 55.0)                       # her bag
 DOOR_Y = .40; DOOR_DENT = np.array([-.40, .10, .19])                   # her front door's face; where his dent's bottom goes on her doorstep
 MIRROR_AT = np.array([1.30, .22, 0.0])                                 # the stage mirror, upstage right of her door
 
-# cameras: key -> (location, target, lens). GC's is worked out from her face (gc_camera); the rest are fixed.
+# cameras: key -> (location, target, lens). Her head is big (about .7 wide): closes need 2.7+ units at 40-45 mm. Keep
+# clear of the reel columns at x +-1.90, y -1.35 (r .29) and the wing curtains (x beyond +-2.0, y -.35). GC's is worked out from her face (gc_camera); the rest are fixed.
 CAMS = dict(
     CI=((.47, .43, 2.62), (.52, .88, 1.40), 40.0),                    # the counter from above, her side at the bottom of the picture
     SW=((.55, -4.40, 1.45), (.30, -.25, 1.10), 30.0),                 # the steps wide, the bank behind (shots 5 and 20)
-    S2=((.10, -2.95, 1.40), (.08, -.30, 1.05), 30.0),                 # the two of them on the steps (shot 6)
-    HC=((.60, -2.30, 1.55), (.42, -.45, 1.30), 45.0),                 # her close on the steps (shots 7 and 22)
-    SL=((1.95, -.45, 1.45), (-.40, -.45, .70), 32.0),                 # the steps from the side, three-quarter: she bends to his dent (shot 24)
+    S2=((.10, -3.10, 1.50), (.00, -.30, 1.15), 24.0),                 # the two of them on the steps (shot 6)
+    HC=((.95, -3.40, 1.65), (.25, -.40, 1.30), 40.0),                 # her close on the steps (shots 7 and 22)
+    SL=((1.25, -1.05, 1.25), (-.45, -.45, .70), 30.0),                 # the steps from the side, three-quarter: she bends to his dent (shot 24)
     CU=((.15, -4.60, 1.10), (.00, -.80, .98), 52.0),                  # the curtsy, three-quarter, the bent knee to us (shot 17)
-    MM=((2.35, -3.10, 1.25), (1.30, .22, 1.05), 58.0))                # the stage mirror: two backs on her doorstep in it (shot 36)
+    MM=((1.00, -3.20, 1.30), (1.30, .22, 1.05), 58.0))                # the stage mirror: two backs on her doorstep in it (shot 36)
 
 
 def gc_camera(face):
     """GC: her close at the bank from the teller's side (screen right, the bank's side), level with her eyes, three-quarter."""
     face = np.asarray(face, float); d = np.array([.95, -.32, 0.0]); d /= np.linalg.norm(d)
-    return tuple(face + d * 1.75 + np.array([0, 0, .06])), tuple(face + np.array([-.02, 0, -.10])), 55.0
+    return tuple(face + d * 2.70 + np.array([0, 0, .06])), tuple(face + np.array([-.02, 0, -.22])), 42.0
 
 
 # ---------------------------------------------------------------- shared pieces
