@@ -299,7 +299,7 @@ def front_door(pm, tm, y=.40, colour='#0e6a74', seed=6):
     root = bl.empty('door'); dw, dh, dz = 1.24, 2.60, .20; W, Hh = 3.4, 3.7
     hole = [(-dw / 2 - .02, dz), (dw / 2 + .02, dz), (dw / 2 + .02, dz + dh + .02), (-dw / 2 - .02, dz + dh + .02)]
     fl = flat('door_wall', [(-W / 2, 0), (W / 2, 0), (W / 2, Hh), (-W / 2, Hh)], door_card(dw, dh, dz, seed), (hole,), y); fl.parent = root
-    paint = gloss_paint('p_door', colour); white = M.plain('p_frame', srgb('#f0ede5'), .38, spec=.4, coat=.25, bump_s=.12, scale=3)
+    paint = gloss_paint('p_door', colour, wear=0.0); white = M.plain('p_frame', srgb('#f0ede5'), .38, spec=.4, coat=.25, bump_s=.12, scale=3)
     q = bl.bevel_box('door_leaf', (dw, .05, dh), paint, .008, 2, loc=(0, y + .018, dz + dh / 2)); q.parent = root
     for x in (-.23 * dw, .23 * dw):
         for z0, z1 in ((dz + 1.62, dz + 2.42), (dz + .18, dz + 1.38)):
