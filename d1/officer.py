@@ -489,6 +489,7 @@ def uniform(keep, m, d, info, shrug=0.0, hunch=0.0):
         keep(bl.tube_mesh('o_chain', ring, .0034, m['btn'], seg=6, closed=True))
     whistle(keep, m, dropj)
     belt_and_cuffs(keep, m, d, jo, dropj)
+    shoulder_radio(keep, m, jo, dropj)
     for s in (-1, 1):                                                   # epaulettes: plain straps, a plain button
         c = np.array([s * .305, .045 - .045 * hunch, 2.700 + .045 * shrug]); ax = np.array([s * 1.0, .0, -.42 + .20 * shrug]); ax /= np.linalg.norm(ax)
         Rr = S.frame(ax, (0, 1, 0))
@@ -582,6 +583,40 @@ def belt_and_cuffs(keep, m, d, jo, dropj):
         cc = top + (bot - top) * t; T = (bot - top) / np.linalg.norm(bot - top); w = np.cross(T, nq) if i % 2 else nq
         lk = [cc + T * .013 * np.cos(a) + w * .008 * np.sin(a) for a in np.linspace(0, 2 * np.pi, 14, endpoint=False)]
         keep(bl.tube_mesh('o_cuff_link', lk, .0032, m['steel'], seg=6, closed=True))
+
+
+def shoulder_radio(keep, m, jo, dropj):
+    """A plain black radio handset clipped high on his left lapel, a coiled cord down to a plain black pouch on his belt.
+    No markings, no brand."""
+    plastic = M.plain('o_radio', srgb('#16161a'), .42, coat=.25, coat_rough=.3)
+    grille = M.plain('o_grille', srgb('#2b2b31'), .65, bump_s=.6, scale=14)
+    cordm = M.plain('o_cord', srgb('#0d0d10'), .35, coat=.3, coat_rough=.25)
+    p, n = dropj([(.236, 2.505)]); p, n = p[0], n[0]
+    up = np.array([0, 0, 1.0]); up = up - (up @ n) * n; up /= np.linalg.norm(up); up = np.asarray(S.rot(n, -8) @ up, float)     # clipped on a touch crooked
+    sd = np.cross(up, n); c = p + n * (.058 + .024)                                                    # on the lapel, which stands off the cloth
+    Rr = np.stack([sd, -n, up], 1)                                                                     # box: x across, y thickness (toward us is -y), z up
+    o = bl.bevel_box('o_radio', (.088, .046, .150), plastic, .016, 3); o.matrix_world = Matrix.Translation(c.tolist()) @ Matrix(Rr.tolist()).to_4x4(); keep(o)
+    g = bl.bevel_box('o_radio', (.064, .010, .070), grille, .006, 2); g.matrix_world = Matrix.Translation((c + n * .022 + up * .026).tolist()) @ Matrix(Rr.tolist()).to_4x4(); keep(g)
+    b2 = bl.bevel_box('o_radio', (.012, .022, .036), plastic, .004, 2); b2.matrix_world = Matrix.Translation((c + sd * .048 + up * .012).tolist()) @ Matrix(Rr.tolist()).to_4x4(); keep(b2)
+    keep(bl.tube_mesh('o_radio', [c + up * .075, c + up * .098 + sd * .004], .0075, plastic, seg=10))   # a stub aerial
+    # the pouch on his belt, left hip
+    q, nq = dropj([(.335, 1.805)]); q, nq = q[0], nq[0]
+    upq = np.array([0, 0, 1.0]) - (np.array([0, 0, 1.0]) @ nq) * nq; upq /= np.linalg.norm(upq); sq = np.cross(upq, nq)
+    cq = q + nq * (.052 + .028); Rq = np.stack([sq, -nq, upq], 1)
+    o = bl.bevel_box('o_radio', (.095, .052, .140), plastic, .014, 3); o.matrix_world = Matrix.Translation(cq.tolist()) @ Matrix(Rq.tolist()).to_4x4(); keep(o)
+    # the coiled cord: a helix round a path that lies on his chest (standing off the lapel, the pocket flap and the notebook side)
+    lap = np.array(LAPEL, float); flap = np.array([(.135, 2.335), (.330, 2.330), (.335, 2.250), (.240, 2.225), (.140, 2.255)], float)
+    way = [(.228, 2.425), (.262, 2.330), (.300, 2.215), (.330, 2.090), (.345, 1.990), (.342, 1.905)]
+    C = S.catmull(way, 10); P_, N_ = dropj(C)
+    off = .040 + .050 * (G.polydist(C, lap) < .01) + .042 * (G.polydist(C, flap) < .01)
+    P_ = P_ + N_ * off[:, None]
+    L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P_, axis=0), axis=1))]); nt = int(L[-1] / .0105 * 12)
+    s = np.linspace(0, L[-1], nt); Cc = np.stack([np.interp(s, L, P_[:, k]) for k in range(3)], 1); Nc = np.stack([np.interp(s, L, N_[:, k]) for k in range(3)], 1)
+    Tc = np.gradient(Cc, axis=0); Tc /= np.linalg.norm(Tc, axis=1, keepdims=True); Wc = np.cross(Nc, Tc); Wc /= np.linalg.norm(Wc, axis=1, keepdims=True)
+    th = s / .0105 * 2 * np.pi
+    coil = Cc + .013 * (np.cos(th)[:, None] * Nc + np.sin(th)[:, None] * Wc)
+    coil = np.vstack([c - up * .078, coil, cq + upq * .074])
+    keep(bl.tube_mesh('o_cord', coil, .0036, cordm, seg=6))
 
 
 def notebook(keep, m):

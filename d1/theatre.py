@@ -222,20 +222,30 @@ def materials():
     return m
 
 
-def build(m, cam=(0, -12, 2.1), foot_power=26, floor_w=7.4):
-    """The stage itself: floor boards, apron, columns, curtains, pelmet, footlights."""
+def calm_boards(name='t_boards_calm'):
+    """The Friday Robber's stage boards (opt-in, build(..., boards='calm')): a fine grain running along each board, each board its own
+    tone, no big dark rings (the default boards' rings smear into dark streaks under shallow focus and read as leaf shadows)."""
+    m, t = M.new(name); co = M.coord(t); rnd = M.nd(t, 'ShaderNodeObjectInfo').outputs['Random']
+    g = M.noise(t, M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (34.0, 1.2, 34.0)}, operation='MULTIPLY'), 3.0, 5, .65)
+    base = M.mixc(t, M.maprange(t, g.outputs[0], .3, .7).outputs[0], srgb('#734a2c'), srgb('#9c6b41')); base = M.mixc(t, 1.0, base, M.mixc(t, rnd, (.86, .84, .82), (1.08, 1.06, 1.04)), 'MULTIPLY')
+    M.out(t, M.principled(t, color=base, rough=M.maprange(t, g.outputs[0], .3, .7, .48, .62), spec=.3, coat=.06, normal=M.bump(t, g, .15, .004))); return m
+
+
+def build(m, cam=(0, -12, 2.1), foot_power=26, floor_w=7.4, boards='', apron=''):
+    """The stage itself: floor boards, apron, columns, curtains, pelmet, footlights. Opt-ins (the defaults are Gate 2's stage, unchanged):
+    boards='calm' the Friday Robber's fine-grained boards (calm_boards); apron='plain' a plain dark apron instead of the speckled paint."""
     rng = np.random.default_rng(3)
     # boards, running away from us, a few nails
     y0, y1 = -2.35, 3.4; n = 13; w = floor_w / n
-    nail = m['thimble']
+    nail = m['thimble']; bm = calm_boards() if boards == 'calm' else m['boards']
     for i in range(n):
         x = -floor_w / 2 + w * (i + .5)
-        bl.bevel_box('board', (w - .016, y1 - y0, .16), m['boards'], .014, 2, loc=(x, (y0 + y1) / 2 + rng.normal() * .015, -.08 + rng.normal() * .006), rot=(0, 0, 90 * 0))
+        bl.bevel_box('board', (w - .016, y1 - y0, .16), bm, .014, 2, loc=(x, (y0 + y1) / 2 + rng.normal() * .015, -.08 + rng.normal() * .006), rot=(0, 0, 90 * 0))
         for yy in (y0 + .10, 0.2, y1 - .4):
             for s in (-1, 1):
                 bl.lathe('nail', [(.020, 0), (.016, .006), (.001, .008)], nail, seg=14, loc=(x + s * w * .30, yy + rng.normal() * .02, .0))
     # the front of the stage
-    bl.bevel_box('apron', (floor_w, .14, 1.30), m['apron'], .02, 3, loc=(0, y0 + .02, -.82))
+    bl.bevel_box('apron', (floor_w, .14, 1.30), M.plain('t_apron_plain', srgb('#1b1613'), .85, spec=.2, bump_s=.12, scale=3) if apron == 'plain' else m['apron'], .02, 3, loc=(0, y0 + .02, -.82))
     bl.bevel_box('lip', (floor_w + .1, .22, .11), m['trim'], .03, 4, loc=(0, y0 - .03, -.07))
     # columns of reels
     for s in (-1, 1):

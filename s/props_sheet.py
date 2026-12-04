@@ -12,21 +12,8 @@ GRADE = dict(vignette=.26, lift=(.010, .011, .015), threshold=1.35, glow=.085, s
 LOG = {}
 
 
-def calm_boards():
-    """The stage boards for these stills: a fine grain running along each board, each board its own tone, no big dark rings
-    (theatre.py's own boards, under shallow focus, smeared into streaks that read as leaf shadows)."""
-    m, t = M.new('p_boards_calm'); co = M.coord(t); rnd = M.nd(t, 'ShaderNodeObjectInfo').outputs['Random']
-    g = M.noise(t, M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (34.0, 1.2, 34.0)}, operation='MULTIPLY'), 3.0, 5, .65)
-    base = M.mixc(t, M.maprange(t, g.outputs[0], .3, .7).outputs[0], S.srgb('#734a2c'), S.srgb('#9c6b41')); base = M.mixc(t, 1.0, base, M.mixc(t, rnd, (.86, .84, .82), (1.08, 1.06, 1.04)), 'MULTIPLY')
-    M.out(t, M.principled(t, color=base, rough=M.maprange(t, g.outputs[0], .3, .7, .48, .62), spec=.3, coat=.06, normal=M.bump(t, g, .15, .004))); return m
-
-
 def stage(nails=True, table=False):
-    bl.reset(); tm = T.build(T.materials(), foot_power=A['foot'])
-    cb = calm_boards(); ap = M.plain('p_apron_plain', S.srgb('#1b1613'), .85, spec=.2, bump_s=.12, scale=3)
-    for o in bpy.data.objects:                                                  # in these scenes only: calm boards, a plain dark apron
-        if o.name.startswith('board') and o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(cb)
-        if o.name.startswith('apron') and o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(ap)
+    bl.reset(); tm = T.build(T.materials(), foot_power=A['foot'], boards='calm', apron='plain')   # the film's floor, a plain dark apron
     if table: T.sewing_table(tm)                                            # what the theatre stands on, seen below the stage
     for o in bpy.data.objects:
         if o.name.startswith('nail') and not nails: o['off'] = 1                # in close-ups the floor's nail heads read as specks
@@ -78,7 +65,7 @@ def mugs(k):
 
 def banana():
     tm, pm = stage(False); b = P.banana(pm); b.location = (0, 0, .055); b.rotation_euler = (0, R(8), R(-18))   # tipped so its stalk clears the floor
-    prop_light((0, 0, .08), d=.8); c = cam((.10, -1.70, .44), (0, 0, .075), 66, 2.0, (0, -.03, .08))
+    prop_light((0, 0, .08), d=.8); c = cam((.07, -1.70, .44), (-.03, 0, .075), 58, 2.0, (0, -.03, .08))   # the whole of it, stalk to tip
     return [('banana', c, A['sq'], A['sq'])]
 
 
