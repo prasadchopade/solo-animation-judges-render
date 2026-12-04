@@ -26,12 +26,12 @@ EXPR = dict(
     # on duty
     polite=dict(lid_r=.79, lid_l=.78, low_r=.32, low_l=.31, brow_r=.46, brow_l=.50, tilt_r=-.34, tilt_l=-.32, smile=.48, wide=.06, cheek=.42, skew=.06,
                 gaze=(0.0, .02)),
-    halflaugh=dict(lid_r=.84, lid_l=.88, low_r=.72, low_l=.64, brow_r=.80, brow_l=.68, tilt_r=-.50, tilt_l=-.36, smile=.55, wide=.20, press=1.0, skew=.72,
-                   cheek=1.05, puff=.60, nose=.55, chin=.55, dimple=1.0, gaze=(-.20, -.24)),            # holding it in: lips pressed, one corner escaping, a snort
+    halflaugh=dict(lid_r=.80, lid_l=.84, low_r=1.00, low_l=.92, brow_r=.92, brow_l=.82, tilt_r=-.56, tilt_l=-.46, smile=.70, wide=.28, press=1.0, skew=.88,
+                   cheek=1.25, puff=1.0, nose=.60, chin=.65, dimple=1.0, gaze=(-.22, -.28)),     # trying not to laugh: cheeks full, lips tight, one corner escaping
     mug=dict(lid_r=.80, lid_l=.79, low_r=.22, low_l=.22, brow_r=.54, brow_l=.58, tilt_r=-.55, tilt_l=-.50, smile=.02, open=.05, wide=-.12, cheek=.14, skew=.0,
              gaze=(.04, -.46)),
-    watch=dict(lid_r=.70, lid_l=.70, low_r=.30, low_l=.30, brow_r=.52, brow_l=.58, tilt_r=-.48, tilt_l=-.44, smile=.12, wide=-.05, cheek=.25, skew=.0,
-               gaze=(.10, -.62)),                                                                          # dusk, the empty Friday: what time is it?
+    watch=dict(lid_r=.93, lid_l=.92, low_r=.18, low_l=.18, brow_r=.86, brow_l=.92, tilt_r=-1.00, tilt_l=-.94, smile=-.05, open=.05, wide=-.15, cheek=.18,
+               skew=.0, gaze=(.30, .03)),                                                     # dusk, the empty Friday: from the watch to where she should be
     # at her door, in the mask
     voice=dict(lid_r=.64, lid_l=.54, low_r=.50, low_l=.56, brow_r=1.12, brow_l=1.00, tilt_r=-.12, tilt_l=.0, purse=.85, smile=.25, wide=-.28, cheek=.65,
                chin=.70, skew=-.40, gaze=(.0, -.06)),
@@ -44,7 +44,7 @@ LABEL = dict(neutral='neutral', polite='polite (on duty)', watch='checking his w
              iknow='"I know."', scold='"You could\'ve just asked."')
 
 # how he holds his head for each face: degrees about X (minus = chin up), Y (roll), Z (turn to his left)
-POSE = dict(neutral=(-2, 1, 2), polite=(-3, -2, 3), watch=(24, 4, 12), halflaugh=(10, 9, -10), mug=(11, 3, -5), voice=(-9, -13, 6), iknow=(10, 7, 3), scold=(6, -9, -5))
+POSE = dict(neutral=(-2, 1, 2), polite=(-3, -2, 3), watch=(1, 3, 9), halflaugh=(13, 10, -10), mug=(11, 3, -5), voice=(-9, -13, 6), iknow=(10, 7, 3), scold=(6, -9, -5))
 
 
 def expr(name, **kw):
@@ -112,8 +112,9 @@ def knit_cells(uv, g=GAUGE):
 
 
 class Head:
-    def __init__(self, E, capped=False, mask=None):
+    def __init__(self, E, capped=False, mask=None, cap_tip=0.0):
         self.E = e = E; self.capped = capped; self.mask_kind = mask
+        if cap_tip: self.CF = self.CF + v3(0, .02, cap_tip)                # the cap pushed back on his head (a worried man does this)
         ck, sm, oc = e['cheek'], e['smile'], e['open']
         smp = max(sm, 0); pf = e['puff']; ch = e['chin']
         # ---------------------------------------------------------------- the masses: tall skull, long face (the cap and knit fit these)

@@ -6,8 +6,8 @@ import numpy as np, bpy, math
 from mathutils import Matrix, Vector
 from jl import bl, sdf as S, mats as M
 from d1 import gran_head as GH, gran_body as GB, props as P, flats as F, theatre as T
-A = bl.args(w=1080, h=1920, spp=72, name='frame0', detail=1.0, fur=1.0, lens=58.0, bag=.95, ban=1.25, bx=.42, by=-.10, hx=-.34, hy=-.62, yaw=55.0, look=-24.0,
-            mx=-1.18, my=.40, cx=-.06, cy=-6.6, cz=2.30, tx=-.02, tz=1.72, face=1.0)
+A = bl.args(w=1080, h=1920, spp=72, name='frame0', detail=1.0, fur=1.0, lens=56.0, bag=.95, ban=1.25, bx=.40, by=.55, hx=-.36, hy=-.62, yaw=55.0, look=-24.0,
+            mx=-1.15, my=.30, cx=-.08, cy=-6.6, cz=2.30, tx=-.04, tz=1.75, face=1.0, glove=.72)
 bl.reset(); R = math.radians
 CAM = np.array([A['cx'], A['cy'], A['cz']]); TGT = np.array([A['tx'], 0.0, A['tz']])
 m = T.build(T.materials(), tuple(CAM), foot_power=26)
@@ -15,6 +15,11 @@ pm = P.materials(m)
 # the bank, close behind her; its bell moved along the counter to her end; the teller's gloves up, both in the frame
 BL = np.array([A['bx'], A['by'], 0]); bank, binfo = F.bank(pm, m, y=.30, bell_x=-.45, lamp=10.0); bank.location = tuple(BL)
 P.teller(pm, 'up', tuple(np.array(binfo['sill']) + BL), tuple(np.array(binfo['bell_top']) + BL), fuzz=3000)
+gm = bpy.data.materials.get('p_glove')                                  # the gloves a little greyer than her face: her grin is the brightest thing
+if gm is not None and A['glove'] < 1:
+    nt = gm.node_tree; pb = next(n for n in nt.nodes if n.bl_idname == 'ShaderNodeBsdfPrincipled'); src = pb.inputs['Base Color'].links[0].from_socket
+    mx_ = nt.nodes.new('ShaderNodeMix'); mx_.data_type = 'RGBA'; mx_.blend_type = 'MULTIPLY'; mx_.inputs[0].default_value = 1.0
+    nt.links.new(src, mx_.inputs[6]); mx_.inputs[7].default_value = (A['glove'],) * 3 + (1,); nt.links.new(mx_.outputs[2], pb.inputs['Base Color'])
 # her: on tiptoe, the banana up like a pistol, grinning round at us; the bag on her near arm, its front (her chipped mug) to us
 hr = list(GH.POSE['robber']); hr[2] += A['look']
 root, info = GB.build(GH.expr('robber'), 'rob', mask='bandit', detail=A['detail'], fur=A['fur'], headrot=tuple(hr), bag_sc=A['bag'], bag_yaw=-A['yaw'], ban_sc=A['ban'])
@@ -32,7 +37,7 @@ T.cheval(m, MIR, CAM, bag, w=1.06, z0=.18, z1=3.22, power=0, bulb_gap=.32, bevel
 # mirror, and a glossy-only strip so the enamel reads white in it
 bl.world((.030, .030, .045), .40)
 bl.light('SPOT', tuple(face + np.array([-1.5, -3.6, 1.9])), tuple(face), 1100 * A['face'], bl.kelvin(4100), .14, spot=10, blend=.55, name='face_key')
-bl.light('SPOT', (-1.6, -9.8, 6.2), tuple(HER + [.12, 0, 1.05]), 4200, bl.kelvin(4300), .16, spot=24, blend=.30, name='follow')
+bl.light('SPOT', (-1.6, -9.8, 6.2), tuple(HER + [.05, 0, .95]), 4200, bl.kelvin(4300), .16, spot=17, blend=.35, name='follow')
 bl.light('SPOT', (-.2, -.9, 5.6), (-.1, 2.75, 1.5), 380, (1, .50, .42), .5, spot=58, blend=1.0, name='glow_curtain')
 bl.light('AREA', (-3.0, -4.6, 2.6), tuple(face), 60, bl.kelvin(4200), 1.2, name='side_fill')
 bl.light('AREA', (1.9, 2.0, 4.4), tuple(face), 170, bl.kelvin(4600), 1.0, name='rim_cool')
