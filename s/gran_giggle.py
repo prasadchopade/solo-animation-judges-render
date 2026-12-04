@@ -7,13 +7,13 @@
 # The regions are laid over the plate in linear light and finished like frame 0.
 import sys, os, json, time; sys.path.insert(0, os.getcwd())
 import numpy as np, bpy, math
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Vector, Euler
 from jl import bl, sdf as S, mats as M, post, hand as H
 from d1 import gran, gran_head as GH, gran_body as GB, props as P, flats as F, theatre as T
 A = bl.args(w=1080, h=1920, spp=72, name='giggle', detail=1.0, fur=1.0, lens=40.0, bag=.95, ban=1.15, bx=.60, by=1.018, bz=-.30, hx=-.40, hy=-1.05, yaw=82.0,
             cx=.02, cy=-4.8, cz=2.05, tx=.06, tz=1.40, face=1.0, glove=.72, bell=.40, reach=.44, rise=.18, strap=1.0, rest=.093, hook_at=.60,
             mug_lean=10.0, brows='arch', fins=1, foot=14.0, fstop=6.3, seat=0,
-            ks='0,1,2,3,4,5,6,7', whole='0,3,7', margin=24, ext_r=60, ext_d=60, feather=16, mask_spp=4, box='')     # box: x0,y0,x1,y1 to fix the region
+            ks='0,1,2,3,4,5,6,7', whole='0,3,7', margin=24, ext_r=60, ext_d=60, feather=16, mask_spp=4, box='', ref=1)     # box: x0,y0,x1,y1 to fix the region
 GH.OPTS.update(brows=A['brows'], fins=bool(A['fins']), seat=bool(A['seat']))
 OUT = 'out/' + A['name']; os.makedirs(OUT, exist_ok=True)
 W_, H_ = int(A['w']), int(A['h'])
@@ -152,29 +152,68 @@ def build_her(k):
     return dict(root=root, info=info, objs=objs, hidden={o.name: o.hide_render for o in objs}, pose=p)
 
 
-def show(k):
-    for k2, b in builds.items():
-        for o in b['objs']: o.hide_render = b['hidden'][o.name] if k2 == k else True
-
-
-builds[0] = build_her(0)                                               # the lights' reference is always k=0 (rendered only if asked for)
-info0 = builds[0]['info']
-
-
 def centre(objs, fallback):
     pts = [o.matrix_world @ Vector(c) for o in objs for c in o.bound_box]
     return np.array(sum(pts, Vector()) / len(pts)) if pts else fallback
 
 
-try:
-    bag = np.array(info0['bag'].matrix_world.translation) + np.array([0, 0, .30]); face0 = np.array(info0['head'].matrix_world.translation)
-except Exception:
-    bag = HER + np.array([-.40, .05, .45]); face0 = HER + np.array([0, 0, 1.59])
-objs0 = builds[0]['objs']
-try:
-    banc = centre([o for o in objs0 if o.name.startswith('gran_banana')], face0 + np.array([.5, 0, 0])); bunc = centre([o for o in objs0 if o.name.startswith('g_bun')], face0 + np.array([-.1, .1, .3]))
-except Exception:
-    banc = face0 + np.array([.5, 0, 0]); bunc = face0 + np.array([-.1, .1, .3])
+def show(k):
+    for k2, b in builds.items():
+        for o in b['objs']: o.hide_render = b['hidden'][o.name] if k2 == k else True
+
+
+OFFM = Matrix.Translation((0.0, -.03, -.62))                         # (her upper body is built round (0, .03, .62))
+
+
+def head_mat(up, p):
+    return (up.matrix_world @ OFFM @ Matrix.Translation([float(a) + float(c) for a, c in zip(GB.NECK, p['neck_off'])]) @ Euler([math.radians(a) for a in p['hr']], 'XYZ').to_matrix().to_4x4()
+            @ Matrix.Translation([float(a) for a in GB.HEAD_AT]) @ Matrix.Scale(GB.HSC, 4))
+
+
+def bag_mat(up, p):
+    el, wr = np.array(p['arms']['r'][0], float), np.array(p['arms']['r'][1], float); bsc = A['bag']
+    hook = el + (wr - el) * p['hook_at'] + np.array([0, 0, .015 + A['rest']]); top = (.41 + .42 * A['strap'] + .019) * bsc
+    Mb = (Matrix.Translation([float(a) for a in hook]) @ Matrix.Rotation(R(p['bag_swing']), 4, 'X') @ Matrix.Rotation(R(18), 4, 'Y') @ Matrix.Rotation(R(14 - A['yaw']), 4, 'Z')
+          @ Matrix.Translation((0, 0, -top)) @ Matrix.Scale(bsc, 4))
+    return up.matrix_world @ OFFM @ Mb
+
+
+if A['ref'] or 0 in KS:
+    builds[0] = build_her(0)                                           # the lights' reference is k=0 (rendered only if asked for)
+    REFB = builds[0]
+else:                                                                  # pose 0's anchors worked out from another pose's build (checked against that build's own)
+    k1 = KS[0]; builds[k1] = build_her(k1); REFB = builds[k1]
+ANCH = None
+if REFB is not builds.get(0):
+    try:
+        inf = REFB['info']; up_ = inf['up']; pk, p0_ = REFB['pose'], pose(0)
+        eh = (head_mat(up_, pk).translation - inf['head'].matrix_world.translation).length; eb = (bag_mat(up_, pk).translation - inf['bag'].matrix_world.translation).length
+        bl.log(f'ANCHORS check against k={KS[0]}: head off by {eh:.2e}, bag by {eb:.2e}')
+        if eh < 1e-4 and eb < 1e-4:
+            H0, Hk = head_mat(up_, p0_), head_mat(up_, pk)
+            bunk = [o for o in REFB['objs'] if o.name.startswith('g_bun')]; bk = sum((o.matrix_world @ Vector(c) for o in bunk for c in o.bound_box), Vector()) / (8 * len(bunk))
+            ANCH = dict(face=np.array(H0.translation), bag=np.array(bag_mat(up_, p0_).translation) + np.array([0, 0, .30]), bun=np.array(H0 @ Hk.inverted() @ bk),
+                        ban=centre([o for o in REFB['objs'] if o.name.startswith('gran_banana')], None))
+    except Exception as ex:
+        bl.log('ANCHORS failed:', repr(ex))
+    if ANCH is None:                                                   # the formulas didn't hold: build pose 0 after all
+        bl.log('ANCHORS: building pose 0 for the lights'); builds[0] = build_her(0); REFB = builds[0]
+info0 = REFB['info']
+
+
+if ANCH is not None:
+    face0, bag, bunc, banc = ANCH['face'], ANCH['bag'], ANCH['bun'], ANCH['ban']
+else:
+    try:
+        bag = np.array(info0['bag'].matrix_world.translation) + np.array([0, 0, .30]); face0 = np.array(info0['head'].matrix_world.translation)
+    except Exception:
+        bag = HER + np.array([-.40, .05, .45]); face0 = HER + np.array([0, 0, 1.59])
+    objs0 = REFB['objs']
+    try:
+        banc = centre([o for o in objs0 if o.name.startswith('gran_banana')], face0 + np.array([.5, 0, 0])); bunc = centre([o for o in objs0 if o.name.startswith('g_bun')], face0 + np.array([-.1, .1, .3]))
+    except Exception:
+        banc = face0 + np.array([.5, 0, 0]); bunc = face0 + np.array([-.1, .1, .3])
+bl.log('LIGHT ANCHORS face %s bag %s bun %s banana %s' % tuple(np.round(np.asarray(v, float), 5).tolist() for v in (face0, bag, bunc, banc)))
 # ---------------------------------------------------------------- frame 0's lights, fixed at k=0 (a light that followed her would change the still parts)
 bl.world((.030, .030, .045), .40)
 bl.light('SPOT', tuple(face0 + np.array([-1.5, -3.6, 1.9])), tuple(face0), 1100 * A['face'], bl.kelvin(4100), .14, spot=10, blend=.55, name='face_key')
@@ -209,7 +248,7 @@ def gloves_b(k=.75):
 
 gloves_b()
 wool = gran.wool_switch(hm); wool('rasp')
-for o in builds[0]['objs']: o.hide_render = builds[0]['hidden'][o.name]
+for o in REFB['objs']: o.hide_render = REFB['hidden'][o.name]
 for k in KS:
     if k in builds: continue
     show(None); builds[k] = build_her(k)
@@ -296,9 +335,9 @@ for k in KS:
     if k in WHOLE:
         tw = time.time(); bl.render(f'{OUT}/whole_k{k}', W_, H_, A['spp']); tk['whole_render_s'] = round(time.time() - tw, 1)
     tr = time.time(); bl.render(f'{OUT}/region_k{k}', W_, H_, A['spp'], border=BORDER); tk['region_render_s'] = round(time.time() - tr, 1)
-    tk['mask_render_s'] = mask_render(k)
+    if A['mask_spp'] > 0: tk['mask_render_s'] = mask_render(k)
     tk['region_total_s'] = round(tk.get('build_s', 0) + tk['region_render_s'], 1)
-    bl.log(f'PICTURE k={k}: build {tk.get("build_s")}s, region render {tk["region_render_s"]}s, mask {tk["mask_render_s"]}s' + (f', whole {tk["whole_render_s"]}s' if 'whole_render_s' in tk else ''))
+    bl.log(f'PICTURE k={k}: build {tk.get("build_s")}s, region render {tk["region_render_s"]}s, mask {tk.get("mask_render_s")}s' + (f', whole {tk["whole_render_s"]}s' if 'whole_render_s' in tk else ''))
 # ---------------------------------------------------------------- the composites: each region over the plate, in linear light, then frame 0's finish
 if not os.path.exists(f'{OUT}/whole_k{KS[0]}.npz'):                   # (no plate in this run: the regions are laid over an earlier plate elsewhere)
     TIMES['total_s'] = round(time.time() - t_start, 1); json.dump(TIMES, open(f'{OUT}/times.json', 'w'), indent=1); bl.log('TIMES ' + json.dumps(TIMES)); sys.exit(0)
