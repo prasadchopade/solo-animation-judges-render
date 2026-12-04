@@ -58,7 +58,10 @@ def mugs(k):
     tm, pm = stage(False)
     a = P.mug(pm, 'mug_his', tea=True, steam_k=k, seed=1, lean=(-.02, .03)); a.location = (-.205, .03, 0); a.rotation_euler = (0, 0, R(160))
     b = P.mug(pm, 'mug_hers', chipped=True, dent=1.0, tea=True, steam_k=k, seed=2, lean=(.02, .03)); b.location = (.20, -.05, 0); b.rotation_euler = (0, 0, R(20))
-    prop_light((0, 0, .22)); c = cam((0, -3.30, 1.12), (0, .0, .27), 70, 1.6, (.12, -.16, .22))
+    prop_light((0, 0, .22))
+    ls = bl.light('AREA', (-.20, -.62, .035), (0, 0, .20), 40 * A['key'], bl.kelvin(5200), 1.0, size_y=.08, name='low_strip'); ls.visible_diffuse = False   # a glossy-only bar low in front: the enamel's walls reflect what's below them
+    bl.unlink_light([ls], [o for o in bpy.data.objects if o.name.startswith(('board', 'apron', 'lip', 'nail', 'shell', 'fb'))])
+    c = cam((0, -3.30, 1.12), (0, .0, .27), 70, 1.6, (.12, -.16, .22))
     return [('mugs' if k >= .99 else 'mugs_thin', c, A['sq'], A['sq'])]
 
 
@@ -83,7 +86,7 @@ def handbag():
 def bank(pose):
     tm, pm = stage(table=True); root, info = F.bank(pm, tm, y=.30); P.teller(pm, pose, info['sill'], info['bell_top'], fuzz=A['fuzz'])
     set_light((0, .3, 2.1)); shots = []
-    if pose == 'up': shots.append(('bank', cam((0, -12.0, 2.1), (0, .30, 1.50), 66, 4.0, (0, .1, 2.0)), A['fw'], A['fh']))
+    if pose == 'up': shots.append(('bank', cam((0, -12.0, 2.8), (0, .30, 1.90), 74, 4.0, (0, .1, 2.0)), A['fw'], A['fh']))
     bl.light('AREA', (-1.2, -2.6, 3.4), (0, .2, 2.3), 60 * A['key'], bl.kelvin(4300), .9, name='window_key')
     shots.append(('teller_' + pose, cam((0, -5.2, 2.32), (0, .30, 2.24), 80, 2.6, (0, .16, 2.2)), A['sq'], A['sq']))
     return shots
@@ -98,7 +101,7 @@ def steps():
 
 def door():
     tm, pm = stage(table=True); F.front_door(pm, tm, y=.40)
-    set_light((0, .4, 1.7)); c = cam((0, -12.0, 2.1), (0, .40, 1.45), 66, 4.0, (0, .1, 1.6))
+    set_light((0, .4, 1.7)); c = cam((0, -12.0, 2.8), (0, .40, 1.80), 74, 4.0, (0, .1, 1.6))
     return [('door', c, A['fw'], A['fh'])]
 
 

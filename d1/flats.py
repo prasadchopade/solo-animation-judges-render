@@ -299,7 +299,7 @@ def front_door(pm, tm, y=.40, colour='#137f8b', seed=6):
     root = bl.empty('door'); dw, dh, dz = 1.24, 2.60, .20; W, Hh = 3.4, 3.7
     hole = [(-dw / 2 - .02, dz), (dw / 2 + .02, dz), (dw / 2 + .02, dz + dh + .02), (-dw / 2 - .02, dz + dh + .02)]
     fl = flat('door_wall', [(-W / 2, 0), (W / 2, 0), (W / 2, Hh), (-W / 2, Hh)], door_card(dw, dh, dz, seed), (hole,), y); fl.parent = root
-    paint = T.painted_wood('p_door', srgb(colour), wear=.16, scale=2.2, rough=.28); white = M.plain('p_frame', srgb('#f0ede5'), .38, spec=.4, coat=.25, bump_s=.12, scale=3)
+    paint = gloss_paint('p_door', colour); white = M.plain('p_frame', srgb('#f0ede5'), .38, spec=.4, coat=.25, bump_s=.12, scale=3)
     q = bl.bevel_box('door_leaf', (dw, .05, dh), paint, .008, 2, loc=(0, y + .018, dz + dh / 2)); q.parent = root
     for x in (-.23 * dw, .23 * dw):
         for z0, z1 in ((dz + 1.62, dz + 2.42), (dz + .18, dz + 1.38)):
@@ -330,6 +330,15 @@ def front_door(pm, tm, y=.40, colour='#137f8b', seed=6):
     for a, b in stalks:
         q = bl.tube_mesh('door_stalk', [tuple(a), tuple((a + b) / 2 + [0, 0, .03]), tuple(b)], .006, M.plain('p_stalk', srgb('#4d7a35'), .6), seg=8); q.parent = root
     return root
+
+
+def gloss_paint(name, colour, wear=.8, under='#c9a77a'):
+    """A front door's gloss paint: one even colour with brush marks in it, rubbed through to pale wood only on its sharp edges."""
+    m, t = M.new(name); co = M.coord(t); geo = M.nd(t, 'ShaderNodeNewGeometry'); c0 = srgb(colour)
+    edge = M.mth(t, 'MULTIPLY', M.mth(t, 'MULTIPLY', M.maprange(t, geo.outputs['Pointiness'], .52, .58), M.maprange(t, M.noise(t, co, 30, 4, .7).outputs[0], .45, .62)), wear)
+    base = M.mixc(t, M.noise(t, co, 3, 3, .5).outputs[0], tuple(c * .90 for c in c0), tuple(min(1, c * 1.08) for c in c0)); col = M.mixc(t, edge, base, srgb(under))
+    brush = M.noise(t, M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (70.0, 70.0, 5.0)}, operation='MULTIPLY'), 1.0, 3, .5)
+    M.out(t, M.principled(t, color=col, rough=M.maprange(t, edge, 0, 1, .30, .70), spec=.45, coat=.35, coat_rough=.12, normal=M.bump(t, brush, .12, .004))); return m
 
 
 # ------------------------------------------------------------------------------------------------ the sign
