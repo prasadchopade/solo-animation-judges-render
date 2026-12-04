@@ -409,6 +409,34 @@
    "text": "Then you let her off, so nobody calls, and nobody comes for a lady with a banana.",
    "gap": 0.0,
    "speed": 0.98
+  },
+  "thatd_a": {
+   "who": "narrator",
+   "text": "That'd be rude.",
+   "ktext": "[That'd](/ðˈætəd/) be rude.",
+   "gap": 0.0,
+   "speed": 0.97
+  },
+  "thatd_b": {
+   "who": "narrator",
+   "text": "That'd be rude.",
+   "ktext": "[That'd](/ðˈæɾəd/) be rude.",
+   "gap": 0.0,
+   "speed": 0.97
+  },
+  "thatd_c": {
+   "who": "narrator",
+   "text": "That'd be rude.",
+   "ktext": "[That'd](/ðˈætᵻd/) be rude.",
+   "gap": 0.0,
+   "speed": 0.97
+  },
+  "thatd_d": {
+   "who": "narrator",
+   "text": "That'd be rude.",
+   "ktext": "That'd be rude.",
+   "gap": 0.0,
+   "speed": 0.97
   }
  },
  "narrator_units": [
@@ -663,6 +691,15 @@
    "lang": "a",
    "units": "v4b_narrator",
    "takes": 4
+  },
+  "thatd": {
+   "engine": "kokoro",
+   "who": "narrator",
+   "voice": "af_heart",
+   "lang": "a",
+   "units": "thatd",
+   "takes": 4,
+   "all_ears": true
   }
  },
  "qwen_passage_how": "She starts amused, trying not to laugh, and a small giggle gets out after the first sentence. From 'You made it legal' on she is plain, calm and gentle, the calmest voice in the room, and she ends very quietly. Never like an announcer, never selling.",
@@ -723,5 +760,11 @@
  "v4b_narrator": [
   "w_vote1b",
   "w_turn_b"
+ ],
+ "thatd": [
+  "thatd_a",
+  "thatd_b",
+  "thatd_c",
+  "thatd_d"
  ]
 }

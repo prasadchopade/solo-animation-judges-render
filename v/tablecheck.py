@@ -39,7 +39,7 @@ def main(name):
     for ev in meta['events']:                                   # the classifier on every grandma line, as advice
         if ev['what'] in ('frank', 'chorus'):
             a, b = int((ev['t'] + .3) * sr), int((ev['t'] + .3 + ev['secs']) * sr); r = ear(librosa.resample(m[a:b], orig_sr=sr, target_sr=24000)); laughs.append(dict(t=ev['t'], laugh=r['laugh'], top=r['top']))
-    out = dict(name=name, secs=meta['secs'], lufs=L, true_peak=TP, ears=rows, laughs=laughs); os.makedirs('out/tablecheck', exist_ok=True)
+    out = dict(name=name, secs=meta['secs'], lufs=float(L), true_peak=float(TP), ears=rows, laughs=[dict(t=float(a['t']), laugh=float(a['laugh']), top=[(n, float(v)) for n, v in a['top']]) for a in laughs]); os.makedirs('out/tablecheck', exist_ok=True)
     json.dump(out, open(f'out/tablecheck/{name}.json', 'w'), indent=1, ensure_ascii=False); print(json.dumps({k: v for k, v in out.items() if k != 'ears'}, ensure_ascii=False)[:1500], flush=True)
 
 

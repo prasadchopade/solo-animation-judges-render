@@ -14,7 +14,7 @@ LAUGHS = ('Laughter', 'Baby laughter', 'Giggle', 'Snicker', 'Belly laugh', 'Chuc
 
 def entry(name): return B['entries'][name]
 def unit_list(e): return B[e['units']]
-def said(u, eng): return U[u].get({'turbo': 'turbo', 'qwen': 'qtext', 'qwen_clone': 'ctext'}.get(eng, 'text'), U[u]['text'])     # what the engine is given
+def said(u, eng): return U[u].get({'turbo': 'turbo', 'qwen': 'qtext', 'qwen_clone': 'ctext', 'kokoro': 'ktext'}.get(eng, 'text'), U[u]['text'])     # what the engine is given
 def seed(e, k): return e['seeds'][k % len(e['seeds'])] if 'seeds' in e else 1000 * k + 7
 def takes_for(e, u): return e.get('laugh_takes', e['takes']) if U[u].get('laugh') else e['takes']
 
@@ -28,7 +28,7 @@ def refs(name):
 
 def save(name, u, k, y, sr, extra=None):
     d = OUT / name / 'takes'; d.mkdir(parents=True, exist_ok=True); p = d / f'{u}_t{k}.wav'; sf.write(p, y, sr)
-    m = dict(unit=u, who=U[u]['who'] if u in U else 'narrator', take=k, said=extra.get('said') if extra else None, secs=round(len(y) / sr, 2)); m.update(extra or {}); p.with_suffix('.json').write_text(json.dumps(m, ensure_ascii=False)); print(name, u, k, m['secs'], 's', flush=True)
+    m = dict(unit=u, who=U[u]['who'] if u in U else 'narrator', take=k, said=extra.get('said') if extra else None, secs=round(len(y) / sr, 2)); m.update(extra or {}); p.with_suffix('.json').write_text(json.dumps(m, ensure_ascii=False), encoding='utf-8'); print(name, u, k, m['secs'], 's', flush=True)
 
 
 def gen(name):
@@ -125,7 +125,7 @@ def check(name):
     ref_e = None
     if T['emb'] and ref.exists(): r, sr = sf.read(ref, dtype='float32'); ref_e = T['emb'](librosa.resample(r, orig_sr=sr, target_sr=16000).astype(np.float32))
     for p in sorted((d / 'takes').glob('*.wav')):
-        meta = json.loads(p.with_suffix('.json').read_text()); u = meta['unit']; y, sr = sf.read(p, dtype='float32'); y24 = librosa.resample(y, orig_sr=sr, target_sr=SR) if sr != SR else y; y16 = librosa.resample(y24, orig_sr=SR, target_sr=16000).astype(np.float32)
+        meta = json.loads(p.with_suffix('.json').read_text(encoding='utf-8')); u = meta['unit']; y, sr = sf.read(p, dtype='float32'); y24 = librosa.resample(y, orig_sr=sr, target_sr=SR) if sr != SR else y; y16 = librosa.resample(y24, orig_sr=SR, target_sr=16000).astype(np.float32)
         text = ' '.join(U[x]['text'] for x in unit_list(e)) if u == 'passage' else U[u]['text']; h, ws = heard_words(T['e1'], y16); r = dict(meta, heard=h)
         if u == 'passage' or U[u].get('words', True): r['err'], r['words'] = werr(text, h); r['flags'], r['per'] = T['pc'](y16, text, L)
         else: r['err'], r['words'], r['flags'], r['per'] = 0, 0, [], 0
@@ -134,6 +134,18 @@ def check(name):
             with torch.no_grad(): r['mos'] = round(float(T['mos'](torch.from_numpy(y16)[None], 16000).item()), 2)
         if ref_e is not None: r['like'] = round(float(T['emb'](y16) @ ref_e), 3)
         if u == 'passage' or U[u].get('laugh'): r['laugh'] = laugh_score(T, y24, ws)
+        if e.get('all_ears'):
+            import dress as DR
+            from scipy import signal
+            from vlab import pink
+            dd = DR.dress(e.get('who', 'narrator'), librosa.resample(y24, orig_sr=SR, target_sr=48000).astype(float), seed=3, extras=False); x16 = librosa.resample(dd.mean(1), orig_sr=48000, target_sr=16000).astype(np.float32); six = []
+            for cond in ('clean', 'phone', 'room'):
+                if cond == 'phone': z = signal.sosfilt(signal.butter(4, [300, 7000], 'band', fs=16000, output='sos'), x16); z = (np.tanh(z / (np.abs(z).max() + 1e-9) * 2) * .5).astype(np.float32)
+                elif cond == 'room': pn = pink(len(x16)); a = np.sqrt(np.mean(x16[np.abs(x16) > np.abs(x16).max() * .05] ** 2)); z = (x16 + pn * a * 10 ** (-12 / 20) / np.sqrt(np.mean(pn ** 2))).astype(np.float32)
+                else: z = x16
+                zp = np.concatenate([np.zeros(4800, np.float32), z, np.zeros(8000, np.float32)])
+                for nm, m in (('small', T['e1']), ('large', T['e2'])): h = listen(m, zp); six.append(dict(cond=cond, ear=nm, heard=h, err=werr(text, h)[0]))
+            r['six'] = six; r['six_ok'] = sum(1 for x in six if x['err'] == 0)
         rows.append(r); print(name, u, meta['take'], 'err', r['err'], '/', r['words'], 'creak', r['creak'], 'range', r['range'], 'mos', r.get('mos'), 'like', r.get('like'), 'laugh', (r.get('laugh') or {}).get('laugh'), '|', h, flush=True)
     # the best take of each line: words first, then sounds, then creak, then naturalness. A laugh line keeps a take the classifier heard laughing, if there is one.
     best = {}
@@ -163,7 +175,7 @@ def check(name):
     p16 = librosa.resample(pas, orig_sr=SR, target_sr=16000).astype(np.float32); _, ws = heard_words(T['e1'], p16); cr, f0, st, _, _ = damage(pas.astype(np.float64), SR)
     summary = dict(entry=name, engine=e['engine'], secs=round(len(pas) / SR, 1), pace=pace(ws), range=round(st, 1), creak=round(cr, 1), ears=ears,
                    best={u: dict(take=b['take'], err=b['err'], creak=b['creak'], mos=b.get('mos'), like=b.get('like'), laugh=(b.get('laugh') or {}).get('laugh'), laugh_passed=b['laugh_passed'], heard=b['heard']) for u, b in best.items()})
-    json.dump(dict(summary=summary, rows=rows), open(d / 'report.json', 'w'), indent=1, ensure_ascii=False); print(json.dumps(summary, indent=1, ensure_ascii=False)[:3000], flush=True)
+    json.dump(dict(summary=summary, rows=rows), open(d / 'report.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False); print(json.dumps(summary, indent=1, ensure_ascii=False)[:3000], flush=True)
 
 
 if __name__ == '__main__':
