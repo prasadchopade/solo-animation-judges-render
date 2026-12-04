@@ -1,0 +1,123 @@
+# THE FRIDAY ROBBER, the props and sets as clean stills in the theatre's light. what = a comma list of:
+#   mugs, mugs_thin (the steam thinned), banana, evidence, handbag, bank (the whole flat, portrait, and the gloves 'up' at the
+#   window, square), teller_giggle, teller_ring, teller_hover, steps, door, signs (six squares, one per card)
+# Each picture is out/<name>_<shot>.png (and .npz if npz=1). sq = the squares' size; fw x fh = the portraits'.
+import sys, os, json, time, traceback; sys.path.insert(0, os.getcwd())
+import numpy as np, bpy, math
+from jl import bl, sdf as S, mats as M
+from d1 import theatre as T, props as P, flats as F
+A = bl.args(what='mugs', sq=1080, fw=1080, fh=1920, spp=64, name='p', npz=0, fuzz=4000, steam=1.0, thin=.30, foot=26.0, key=1.0)
+R = math.radians
+GRADE = dict(vignette=.26, lift=(.010, .011, .015), threshold=1.35, glow=.085, slope=1.06, power=1.10, sat=1.10, grain=.0085)
+LOG = {}
+
+
+def stage():
+    bl.reset(); tm = T.build(T.materials(), foot_power=A['foot']); return tm, P.materials(tm)
+
+
+def prop_light(c=(0, 0, .2), k=1.0, d=1.0, rim=1.0, foot=1.0):
+    """The theatre's light on a small thing at c: a warm spot from the front left, the footlights' glow from below, a red-orange
+    rim and a cool rim from behind to cut it from the curtain, a little fill."""
+    c = np.array(c, float); k = k * A['key']; bl.world((.030, .030, .045), .42)
+    bl.light('SPOT', tuple(c + np.array((-1.7, -3.3, 2.5)) * d), tuple(c), 1250 * k * d * d, bl.kelvin(4300), .30 * d, spot=34, blend=.55, name='key')
+    bl.light('AREA', tuple(c + np.array((2.3, -2.7, .9)) * d), tuple(c), 40 * k * d * d, bl.kelvin(5200), 1.4 * d, name='fill')
+    bl.light('AREA', tuple(c + np.array((0, -2.2, -.05)) * d), tuple(c + np.array((0, 0, .15)) * d), 50 * foot * k * d * d, bl.kelvin(2700), 1.6 * d, size_y=.15 * d, name='foot_glow')
+    bl.light('AREA', tuple(c + np.array((-1.7, 1.9, 1.3)) * d), tuple(c), 120 * rim * k * d * d, (1, .36, .22), .8 * d, name='rim_red')
+    bl.light('AREA', tuple(c + np.array((1.6, 1.8, 1.7)) * d), tuple(c), 140 * rim * k * d * d, bl.kelvin(5400), .8 * d, name='rim_cool')
+    bl.light('SPOT', (-.2, -.9, 5.6), (-.1, 2.75, 1.5), 420 * k, (1, .50, .42), .5, spot=58, blend=1.0, name='glow_curtain')
+
+
+def set_light(c=(0, .3, 1.8), k=1.0, spread=44):
+    """The master's light on a whole set: the follow spot opened wide, the footlights' glow, light from the wings, the curtain lit."""
+    k = k * A['key']; bl.world((.030, .030, .045), .42)
+    bl.light('SPOT', (-1.6, -9.8, 6.2), tuple(c), 6300 * k, bl.kelvin(4300), .25, spot=spread, blend=.35, name='follow')
+    bl.light('SPOT', (-.2, -.9, 5.6), (-.1, 2.75, 1.5), 420 * k, (1, .50, .42), .5, spot=58, blend=1.0, name='glow_curtain')
+    bl.light('AREA', (-3.0, -4.6, 2.6), tuple(c), 110 * k, bl.kelvin(4200), 1.4, name='side_fill')
+    bl.light('AREA', (2.9, -4.2, 3.0), tuple(c), 60 * k, bl.kelvin(5200), 1.4, name='fill_r')
+    bl.light('AREA', (0, -3.3, .22), (c[0], c[1], c[2] * .7), 110 * k, bl.kelvin(2700), 3.2, size_y=.22, name='foot_glow')
+    bl.light('AREA', (-2.7, -.7, 3.2), tuple(c), 90 * k, (1, .42, .28), 1.0, name='wing_l')
+    bl.light('AREA', (2.7, -.7, 3.0), tuple(c), 80 * k, bl.kelvin(5600), 1.0, name='wing_r')
+
+
+def cam(loc, tgt, lens, fstop, focus):
+    return bl.camera(tuple(float(v) for v in loc), tuple(float(v) for v in tgt), lens, fstop=fstop, focus=tuple(float(v) for v in focus) if np.ndim(focus) else focus)
+
+
+def family(o):
+    out = [o]; [out.extend(family(c)) for c in o.children]; return out
+
+
+# ------------------------------------------------------------------------------------------------ the scenes: each returns [(shot, camera, w, h)]
+def mugs(k):
+    tm, pm = stage()
+    a = P.mug(pm, 'mug_his', tea=True, steam_k=k, seed=1, lean=(-.02, .03)); a.location = (-.205, .03, 0); a.rotation_euler = (0, 0, R(160))
+    b = P.mug(pm, 'mug_hers', chipped=True, dent=1.0, tea=True, steam_k=k, seed=2, lean=(.02, .03)); b.location = (.20, -.05, 0); b.rotation_euler = (0, 0, R(20))
+    prop_light((0, 0, .22)); c = cam((0, -3.30, 1.12), (0, .0, .27), 70, 1.6, (.12, -.16, .22))
+    return [('mugs' if k >= .99 else 'mugs_thin', c, A['sq'], A['sq'])]
+
+
+def banana():
+    tm, pm = stage(); b = P.banana(pm); b.location = (0, 0, .054); b.rotation_euler = (R(90), 0, R(-14))
+    prop_light((0, 0, .06), d=.8); c = cam((0, -1.85, 1.30), (0, .02, .04), 72, 1.8, (0, -.04, .06))
+    return [('banana', c, A['sq'], A['sq'])]
+
+
+def evidence():
+    tm, pm = stage(); e = P.evidence(pm); e.rotation_euler = (0, 0, R(5))
+    prop_light((0, -.10, .02), d=.9); c = cam((0, -1.55, 2.05), (0, -.10, 0), 56, 2.2, (-.05, -.30, .02))
+    return [('evidence', c, A['sq'], A['sq'])]
+
+
+def handbag():
+    tm, pm = stage(); b = P.handbag(pm); b.rotation_euler = (0, 0, R(-8))
+    prop_light((0, 0, .42)); c = cam((0, -3.45, 1.35), (0, 0, .44), 66, 1.8, (.10, -.20, .55))
+    return [('handbag', c, A['sq'], A['sq'])]
+
+
+def bank(pose):
+    tm, pm = stage(); root, info = F.bank(pm, tm, y=.30); P.teller(pm, pose, info['sill'], info['bell_top'], fuzz=A['fuzz'])
+    set_light((0, .3, 2.1)); shots = []
+    if pose == 'up': shots.append(('bank', cam((0, -9.3, 2.55), (0, .30, 2.15), 50, 4.0, (0, .1, 2.0)), A['fw'], A['fh']))
+    bl.light('AREA', (-1.2, -2.6, 3.4), (0, .2, 2.3), 60 * A['key'], bl.kelvin(4300), .9, name='window_key')
+    shots.append(('teller_' + pose, cam((0, -5.2, 2.32), (0, .30, 2.24), 80, 2.6, (0, .16, 2.2)), A['sq'], A['sq']))
+    return shots
+
+
+def steps():
+    tm, pm = stage(); F.steps(pm)
+    set_light((0, .1, .5), spread=34); bl.light('AREA', (-2.2, -2.4, 2.4), (0, .2, .7), 120 * A['key'], bl.kelvin(4300), 1.0, name='step_key')
+    c = cam((0, -6.0, 2.2), (0, .05, .52), 52, 3.0, (0, .0, .6))
+    return [('steps', c, A['sq'], A['sq'])]
+
+
+def door():
+    tm, pm = stage(); F.front_door(pm, tm, y=.40)
+    set_light((0, .4, 1.7)); c = cam((0, -8.6, 2.2), (0, .40, 1.75), 48, 4.0, (0, .1, 1.6))
+    return [('door', c, A['fw'], A['fh'])]
+
+
+def signs():
+    tm, pm = stage(); roots = {}
+    for k in F.SIGNS: roots[k] = F.sign(tm, k, (0, 0, 0))
+    prop_light((0, 0, .86), d=1.2); c = cam((0, -3.30, 1.00), (0, 0, .86), 60, 2.8, (0, -.02, .86)); out = []
+    for k in F.SIGNS: out.append(('sign_' + k, c, A['sq'], A['sq'], [o for kk, r in roots.items() if kk != k for o in family(r)]))
+    return out
+
+
+SCENES = dict(mugs=lambda: mugs(A['steam']), mugs_thin=lambda: mugs(A['thin']), banana=banana, evidence=evidence, handbag=handbag, bank=lambda: bank('up'),
+              teller_giggle=lambda: bank('giggle'), teller_ring=lambda: bank('ring'), teller_hover=lambda: bank('hover'), steps=steps, door=door, signs=signs)
+for what in A['what'].split(','):
+    try:
+        t0 = time.time(); shots = SCENES[what](); bl.log('BUILT', what, round(time.time() - t0, 1))
+        for sh in shots:
+            shot, c, w, h = sh[:4]; hide = sh[4] if len(sh) > 4 else []
+            for o in bpy.data.objects:
+                if o.type != 'LIGHT' and o.type != 'CAMERA': o.hide_render = False
+            for o in hide: o.hide_render = True
+            bpy.context.scene.camera = c; t1 = time.time()
+            bl.render(f"out/{A['name']}_{shot}", w, h, A['spp'], look=GRADE, save_npz=bool(A['npz']))
+            LOG[shot] = dict(build=round(t1 - t0, 1), render=round(time.time() - t1, 1))
+    except Exception:
+        traceback.print_exc(); LOG[what] = 'FAILED: ' + traceback.format_exc()[-600:]
+    json.dump(LOG, open(f"out/{A['name']}_log.json", 'w'), indent=1)
