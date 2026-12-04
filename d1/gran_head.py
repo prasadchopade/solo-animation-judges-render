@@ -214,8 +214,12 @@ class Head:
             seam = S.bez(cr, v3(sk, my - .045, mz - .005 - .02 * sm), cl, n=12)
             base = S.sub(base, S.tube(seam, .010 + .006 * pr), k=.035 + .015 * pr); self.hole = None
         fl = 1 + .55 * e.get('lips', .4)                                # fuller lips: the lipstick reads, the teeth don't read as a moustache
-        lowlip = S.tube(self.low_pts + v3(0, 0, -.026), [(.019 + .023 * np.sin(np.pi * t)) * thin * fl + .03 * pu * np.sin(np.pi * t) for t in tt])
-        uplip = S.tube(self.up_pts + v3(0, -.004, .018 - .010 * (fl - 1)), [(.014 + .018 * np.sin(np.pi * t) - .005 * np.sin(np.pi * t) ** 8) * thin * fl + .026 * pu * np.sin(np.pi * t) for t in tt])
+        lr = [(.019 + .023 * np.sin(np.pi * t)) * thin * fl + .03 * pu * np.sin(np.pi * t) for t in tt]
+        ur = [(.014 + .018 * np.sin(np.pi * t) - .005 * np.sin(np.pi * t) ** 8) * thin * fl + .026 * pu * np.sin(np.pi * t) for t in tt]
+        lc, uc = self.low_pts + v3(0, 0, -.026), self.up_pts + v3(0, -.004, .018 - .010 * (fl - 1))
+        self.lip_tubes = [(np.asarray(lc, np.float32), np.asarray(lr, np.float32)), (np.asarray(uc, np.float32), np.asarray(ur, np.float32))]   # for neat lipstick
+        lowlip = S.tube(lc, lr)
+        uplip = S.tube(uc, ur)
         base = S.union(base, lowlip, k=.030)
         base = S.union(base, uplip, k=.026)
         # the dip between the lower lip and the chin
@@ -569,21 +573,23 @@ class Head:
     def paint(self, P, N):
         srgb = S.srgb
         c = np.tile(np.array(srgb('#e4a787')), (len(P), 1))
-        rosy = np.array(srgb('#dc5466')); pale = np.array(srgb('#f1cdb6')); lip = np.array(srgb('#d9487a')); lid = np.array(srgb('#bf8079'))
+        rosy = np.array(srgb('#e2796c')); pale = np.array(srgb('#f1cdb6')); lip = np.array(srgb('#d9487a')); lid = np.array(srgb('#bf8079'))      # coral rouge, pink lipstick: not the same
 
         def blob(p, r):
             d = P - v3(*p); return np.exp(-(d * d).sum(1) / (r * r))[:, None]
         n = S.fbm(P * 3.1, 3, 8)[:, None]; n2 = S.fbm(P * 9, 2, 21)[:, None]
         c = c * (1 + .08 * n) * (1 + .04 * n2)
         ck = self.E['cheek']
-        for p, r, a in (((-.38, -.76, -.08 + .09 * ck), .29, 1.0), ((.38, -.76, -.07 + .09 * ck), .29, 1.0), ((.01, -1.04, -.01), .14, .60), ((0, -.75, -.74), .18, .25)):
+        for p, r, a in (((-.38, -.74, -.03 + .09 * ck), .26, 1.0), ((.38, -.74, -.02 + .09 * ck), .26, 1.0), ((.01, -1.04, -.01), .14, .60), ((0, -.75, -.74), .18, .25)):
             c = c + (rosy - c) * blob(p, r) * np.clip(a + .25 * n2 + .12 * n, 0, 1)
         for k in EYE:
             c = c + (lid - c) * blob(EYE[k] + v3(0, -.10, .13), .12) * .45                # mauve lids
             c = c + (np.array(srgb('#d39a8a')) - c) * blob(EYE[k] + v3(0, -.12, -.18), .12) * .30
-        lz = np.min(np.stack([np.linalg.norm(P - (q + np.array([0, 0, -.022])), axis=1) for q in self.low_pts]), 0)
-        uz = np.min(np.stack([np.linalg.norm(P - (q + np.array([0, -.004, .016])), axis=1) for q in self.up_pts]), 0)
-        c = c + (lip - c) * (np.clip(1.30 - np.minimum(lz, uz * 1.10) / (.042 * (1 + .45 * self.E.get('lips', .4))), 0, 1) * .96)[:, None]   # she put lipstick on for this
+        on = np.zeros(len(P), np.float32)                              # lipstick, neatly inside the lip line: she dresses up for her Friday
+        for cp, rr_ in self.lip_tubes:
+            D = np.linalg.norm(P[:, None, :].astype(np.float32) - cp[None], axis=2)
+            on = np.maximum(on, np.clip((rr_[None] + .004 - D) / .007 + .5, 0, 1).max(1))
+        c = c + (lip - c) * (on * .97)[:, None]
         if self.hole is not None:
             inside = np.clip(1.2 - np.abs(self.hole(P)) / .030, 0, 1) * np.clip((P[:, 1] - (self.mouth[4] + .03)) / .05, 0, 1)
             c = c + (np.array(srgb('#3a0e10')) - c) * inside[:, None]

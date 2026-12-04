@@ -198,16 +198,11 @@ def mouth(hd, E, m, keep):
     oc = E['open']
     if oc > .12 and E.get('tongue', 0) or oc > .3:
         keep(bl.sculpt('g_tongue', S.ellip((sk, my + .16, lowz + .06), (w * .50, .12, .045 + .02 * oc)), (-.6, -1, -1.3), (.6, 0, 0), .016, m['tongue']))
-    if oc > .03 and (E.get('teeth', 0) or oc > .3):
-        tw = E.get('teethw', 1.0)                                     # how much of the row shows
-        rec = .015 if tw < .8 else 0.0                                # a short row sits back and up, half behind the lipstick: no buck teeth
-        top = S.inter(S.box((sk, my + .10 + rec, upz - .030 + .7 * rec), (w * .74 * tw, .085, .040 - .5 * rec), .022), S.ellip((sk, my + .19 + rec, upz - .02), (w * .82 * tw, .20, .30)))
-        for j in range(-3 if tw > .8 else -1, 4 if tw > .8 else 2):                                        # the gaps between her (very good) teeth
-            top = S.sub(top, S.box((sk + j * w * .21, my + .05, upz - .06), (.0035, .09, .035)), k=.006)
-        keep(bl.sculpt('g_teeth', top, (-.6, -1.1, -1.2), (.6, .1, .1), .010, m['teeth']))
-        if oc > .45:
-            bot = S.inter(S.box((sk, my + .13, lowz + .032), (w * .62, .08, .030), .02), S.ellip((sk, my + .21, lowz + .02), (w * .70, .20, .30)))
-            keep(bl.sculpt('g_teeth', bot, (-.6, -1.1, -1.3), (.6, .1, .1), .010, m['teeth']))
+    if oc > .03 and (E.get('teeth', 0) or oc > .3):                  # two front teeth that touch, centred, half behind her top lip
+        hw = .058; rec = .008
+        top = S.inter(S.box((sk, my + .10 + rec, upz - .030 + .7 * rec), (hw, .085, .040 - .5 * rec), .020), S.ellip((sk, my + .19 + rec, upz - .02), (hw * 1.12, .20, .30)))
+        top = S.sub(top, S.box((sk, my + .045 + rec, upz - .065), (.0011, .09, .03)), k=.002)     # where they meet: a hairline, no gap
+        keep(bl.sculpt('g_teeth', top, (-.6, -1.1, -1.2), (.6, .1, .1), .008, m['teeth']))
 
 
 def knit_mask(hd, E, m, keep, d=1.0, fur=1.0):
