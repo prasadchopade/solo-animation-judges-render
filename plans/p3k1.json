@@ -1,0 +1,4 @@
+{"jobs": [
+ {"name": "p3k1", "script": "s/fr_keys_props.py", "args": "what=bank,mirror,steps,grock,chair,cards name=p3k1"},
+ {"name": "p3a1", "script": "s/g2_a.py", "args": "who=gran words=GUILTY sign=rob8 spp=28 name=A_guilty"}
+]}
