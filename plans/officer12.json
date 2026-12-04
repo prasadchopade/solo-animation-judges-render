@@ -1,0 +1,3 @@
+{"jobs": [
+ {"name": "o_smile_fist", "script": "s/officer_sheet.py", "args": "view=face e=stifle outfit=duty cap=0 pose=cough hunch=1 views=front,34 spp=64 flens=112 aimz=-0.22 name=o_smile_fist"}
+]}

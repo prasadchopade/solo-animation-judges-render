@@ -230,6 +230,10 @@ def lashes(hd, E, m, keep):
         pts = c[None] + r_ * (np.cos(ph)[:, None] * e1 + np.sin(ph)[:, None] * e2)
         tap = np.sin(np.linspace(0, np.pi, 26)) ** .6 * (1 + .5 * np.clip((pts[:, 0] - c[0]) * s / .12, 0, 1))
         keep(bl.tube_mesh('o_lash', pts, .0052 * (.25 + .75 * tap), m['lash'], seg=8))
+        if E['low_' + k] > 1.1:                                         # eyes squeezed into crescents: a fine dark line on the lower lid too
+            e1 = np.array([1.0, 0, 0]) - lo * lo[0]; e1 /= np.linalg.norm(e1); e2 = np.cross(lo, e1); e2 = e2 if e2[1] < 0 else -e2
+            ph = np.radians(np.linspace(28, 152, 22)); pts = c[None] + (OH.EYE_R + .014) * (np.cos(ph)[:, None] * e1 + np.sin(ph)[:, None] * e2)
+            keep(bl.tube_mesh('o_lash', pts, .0034 * (.3 + .7 * np.sin(np.linspace(0, np.pi, 22)) ** .6), m['lash'], seg=8))
 
 
 def brows(hd, E, m, keep, fur, cover=None):
