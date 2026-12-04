@@ -317,11 +317,11 @@ def put_mask(hd, m, keep, d=1.0, fur=1.0):
         keep(bl.strands('o_rung', p, .0040 * np.ones(14), m['yarn'], W.shade(len(p), tuple(np.array(blue) * .7), blue, 81 + j, lock, .3)))
     if hd.knot is not None:                                             # the knot, tied twice and much too big: two lumps of both yarns
         kn = hd.knot
-        for jj, (off, sc) in enumerate(((np.zeros(3), 1.0), (np.array([.035, .045, -.060]), .85))):
-            for j, (ax, r0) in enumerate((((1, .3, .2), .052), ((.2, 1, .5), .047), ((.5, -.3, 1), .043))):
+        for jj, (off, sc) in enumerate(((np.zeros(3), 1.0), (np.array([.050, .060, -.105]), .88))):
+            for j, (ax, r0) in enumerate((((1, .3, .2), .098), ((.2, 1, .5), .090), ((.5, -.3, 1), .084), ((-.6, .4, .7), .076), ((.3, .8, -.5), .070))):
                 ax = np.array(ax, float); ax /= np.linalg.norm(ax); e1 = np.cross(ax, (0, 0, 1.0)); e1 = e1 if np.linalg.norm(e1) > .1 else np.cross(ax, (1, 0, 0)); e1 /= np.linalg.norm(e1); e2 = np.cross(ax, e1)
                 t = np.linspace(0, 2 * np.pi, 34); path = kn + off + sc * r0 * (np.cos(t)[:, None] * e1 + np.sin(t)[:, None] * e2) + ax * .012 * np.sin(2 * t)[:, None]
-                p, lock = W.along(path, (.019, .020, .019), 120, locks=2, seed=60 + j + 7 * jj, span=(.97, 1.0), start=(0, .02), tight=.1, wave=0, twist=20, k=34)
+                p, lock = W.along(path, (.025, .027, .025), 150, locks=2, seed=60 + j + 7 * jj, span=(.97, 1.0), start=(0, .02), tight=.1, wave=0, twist=20, k=34)
                 c0 = blue if (j + jj) % 2 == 0 else cream
                 keep(bl.strands('o_knot', p, .0055 * np.ones(34), m['yarn'], W.shade(len(p), tuple(np.array(c0) * .7), c0, 61 + j + 7 * jj, lock, .3)))
 
