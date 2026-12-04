@@ -67,8 +67,11 @@ def arm_path(side, pose, shrug=0.0, hunch=0.0):
         return [sh, (s * .528, .070, 2.24), (s * .560, .072, 1.95), (s * .556, .030, 1.67), (s * .546, -.010, 1.45)]
     if pose == 'book':                                                  # the notebook, held at his waist
         return [sh, (s * .540, .085, 2.24), (s * .565, .060, 1.96), (s * .430, -.140, 1.86), (s * .265, -.300, 1.83)]
-    if pose == 'pistol':                                                # the banana, out to his right at shoulder height, the arm a little bent
-        return [sh, (s * .580, -.020, 2.43), (s * .720, -.090, 2.32), (s * .840, -.190, 2.37), (s * .950, -.290, 2.42)]
+    if pose in DROP:                                                    # the banana, out to his right at shoulder height, the arm a little bent
+        pts = [sh, (s * .580, -.020, 2.43), (s * .720, -.090, 2.32), (s * .840, -.190, 2.37), (s * .950, -.290, 2.42)]
+        if DROP[pose]:                                                  # lowered: the whole arm swung down from the shoulder
+            Rd = drop_rot(s, DROP[pose]); pts = [sh] + [sh + Rd @ (np.asarray(p, float) - sh) for p in pts[1:]]
+        return pts
     if pose == 'watch':                                                 # the forearm up across his chest, the watch toward his eyes
         return [sh, (s * .555, .010, 2.30), (s * .520, -.170, 2.10), (s * .330, -.340, 2.20), (s * .130, -.430, 2.27)]
     if pose == 'behind':                                                # her mug, hidden behind his back
@@ -77,6 +80,14 @@ def arm_path(side, pose, shrug=0.0, hunch=0.0):
 
 
 POSES = dict(duty=dict(l='book', r='hang'), off=dict(l='behind', r='pistol'), bust=dict(l='hang', r='hang'))
+DROP = dict(pistol=0.0, pistol_low=24.0, pistol_down=64.0)              # the banana arm: aimed, lowered a little, down by his side
+
+
+def drop_rot(side, deg):
+    """Swings the banana arm down by deg about the shoulder (the axis across his aim)."""
+    A = np.array([side * .86, -.48, 0.0]); A /= np.linalg.norm(A); ax = np.cross(A, (0, 0, 1.0)); ax /= np.linalg.norm(ax)
+    Rd = np.asarray(S.rot(ax, deg), float)
+    return Rd if (Rd @ A)[2] < 0 else np.asarray(S.rot(ax, -deg), float)
 COUGH_T = np.array([-.15, .35, -.73])     # the face of his fist (curled fingers, the thumb across them): it covers his lips
 
 
@@ -100,6 +111,8 @@ def hand_pose(kind):
         p = H.mixpose(H.P_REST, H.P_OPEN, .35); return p
     if kind == 'cough':                                                 # a loose, polite fist
         return H.mixpose(H.P_GRIP, H.P_FIST, .55)
+    if kind == 'wrap':                                                  # round a big mug: the fingers curled round its body, the thumb up its side
+        p = H.mixpose(H.P_REST, H.P_GRIP, .40); p['thumb'] = (58, 14, 8, 6, (0.75, 0.4, -0.5)); return p
     if kind == 'hang':                                                  # relaxed, fingers together
         return dict(index=(-3, 18, 26, 14), middle=(0, 22, 30, 17), ring=(3, 26, 34, 19), little=(7, 28, 36, 21), thumb=(36, 22, 12, 12, (0.75, 0.35, -0.55)))
     return H.P_REST
@@ -716,10 +729,12 @@ def build(E, outfit='duty', cap=True, mask=None, pose=None, parts='full', detail
                 yb = -fc; zb = Y; xb = np.cross(yb, zb); nb.matrix_world = Matrix.Translation(c.tolist()) @ Matrix(np.stack([xb, yb, zb], 1).tolist()).to_4x4()
             else:                                                       # cap off: he holds it against his chest, the crown toward us
                 hold_cap(keep, m, Mx, Y, fc, d)
-        elif kind == 'pistol':                                         # a banana pistol: three fingers round it, the index along it, the thumb up
+        elif kind in DROP:                                             # a banana pistol: three fingers round it, the index along it, the thumb up
             A = np.array([side * .86, -.48, 0.0]); A /= np.linalg.norm(A)                     # where he aims: out to his right, a little toward us
             c_, s_ = math.cos(math.radians(10)), math.sin(math.radians(10)); zz = np.array([0, 0, 1.0])
             Yh = c_ * A - s_ * zz; Xh = -c_ * zz - s_ * A; Zh = np.cross(Xh, Yh)              # the fist's hole tips forward a little
+            if DROP[kind]:
+                Rd = drop_rot(side, DROP[kind]); Yh, Zh = Rd @ Yh, Rd @ Zh
             Mx = put_hand(keep, m, wr + frm * .03, Yh, -Zh, 'pistol', side > 0, d=d, fore=(wr, frm))
             from . import props as PR
             pm = pm or PR.materials(); ban = bl.empty('o_banana'); keep(ban); BOW = .15                 # a well-curved one: it arcs over his finger like a barrel
@@ -746,4 +761,127 @@ def build(E, outfit='duty', cap=True, mask=None, pose=None, parts='full', detail
         if side > 0: wristwatch(keep, m, Mx, wr, frm)
     if parts == 'full':
         legs(keep, m, d, outfit)
+    return root, info
+
+
+# ------------------------------------------------------------------------------------------------ sitting in his dent on the steps
+# He is built in his own units (4.0 tall) and set into her world (the props' and the flats') at SC: about 2.5 tall there, a head
+# and a bit over her. Sitting, his root is the bottom of his dent on flats.steps (its own space, the defaults: the big dent, x -.44),
+# so a scene parents the root to the steps' root (or adds the steps' location) and he sits in it. Everything below is in his units,
+# measured from that point: the top step's tread is at z +.20, the middle one at -.21, the bottom one at -.60, the ground at -1.01.
+SC = .70                                    # his units -> her world (P3: .62 made him barely taller than her at the door)
+DENT = (-.44, .30, .625)                    # the bottom of his dent, in the steps' own space (flats.steps_sdf's defaults)
+HIP0 = np.array([0, .062, 1.68])            # where his hips are when he stands (the middle of the two hip joints)
+LA, LB = .58, .50                           # upper arm, forearm (shoulder to wrist)
+TH, SN = .83, .70                           # thigh, shin (hip to ankle)
+STEP1_Z = (.25 - DENT[2]) / SC              # the bottom step's tread, in his units from the dent
+RISER2_Y = (-.22 - DENT[1]) / SC            # the middle step's riser: his heels against it
+ANK = lambda x, back=0.0: (x, RISER2_Y - .245 - back, STEP1_Z + .15)   # an ankle over the bottom step, the heel at the riser
+SITS = dict(                                # lean (deg forward), hips, ankles (r, l), knee spread, the mug's middle and tilt, his head
+    sit_mug=dict(lean=8.0, hip=(0, -.03, .21), ank=(ANK(-.25), ANK(.27, .02)), kx=.30, mug=(0, -.66, .70), tilt=(0.0, 0.0), head=(4, 0, 0)),
+    sit_hold=dict(lean=24.0, hip=(0, -.03, .21), ank=(ANK(-.24, .02), ANK(.26)), kx=.33, mug=(0, -.92, .34), tilt=(0.0, 0.0), head=(22, 0, -4)),
+    sit_sip=dict(lean=6.0, hip=(0, -.03, .21), ank=(ANK(-.25), ANK(.27, .02)), kx=.30, mug=None, tilt=(32.0, 0.0), head=(-8, 0, 0)),
+)
+
+
+def _rx(a):
+    c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
+
+
+def _ik(a, b, la, lb, pole):
+    """Two bones from a to b: the joint, bent toward pole."""
+    a, b = np.asarray(a, float), np.asarray(b, float); d = b - a; L = np.linalg.norm(d); n = d / L; L = min(L, la + lb - 1e-3)
+    x = (la * la - lb * lb + L * L) / (2 * L); h = math.sqrt(max(la * la - x * x, 0.0))
+    p = np.asarray(pole, float); p = p - (p @ n) * n; p /= np.linalg.norm(p)
+    return a + n * x + p * h
+
+
+def sit_rig(pose='sit_mug', headrot=None, mug_r=.150 / SC, mug_h=.300 / SC):
+    """The sitting pose as numbers (his units, from the bottom of his dent): the upper body's frame (stand -> sit), hips, knees,
+    ankles, the mug's frame, both wrists and elbows (in his standing frame, where the arms are built). Pure: no Blender."""
+    po = SITS[pose]; Rl = _rx(po['lean']); hip = np.array(po['hip'], float)
+    up = np.eye(4); up[:3, :3] = Rl; up[:3, 3] = hip - Rl @ HIP0            # standing coords -> sitting coords
+    to_sit = lambda p: Rl @ (np.asarray(p, float) - HIP0) + hip
+    to_stand = lambda p: Rl.T @ (np.asarray(p, float) - hip) + HIP0
+    hr = po['head'] if headrot is None else headrot
+    out = dict(up=up, lean=po['lean'], headrot=tuple(hr), legs={})
+    for sx, a in ((-1, po['ank'][0]), (1, po['ank'][1])):
+        hj = hip + np.array([sx * .175, 0, 0]); an = np.array(a, float)
+        kn = _ik(hj, an, TH, SN, (sx * po['kx'], -.35, 1.0))
+        out['legs'][sx] = (hj, kn, an)
+    # the mug: its base's middle and its axis; for a sip, its rim at his lips
+    if po['mug'] is not None:
+        c = np.array(po['mug'], float); ax = np.array([0, 0, 1.0])
+    else:
+        Rn = np.asarray(S.euler(*hr), float); NK = to_sit(NECK)
+        lips = NK + Rl @ Rn @ (HEAD - NECK + HS * np.array([0, -.80, -.47]))
+        tl = math.radians(po['tilt'][0]); ax = np.array([0, math.sin(tl), math.cos(tl)])      # its top tipped toward him
+        near = np.array([0, math.cos(tl), -math.sin(tl)])                                      # the rim's side nearest him
+        c = lips + np.array([0, -.02, -.02]) - near * mug_r - ax * mug_h * .5
+    base = c - ax * mug_h * .5
+    out['mug'] = (base, ax)
+    # the hands round its body, a little under its middle: palms to its sides, fingers round the front, thumbs up
+    for side in (1, -1):
+        sd = np.array([1.0, 0, 0]); fw = np.cross(ax, sd); fw = -fw if fw[1] > 0 else fw           # fw: the mug's front (away from him)
+        wr = base + ax * mug_h * .40 + sd * side * (mug_r + .055) - fw * .15
+        Y = fw * .93 - sd * side * .30 + ax * .05; Y /= np.linalg.norm(Y)
+        fc = -sd * side
+        wr_s = to_stand(wr); sh = SH * [side, 1, 1]
+        el = _ik(sh, wr_s, LA, LB, Rl.T @ np.array([side * .55, .30, -1.0]))
+        out['arm_' + ('l' if side > 0 else 'r')] = dict(sh=sh, el=el, wr=wr_s, Y=Rl.T @ Y, fc=Rl.T @ fc)
+    out['to_sit'] = to_sit; out['to_stand'] = to_stand
+    return out
+
+
+def sit(E, pose='sit_mug', outfit='duty', cap=True, mask=None, headrot=None, mug=True, tea=True, steam_k=0.0, detail=1.0, fur=1.0, pm=None, cap_tip=0.0, mug_yaw=-120.0):
+    """Him sitting in his dent on the steps, a mug in both hands. pose: 'sit_mug' (the mug up at his chest, about to drink),
+    'sit_hold' (leaning on his knees, the mug held low between them, not drunk), 'sit_sip' (the mug tipped to his lips).
+    Returns (root, info): the root sits at DENT, scaled SC; parent it to flats.steps' root and he's in his dent.
+    The mug is his (props.HIS), world size; tea: full; steam_k: 0 cold .. 1 steaming; mug_yaw: where its handle points (deg)."""
+    from . import props as PR
+    m = materials(); root = bl.empty('officer_sit'); info = {}; d = 1 / detail
+    rig = sit_rig(pose, headrot); info['rig'] = rig
+    up = bl.empty('o_up', parent=root); up.matrix_basis = Matrix(rig['up'].tolist())
+
+    def keep(o, p=root): o.parent = p; return o
+
+    def kup(o): o.parent = up; return o
+    neck = bl.empty('o_neck', tuple(NECK), parent=up); neck.rotation_euler = [math.radians(a) for a in rig['headrot']]
+    hr, hd = head(E, m, cap=cap, mask=mask if outfit == 'off' else None, fur=fur, detail=detail, cap_tip=cap_tip)
+    hr.parent = neck; hr.location = tuple(HEAD - NECK); hr.scale = (HS,) * 3
+    info['head'], info['hd'] = hr, hd
+    if outfit == 'duty': uniform(kup, m, d, info)
+    else: jumper(kup, m, d, info)
+    for side, k in ((1, 'l'), (-1, 'r')):
+        a = rig['arm_' + k]; sh, el, wr = a['sh'], a['el'], a['wr']
+        pts = [tuple(sh), tuple(sh + (el - sh) * .5 + np.array([side * .04, 0, 0])), tuple(el), tuple(el + (wr - el) * .5), tuple(wr)]
+        L = sleeve(kup, m, pts, side, m['navy'] if outfit == 'duty' else m['jumper'], d, .5, 'o_sleeve_' + k, knit=outfit == 'off'); info['limb_' + k] = L
+        frm = wr - np.array(pts[-2]); frm /= np.linalg.norm(frm)
+        if outfit == 'duty':
+            kup(bl.lathe('o_cuff', [(.086, -.080), (.094, -.070), (.098, -.040), (.098, -.016), (.092, -.008), (.084, -.016), (.082, -.080)], m['shirt'], seg=48, loc=tuple(wr), R=S.frame(frm)))
+        Mx = put_hand(kup, m, wr + frm * .03, a['Y'], a['fc'], 'wrap', side > 0, d=d, fore=(wr, frm)); info['hand_' + k] = Mx
+        if side > 0: wristwatch(kup, m, Mx, wr, frm)
+    # legs: thighs forward from the hips, knees up a little, shins down to his boots on the bottom step
+    mat = m['navy'] if outfit == 'duty' else m['cord']; hemk = .25 if outfit == 'duty' else .12
+    for sx, (hj, kn, an) in rig['legs'].items():
+        u = (kn - an) / np.linalg.norm(kn - an); hem_p = an + u * hemk
+        pts = [hj, hj + (kn - hj) * .55, kn, kn + (hem_p - kn) * .5, hem_p]
+        L = G.Limb([tuple(p) for p in pts], [.150, .132, .114, .106, .105], smooth=8, k=.03)
+        sof = G.soft_folds(L, .009, seed=21 + sx)
+        bk = G.elbow_folds(L, float(np.linalg.norm(kn - hj)), np.array([0, .3, -1.0]), amp=.018, width=.20, n=4, seed=3 + sx)
+        cut = lambda Pp, L=L, hp=hem_p.astype(np.float32), u=u.astype(np.float32): S.smax(L.f(Pp), ((hp - Pp) @ u).astype(np.float32), .015)
+        lo_ = (L.P - L.R[:, None]).min(0) - .08; hi_ = (L.P + L.R[:, None]).max(0) + .08
+        keep(bl.sculpt('o_leg', cut, tuple(lo_), tuple(hi_), .0115 * d, mat, disp=lambda Pp, N, sof=sof, bk=bk: sof(Pp, N) + bk(Pp, N), uv=L.uv))
+        keep(bl.tube_mesh('o_sock', [an - np.array([0, 0, .03]), hem_p + u * .03], .092, m['sock'], seg=24))
+        # the boot, flat on the step, toes out a little: built where it stands, then moved under this ankle
+        Mb = Matrix.Translation((float(an[0]), float(an[1]) + .04, float(an[2]) - .15)) @ Matrix.Translation((-sx * .202, -.040, 0))
+        boot(lambda o, Mb=Mb: keep((setattr(o, 'matrix_world', Mb @ o.matrix_world), o)[1]), m, d, sx, outfit)
+    hp = np.array(SITS[pose]['hip'], float)
+    keep(bl.sculpt('o_seat', S.ellip((0, hp[1] + .07, hp[2] - .02), (.33, .23, .17)), (-.5, hp[1] - .3, hp[2] - .3), (.5, hp[1] + .4, hp[2] + .3), .0125 * d, mat, uv=cyl_uv(.5)))
+    # the mug: his, world size, both hands round it
+    if mug:
+        pm = pm or PR.materials(); mg = PR.mug(pm, 'o_sitmug', tea=tea, steam_k=steam_k, seed=1, lean=(-.02, .03), **PR.HIS)
+        base, ax = rig['mug']; zr = Vector((0, 0, 1)).rotation_difference(Vector(ax.tolist())).to_matrix().to_4x4()
+        mg.matrix_world = Matrix.Translation(base.tolist()) @ zr @ Matrix.Rotation(math.radians(mug_yaw), 4, 'Z') @ Matrix.Scale(1 / SC, 4); keep(mg); info['mug'] = mg
+    root.location = DENT; root.scale = (SC,) * 3; root['pose'] = pose
     return root, info

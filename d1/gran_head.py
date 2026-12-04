@@ -117,8 +117,9 @@ def knit_cells(uv, g=GAUGE):
 
 
 class Head:
-    def __init__(self, E, mask='hood'):
-        self.E = e = E; self.kind = mask
+    def __init__(self, E, mask='hood', lazy=False):
+        """lazy: leave the mask and the glasses for finish() (a picture that reuses them never needs them worked out)."""
+        self.E = e = E; self.kind = mask; self._done = False
         ck, sm, oc = e['cheek'], e['smile'], e['open']
         smp = max(sm, 0)
         # ---------------------------------------------------------------- the masses (the knit follows these)
@@ -247,9 +248,20 @@ class Head:
             base = S.sub(base, S.sphere(c, EYE_R + .003))
         self.f = base
         self.mouth = (w, mz, lowz, sk, my, upz)
-        if mask == 'hood': self._mask()
+        if not lazy: self.finish()
+
+    def finish(self):
+        if self._done: return self
+        self._done = True
+        if self.kind == 'hood': self._mask()
+        elif self.kind == 'none': self._bare()
         else: self._bandit()
-        self._glasses()
+        self._glasses(); return self
+
+    def _bare(self):
+        """mask='none': no mask, no ties (at her own door she's just herself); the glasses rest on her face and hair."""
+        hair = lambda P: self.scalp(P) - F(HAIR_T) * np.clip(self.hair_w(P) / .04 + .5, 0, 1).astype(F)
+        self.solid = lambda P: np.minimum(self.f(P), hair(P)); self.solid_g = self.solid; self.mask_solid = self.f
 
     # ==================================================================== the balaclava
     def _mask(self):

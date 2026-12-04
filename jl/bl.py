@@ -78,6 +78,28 @@ def sculpt(name, f, lo, hi, h, mat, disp=None, paint=None, uv=None, project=2, a
     return ob
 
 
+_SCULPTED = {}
+
+
+def sculpt_cached(key, name, f, lo, hi, h, mat, disp=None, paint=None, uv=None, project=2):
+    """sculpt, remembered for the rest of the run: the same key gives the same mesh again without meshing it (a hand shape or a face
+    that comes back in a later picture). The key must name everything the shape depends on."""
+    t = time.time()
+    if key in _SCULPTED:
+        V, Q, cols, uvs = _SCULPTED[key]; ob = make_mesh(name, V, Q, mat, cols=cols, uv=uvs)
+        log(f'sculpt {name}: {len(V)} points, from the cache, {time.time() - t:.1f}s'); return ob
+    V, Q = S.mesh(f, lo, hi, h, project=project)
+    N = np.concatenate([S.grad(f, V[a:a + 200_000], h * .6) for a in range(0, len(V), 200_000)]) if len(V) else V
+    P = V
+    if disp is not None:
+        V = V + N * np.asarray(disp(P, N), np.float32)[:, None]
+    cols = paint(P, N) if paint else None
+    uvs = uv(P, N) if uv else None
+    _SCULPTED[key] = (V, Q, cols, uvs)
+    ob = make_mesh(name, V, Q, mat, cols=cols, uv=uvs)
+    log(f'sculpt {name}: {len(V)} points, {time.time() - t:.1f}s'); return ob
+
+
 def lathe(name, profile, mat, seg=96, loc=(0, 0, 0), R=None, close=True, uvscale=1.0):
     """Revolve (radius, z) points round Z."""
     pr = np.asarray(profile, float); n = len(pr)
