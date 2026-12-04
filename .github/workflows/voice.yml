@@ -30,7 +30,7 @@ jobs:
         env: { EAR2: "${{ inputs.ear2 }}", MODE: "${{ inputs.mode }}", WHO: "${{ matrix.who }}", PYTHONHASHSEED: "0" }
         run: |
           mkdir -p out
-          if [ "$MODE" = screen ]; then python v/vlab.py gen v/cast.json "$WHO" && python v/vlab.py score; elif [ "$MODE" = pilot ]; then python v/vlab.py pilot v/pilot.json "$WHO"; elif [ "$MODE" = fix ]; then python v/vlab.py pilot v/pilot_fix.json "$WHO"; elif [ "$MODE" = laugh ]; then python v/laugh.py "$WHO"; else python v/vlab.py dress v/pick.json "$WHO"; fi
+          if [ "$MODE" = screen ]; then python v/vlab.py gen v/cast.json "$WHO" && python v/vlab.py score; elif [ "$MODE" = pilot ]; then python v/vlab.py pilot v/pilot.json "$WHO"; elif [ "$MODE" = fix ]; then python v/vlab.py pilot v/pilot_fix.json "$WHO"; elif [ "$MODE" = laugh ]; then python v/laugh.py "$WHO"; elif [ "$MODE" = probe ]; then python v/probe_cb.py refs && { if [ "$WHO" = nano ]; then pip install -q "chatterbox-tts @ git+https://github.com/resemble-ai/chatterbox"; else pip install -q chatterbox-tts==0.1.7; fi; } && pip list 2>/dev/null | grep -iE "^(chatterbox|torch |transformers|numpy|kokoro)" && python v/probe_cb.py "$WHO"; else python v/vlab.py dress v/pick.json "$WHO"; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "${{ matrix.who }}", path: out/, retention-days: 10, if-no-files-found: ignore }
