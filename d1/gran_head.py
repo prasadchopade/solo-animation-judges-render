@@ -13,7 +13,7 @@ from jl.sdf import F, v3, norm
 # l = her left = +X (picture right); r = -X
 # what a scene can choose before it builds her: the brows (the mask's top edge as two arches that act, and/or a fine silver line
 # above it), the mask's pointed ends standing out past her glasses, the mask's wool (raspberry or black)
-OPTS = dict(brows='arch', fins=True, wool='rasp')
+OPTS = dict(brows='arch', fins=True, wool='rasp', seat=True)   # seat: her glasses pressed onto the knit, not floating off it
 
 NEUTRAL = dict(
     lid_r=.80, lid_l=.78,          # upper lid: 0 shut .. 1 wide open
@@ -41,27 +41,27 @@ EXPR = dict(
     laugh=dict(squeeze=1, lid_r=.0, lid_l=.0, low_r=1.15, low_l=1.15, brow_r=.78, brow_l=.82, tilt_r=-.10, tilt_l=-.08, open=.90, wide=.85, smile=1.30,
                cheek=1.30, teeth=1, tongue=1, skew=-.04),
     # with the officer
-    caught=dict(lid_r=.90, lid_l=.92, low_r=.45, low_l=.42, brow_r=.88, brow_l=.95, tilt_r=-.95, tilt_l=-.90, smile=.75, wide=1.0, open=.10, teeth=1,
-                press=.20, skew=-.40, cheek=.85, gaze=(-.40, .18)),
-    tease=dict(lid_r=.92, lid_l=.66, low_r=.45, low_l=.70, brow_r=.30, brow_l=1.05, tilt_r=.30, tilt_l=-.35, smile=1.05, wide=.45, skew=.85, open=.12, teeth=.8,
-               cheek=.95, gaze=(.34, .0)),
+    caught=dict(lid_r=.78, lid_l=.80, low_r=.50, low_l=.48, brow_r=.95, brow_l=1.0, tilt_r=-1.10, tilt_l=-1.05, smile=.60, wide=-.15, open=.0, teeth=0,
+                press=.35, skew=-.45, cheek=.85, gaze=(-.70, -.08), lips=.6),
+    tease=dict(lid_r=.52, lid_l=.60, low_r=.66, low_l=.72, brow_r=.15, brow_l=1.20, tilt_r=.60, tilt_l=-.30, smile=.95, wide=.10, skew=1.15, open=.0, teeth=0,
+               cheek=1.0, gaze=(.30, .0), lips=.7),
     sniff=dict(lid_r=.20, lid_l=.18, low_r=.24, low_l=.24, brow_r=1.0, brow_l=1.10, tilt_r=.0, tilt_l=.0, smile=.15, press=.65, nose=1.0, cheek=.45,
                gaze=(.0, -.30), chin=.25, skew=.25),
     # the Fridays
-    wait=dict(lid_r=.90, lid_l=.90, low_r=.30, low_l=.30, brow_r=.60, brow_l=.64, tilt_r=-.40, tilt_l=-.38, smile=.55, cheek=.55, gaze=(.55, .16)),
+    wait=dict(lid_r=1.0, lid_l=1.0, low_r=.25, low_l=.25, brow_r=1.05, brow_l=1.10, tilt_r=-.55, tilt_l=-.52, smile=.38, cheek=.50, gaze=(.80, .05), lips=.6),
     empty=dict(lid_r=.58, lid_l=.58, low_r=.36, low_l=.36, brow_r=.50, brow_l=.52, tilt_r=-.55, tilt_l=-.50, smile=.22, press=.95, cheek=.35, chin=.10,
                gaze=(.0, -.55), lips=.7),
     curtsy=dict(lid_r=.80, lid_l=.80, low_r=.52, low_l=.52, brow_r=.58, brow_l=.58, tilt_r=-.22, tilt_l=-.22, smile=.80, wide=.15, cheek=.80,
                 gaze=(.0, .10)),                                      # she curtsies to you: the one face that looks straight at you
     # at her door
     oh=dict(lid_r=1.08, lid_l=1.09, low_r=.0, low_l=.0, brow_r=1.10, brow_l=1.10, tilt_r=-.10, tilt_l=-.08, open=.48, wide=-.85, purse=.60, smile=.0, cheek=.10),
-    moved=dict(lid_r=.86, lid_l=.84, low_r=.74, low_l=.74, brow_r=1.0, brow_l=1.05, tilt_r=-1.45, tilt_l=-1.40, press=.80, chin=1.0, smile=.75, nose=.60,
-               cheek=.90, glint=1, gaze=(-.04, .06)),
+    moved=dict(lid_r=.92, lid_l=.90, low_r=.66, low_l=.66, brow_r=1.0, brow_l=1.05, tilt_r=-1.45, tilt_l=-1.40, press=1.0, chin=1.0, smile=.40, nose=.75,
+               cheek=.85, glint=1, gaze=(-.04, .10), lips=.6),
 )
 
 # how she holds her head for each face: degrees about X (minus = chin up), Y (roll), Z (turn to her left)
-POSE = dict(neutral=(-5, 2, 3), robber=(-17, 4, 6), mischief=(8, -9, -14), giggle=(7, 11, -4), laugh=(-20, -5, 4), caught=(12, 12, 8),
-            tease=(-4, -10, 10), sniff=(-22, 6, -20), wait=(-4, 3, 22), empty=(9, -3, 30), curtsy=(11, -13, 3), oh=(-7, 0, -2), moved=(-15, 8, 7))
+POSE = dict(neutral=(-5, 2, 3), robber=(-17, 4, 6), mischief=(8, -9, -14), giggle=(14, 11, -4), laugh=(-20, -5, 4), caught=(16, 12, 10),
+            tease=(-6, -12, 10), sniff=(-22, 6, -20), wait=(-6, 3, 24), empty=(9, -3, 30), curtsy=(15, -13, 3), oh=(-7, 0, -2), moved=(-20, 8, 7))
 
 
 def expr(name, **kw):
@@ -214,8 +214,12 @@ class Head:
             seam = S.bez(cr, v3(sk, my - .045, mz - .005 - .02 * sm), cl, n=12)
             base = S.sub(base, S.tube(seam, .010 + .006 * pr), k=.035 + .015 * pr); self.hole = None
         fl = 1 + .55 * e.get('lips', .4)                                # fuller lips: the lipstick reads, the teeth don't read as a moustache
-        lowlip = S.tube(self.low_pts + v3(0, 0, -.026), [(.019 + .023 * np.sin(np.pi * t)) * thin * fl + .03 * pu * np.sin(np.pi * t) for t in tt])
-        uplip = S.tube(self.up_pts + v3(0, -.004, .018 - .010 * (fl - 1)), [(.014 + .018 * np.sin(np.pi * t) - .005 * np.sin(np.pi * t) ** 8) * thin * fl + .026 * pu * np.sin(np.pi * t) for t in tt])
+        lr = [(.019 + .023 * np.sin(np.pi * t)) * thin * fl + .03 * pu * np.sin(np.pi * t) for t in tt]
+        ur = [(.014 + .018 * np.sin(np.pi * t) - .005 * np.sin(np.pi * t) ** 8) * thin * fl + .026 * pu * np.sin(np.pi * t) for t in tt]
+        lc, uc = self.low_pts + v3(0, 0, -.026), self.up_pts + v3(0, -.004, .018 - .010 * (fl - 1))
+        self.lip_tubes = [(np.asarray(lc, np.float32), np.asarray(lr, np.float32)), (np.asarray(uc, np.float32), np.asarray(ur, np.float32))]   # for neat lipstick
+        lowlip = S.tube(lc, lr)
+        uplip = S.tube(uc, ur)
         base = S.union(base, lowlip, k=.030)
         base = S.union(base, uplip, k=.026)
         # the dip between the lower lip and the chin
@@ -400,6 +404,7 @@ class Head:
         self.mask_solid = lambda P: plain(P, False)                   # (the glasses rest on this: no wings)
         hair = lambda P: self.scalp(P) - F(HAIR_T) * np.clip(self.hair_w(P) / .04 + .5, 0, 1).astype(F)
         self.solid = lambda P: np.minimum(np.minimum(self.f(P), plain(P, False)), hair(P))
+        self.solid_g = lambda P: np.minimum(np.minimum(self.f(P), plain(P, False) + F(.016)), hair(P))   # the knit squashes a little under her rims
         if OPTS.get('fins', True):                                    # its pointed ends: flat knitted wings standing out past her glasses
             fins = []
             for s in (-1, 1):
@@ -414,6 +419,28 @@ class Head:
             knit = lambda P, hollow=True, plain=plain, fins=fins: S.smin(plain(P, hollow), np.minimum(fins[0](P), fins[1](P)), .035)
         self.mask = knit
         self._ties()
+
+    def mask_fuzz_roots(self, n, seed=171):
+        """Where the mask's stray fibres grow: points fixed in the mask's own angles (q), found on its outer surface by a ray from OC, so
+        fibre i sits on the same stitch whatever her face does (a fresh scatter on each rebuilt mesh would swarm in motion)."""
+        rng = np.random.default_rng(seed); m = int(n * 1.8)
+        q = np.stack([rng.uniform(-1.30, 1.30, m), rng.uniform(-.40, 1.10, m)], 1); lottery = rng.random(m)
+        dr = np.stack([np.sin(q[:, 0]) * np.cos(q[:, 1]), -np.cos(q[:, 0]) * np.cos(q[:, 1]), np.sin(q[:, 1])], 1).astype(F)
+        ts = np.linspace(1.7, .2, 160).astype(F); hit = np.full(m, -1.0, np.float32)
+        for c0 in range(0, m, 2000):                                    # march in from outside; the first step inside is the outer surface
+            d_ = dr[c0:c0 + 2000]; Pq = (OC[None, None] + ts[None, :, None] * d_[:, None]).reshape(-1, 3).astype(F)
+            inside = (self.mask(Pq) < 0).reshape(len(d_), len(ts)); first = np.argmax(inside, 1); got = inside[np.arange(len(d_)), first]
+            hit[c0:c0 + 2000] = np.where(got, ts[np.maximum(first - 1, 0)], -1.0)
+        ok = hit > 0; lo = hit.copy(); hi = hit - (ts[0] - ts[1])           # refine: outside at lo, inside at hi
+        for _ in range(10):
+            mid = (lo + hi) / 2; Pm = (OC[None] + mid[:, None] * dr).astype(F); ins = self.mask(Pm) < 0
+            hi = np.where(ins, mid, hi); lo = np.where(ins, lo, mid)
+        P = (OC[None] + lo[:, None] * dr).astype(F)[ok]; lottery = lottery[ok]
+        Nn = S.grad(self.mask, P, .004); Nn = Nn / np.maximum(np.linalg.norm(Nn, axis=1, keepdims=True), 1e-9)
+        out = np.clip((Nn * S.grad(self.band_form, P, .01)).sum(1) * 2, 0, 1)
+        sel = np.where(lottery < out + .02)[0][:n]
+        P, Nn = P[sel], Nn[sel]
+        return P, Nn, self.mask_paint(P, Nn)
 
     def _band_disp(self, P, N):
         """The domino mask's knit: V stitches in rows across it, a twisted look on its rolled edges, a little lumpy."""
@@ -458,8 +485,9 @@ class Head:
         """Her silver hair, combed back from the hairline into the bun: strands (n, k, 3) lying on her scalp, layered."""
         rng = np.random.default_rng(seed); HC = v3(0, .06, .12)
         d = rng.normal(size=(n * 4, 3)).astype(F); d /= np.linalg.norm(d, axis=1, keepdims=True)
-        roots = snap(self.scalp, HC + d * .7, it=8)
-        roots = roots[self.hair_w(roots) > .005][:n]; n = len(roots)
+        ref = snap(S.ellip((0, .05, .20), (.715, .665, .615)), HC + d * .7, it=8)   # which strands grow is decided on a fixed skull, so the
+        pick = np.where(self.hair_w(ref) > .005)[0][:n]                              # same ones grow whatever her face does (none pop at the hairline)
+        roots = snap(self.scalp, (HC + d * .7)[pick], it=8); n = len(roots)
         top, bd = self.bun(); base = top - bd * HAIR_T
         tg = roots - base; tg = tg - (tg @ bd)[:, None] * bd; tg /= np.maximum(np.linalg.norm(tg, axis=1, keepdims=True), 1e-6)
         ends = base + tg * (.18 + .03 * rng.random(n))[:, None]
@@ -489,11 +517,11 @@ class Head:
         self.RL, self.RR = .200, .031                                 # lens radius, rim thickness
         R = S.euler(-8, 3.5, 0)                                       # tilted in at the bottom; crooked
         sep, x0 = .330, .004
-        solid = self.solid
+        solid = getattr(self, 'solid_g', self.solid) if OPTS.get('seat', True) else self.solid   # seated: pressing into the knit, not floating off it
         ys = np.linspace(-1.3, -.45, 300).astype(F)
 
         def nose_y(z):                                                # the front of her nose (or of the mask on it) at this height
-            P = np.stack([np.full_like(ys, x0), ys, np.full_like(ys, z)], 1); d = self.f(P) if self.kind == 'hood' else solid(P)
+            P = np.stack([np.full_like(ys, x0), ys, np.full_like(ys, z)], 1); d = self.f(P) if self.kind == 'hood' else self.solid(P)
             i = int(np.argmax(d < 0)); return float(ys[i])
         z, y = .185, -.80
         for _ in range(30):                                           # lenses at her eyes; whatever they touch pushes them out
@@ -568,21 +596,25 @@ class Head:
     def paint(self, P, N):
         srgb = S.srgb
         c = np.tile(np.array(srgb('#e4a787')), (len(P), 1))
-        rosy = np.array(srgb('#dc5466')); pale = np.array(srgb('#f1cdb6')); lip = np.array(srgb('#d9487a')); lid = np.array(srgb('#bf8079'))
+        rosy = np.array(srgb('#e2796c')); pale = np.array(srgb('#f1cdb6')); lip = np.array(srgb('#d9487a')); lid = np.array(srgb('#bf8079'))      # coral rouge, pink lipstick: not the same
 
         def blob(p, r):
             d = P - v3(*p); return np.exp(-(d * d).sum(1) / (r * r))[:, None]
         n = S.fbm(P * 3.1, 3, 8)[:, None]; n2 = S.fbm(P * 9, 2, 21)[:, None]
         c = c * (1 + .08 * n) * (1 + .04 * n2)
         ck = self.E['cheek']
-        for p, r, a in (((-.38, -.76, -.08 + .09 * ck), .29, 1.0), ((.38, -.76, -.07 + .09 * ck), .29, 1.0), ((.01, -1.04, -.01), .14, .60), ((0, -.75, -.74), .18, .25)):
+        for p, r, a in (((-.38, -.74, -.03 + .09 * ck), .26, 1.0), ((.38, -.74, -.02 + .09 * ck), .26, 1.0), ((.01, -1.04, -.01), .14, .60), ((0, -.75, -.74), .18, .25)):
             c = c + (rosy - c) * blob(p, r) * np.clip(a + .25 * n2 + .12 * n, 0, 1)
         for k in EYE:
             c = c + (lid - c) * blob(EYE[k] + v3(0, -.10, .13), .12) * .45                # mauve lids
             c = c + (np.array(srgb('#d39a8a')) - c) * blob(EYE[k] + v3(0, -.12, -.18), .12) * .30
-        lz = np.min(np.stack([np.linalg.norm(P - (q + np.array([0, 0, -.022])), axis=1) for q in self.low_pts]), 0)
-        uz = np.min(np.stack([np.linalg.norm(P - (q + np.array([0, -.004, .016])), axis=1) for q in self.up_pts]), 0)
-        c = c + (lip - c) * (np.clip(1.30 - np.minimum(lz, uz * 1.10) / (.042 * (1 + .45 * self.E.get('lips', .4))), 0, 1) * .96)[:, None]   # she put lipstick on for this
+        on = np.zeros(len(P), np.float32)                              # lipstick, neatly inside the lip line: she dresses up for her Friday
+        for cp0, rr0 in self.lip_tubes:                                 # (the lip resampled finely along its length: solid, no pale bands between samples)
+            L_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(cp0, axis=0), axis=1))]); u_ = np.linspace(0, L_[-1], 160)
+            cp = np.stack([np.interp(u_, L_, cp0[:, k]) for k in range(3)], 1).astype(np.float32); rr_ = np.interp(u_, L_, rr0).astype(np.float32)
+            D = np.linalg.norm(P[:, None, :].astype(np.float32) - cp[None], axis=2)
+            on = np.maximum(on, np.clip((rr_[None] + .004 - D) / .007 + .5, 0, 1).max(1))
+        c = c + (lip - c) * (on * .97)[:, None]
         if self.hole is not None:
             inside = np.clip(1.2 - np.abs(self.hole(P)) / .030, 0, 1) * np.clip((P[:, 1] - (self.mouth[4] + .03)) / .05, 0, 1)
             c = c + (np.array(srgb('#3a0e10')) - c) * inside[:, None]

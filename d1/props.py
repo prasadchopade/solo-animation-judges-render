@@ -5,6 +5,8 @@
 #   mug(pm, ...)             white enamel, a dark blue rolled rim and handle; one is chipped (black iron shows) and dented;
 #                            tea in it, steam over it. Stands on z = 0, its handle toward +X.
 #   steam(...)               soft wisps: crossed translucent ribbons. k thins them (1 full, 0 gone); the node 'steam_k' animates it
+#   steam_t(root, base, t, ...)  steam that moves (P2): a pure function of time, rising and thinning; emission and transparency
+#                            only, lit per point by the scene script, so it renders alone as an exact layer (steam_anim_mat)
 #   banana(pm)               ripe, a few freckles, the stalk;  evidence(pm) the same banana bagged and tagged EXHIBIT A
 #   handbag(pm)              worn leather, a brass frame and kiss clasp, a handle; the two mugs poking out of its mouth
 #   glove(pm, pose, left)    the teller's white cotton glove (no arm);  teller(pm, pose, at, bell) the two of them at the window
@@ -245,6 +247,210 @@ def mug(pm, name='mug', chipped=False, dent=0.0, tea=False, steam_k=0.0, seed=0,
         if steam_k > 0:
             for s in steam((0, 0, zt), ri(zt) * .7, 3, steam_h, steam_k, seed + 7, lean, name + '_steam'): s.parent = root
     return root
+
+
+# ------------------------------------------------------------------------------------------------ steam that moves (P2)
+def steam_anim_mat(name='p_steam_t'):
+    """Steam for moving pictures. Only emission and transparency, so how much it covers is exact, not sampled: every picture of it
+    is clean, alone over a transparent film or inside the whole picture, and the two agree. The scene's light reaches it through
+    the per-point colour 'Col' (the scene script works it out from the lamps). Per point: 'sd' how dense (the plume's shape, the
+    thinning, the strength), 'brk' how broken into gaps, 'nco' and 'nw' where the turbulence is (it rises, and slowly changes).
+    uv2 = (across, along)."""
+    m, t = M.new(name)
+    u = M.nd(t, 'ShaderNodeSeparateXYZ', {0: M.attr(t, 'uv2', 'Vector')}).outputs[0]
+    across = M.mth(t, 'POWER', M.mth(t, 'SINE', M.mth(t, 'MULTIPLY', u, math.pi)), 2.0)
+    brk = M.attr(t, 'brk', 'Fac')
+    wisp = M.nd(t, 'ShaderNodeTexNoise', {'Vector': M.attr(t, 'nco', 'Vector'), 'W': M.attr(t, 'nw', 'Fac'), 'Scale': 6.0, 'Detail': 4.0, 'Roughness': .62, 'Distortion': 1.4}, noise_dimensions='4D')
+    br = M.nd(t, 'ShaderNodeMapRange', {0: wisp.outputs[0], 1: M.mth(t, 'MULTIPLY_ADD', brk, .20, .30), 2: M.mth(t, 'MULTIPLY_ADD', brk, .08, .74),
+                                        3: M.mth(t, 'MULTIPLY_ADD', brk, -.20, .20), 4: 1.0}, interpolation_type='SMOOTHSTEP')
+    a = M.mth(t, 'MULTIPLY', M.mth(t, 'MULTIPLY', across, M.attr(t, 'sd', 'Fac')), br.outputs[0], clamp=True)
+    em = M.nd(t, 'ShaderNodeEmission', {0: M.attr(t, 'Col', 'Color'), 1: 1.0})
+    M.out(t, M.nd(t, 'ShaderNodeMixShader', {0: a, 1: M.nd(t, 'ShaderNodeBsdfTransparent'), 2: em}))
+    try:
+        m.cycles.emission_sampling = 'NONE'                                     # not a lamp: it mustn't change how the rest is sampled
+    except Exception as ex:
+        bl.log('steam: emission sampling left as it is', repr(ex))
+    return m
+
+
+def steam_wisps(base, t, r=.09, n=3, height=.55, seed=0, lean=(0.0, 0.0), dens=1.0, alpha=.30, rise=.30, turn=.6, evolve=.25, fade=(.45, 1.0, 1.6, 1.25), width=1.0):
+    """The steam at time t (seconds) as arrays in the mug's own space, a pure function of its arguments: any picture can be made
+    alone, in any order. n wisps from base (the tea's middle), each two ribbons crossed so it reads from any side. Waves climb
+    them and the turbulence rises through them at `rise` (units a second) and slowly changes (evolve); the ribbons turn (turn,
+    radians a second). dens = how much steam is left (1 full): as it drops the plume's top comes down, the wisps fade one after
+    another (fade: how fast each goes) and break into gaps. width scales the ribbons. Returns [(V, Q, uv, attrs)], one per ribbon."""
+    rng = np.random.default_rng(seed); out = []
+    for i in range(n):
+        a0 = rng.uniform(0, 2 * np.pi); rr = r * math.sqrt(rng.uniform(0, .45)); p0 = np.array(base, float) + (rr * math.cos(a0), rr * math.sin(a0), .002)
+        hh = height * rng.uniform(.72, 1.08); ns = 48; s = np.linspace(0, 1, ns); ph = rng.uniform(0, 6.3, 3); amp = rng.uniform(.038, .068)
+        f0, f1, wsc = rng.uniform(4, 7), rng.uniform(3.5, 6), rng.uniform(.8, 1.15); tws = rng.uniform(1.2, 3.0, 2)
+        w0, w1 = rise * f0 / hh, rise * f1 / hh                                   # the waves' crests climb at `rise`
+        C = np.stack([p0[0] + amp * np.sin(ph[0] + s * f0 - w0 * t) * s ** .8 + lean[0] * s ** 1.6,
+                      p0[1] + amp * .9 * np.sin(ph[1] + s * f1 - w1 * t) * s ** .8 + lean[1] * s ** 1.6, p0[2] + hh * s], 1)
+        wd = (.030 + .125 * s ** .8) * wsc * width
+        x = np.clip(s / .16, 0, 1); top = .55 + .45 * dens                        # clear at the cup, thickest a little above, gone at the top
+        sd = alpha * x * x * (3 - 2 * x) * np.clip(1 - s / top, 0, 1) ** 1.5 * float(np.clip(1 - (1 - dens) * fade[i % len(fade)], 0, 1))
+        brk = (1 - dens) * (.6 + .4 * s)
+        for c in range(2):
+            tw = ph[2] + c * np.pi / 2 + s * tws[c] + turn * t; sv = np.stack([np.cos(tw), np.sin(tw), 0 * s], 1); nv = np.stack([-np.sin(tw), np.cos(tw), 0 * s], 1)
+            nu = 7; V, uv = [], []
+            for j in range(nu):
+                f = j / (nu - 1) - .5; V.append(C + sv * (f * wd)[:, None] + nv * (.18 * wd * (f * f - .08))[:, None]); uv.append(np.stack([np.full(ns, j / (nu - 1)), s], 1))
+            V = np.concatenate(V)
+            Q = np.concatenate([np.stack([j * ns + np.arange(ns - 1), j * ns + np.arange(1, ns), (j + 1) * ns + np.arange(1, ns), (j + 1) * ns + np.arange(ns - 1)], 1) for j in range(nu - 1)])
+            nco = V - np.array((0.0, 0.0, rise * t)) + np.array((seed * 1.37, seed * 2.11, 0.0))
+            out.append((V, Q, np.concatenate(uv), dict(sd=np.tile(sd, nu), brk=np.tile(brk, nu), nw=np.full(len(V), seed * 3.1 + evolve * t), nco=nco)))
+    return out
+
+
+def steam_t(root, base, t, mat, light=None, name='steam_t', **k):
+    """The steam at time t as objects under root (the mug), made by steam_wisps(base, t, **k). light(V) -> (N, 3): the light on
+    those points (the mug's own space); without it a flat grey. Only the camera sees it: no shadows, reflections or light from it."""
+    out = []
+    for i, (V, Q, uv, at) in enumerate(steam_wisps(base, t, **k)):
+        cols = light(V) if light is not None else np.full((len(V), 3), .3)
+        o = bl.make_mesh(f'{name}{i}', V, Q, mat, cols=cols, uv=uv, attrs=dict(sd=at['sd'], brk=at['brk'], nw=at['nw']))
+        a = o.data.attributes.new('nco', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', at['nco'].astype(np.float32).ravel())
+        o.parent = root; o['steam'] = 1
+        for v in ('diffuse', 'glossy', 'transmission', 'volume_scatter', 'shadow'):
+            setattr(o, 'visible_' + v, False)
+        out.append(o)
+    return out
+
+
+def lamp_light(pts, cam_loc, g=.35):
+    """Each lamp's light at these points (world, (N, 3)), scattered toward cam_loc as droplets scatter it (Henyey-Greenstein, g):
+    the sum of irradiance x phase, linear RGB (N, 3), and each lamp's mean share. A ray to each lamp makes the shadows (anything in
+    the way but the lamp's own fitting). Lamps seen only in reflections are left out."""
+    sc = bpy.context.scene; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
+    pts = np.asarray(pts, float); tot = np.zeros((len(pts), 3)); per = {}
+    wo = np.asarray(cam_loc, float)[None] - pts; wo /= np.linalg.norm(wo, axis=1, keepdims=True)
+    for o in sc.objects:
+        if o.type != 'LIGHT' or o.hide_render or not o.visible_diffuse: continue
+        L = o.data; Mw = o.matrix_world; Pl = np.array(Mw.translation); fwd = -np.array(Mw.to_3x3().col[2]); fwd /= np.linalg.norm(fwd); pw = np.array(L.color) * L.energy
+        if L.type == 'SUN':
+            wi = np.repeat(-fwd[None], len(pts), 0); dist = np.full(len(pts), 50.0); E = np.ones(len(pts))
+        else:
+            d = Pl[None] - pts; dist = np.linalg.norm(d, axis=1); wi = d / dist[:, None]; ca = (-wi) @ fwd
+            if L.type == 'AREA': I = np.clip(ca, 0, None) / math.pi
+            else:
+                I = np.full(len(pts), 1 / (4 * math.pi))
+                if L.type == 'SPOT':
+                    c0 = math.cos(L.spot_size / 2); sm = max((1 - c0) * L.spot_blend, 1e-6); x = np.clip((ca - c0) / sm, 0, 1); I = I * x * x * (3 - 2 * x)
+            E = I / dist ** 2
+        vis = np.ones(len(pts))
+        for j in np.nonzero(E > 1e-7)[0]:
+            if sc.ray_cast(dg, Vector(pts[j]), Vector(wi[j]), distance=float(dist[j] - .06))[0]: vis[j] = 0.0
+        cs = np.sum(-wi * wo, 1); ph = (1 - g * g) / (1 + g * g - 2 * g * cs) ** 1.5
+        c = (E * vis * ph)[:, None] * pw[None]; tot += c; per[o.name] = [round(float(v), 4) for v in c.mean(0)]
+    return tot, per
+
+
+class LightGrid:
+    """lamp_light on a grid round some steam (lo..hi, n points a side), sampled trilinearly: the lamps and the set don't move,
+    the steam does. Build it before the steam exists (steam in the way would shade itself)."""
+    def __init__(s, lo, hi, cam_loc, n=(8, 8, 12), g=.35):
+        s.lo, s.hi, s.n = np.array(lo, float), np.array(hi, float), np.array(n)
+        X = np.stack(np.meshgrid(*[np.linspace(s.lo[i], s.hi[i], s.n[i]) for i in range(3)], indexing='ij'), -1).reshape(-1, 3)
+        v, s.per = lamp_light(X, cam_loc, g); s.G = v.reshape(*s.n, 3)
+
+    def __call__(s, P_):
+        u = np.clip((np.asarray(P_, float) - s.lo) / (s.hi - s.lo) * (s.n - 1), 0, s.n - 1 - 1e-6); i = np.floor(u).astype(int); f = u - i; out = 0
+        for dx in (0, 1):
+            for dy in (0, 1):
+                for dz in (0, 1):
+                    w = (f[:, 0] if dx else 1 - f[:, 0]) * (f[:, 1] if dy else 1 - f[:, 1]) * (f[:, 2] if dz else 1 - f[:, 2])
+                    out = out + w[:, None] * s.G[i[:, 0] + dx, i[:, 1] + dy, i[:, 2] + dz]
+        return out
+
+
+def mug_steam(root, base, rr, seed, lean, t, dens, grid, mat, sb=1.5, amb=.05, alpha=.40, rise=.30, n=4, width=1.3, name='steam'):
+    """P2's steam on one mug at time t: steam_t, lit by grid (a LightGrid) and a little ambient. Returns the objects."""
+    Mw = np.array(root.matrix_world); ambc = np.array(bl.kelvin(3600))
+    li = lambda V: .92 * (sb * grid(V @ Mw[:3, :3].T + Mw[:3, 3]) / math.pi + amb * ambc)
+    return steam_t(root, base, t, mat, light=li, name=name, r=rr, seed=seed, lean=lean, dens=dens, alpha=alpha, rise=rise, n=n, width=width)
+
+
+def seat_on(f, x, y, rf, sink=0.0):
+    """How a mug's foot ring (radius rf) sits on a shape f (an SDF, stone below z ~ 1.2) at (x, y): the plane through the ground
+    under the ring (the mug tips with a dish), raised until the ground pokes no more than `sink` through the foot (a dish isn't
+    flat: elsewhere the foot clears it a little; 0 on flat stone, where a joint mustn't sink it). Returns (z, slope x, slope y, gap)."""
+    a = np.linspace(0, 2 * np.pi, 64, endpoint=False); xy = np.stack([x + rf * np.cos(a), y + rf * np.sin(a)], 1)
+    lo, hi = np.full(len(a), .30), np.full(len(a), 1.20)
+    for _ in range(36):
+        mid = (lo + hi) / 2; inside = f(np.concatenate([xy, mid[:, None]], 1)) < 0
+        lo, hi = np.where(inside, mid, lo), np.where(inside, hi, mid)
+    B = np.stack([np.ones_like(a), rf * np.cos(a), rf * np.sin(a)], 1); c = np.linalg.lstsq(B, hi, rcond=None)[0]; res = hi - B @ c
+    o = res.max() - sink
+    return float(c[0] + o), float(c[1]), float(c[2]), float(o - res.min())
+
+
+def place_mug(root, x, y, z, sx, sy, yaw):
+    """Stand a mug's root at (x, y, z), tipped to the ground's slope (sx, sy), turned yaw degrees."""
+    n = Vector((-sx, -sy, 1.0)).normalized(); tilt = Vector((0, 0, 1)).rotation_difference(n).to_matrix().to_4x4()
+    root.matrix_world = Matrix.Translation((x, y, z)) @ tilt @ Matrix.Rotation(R(yaw), 4, 'Z'); return root
+
+
+# ------------------------------------------------------------------------------------------------ GROCK's biscuit (P3)
+def shortbread(name='biscuit', r=.062, th=.020, seed=4):
+    """A round shortbread biscuit lying on z = 0: a fluted edge, a ring of fork pricks, sugar on top, baked darker at the rim."""
+    def f(P_):
+        a = np.arctan2(P_[:, 1], P_[:, 0]); rr = r * (1 + .045 * np.cos(14 * a)); q = np.stack([np.hypot(P_[:, 0], P_[:, 1]) - rr + .006, np.abs(P_[:, 2] - th / 2) - th / 2 + .006], 1)
+        d = np.linalg.norm(np.maximum(q, 0), axis=1) + np.minimum(q.max(1), 0) - .006
+        for k in range(8):                                                     # fork pricks
+            c = np.array([.55 * r * math.cos(k * math.pi / 4 + .2), .55 * r * math.sin(k * math.pi / 4 + .2), th + .001])
+            d = np.maximum(d, -(np.linalg.norm(P_ - c, axis=1) - .0042))
+        return d.astype(np.float32)
+    m, t = M.new(name + '_m'); co = M.coord(t); sp = M.nd(t, 'ShaderNodeSeparateXYZ', {0: co})
+    rad = M.mth(t, 'SQRT', M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', sp.outputs[0], sp.outputs[0]), M.mth(t, 'MULTIPLY', sp.outputs[1], sp.outputs[1])))
+    n = M.noise(t, co, 260, 3, .7); col = M.mixc(t, M.maprange(t, rad, .55 * r, 1.02 * r, smooth=True), srgb('#e2b66a'), srgb('#b77a35'))
+    col = M.mixc(t, M.mth(t, 'MULTIPLY', M.maprange(t, n.outputs[0], .55, .75), .35), col, srgb('#f6ead2'))
+    M.out(t, M.principled(t, color=col, rough=.62, spec=.30, sheen=.3, normal=M.bump(t, n, .35, .0015)))
+    return bl.sculpt(name, f, (-r * 1.1, -r * 1.1, -.004), (r * 1.1, r * 1.1, th + .006), .0018, m)
+
+
+# ------------------------------------------------------------------------------------------------ the vote's bulb signs (P3)
+BULB_LETTERS = {                                                               # paths in a unit box (x right, y up); Y, O, U are theatre.letter's
+    'G': [[(.5 + .5 * math.cos(a), .5 + .5 * math.sin(a)) for a in np.radians(np.linspace(38, 352, 34))] + [(1.0, .44), (.58, .44)]],
+    'I': [[(.0, 0), (.0, 1)]], 'L': [[(0, 1), (0, 0), (.80, 0)]], 'T': [[(0, 1), (1, 1)], [(.5, 1), (.5, 0)]], 'N': [[(0, 0), (0, 1), (1, 0), (1, 1)]],
+}
+BULB_WIDTH = dict(G=.80, I=0.0, L=.60, T=.74, N=.74, U=.70, Y=.74, O=.80)     # a letter's width as a share of its height (condensed, like YOU)
+
+
+def bulb_sign(lines, w, h, power=10.0, name='sign', paint='#1d2742', letters='#f0dfb4', seed=5, gap=.28):
+    """A board in the YOU sign's style (theatre.you_sign): hand-cut, painted letters with a bulb every few millimetres. lines =
+    [(text, cap height)]. Its bulbs share one emission material, name + '_bulb' (its strength lights or dims the sign). Faces -Y,
+    as you_sign does. Returns (root, the bulb material)."""
+    from d1 import theatre as T
+    root = bl.empty(name); rng = np.random.default_rng(seed)
+    Pb = np.array([(-w / 2, -h / 2), (w / 2, -h / 2 - .006), (w / 2 + .005, h / 2), (-w / 2 - .004, h / 2 + .005)])
+    Lb = np.vstack([Pb[i] + (Pb[(i + 1) % 4] - Pb[i]) * f for i in range(4) for f in np.linspace(0, 1, 14, endpoint=False)]) + rng.normal(size=(56, 2)) * .0014
+    o = bl.extrude_poly(name + '_board', Lb, .036, T.painted_wood(name + '_paint', srgb(paint), wear=.55, scale=3), .005, 3); o.parent = root
+    e = M.emit(name + '_bulb', bl.kelvin(2700), power); ink = M.plain(name + '_ink', srgb(letters), .5, bump_s=.3, scale=3)
+    caps = [c for _, c in lines]; z = (sum(caps) + gap * caps[0] * (len(lines) - 1)) / 2; lit = []
+    for li, (txt, cap) in enumerate(lines):
+        zc = z - cap / 2; z -= cap * (1 + gap)
+        widths = [BULB_WIDTH.get(ch, .74) * cap if ch != ' ' else .45 * cap for ch in txt]
+        sp = .30 * cap; tw = sum(widths) + sp * (len(txt) - 1); x = -tw / 2; rad = .0335 * cap / .23; spacing = .047 * cap / .23
+        for k, ch in enumerate(txt):
+            lw = widths[k]
+            if ch != ' ':
+                paths = BULB_LETTERS[ch] if ch in BULB_LETTERS else T.letter(ch); tiltz = np.radians(rng.normal() * 1.6)
+                for path in paths:
+                    pts = np.array([(x + px * lw, zc - cap / 2 + py * cap + .006 * cap / .23 * math.sin(k * 2.1)) for px, py in path]); c = np.array([x + lw / 2, zc])
+                    pts = (pts - c) @ np.array([[math.cos(tiltz), math.sin(tiltz)], [-math.sin(tiltz), math.cos(tiltz)]]) + c
+                    D = np.array([(a, -.0215, b) for a, b in pts]); ll = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(D, axis=0), axis=1))])
+                    s = np.linspace(0, ll[-1], 40); Dm = np.stack([np.interp(s, ll, D[:, j]) for j in range(3)], 1) + rng.normal(size=(40, 3)) * [.0010, 0, .0010]
+                    q = bl.tube_mesh(name + '_l', Dm, rad * (1 + .05 * np.sin(s * 40 / max(cap / .23, .3))), ink, seg=12, squash=.20); q.parent = root
+                    nb = max(int(round(ll[-1] / spacing)), 1); closed = np.linalg.norm(D[0] - D[-1]) < 1e-6
+                    lit += [np.array([np.interp(ll[-1] * j / nb, ll, D[:, q_]) for q_ in range(3)]) for j in range(nb if closed else nb + 1)]
+            x += lw + sp
+    done = []; cm = min(caps); br = .0165 * cm / .23 * 1.15; k_ = br / .0165; gap_b = .047 * cm / .23 * .55
+    for q in lit:
+        if any(np.linalg.norm(q - d) < gap_b for d in done): continue
+        done.append(q); b = bl.lathe(name + '_b', [(.001, .030 * k_), (br * .6, .026 * k_), (br, .014 * k_), (br * .85, .002 * k_), (br * .55, -.004 * k_)][::-1], e, seg=16)
+        b.parent = root; b.location = (q[0], q[1] - .005, q[2]); b.rotation_euler = (R(90), 0, 0)
+    return root, e
 
 
 # ------------------------------------------------------------------------------------------------ the banana

@@ -1,0 +1,1 @@
+{"jobs": [{"name": "g_laugh", "script": "s/gran_face_sheet.py", "args": "e=laugh views=front,34 spp=64 mask=bandit name=g_laugh"}, {"name": "b_laugh", "script": "s/gran_body_sheet.py", "args": "pose=laugh views=front spp=56 name=b_laugh"}]}
