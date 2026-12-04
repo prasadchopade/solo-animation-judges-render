@@ -281,7 +281,7 @@ def mask_render(k):
     """Her (with the bag, the mugs and the banana) as seen by the camera, everything else held out: alpha is the mask."""
     mine = set(o.name for o in builds[k]['objs']); held = []
     for o in bpy.data.objects:
-        if o.name not in mine and o.type in ('MESH', 'CURVES') and not o.hide_render: o.is_holdout = True; held.append(o)
+        if o.name not in mine and o.type not in ('LIGHT', 'CAMERA', 'EMPTY') and not o.hide_render: o.is_holdout = True; held.append(o)   # (flats are curves)
     tm = time.time(); bl.render(f'{OUT}/mask_k{k}', W_, H_, int(A['mask_spp']), denoise=False, transparent=True, border=BORDER)
     for o in held: o.is_holdout = False
     bpy.context.scene.render.film_transparent = False
