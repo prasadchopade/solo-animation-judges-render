@@ -462,10 +462,11 @@ def door_paint(name, colour, under='#b9925f'):
     grain = M.noise(t, M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (9.0, 9.0, .5)}, operation='MULTIPLY'), 2.0, 5, .7, .8)
     base = M.mixc(t, M.maprange(t, brush.outputs[0], .3, .7).outputs[0], tuple(c * .86 for c in c0), tuple(min(1, c * 1.10) for c in c0))
     base = M.mixc(t, M.mth(t, 'MULTIPLY', M.maprange(t, grain.outputs[0], .55, .75), .25), base, tuple(c * .72 for c in c0))
-    vo = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': co, 'Scale': 38.0}, feature='F1'); vr = M.nd(t, 'ShaderNodeSeparateColor', {0: vo.outputs['Color']}).outputs[0]
+    vo = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': co, 'Scale': 30.0}, feature='F1'); vr = M.nd(t, 'ShaderNodeSeparateColor', {0: vo.outputs['Color']}).outputs[0]
     low = M.maprange(t, wz, .95, .25)                                              # 0 up high, 1 near the floor
-    chip = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', vo.outputs['Distance'], M.maprange(t, vr, .90, 1.0, .05, .22)), M.mth(t, 'GREATER_THAN', vr, M.mth(t, 'SUBTRACT', .965, M.mth(t, 'MULTIPLY', low, .05))))
-    edge = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', vo.outputs['Distance'], M.maprange(t, vr, .90, 1.0, .09, .27)), M.mth(t, 'GREATER_THAN', vr, M.mth(t, 'SUBTRACT', .965, M.mth(t, 'MULTIPLY', low, .05))))
+    few = M.mth(t, 'SUBTRACT', .993, M.mth(t, 'MULTIPLY', low, .045))                 # chips: rare up high, a few more down low
+    chip = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', vo.outputs['Distance'], M.maprange(t, vr, .94, 1.0, .10, .30)), M.mth(t, 'GREATER_THAN', vr, few))
+    edge = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', vo.outputs['Distance'], M.maprange(t, vr, .94, 1.0, .15, .36)), M.mth(t, 'GREATER_THAN', vr, few))
     base = M.mixc(t, M.mth(t, 'MULTIPLY', M.mth(t, 'SUBTRACT', edge, chip), .55), base, tuple(c * .55 for c in c0)); col = M.mixc(t, chip, base, srgb(under))
     ao = M.nd(t, 'ShaderNodeAmbientOcclusion', {'Distance': .05}); dirt = M.mth(t, 'MAXIMUM', M.mth(t, 'MULTIPLY', low, .45), M.maprange(t, ao.outputs['AO'], .7, .35))
     col = M.mixc(t, M.mth(t, 'MULTIPLY', dirt, .40), col, srgb('#3a3026'))
@@ -476,10 +477,10 @@ def door_paint(name, colour, under='#b9925f'):
 def lace_mat(name='p_lace'):
     """Net curtain: white thread in an open floral net, the room behind seen through its holes."""
     m, t = M.new(name); co = M.coord(t)
-    vo = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (1.0, 1.0, 1.0)}, operation='MULTIPLY'), 'Scale': 70.0}, feature='DISTANCE_TO_EDGE')
-    motif = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': co, 'Scale': 14.0}, feature='F1')
-    thread = M.mth(t, 'MAXIMUM', M.maprange(t, vo.outputs['Distance'], .10, .03), M.maprange(t, motif.outputs['Distance'], .16, .10))
-    al = M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', thread, .85), .12, clamp=True)
+    vo = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': co, 'Scale': 32.0}, feature='DISTANCE_TO_EDGE')
+    motif = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': co, 'Scale': 7.0}, feature='F1')
+    thread = M.mth(t, 'MAXIMUM', M.maprange(t, vo.outputs['Distance'], .14, .05), M.maprange(t, motif.outputs['Distance'], .22, .14))
+    al = M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', thread, .80), .30, clamp=True)
     cl = M.principled(t, color=(.85, .84, .80), rough=.85, sheen=.6, sss=.2, sss_r=(1, 1, 1), sss_s=.01); tr = M.nd(t, 'ShaderNodeBsdfTransparent')
     M.out(t, M.nd(t, 'ShaderNodeMixShader', {0: al, 1: tr, 2: cl})); return m
 
@@ -494,11 +495,14 @@ def window(root, x0, x1, z0, z1, y, white, seed=8):
         q = bl.bevel_box('win_bar', size, white, .006, 2, loc=loc); q.parent = root
     q = bl.bevel_box('win_sill', (w + .20, .13, .045), white, .012, 3, loc=(cx, y - .055, z0 - fw - .020)); q.parent = root
     gl = bl.make_mesh('win_glass', np.array([(x0, y + .004, z0), (x1, y + .004, z0), (x1, y + .004, z1), (x0, y + .004, z1)]), np.array([[0, 1, 2, 3]]), P.plastic_mat('p_glass'), smooth=False); gl.parent = root
-    rng = np.random.default_rng(seed); xs = np.linspace(x0 - .02, x1 + .02, 90); zs = np.linspace(z0 + .03, z1 - .01, 40); X, Z = np.meshgrid(xs, zs, indexing='ij')
-    Yc = y + .06 + .018 * np.sin((X - x0) / w * np.pi * 9 + .4) * (.5 + .5 * (Z - z0) / hh) + .004 * rng.normal(size=X.shape).cumsum(0) * 0
-    Zc = Z + .012 * np.sin((X - x0) / w * np.pi * 18) * ((Z - z0) < .05 * hh)                      # a scalloped hem
-    V = np.stack([X, Yc, Zc], -1).reshape(-1, 3); i = (np.arange(len(xs) - 1)[:, None] * len(zs) + np.arange(len(zs) - 1)[None]).ravel()
-    q = bl.make_mesh('win_lace', V, np.stack([i, i + len(zs), i + len(zs) + 1, i + 1], 1), lace_mat()); q.parent = root
+    lm = lace_mat()
+    for side in (-1, 1):                                                       # two net panels, gathered to the sides, the room dark between them
+        xa, xb = (x0 - .02, cx - .035) if side < 0 else (cx + .035, x1 + .02); xs = np.linspace(xa, xb, 50); zs = np.linspace(z0 + .02, z1 - .01, 40); X, Z = np.meshgrid(xs, zs, indexing='ij')
+        u = (X - xa) / (xb - xa) if side < 0 else (xb - X) / (xb - xa); tie = (Z - z0) / hh                    # u: 0 at the side it's gathered to
+        Xg = X - side * .05 * (1 - tie) * u ** 1.5                            # drawn back toward the side below, hanging straight at the rail
+        Yc = y + .07 + .016 * np.sin(u * np.pi * 7 + side) * (.6 + .4 * (1 - tie)); Zc = Z + .010 * np.sin(u * np.pi * 14) * ((Z - z0) < .06 * hh)
+        V = np.stack([Xg, Yc, Zc], -1).reshape(-1, 3); i = (np.arange(len(xs) - 1)[:, None] * len(zs) + np.arange(len(zs) - 1)[None]).ravel()
+        q = bl.make_mesh('win_lace', V, np.stack([i, i + len(zs), i + len(zs) + 1, i + 1], 1), lm); q.parent = root
     dark = M.plain('p_room', srgb('#2b2119'), .9, spec=.1)
     for loc, size in (((cx, y + .32, (z0 + z1) / 2), (w + .3, .02, hh + .3)), ((cx, y + .17, z0 - .04), (w + .3, .30, .02)), ((cx, y + .17, z1 + .04), (w + .3, .30, .02))):
         q = bl.bevel_box('win_room', size, dark, 0, 1, loc=loc); q.parent = root

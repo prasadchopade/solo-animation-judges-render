@@ -94,10 +94,10 @@ def handbag():
     return [('handbag', c, A['sq'], A['sq'])]
 
 
-def bank(pose, crop=True):
+def bank(pose, crop=True, full=True):
     tm, pm = stage(table=True); root, info = F.bank(pm, tm, y=.30); P.teller(pm, pose, info['sill'], info['bell_top'], fuzz=A['fuzz'], sleeves=True)
     set_light((0, .3, 2.1)); shots = []
-    if pose == 'up': shots.append(('bank', cam((0, -12.0, 2.8), (0, .30, 1.90), 74, 4.0, (0, .1, 2.0)), A['fw'], A['fh']))
+    if pose == 'up' and full: shots.append(('bank', cam((0, -12.0, 2.8), (0, .30, 1.90), 74, 4.0, (0, .1, 2.0)), A['fw'], A['fh']))
     bl.light('AREA', (-1.2, -2.6, 3.4), (0, .2, 2.3), 60 * A['key'], bl.kelvin(4300), .9, name='window_key')
     if crop: shots.append(('teller_' + pose, cam((0, -5.2, 2.32), (0, .30, 2.24), 80, 2.6, (0, .16, 2.2)), A['sq'], A['sq']))
     return shots
@@ -134,7 +134,7 @@ def signs():
     return out
 
 
-SCENES = dict(mugs=lambda: mugs(A['steam']), mugs_thin=lambda: mugs(A['thin']), banana=banana, evidence=evidence, handbag=handbag, bank=lambda: bank('up'), bank_only=lambda: bank('up', False),
+SCENES = dict(mugs=lambda: mugs(A['steam']), mugs_thin=lambda: mugs(A['thin']), banana=banana, evidence=evidence, handbag=handbag, bank=lambda: bank('up'), bank_only=lambda: bank('up', False), teller_up=lambda: bank('up', True, False),
               teller_giggle=lambda: bank('giggle'), teller_ring=lambda: bank('ring'), teller_hover=lambda: bank('hover'), steps=steps, bank_steps=bank_steps, door=door, signs=signs)
 for what in A['what'].split(','):
     try:
