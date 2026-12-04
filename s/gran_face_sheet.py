@@ -54,6 +54,9 @@ V, Q = HP.curtain(y=4.4)
 bl.make_mesh('curtain', V, Q, M.velvet('v', S.srgb('#3a0d12'), S.srgb('#a32a2a')))
 for v in A['views'].split(','):
     turn.rotation_euler = (0, 0, R({'front': 0.0, '34': A['turn34'], 'back': 145.0}[v]))
+    for o in bpy.data.objects:                                         # magnifiers from the front, thin glass at three-quarters
+        if o.name.startswith('g_lensM'): o.hide_render = v == '34'
+        if o.name.startswith('g_lensT'): o.hide_render = v != '34'
     focus = (0, -.40, 2.85) if v != 'back' else (0, -.15, 3.05)
     if A['banana']: bl.camera((.26, -11, 2.84), (.26, 0, 2.78), 118, fstop=2.2, focus=focus)       # wider, to hold her and the banana
     else: bl.camera((0, -11, 2.92), (0, 0, 2.86), 158, fstop=1.6, focus=focus)

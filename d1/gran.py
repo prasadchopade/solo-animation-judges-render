@@ -44,6 +44,15 @@ def tortoise(name='g_tort'):
     M.out(t, M.principled(t, color=base, rough=.20, spec=.55, coat=1.0, coat_rough=.04, sss=.20, sss_r=(1, .45, .2), sss_s=.01)); return m
 
 
+def thin_lens_mat(name='g_lens_thin'):
+    """Plain thin glass for the three-quarter shots, where a magnifier would hide her near eye: no bending, a faint glance."""
+    m, t = M.new(name)
+    tr = M.nd(t, 'ShaderNodeBsdfTransparent', {0: (.975, .98, .97, 1)})
+    gl = M.principled(t, color=(1, 1, 1), metal=1.0, rough=.03)
+    fr = M.nd(t, 'ShaderNodeFresnel', {0: 1.25})
+    M.out(t, M.nd(t, 'ShaderNodeMixShader', {0: M.mth(t, 'MULTIPLY', fr, .45), 1: tr, 2: gl})); return m
+
+
 def lens_mat(name='g_lens', ior=1.6):
     """Magnifying glass: the camera sees through it bent (her eyes a little bigger), shadow rays pass straight through so her eyes
     stay lit, and it reflects at a glance, less than real glass would: her eyes matter more."""
@@ -68,7 +77,10 @@ def materials():
     m['fz'] = M.fibre('g_fz', .95, .7)
     m['hair'] = M.fibre('g_hair', .42, .55)
     m['tort'] = tortoise()
-    m['lens'] = lens_mat()
+    m['lens'] = lens_mat(); m['lens_thin'] = thin_lens_mat()
+    pm_, pt_ = M.new('g_pearl'); M.out(pt_, M.principled(pt_, color=srgb('#efe8e0'), rough=.16, spec=.6, coat=1.0, coat_rough=.05, sheen=.6, sheen_rough=.3,
+                                                       sheen_tint=(1, .85, .9), sss=.3, sss_r=(1, .9, .8), sss_s=.01))
+    m['pearl'] = pm_
     m['rivet'] = M.metal('g_rivet', (.80, .78, .74), .22)
     m['pin'] = M.metal('g_pin', (.10, .10, .11), .32)
     m['lash'] = M.plain('g_lash', srgb('#3b2721'), .6)
@@ -99,6 +111,8 @@ def head(E, h=.0125, detail=1.0, fur=1.0, parent=None, m=None, mask='hood'):
     glasses(hd, m, keep)
     if mask != 'hood':
         hair(hd, m, keep, fur); ties(hd, m, keep, fur)
+        for p in hd.pearls():                                         # small pearl earrings
+            keep(bl.sculpt('g_pearl', S.sphere(tuple(p), .030), p - .05, p + .05, .004, m['pearl']))
     bun(hd, m, keep, fur)
     return root, hd
 
@@ -178,9 +192,10 @@ def glasses(hd, m, keep):
     for r in hd.rims:
         keep(bl.tube_mesh('g_rim', r, hd.RR, m['tort'], seg=14, closed=True, squash=.80))
     keep(bl.tube_mesh('g_bridge', hd.bridge, .021, m['tort'], seg=12))
-    for k, c in hd.lens_frames.items():
+    for k, c in hd.lens_frames.items():                               # two sets: the magnifiers, and thin glass for three-quarter shots
         c, Rk = c
-        keep(lens(c, Rk, hd.RL - .006, m['lens']))
+        a = keep(lens(c, Rk, hd.RL - .006, m['lens'])); a.name = 'g_lensM'
+        b = keep(lens(c, Rk, hd.RL - .006, m['lens_thin'], power=.02)); b.name = 'g_lensT'; b.hide_render = True
     for j, tp in enumerate(hd.temples):
         keep(bl.tube_mesh('g_temple', tp, np.concatenate([[.030, .027], np.full(len(tp) - 2, .022)]), m['tort'], seg=12, squash=.62))
         s = -1 if j == 0 else 1
@@ -284,6 +299,15 @@ def bun(hd, m, keep, fur=1.0):
     side = rng.normal(size=(n2, 3)) * .6; ln = rng.uniform(.035, .075, n2)[:, None, None]; u_ = np.linspace(0, 1, 8)[None, :, None]
     fly = base[:, None] + (up_[:, None] * (.6 - .3 * u_) + side[:, None] * u_) * ln * u_ * 1.4
     keep(bl.strands('g_fly', fly, .0034 * np.linspace(1, .3, 8), m['hair'], W.shade(n2, HAIR_D, HAIR_T, 105)))
+    # a few longer wisps escaping, curling loose
+    if hd.kind != 'hood':
+        n3 = int(14 * max(fur, .5)); a3 = rng.uniform(0, 2 * np.pi, n3); p3 = rng.uniform(-.3, .5, n3)
+        b3 = L(np.stack([(rx + .005) * np.cos(p3) * np.cos(a3), (rx + .005) * np.cos(p3) * np.sin(a3), zc + rz * np.sin(p3)], 1))
+        u3 = np.linspace(0, 1, 14)[None, :, None]; o3 = b3 - L((0, 0, zc)); o3 /= np.linalg.norm(o3, axis=1, keepdims=True)
+        t3 = np.cross(o3, d); t3 /= np.maximum(np.linalg.norm(t3, axis=1, keepdims=True), 1e-6); ln3 = rng.uniform(.14, .26, n3)[:, None, None]
+        curl = (np.cos(u3 * 5.5)[..., 0][..., None] * o3[:, None] + np.sin(u3 * 5.5)[..., 0][..., None] * t3[:, None]) * .035
+        wisp = b3[:, None] + o3[:, None] * ln3 * u3 * .55 + t3[:, None] * ln3 * u3 * .6 - d[None, None] * ln3 * u3 ** 2 * .5 + curl * u3
+        keep(bl.strands('g_wisp', wisp, .0040 * np.linspace(1, .35, 14), m['hair'], W.shade(n3, HAIR_D, HAIR_T, 106)))
     # two bobby pins
     for j, (ang, hh, tw) in enumerate(((.9, .25, .35), (3.6, .30, -.25))):
         o = L((.272 * np.cos(ang), .272 * np.sin(ang), hh)); i_ = L((.10 * np.cos(ang + tw), .10 * np.sin(ang + tw), hh + .06))

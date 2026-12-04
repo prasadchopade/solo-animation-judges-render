@@ -75,7 +75,7 @@ GAUGE = 2 * np.pi * .72 / 68         # 68 stitches round her head
 BUN_D = norm((0, .45, 1))            # where the bun comes out
 BUN_C = v3(0, .05, .20)
 BUN_A = .44                          # the hole's size, as an angle from BUN_C
-HAIR_T = .028                        # how far her combed hair stands off her scalp (the bandit look)
+HAIR_T = .040                        # how far her combed hair stands off her scalp (the bandit look): soft, with some volume
 CORD_R = .027                        # the mask's knitted ties
 
 
@@ -332,16 +332,25 @@ class Head:
             out.append(ear)
         return out
 
+    def pearls(self):
+        """Where her pearl earrings hang: just under each lobe, a touch out from it."""
+        out = []; k_ = .80
+        for s, zz, tw in ((-1, .02, 0), (1, .00, 5)):
+            R = S.euler(0, s * 10, s * (20 + tw)); c = v3(s * .690, .075, zz)
+            lobe = c + R @ v3(s * .03 * k_, -.06 * k_, -.235 * k_)
+            out.append(snap(self.f, [lobe + v3(s * .04, -.01, -.05)], off=.030)[0])
+        return out
+
     def _bandit(self):
         """A domino mask she knitted: a band across her brows and eyes, two big eye holes, rolled edges, ties at the wing tips.
         It covers her brows, so it rides with them: brows up, the mask goes up; brows knit, the holes tilt."""
-        e = self.E; br, bl_ = e['brow_r'], e['brow_l']
+        e = self.E; br, bl_ = e['brow_r'], e['brow_l']; tr, tl_ = e['tilt_r'], e['tilt_l']
 
-        def side(b, big):                                             # x >= 0: top centre, over the brow, the wing, under the eye, the nose
-            return [(0.00, .600 + .06 * (br + bl_)), (.15, .650 + .10 * b), (.32, .672 + .11 * b), (.50, .640 + .09 * b), (.68, .560 + .05 * b),
-                    (.84 + big, .455 + .03 * b), (.915 + big, .405 + .02 * b), (.890 + big, .340), (.78, .225), (.62, .100), (.47, .010), (.33, -.048),
-                    (.20, -.010), (.10, .065), (0.00, .095)]
-        lh, rh = side(bl_, 0), side(br, .015)
+        def side(b, t, big):                                          # x >= 0: top centre, over the brow, the wing, under the eye, the nose
+            return [(0.00, .585 + .08 * (br + bl_) - .05 * (tr + tl_)), (.15, .640 + .16 * b - .11 * t), (.32, .668 + .17 * b - .03 * t),
+                    (.50, .640 + .14 * b + .05 * t), (.68, .560 + .08 * b + .06 * t), (.84 + big, .455 + .04 * b + .03 * t), (.915 + big, .405 + .02 * b),
+                    (.890 + big, .340), (.78, .225), (.62, .100), (.47, .010), (.33, -.048), (.20, -.010), (.10, .065), (0.00, .095)]
+        lh, rh = side(bl_, tl_, 0), side(br, tr, .015)
         ring = np.array(lh + [(-x, z) for x, z in rh[-2:0:-1]], float)
         out = G.smooth_poly(ring, 6); t = np.linspace(0, 2 * np.pi, len(out), endpoint=False)
         out = out + np.stack([.006 * np.sin(t * 7 + .4), .005 * np.sin(t * 5 + 1.3)], 1)        # hand-made
@@ -352,10 +361,10 @@ class Head:
         hole = np.full(QN * QN, 9.0)
         for k, c in EYE.items():
             s = -1 if k == 'r' else 1; b, tl = e['brow_' + k], e['tilt_' + k]
-            qc = q_of(c[None])[0].astype(float) + np.array([s * .012, .012 + .035 * b])
-            a = -s * .16 * tl; ca, sa = np.cos(a), np.sin(a)
+            qc = q_of(c[None])[0].astype(float) + np.array([s * .012, .012 + .055 * b])
+            a = -s * .22 * tl; ca, sa = np.cos(a), np.sin(a)
             d = QQ - qc; dx = d[:, 0] * ca + d[:, 1] * sa; dz = -d[:, 0] * sa + d[:, 1] * ca
-            rx, rz = .262 + (.012 if k == 'r' else 0), .255 + .02 * b
+            rx, rz = .262 + (.012 if k == 'r' else 0), .255 + .03 * b
             hole = np.minimum(hole, (np.sqrt((dx / rx) ** 2 + (dz / rz) ** 2) - 1) * min(rx, rz))
         grid = np.maximum(band, -hole.reshape(QN, QN)).astype(F)    # inside the band and outside the holes: negative
 
@@ -441,8 +450,10 @@ class Head:
             P.append(HC + dr * .8)
         P = np.stack(P, 1).reshape(-1, 3).astype(F)
         front = np.clip(-(roots[:, 1] + .15) / .35, 0, 1)            # swept back from the front with a little lift, so it shows from the front
+        side = np.clip((np.abs(roots[:, 0]) - .38) / .22, 0, 1) * np.clip((roots[:, 2] + .1) / .3, 0, 1)    # soft waves at the temples
+        wave = 1 + .55 * side[:, None] * np.sin(tt[None] * np.pi * 3.2 + roots[:, 2:3] * 9) * np.sin(np.pi * np.clip(tt[None] * 1.4, 0, 1))
         lift = (HAIR_T * (.25 + .75 * lay)[:, None] * (.55 + .45 * np.sin(np.pi * np.clip(tt[None] * 1.3, 0, 1))) * (1 + 1.1 * front[:, None]
-                * np.sin(np.pi * np.clip(tt[None] * 1.6, 0, 1)))).reshape(-1).astype(F)
+                * np.sin(np.pi * np.clip(tt[None] * 1.6, 0, 1))) * wave).reshape(-1).astype(F)
         for _ in range(8):
             P = P - S.grad(self.scalp, P, .004) * (self.scalp(P) - lift)[:, None]
         P = P.reshape(n, k, 3)

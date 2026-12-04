@@ -421,7 +421,7 @@ class Head:
             return S.smin(body, roll, .012)
         self.mask, self.mask_solid, self.mask_cover = knit, lambda P: knit(P, False), cover
         self.mask_q = qq
-        self.mask_box = ((-1.05, -1.10, -.15), (1.05, -.05, .90))
+        self.mask_box = ((-1.05, -1.12, -.20), (1.05, .12, .92))
         # the ties: from each wing over his ear to a knot at the back, two tails hanging
         hs = lambda P: np.minimum(self.under(P), self.hair_f(P))
         ends = []
