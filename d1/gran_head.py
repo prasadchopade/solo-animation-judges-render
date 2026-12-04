@@ -46,13 +46,13 @@ EXPR = dict(
     curtsy=dict(lid_r=.30, lid_l=.30, low_r=.55, low_l=.55, brow_r=.62, brow_l=.62, tilt_r=-.12, tilt_l=-.12, smile=.80, wide=.15, cheek=.80, gaze=(.0, -.30)),
     # at her door
     oh=dict(lid_r=1.08, lid_l=1.09, low_r=.0, low_l=.0, brow_r=1.10, brow_l=1.10, tilt_r=-.10, tilt_l=-.08, open=.48, wide=-.85, purse=.60, smile=.0, cheek=.10),
-    moved=dict(lid_r=.66, lid_l=.62, low_r=.70, low_l=.70, brow_r=.75, brow_l=.80, tilt_r=-.85, tilt_l=-.80, press=.85, chin=1.0, smile=.35, nose=.55,
-               cheek=.70, glint=1, gaze=(-.30, .30)),
+    moved=dict(lid_r=.80, lid_l=.78, low_r=.80, low_l=.80, brow_r=.85, brow_l=.88, tilt_r=-1.0, tilt_l=-.95, press=.80, chin=1.0, smile=.50, nose=.60,
+               cheek=.80, glint=1, gaze=(-.08, .16)),
 )
 
 # how she holds her head for each face: degrees about X (minus = chin up), Y (roll), Z (turn to her left)
 POSE = dict(neutral=(-5, 2, 3), robber=(-12, 4, 6), mischief=(8, -9, -14), giggle=(7, 11, -4), laugh=(-20, -5, 4), caught=(12, 12, 8),
-            tease=(-4, -10, 10), sniff=(-22, 6, -20), wait=(-4, 3, 22), empty=(2, -3, 30), curtsy=(11, -13, 3), oh=(-7, 0, -2), moved=(-16, 5, 12))
+            tease=(-4, -10, 10), sniff=(-22, 6, -20), wait=(-4, 3, 22), empty=(2, -3, 30), curtsy=(11, -13, 3), oh=(-7, 0, -2), moved=(-17, 6, 18))
 
 
 def expr(name, **kw):
@@ -126,7 +126,7 @@ class Head:
             u = S.union(u, S.tube([(s * .11, -.630, z0 - .02), (s * .29, -.640, z0 + .025), (s * .49, -.50, z0 - .03)], [.062, .070, .05]), k=.12)
         for s in (-1, 1):
             u = S.union(u, S.ellip((s * .70, .08, .02), (.10, .17, .24), S.euler(0, s * 10, s * 18)), k=.10)         # ears, only bumps
-        u = S.union(u, S.cone((0, .12, -.55), (0, .16, -1.32), .39, .37), k=.16)                                   # neck
+        u = S.union(u, S.cone((0, .12, -.55), (0, .17, -1.55), .39, .37), k=.16)                                   # neck
         self.under = u
         base = u
         # ---------------------------------------------------------------- eyes: sockets, bags, the hooded fold
@@ -240,8 +240,8 @@ class Head:
         def side(b, big):                                             # one side, top centre to bottom centre; x >= 0
             return [(0.00, .550 + .05 * (br + bl_)), (.12, .610 + .10 * b), (.27, .655 + .11 * b), (.44, .630 + .09 * b), (.60 + big, .535 + .05 * b),
                     (.74 + big, .38), (.835 + big, .19), (.860 + big, .00), (.805 + big * .5, -.100 + .02 * ck), (.800, -.220),
-                    (.735 + .02 * wd, -.330 - .05 * oc), (.585 + .02 * wd, -.455 - .13 * oc), (.40, -.555 - .20 * oc), (.20, -.615 - .25 * oc),
-                    (0.00, -.635 - .26 * oc)]
+                    (.735 + .02 * wd, -.330 - .05 * oc), (.600 + .02 * wd, -.470 - .13 * oc), (.43, -.610 - .20 * oc), (.24, -.715 - .25 * oc),
+                    (0.00, -.760 - .26 * oc)]
         lh, rh = side(bl_, 0), side(br, .018)                       # her right eye hole came out a bit bigger
         ring = np.array(lh + [(-x, z) for x, z in rh[-2:0:-1]], float)
         out = G.smooth_poly(ring, 6)
@@ -288,7 +288,7 @@ class Head:
         rib = .0085 * np.sin(np.where(np.abs(tc) < np.abs(ct), tp * 40, ph * 104)) ** 2
         d = d * (1 - rim) + rib * rim
         az = np.arctan2(P[:, 0], -P[:, 1]); z = P[:, 2]                # where it bunches round her neck
-        bunch = np.clip((-.42 - z) / .18, 0, 1) * np.clip(1 - np.abs(z + .92) / .42, 0, 1)
+        bunch = np.clip((-.42 - z) / .18, 0, 1) * np.clip(1 - np.abs(z + .92) / .42, 0, 1) * np.clip((np.abs(az) - 1.2) / .6, 0, 1)
         d = d + .016 * bunch * np.sin(z * 34 + .8 * np.sin(az * 3 + 1.0) + .5 * S.fbm(P * 2, 2, 55)) * (1 - rim)
         return ((d + .010 * S.fbm(P * 2.6, 2, 51) + .004 * S.fbm(P * 7, 2, 53)) * out).astype(F)
 
