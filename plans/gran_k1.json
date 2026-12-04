@@ -1,0 +1,5 @@
+{"jobs": [
+ {"name": "rebuild", "script": "s/gran_rebuild.py", "args": "name=rebuild"},
+ {"name": "keys_steps", "script": "s/fr_keys_gran.py", "args": "name=keys sets=steps spp=24"},
+ {"name": "keys_other", "script": "s/fr_keys_gran.py", "args": "name=keys sets=bank,stage,door spp=24"}
+]}

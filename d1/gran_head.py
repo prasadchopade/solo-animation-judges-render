@@ -254,8 +254,14 @@ class Head:
         if self._done: return self
         self._done = True
         if self.kind == 'hood': self._mask()
+        elif self.kind == 'none': self._bare()
         else: self._bandit()
         self._glasses(); return self
+
+    def _bare(self):
+        """mask='none': no mask, no ties (at her own door she's just herself); the glasses rest on her face and hair."""
+        hair = lambda P: self.scalp(P) - F(HAIR_T) * np.clip(self.hair_w(P) / .04 + .5, 0, 1).astype(F)
+        self.solid = lambda P: np.minimum(self.f(P), hair(P)); self.solid_g = self.solid; self.mask_solid = self.f
 
     # ==================================================================== the balaclava
     def _mask(self):

@@ -11,7 +11,7 @@ import numpy as np, bpy, math
 from mathutils import Matrix, Vector
 from jl import bl, sdf as S, mats as M
 from d1 import officer as O, officer_head as OH, gran, gran_head as GH, gran_body as GB, props as P, flats as F, theatre as T
-A = bl.args(set='steps', keys='SB,SM', w=540, h=960, spp=28, name='fr_keys', detail=.8, fur=.7, foot=14.0)
+A = bl.args(set='steps', keys='SB,SM', w=540, h=960, spp=28, name='fr_keys', detail=.8, fur=.7, foot=14.0, gmask='bandit')   # gmask: her mask at her door (HQ: 'none')
 R = math.radians; W, H = int(A['w']), int(A['h'])
 OUT = 'out/' + A['name']; os.makedirs(OUT, exist_ok=True)
 YS = (.30 - 1.32 - .015) + .55                       # the steps slid up to the bank's front (P1's bank_steps, P2's steam shot)
@@ -100,7 +100,7 @@ def her(face, pose, at, yaw, arms=None):
     HM = HM or GB.materials()
 
     def f():
-        root, info = GB.build(GH.expr(face), pose, mask='bandit', detail=A['detail'], fur=A['fur'], headrot=GH.POSE[face], m=HM, arms=arms)
+        root, info = GB.build(GH.expr(face), pose, mask=A['gmask'], detail=A['detail'], fur=A['fur'], headrot=GH.POSE[face], m=HM, arms=arms)
         root.location = at; root.rotation_euler = (0, 0, R(yaw)); return root, info
     out = built(f)
     for o in out[1]:                                  # three-quarters to us: thin glass, so both eyes read (frame 0's rule)
@@ -238,7 +238,7 @@ else:
             CAMS['DO'] = (tuple(loc), aim(loc, hc, SAFE_C, 138.0), 138.0, 1.6, tuple(hc - dvec * .45 * O.SC))   # his face in the safe zone's middle
             mine = set(o.name for o in ob)            # from where she stands: only he is seen; behind him, the stage's red velvet (his face sheet's)
             for o in bpy.data.objects:
-                if o.name not in mine and o.type in ('MESH', 'CURVES'): o.visible_camera = False
+                if o.name not in mine and o.type in ('MESH', 'CURVES', 'CURVE', 'SURFACE', 'FONT'): o.visible_camera = False   # (the flats are curves)
             cv = T.velvet_curtain('do_back', -2.2, 2.2, 0.0, -.5, 4.6, 6.5, .17, tm['velvet'], 4, nx=360, hem=.05)
             back = hc - dvec * 3.2; back[2] = 0; cv.matrix_world = Matrix.Translation(back.tolist()) @ Matrix.Rotation(math.atan2(-dvec[0], dvec[1]) + math.pi, 4, 'Z')
             day_door([hc], hall=False)

@@ -259,7 +259,7 @@ def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=N
             kup(bl.sculpt('g_neckpearl', S.sphere(tuple(q), .019), q - .03, q + .03, .0026, m['pearl']))
         done('neck_pearls', repr(d))
     # ---------------------------------------------------------------- legs, tights, shoes
-    kl = repr((po['legs'], po['lift'], d))
+    kl = repr((po['legs'], po['lift'], po.get('feet_z'), d))
     if fresh('legs', kl):
         legs(po, m, keep, d, info); done('legs', kl)
     # ---------------------------------------------------------------- the handbag, over her left forearm, the mugs in it

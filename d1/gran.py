@@ -94,7 +94,7 @@ def materials():
 
 # ------------------------------------------------------------------------------------------------ the head
 def head(E, h=.0125, detail=1.0, fur=1.0, parent=None, m=None, mask='hood', reuse=None):
-    """Head units; returns its root empty and the Head. Scale and place the root. mask: 'hood' or 'bandit'.
+    """Head units; returns its root empty and the Head. Scale and place the root. mask: 'hood', 'bandit' or 'none' (her own face, no mask, no ties).
     reuse: hd.state from an earlier picture: only the parts whose inputs changed are rebuilt (the face with every new expression; the
     mask and glasses only when her brows, cheeks or smile change; the hair and ties with the mask; the bun never)."""
     m = m or materials(); d = 1 / detail
@@ -124,19 +124,21 @@ def head(E, h=.0125, detail=1.0, fur=1.0, parent=None, m=None, mask='hood', reus
             th = np.linspace(.001, np.pi - .001, 48); o = bl.lathe('g_eye', [(GH.EYE_R * np.sin(a), GH.EYE_R * np.cos(a)) for a in th[::-1]], m['eye'], seg=64)
             o.location = [float(x) for x in c]; g = E['gaze']; o.rotation_euler = (-g[1], 0, g[0] + (.012 if k == 'r' else -.012)); keep(o)   # (hardly converging: no crossed look)
         lids(hd, E, m, keep)
-        if mask == 'hood': brows(hd, E, fur, keep)                    # under the bandit mask they don't show: the mask's edge does their work
+        if mask in ('hood', 'none'): brows(hd, E, fur, keep)                    # under the bandit mask they don't show: the mask's edge does their work
         mouth(hd, E, m, keep)
     part('face', ekey, face)
     mkey = (mask, repr(sorted(GH.OPTS.items())), d, fur) + tuple(round(float(E.get(k_, 0)), 3) for k_ in ('brow_r', 'brow_l', 'tilt_r', 'tilt_l', 'cheek', 'smile', 'puff'))
     if mask == 'hood': mkey = ekey                                     # (the balaclava follows the whole face)
-    part('mask', mkey, lambda: knit_mask(hd.finish(), E, m, keep, d, fur))
+    part('mask', mkey, lambda: None if mask == 'none' else knit_mask(hd.finish(), E, m, keep, d, fur))
     part('glasses', mkey, lambda: glasses(hd.finish(), m, keep))
 
     def hair_():
         hd.finish()
         if mask != 'hood':
-            hair(hd, m, keep, fur); ties(hd, m, keep, fur)
-            if GH.OPTS.get('brows') in ('line', 'both'): brow_line(hd, fur, keep)
+            hair(hd, m, keep, fur)
+            if mask == 'bandit':                                      # (mask='none': no ties, no brow line)
+                ties(hd, m, keep, fur)
+                if GH.OPTS.get('brows') in ('line', 'both'): brow_line(hd, fur, keep)
             for p in hd.pearls():                                     # small pearl earrings
                 keep(bl.sculpt('g_pearl', S.sphere(tuple(p), .046), p - .07, p + .07, .004, m['pearl']))
     part('hair', mkey, hair_)
