@@ -398,6 +398,17 @@
    "how": "A little giggle she tries to hide behind her hand comes first; then grand and theatrical, chin up, thrilled with herself; not scary at all.",
    "laugh": true,
    "gap": 0.3
+  },
+  "w_vote1b": {
+   "who": "narrator",
+   "text": "But they need all five votes, and the fifth one's yours.",
+   "gap": 0.4
+  },
+  "w_turn_b": {
+   "who": "narrator",
+   "text": "Then you let her off, so nobody calls, and nobody comes for a lady with a banana.",
+   "gap": 0.0,
+   "speed": 0.98
   }
  },
  "narrator_units": [
@@ -644,6 +655,14 @@
    "takes": 6,
    "laugh_takes": 6,
    "lang": "b"
+  },
+  "v4b_nar": {
+   "engine": "kokoro",
+   "who": "narrator",
+   "voice": "af_heart",
+   "lang": "a",
+   "units": "v4b_narrator",
+   "takes": 4
   }
  },
  "qwen_passage_how": "She starts amused, trying not to laugh, and a small giggle gets out after the first sentence. From 'You made it legal' on she is plain, calm and gentle, the calmest voice in the room, and she ends very quietly. Never like an announcer, never selling.",
@@ -700,5 +719,9 @@
  ],
  "v4_gran": [
   "g4_stick"
+ ],
+ "v4b_narrator": [
+  "w_vote1b",
+  "w_turn_b"
  ]
 }
