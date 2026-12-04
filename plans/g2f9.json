@@ -1,0 +1,1 @@
+{"jobs": [{"name": "H", "script": "s/g2.py", "args": "cam=H name=H w=1080 h=1920 detail=1 fur=.45 spp=96"}, {"name": "Hs", "script": "s/g2.py", "args": "cam=H e2=sorry/,oops/,/,lost/doubt,shock/ name=Hs w=1080 h=1920 detail=1 fur=.45 spp=40"}]}

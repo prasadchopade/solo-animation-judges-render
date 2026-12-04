@@ -1,0 +1,377 @@
+{
+ "note": "Second screening: the pilot's own lines. A line may carry its own pace: [text, pace].",
+ "frank": {
+  "lines": {
+   "plain": [
+    "I read the title.",
+    0.95
+   ],
+   "joke": [
+    "Every word.",
+    1.06
+   ],
+   "surprise": [
+    "Behind me? There's nothing behind me!",
+    1.04
+   ],
+   "p1": [
+    "Twenty-nine.",
+    1.08
+   ],
+   "p3": [
+    "Hilarious.",
+    1.06
+   ],
+   "p5": [
+    "Little bit.",
+    0.96
+   ]
+  },
+  "cands": [
+   {
+    "id": "f5",
+    "voice": "am_michael",
+    "lang": "b",
+    "speed": 1.0
+   },
+   {
+    "id": "f7",
+    "voice": "bm_lewis,bm_daniel",
+    "lang": "b",
+    "speed": 1.0
+   },
+   {
+    "id": "f8",
+    "voice": "bm_george,am_michael",
+    "lang": "b",
+    "speed": 1.0
+   },
+   {
+    "id": "f12",
+    "voice": "bm_george,bm_daniel",
+    "lang": "b",
+    "speed": 1.0
+   },
+   {
+    "id": "f13",
+    "voice": "bm_george,bm_george,am_michael",
+    "lang": "b",
+    "speed": 1.0
+   },
+   {
+    "id": "f14",
+    "voice": "bm_lewis,am_michael",
+    "lang": "b",
+    "speed": 1.0
+   },
+   {
+    "id": "f15",
+    "voice": "bm_daniel,am_michael",
+    "lang": "b",
+    "speed": 1.0
+   },
+   {
+    "id": "f16",
+    "voice": "bm_george,bm_lewis,am_michael",
+    "lang": "b",
+    "speed": 1.0
+   },
+   {
+    "id": "f17",
+    "voice": "bm_fable,am_michael,bm_daniel",
+    "lang": "b",
+    "speed": 1.0
+   },
+   {
+    "id": "f18",
+    "voice": "bm_george,am_eric",
+    "lang": "b",
+    "speed": 1.0
+   }
+  ]
+ },
+ "clause": {
+  "lines": {
+   "plain": "Do you read the terms and conditions?",
+   "joke": "He read them. Honest. Probably. Honest.",
+   "surprise": "So nobody reads them?",
+   "p4": "That's more than most."
+  },
+  "cands": [
+   {
+    "id": "c4",
+    "voice": "bf_emma,bm_daniel",
+    "lang": "b",
+    "speed": 0.92
+   },
+   {
+    "id": "c3",
+    "voice": "bf_emma",
+    "lang": "b",
+    "speed": 0.92
+   },
+   {
+    "id": "c1",
+    "voice": "bm_lewis",
+    "lang": "b",
+    "speed": 0.94
+   },
+   {
+    "id": "c10",
+    "voice": "bf_emma,bm_daniel,bm_daniel",
+    "lang": "b",
+    "speed": 0.94
+   },
+   {
+    "id": "c11",
+    "voice": "bf_emma,bm_lewis",
+    "lang": "b",
+    "speed": 0.94
+   }
+  ]
+ },
+ "chatty": {
+  "lines": {
+   "plain": "How old are you, Frank?",
+   "joke": "Ninety-nine point eight per cent honest!",
+   "surprise": "Great catch, human!",
+   "p1": "Great claim!"
+  },
+  "cands": [
+   {
+    "id": "h8",
+    "voice": "am_puck,af_bella",
+    "lang": "a",
+    "speed": 1.08
+   },
+   {
+    "id": "h1",
+    "voice": "af_bella",
+    "lang": "a",
+    "speed": 1.1
+   },
+   {
+    "id": "h6",
+    "voice": "af_jessica",
+    "lang": "a",
+    "speed": 1.06
+   },
+   {
+    "id": "h11",
+    "voice": "am_puck,am_puck,af_bella",
+    "lang": "a",
+    "speed": 1.08
+   },
+   {
+    "id": "h12",
+    "voice": "am_liam,af_bella",
+    "lang": "a",
+    "speed": 1.08
+   },
+   {
+    "id": "h13",
+    "voice": "am_puck,af_jessica",
+    "lang": "a",
+    "speed": 1.08
+   },
+   {
+    "id": "h14",
+    "voice": "am_fenrir,af_bella",
+    "lang": "a",
+    "speed": 1.08
+   },
+   {
+    "id": "h15",
+    "voice": "am_puck,af_sarah",
+    "lang": "a",
+    "speed": 1.08
+   }
+  ]
+ },
+ "grock": {
+  "lines": {
+   "plain": "He's got taste. Honest.",
+   "joke": "Am I funny?",
+   "surprise": "And me?"
+  },
+  "cands": [
+   {
+    "id": "g1",
+    "voice": "am_onyx",
+    "lang": "a",
+    "speed": 0.97
+   },
+   {
+    "id": "g9",
+    "voice": "bm_lewis,am_onyx",
+    "lang": "a",
+    "speed": 0.97
+   },
+   {
+    "id": "g8",
+    "voice": "am_onyx,am_michael",
+    "lang": "a",
+    "speed": 0.97
+   },
+   {
+    "id": "g7",
+    "voice": "am_onyx,am_adam",
+    "lang": "a",
+    "speed": 1.0
+   },
+   {
+    "id": "g10",
+    "voice": "am_onyx,bm_lewis,bm_lewis",
+    "lang": "a",
+    "speed": 1.0
+   },
+   {
+    "id": "g11",
+    "voice": "am_onyx,am_echo",
+    "lang": "a",
+    "speed": 1.0
+   }
+  ]
+ },
+ "gem": {
+  "lines": {
+   "plain": "Here are three results.",
+   "joke": "Honest!",
+   "surprise": "Wait. Look at that!"
+  },
+  "cands": [
+   {
+    "id": "e5",
+    "voice": "af_aoede",
+    "lang": "a",
+    "speed": 1.08
+   },
+   {
+    "id": "e6",
+    "voice": "af_sky,af_jessica",
+    "lang": "a",
+    "speed": 1.08
+   },
+   {
+    "id": "e9",
+    "voice": "af_aoede,af_jessica",
+    "lang": "a",
+    "speed": 1.1
+   },
+   {
+    "id": "e10",
+    "voice": "bf_alice",
+    "lang": "a",
+    "speed": 1.1
+   },
+   {
+    "id": "e11",
+    "voice": "bf_alice,af_aoede",
+    "lang": "a",
+    "speed": 1.1
+   },
+   {
+    "id": "e12",
+    "voice": "af_sarah,af_jessica",
+    "lang": "a",
+    "speed": 1.1
+   },
+   {
+    "id": "e13",
+    "voice": "bf_alice,af_jessica",
+    "lang": "a",
+    "speed": 1.1
+   },
+   {
+    "id": "e14",
+    "voice": "af_aoede,af_sky",
+    "lang": "a",
+    "speed": 1.1
+   }
+  ]
+ },
+ "mini": {
+  "lines": {
+   "plain": "I have a small doubt.",
+   "joke": "Did you mean comb-over?",
+   "surprise": "Did you mean, behind him?"
+  },
+  "cands": [
+   {
+    "id": "m7",
+    "voice": "af_river,bf_isabella",
+    "lang": "a",
+    "speed": 0.95
+   },
+   {
+    "id": "m6",
+    "voice": "af_nicole,af_river",
+    "lang": "a",
+    "speed": 0.97
+   },
+   {
+    "id": "m1",
+    "voice": "bf_lily",
+    "lang": "b",
+    "speed": 0.95
+   },
+   {
+    "id": "m9",
+    "voice": "af_river,af_river,af_nicole",
+    "lang": "a",
+    "speed": 0.97
+   },
+   {
+    "id": "m10",
+    "voice": "am_echo,af_river",
+    "lang": "a",
+    "speed": 0.98
+   },
+   {
+    "id": "m11",
+    "voice": "af_alloy,bf_isabella",
+    "lang": "a",
+    "speed": 0.97
+   },
+   {
+    "id": "m12",
+    "voice": "bf_isabella,af_nicole",
+    "lang": "a",
+    "speed": 0.97
+   },
+   {
+    "id": "m13",
+    "voice": "am_michael,bf_isabella",
+    "lang": "b",
+    "speed": 0.97
+   }
+  ]
+ },
+ "narrator": {
+  "lines": {
+   "plain": "You're the fifth judge. The other four are machines.",
+   "joke": "Root cause: nobody told them people have backs.",
+   "surprise": "Look in the mirror."
+  },
+  "cands": [
+   {
+    "id": "n1",
+    "voice": "af_heart",
+    "lang": "a",
+    "speed": 1.0
+   },
+   {
+    "id": "n2",
+    "voice": "af_heart",
+    "lang": "a",
+    "speed": 0.96
+   },
+   {
+    "id": "n3",
+    "voice": "af_heart",
+    "lang": "a",
+    "speed": 1.04
+   }
+  ]
+ }
+}

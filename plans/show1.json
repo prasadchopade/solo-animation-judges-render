@@ -1,0 +1,1 @@
+{"jobs": [{"name": "w_front", "script": "s/show_test.py", "args": "name=w_front"}, {"name": "w_back", "script": "s/show_test.py", "args": "name=w_back az=180"}, {"name": "w_c1", "script": "s/show_test.py", "args": "name=w_c1 close=1 w=540 h=600 e=oath"}, {"name": "w_c2", "script": "s/show_test.py", "args": "name=w_c2 close=1 w=540 h=600 e=caught az=25"}]}

@@ -1,0 +1,1 @@
+{"jobs": [{"name": "Bq", "script": "s/g2.py", "args": "cam=B e=quick rim=chatty lift=.30 name=Bq w=1080 h=1920 detail=1 fur=.45 spp=40"}, {"name": "D", "script": "s/g2.py", "args": "cam=D name=D w=1080 h=1920 detail=1 fur=.45 spp=40"}, {"name": "A_vote", "script": "s/g2_a.py", "args": "beat=vote card=HONEST|OR|LYING? name=A_vote w=1080 h=1920 detail=1 fur=.45 spp=40"}]}

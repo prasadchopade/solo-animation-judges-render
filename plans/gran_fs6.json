@@ -1,0 +1,4 @@
+{"jobs": [{"name": "g_mischief", "script": "s/gran_face_sheet.py", "args": "e=mischief views=front spp=56 name=g_mischief"},
+ {"name": "g_moved", "script": "s/gran_face_sheet.py", "args": "e=moved views=front spp=56 name=g_moved"},
+ {"name": "g_robber", "script": "s/gran_face_sheet.py", "args": "e=robber views=front spp=56 name=g_robber"},
+ {"name": "g_back", "script": "s/gran_face_sheet.py", "args": "e=neutral views=back spp=56 name=g_back"}]}

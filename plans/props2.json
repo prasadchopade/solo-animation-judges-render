@@ -1,0 +1,5 @@
+{"jobs": [
+ {"name": "pa", "script": "s/props_sheet.py", "args": "what=mugs,mugs_thin,banana,evidence,handbag sq=540 fw=540 fh=960 spp=24 name=pa"},
+ {"name": "pb", "script": "s/props_sheet.py", "args": "what=bank,teller_giggle,teller_ring,teller_hover sq=540 fw=540 fh=960 spp=24 fuzz=1500 name=pb"},
+ {"name": "pc", "script": "s/props_sheet.py", "args": "what=steps,door sq=540 fw=540 fh=960 spp=24 name=pc"}
+]}
