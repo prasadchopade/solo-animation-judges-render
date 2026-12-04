@@ -5,7 +5,7 @@ from jl import bl, sdf as S, mats as M, wool as W
 from jl.sdf import srgb, v3
 from . import frank, gran_head as GH
 
-HAIR_D, HAIR_L, HAIR_T = srgb('#7d7973'), srgb('#e2e0db'), srgb('#f1efea')       # silver, a few darker threads in it
+HAIR_D, HAIR_L, HAIR_T = srgb('#676b71'), srgb('#dde0e4'), srgb('#f2f4f6')       # silver, a few darker threads in it
 SCALE = .50                         # her head in the film (Frank's is .56); the face sheet uses Frank's, for the same framing
 
 
@@ -48,7 +48,7 @@ def lens_mat(name='g_lens'):
     m, t = M.new(name)
     tr = M.nd(t, 'ShaderNodeBsdfTransparent', {0: (.965, .975, .96, 1)})
     gl = M.principled(t, color=(1, 1, 1), metal=1.0, rough=.03)
-    fr = M.nd(t, 'ShaderNodeFresnel', {0: 1.52})
+    fr = M.nd(t, 'ShaderNodeFresnel', {0: 1.25})                     # weaker than real glass: her eyes matter more
     mx = M.nd(t, 'ShaderNodeMixShader', {0: fr, 1: tr, 2: gl})
     M.out(t, mx); return m
 
@@ -134,6 +134,8 @@ def mouth(hd, E, m, keep):
         keep(bl.sculpt('g_tongue', S.ellip((sk, my + .16, lowz + .06), (w * .50, .12, .045 + .02 * oc)), (-.6, -1, -1.3), (.6, 0, 0), .016, m['tongue']))
     if oc > .03 and (E.get('teeth', 0) or oc > .3):
         top = S.inter(S.box((sk, my + .10, upz - .030), (w * .74, .085, .040), .022), S.ellip((sk, my + .19, upz - .02), (w * .82, .20, .30)))
+        for j in range(-3, 4):                                        # the gaps between her (very good) teeth
+            top = S.sub(top, S.box((sk + j * w * .21, my + .05, upz - .06), (.0035, .09, .035)), k=.006)
         keep(bl.sculpt('g_teeth', top, (-.6, -1.1, -1.2), (.6, .1, .1), .010, m['teeth']))
         if oc > .45:
             bot = S.inter(S.box((sk, my + .13, lowz + .032), (w * .62, .08, .030), .02), S.ellip((sk, my + .21, lowz + .02), (w * .70, .20, .30)))
@@ -146,7 +148,7 @@ def mask(hd, E, m, keep, d=1.0, fur=1.0):
                                   uv=lambda P, N: GH.knit_uv(P), keep=True)
     keep(ob)
     out = np.clip((N * S.grad(hd.under, V.astype(np.float32), .01)).sum(1) * 2, 0, 1)
-    keep(bl.fuzz('g_maskfz', V, Q, int(36000 * fur), .042, .0011, m['fz'], cols, seed=17, lift=.5, curl=1.1, k=6, weight=out + .001, col_jitter=.08))
+    keep(bl.fuzz('g_maskfz', V, Q, int(20000 * fur), .030, .0010, m['fz'], cols, seed=17, lift=.45, curl=1.1, k=6, weight=out + .001, col_jitter=.08))
 
 
 def glasses(hd, m, keep):
@@ -157,7 +159,7 @@ def glasses(hd, m, keep):
         c, Rk = c
         keep(lens(c, Rk, hd.RL - .004, m['lens']))
     for j, tp in enumerate(hd.temples):
-        keep(bl.tube_mesh('g_temple', tp, np.concatenate([[.024, .021], np.full(len(tp) - 2, .016)]), m['tort'], seg=10, squash=.7))
+        keep(bl.tube_mesh('g_temple', tp, np.concatenate([[.030, .027], np.full(len(tp) - 2, .022)]), m['tort'], seg=12, squash=.62))
         s = -1 if j == 0 else 1
         c, Rk = hd.lens_frames['r' if j == 0 else 'l']
         for a in (np.radians(18), np.radians(30)):                     # the two little silver rivets at the corners
@@ -186,22 +188,22 @@ def bun(hd, m, keep, fur=1.0):
 
     def L(p):
         return np.asarray(p, float) @ R.T + top
-    t = np.linspace(0, 1, 70); ph = t * 2.35 * 2 * np.pi + .6
-    rho = .118 + .052 * np.sin(np.clip(t / .35, 0, 1) * np.pi / 2) - .145 * np.clip((t - .35) / .65, 0, 1) ** 1.2
-    hgt = .062 + .200 * (1 - (1 - t) ** 1.6)
+    t = np.linspace(0, 1, 80); ph = t * 2.3 * 2 * np.pi + .6
+    rho = .128 + .052 * np.sin(np.clip(t / .35, 0, 1) * np.pi / 2) - .160 * np.clip((t - .35) / .65, 0, 1) ** 1.15
+    hgt = .075 + .220 * (1 - (1 - t) ** 1.6)
     path = L(np.stack([rho * np.cos(ph), rho * np.sin(ph), hgt], 1))
-    p, lock = W.along(path, (.060, .064, .062, .056, .048, .036), int(4600 * fur), locks=28, seed=101, span=(.22, .48), start=(0, .80), tight=.28, wave=.05,
-                      freq=6, twist=2.4, k=34)
+    p, lock = W.along(path, (.072, .076, .074, .066, .056, .040), int(6400 * fur), locks=30, seed=101, span=(.22, .48), start=(0, .80), tight=.28, wave=.05,
+                      freq=6, twist=2.4, k=36)
     c = W.shade(len(p), HAIR_D, HAIR_L, 102, lock, .30)
-    keep(bl.strands('g_bun', p, .0056 * np.concatenate([np.linspace(.6, 1, 4), np.ones(26), np.linspace(1, .3, 4)]), m['hair'], c))
+    keep(bl.strands('g_bun', p, .0058 * np.concatenate([np.linspace(.6, 1, 4), np.ones(28), np.linspace(1, .3, 4)]), m['hair'], c))
     # the hair gathered up from her scalp, showing in the ring of the hole
     rng = np.random.default_rng(103); n = int(1400 * fur)
     a = rng.uniform(0, 2 * np.pi, n); sw = .25 + rng.normal(size=n) * .05
-    r0 = .205 + rng.normal(size=n) * .012
+    r0 = .215 + rng.normal(size=n) * .012
     roots = L(np.stack([r0 * np.cos(a), r0 * np.sin(a), np.full(n, -.03)], 1))
     roots = GH.snap(hd.f, roots)
-    mid = L(np.stack([.180 * np.cos(a + sw * .5), .180 * np.sin(a + sw * .5), np.full(n, .045)], 1))
-    end = L(np.stack([.120 * np.cos(a + sw), .120 * np.sin(a + sw), np.full(n, .090)], 1))
+    mid = L(np.stack([.190 * np.cos(a + sw * .5), .190 * np.sin(a + sw * .5), np.full(n, .040)], 1))
+    end = L(np.stack([.135 * np.cos(a + sw), .135 * np.sin(a + sw), np.full(n, .075)], 1))
     uu = np.linspace(0, 1, 9)[None, :, None]
     gp = (1 - uu) ** 2 * roots[:, None] + 2 * (1 - uu) * uu * mid[:, None] + uu ** 2 * end[:, None]
     keep(bl.strands('g_gather', gp, .0052 * np.linspace(1, .5, 9), m['hair'], W.shade(n, HAIR_D, HAIR_L, 104, None, .9)))
@@ -213,8 +215,8 @@ def bun(hd, m, keep, fur=1.0):
     fly = base[:, None] + (up_[:, None] * (.7 - .3 * u_) + side[:, None] * u_) * ln * u_ * 1.4
     keep(bl.strands('g_fly', fly, .0034 * np.linspace(1, .3, 8), m['hair'], W.shade(n2, HAIR_D, HAIR_T, 105)))
     # two bobby pins
-    for j, (ang, hh, tw) in enumerate(((.9, .11, .35), (3.6, .14, -.25))):
-        o = L((.215 * np.cos(ang), .215 * np.sin(ang), hh)); i_ = L((.07 * np.cos(ang + tw), .07 * np.sin(ang + tw), hh + .05))
+    for j, (ang, hh, tw) in enumerate(((.9, .14, .35), (3.6, .17, -.25))):
+        o = L((.235 * np.cos(ang), .235 * np.sin(ang), hh)); i_ = L((.08 * np.cos(ang + tw), .08 * np.sin(ang + tw), hh + .05))
         dv = i_ - o; dv /= np.linalg.norm(dv); sd = np.cross(dv, d); sd /= np.linalg.norm(sd)
         pin = [o + dv * .11 + sd * .010, o + sd * .010 - dv * .004, o - dv * .012, o - sd * .010 - dv * .004, o - sd * .010 + dv * .11]
         keep(bl.tube_mesh('g_pin', S.catmull(pin, 5), .0055, m['pin'], seg=8))

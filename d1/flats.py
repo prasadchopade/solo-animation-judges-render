@@ -115,16 +115,24 @@ def wallpaper(name, a='#1f3b36', b='#2a4d46', stripe='#b89a52'):
     M.out(t, M.principled(t, color=col, rough=.8, spec=.2, normal=M.bump(t, M.noise(t, co, 60, 3, .6), .1, .003))); return m
 
 
-def stone_mat(name='p_stone', light='#cbc1aa', mid='#b2a78f', dark='#958a74'):
+def stone_mat(name='p_stone', light='#c6c9ca', mid='#a2a6a9', dark='#7b7f84'):
     """Old sandstone: mottled, darker in its cracks and corners; where people sit it's worn smooth, a shade darker, and shines."""
     m, t = M.new(name); co = M.coord(t); dent = M.attr(t, 'dent', 'Fac')
-    n1 = M.noise(t, co, 2.0, 4, .6); n2 = M.noise(t, co, 9, 4, .65); n3 = M.noise(t, co, 42, 3, .7)
-    base = M.ramp(t, n1, [(.25, srgb(dark)), (.55, srgb(mid)), (.85, srgb(light))])
+    n1 = M.noise(t, co, 3.2, 4, .62); n2 = M.noise(t, co, 9, 4, .65); n3 = M.noise(t, co, 42, 3, .7)
+    base = M.ramp(t, n1, [(.30, srgb(dark)), (.52, srgb(mid)), (.76, srgb(light))])
+    fl = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': co, 'Scale': 130.0}, feature='F1'); fc = M.nd(t, 'ShaderNodeSeparateColor', {0: fl.outputs['Color']}).outputs[0]
+    base = M.mixc(t, M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', fl.outputs['Distance'], .22), M.mth(t, 'GREATER_THAN', fc, .72)), base, srgb('#55575c'))   # dark grains in the stone
+    st = M.noise(t, M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (26.0, 26.0, 1.6)}, operation='MULTIPLY'), 2.0, 3, .6)
+    base = M.mixc(t, M.mth(t, 'MULTIPLY', M.maprange(t, st.outputs[0], .55, .75), .45), base, srgb('#6d6a63'))                                         # rain streaks
     base = M.mixc(t, 1.0, base, M.ramp(t, n2, [(.3, (.86, .86, .86)), (.7, (1.06, 1.06, 1.06))]), 'MULTIPLY')
-    ao = M.nd(t, 'ShaderNodeAmbientOcclusion', {'Distance': .06}); grime = M.maprange(t, ao.outputs['AO'], .55, 1.0, 1.0, 0.0)
-    base = M.mixc(t, M.mth(t, 'MULTIPLY', grime, .55), base, srgb('#4c4337'))
-    base = M.mixc(t, M.mth(t, 'MULTIPLY', dent, .70), base, srgb('#857761'))
-    rough = M.mth(t, 'ADD', M.maprange(t, n3.outputs[0], .3, .7, .78, .92), M.mth(t, 'MULTIPLY', dent, -.52))
+    ao = M.nd(t, 'ShaderNodeAmbientOcclusion', {'Distance': .07}); grime = M.maprange(t, ao.outputs['AO'], .50, 1.0, 1.0, 0.0)
+    base = M.mixc(t, M.mth(t, 'MULTIPLY', grime, .80), base, srgb('#3b3832'))
+    pt = M.maprange(t, M.nd(t, 'ShaderNodeNewGeometry').outputs['Pointiness'], .51, .56)
+    base = M.mixc(t, M.mth(t, 'MULTIPLY', pt, .55), base, srgb('#dcdedc'))                                                                              # edges rubbed pale
+    up = M.maprange(t, M.nd(t, 'ShaderNodeSeparateXYZ', {0: M.nd(t, 'ShaderNodeNewGeometry').outputs['Normal']}).outputs[2], .3, .9)
+    base = M.mixc(t, M.mth(t, 'MULTIPLY', up, .45), base, srgb('#d4d2ca'))                    # treads paler than risers
+    base = M.mixc(t, M.mth(t, 'MULTIPLY', dent, .90), base, srgb('#5f574c'))
+    rough = M.mth(t, 'ADD', M.maprange(t, n3.outputs[0], .3, .7, .78, .92), M.mth(t, 'MULTIPLY', dent, -.58))
     b = M.bump(t, n3, M.mth(t, 'SUBTRACT', .38, M.mth(t, 'MULTIPLY', dent, .30)), .006); b = M.bump(t, n2, .22, .02, b)
     M.out(t, M.principled(t, color=base, rough=rough, spec=.38, normal=b)); return m
 
@@ -172,17 +180,17 @@ def bank_card(seed=4):
     return c
 
 
-def bank(pm, tm, y=.30, bell_x=.36, lamp=30.0, seed=4):
+def bank(pm, tm, y=.30, bell_x=.28, lamp=30.0, seed=4):
     """The bank's front, its face at y. Returns (root, dict(sill=the middle of the window's sill, bell_top=the plunger's top))."""
     B = BANK; w, wn, sl, spg = B['w'], B['win'], B['sill'], B['spring']; root = bl.empty('bank')
     outline = [(-w / 2, 0), (w / 2, 0), (w / 2, 3.70), (w / 2 + .05, 3.70), (w / 2 + .05, B['cornice']), (0, B['h']), (-w / 2 - .05, B['cornice']), (-w / 2 - .05, 3.70), (-w / 2, 3.70)]
     hole = [(-wn, sl), (wn, sl), (wn, spg)] + [(wn * math.cos(a), spg + wn * math.sin(a)) for a in np.radians(np.linspace(0, 180, 48))][1:]
     fl = flat('bank_flat', outline, bank_card(seed), (hole,), y); fl.parent = root
     mah = M.wood('p_mahog', srgb('#2a0f08'), srgb('#6e2e18'), 2.0, 'X', .32, coat=.45, ring=7)
-    q = bl.bevel_box('bank_counter', (1.76, .68, .085), mah, .016, 3, loc=(0, y - .19, sl - .0425)); q.parent = root
-    q = bl.tube_mesh('bank_brass_edge', [(-.88, y - .53, sl - .022), (0, y - .53, sl - .022), (.88, y - .53, sl - .022)], .017, pm['brass'], seg=14); q.parent = root
+    q = bl.bevel_box('bank_counter', (1.76, .97, .085), mah, .016, 3, loc=(0, y - .24, sl - .0425)); q.parent = root
+    q = bl.tube_mesh('bank_brass_edge', [(-.88, y - .725, sl - .022), (0, y - .725, sl - .022), (.88, y - .725, sl - .022)], .017, pm['brass'], seg=14); q.parent = root
     for s in (-1, 1):
-        q = bl.bevel_box('bank_bracket', (.075, .40, .28), mah, .02, 3, loc=(s * .64, y - .21, sl - .085 - .14)); q.parent = root
+        q = bl.bevel_box('bank_bracket', (.075, .62, .30), mah, .02, 3, loc=(s * .64, y - .36, sl - .085 - .15)); q.parent = root
     wp = wallpaper('p_wallpaper')
     for size, loc in (((1.56, .03, 1.85), (0, y + .66, sl + .80)), ((.03, .66, 1.85), (-.78, y + .33, sl + .80)), ((.03, .66, 1.85), (.78, y + .33, sl + .80)), ((1.56, .66, .03), (0, y + .33, sl + 1.72))):
         q = bl.bevel_box('bank_booth', size, wp, .005, 1, loc=loc); q.parent = root
@@ -266,7 +274,7 @@ def geranium(loc, seed=3, k=1.0):
         c = base + [0, 0, .05 * k] + d * rng.uniform(.13, .21) * k; nrm = unit(d + [0, 0, .8]); Rm = S.frame(nrm); rad = rng.uniform(.062, .088) * k
         a = np.linspace(0, 2 * np.pi, 30, endpoint=False); pts = [c]
         for f in (.2, .4, .6, .8, 1.0):
-            rr = rad * f * (1 + .07 * np.sin(8 * a + i)); loc_ = np.stack([rr * np.cos(a), rr * np.sin(a), .30 * rad * f * f], 1); pts.append(c + loc_ @ Rm.T)
+            rr = rad * f * (1 + .07 * np.sin(8 * a + i)); loc_ = np.stack([rr * np.cos(a), rr * np.sin(a), np.full(30, .30 * rad * f * f)], 1); pts.append(c + loc_ @ Rm.T)
         V = np.vstack([pts[0][None]] + pts[1:]); j = np.arange(30); jj = (j + 1) % 30
         T_ = [np.stack([np.zeros(30, int), 1 + j, 1 + jj], 1)] + [P.tris(np.stack([1 + r * 30 + j, 1 + (r + 1) * 30 + j, 1 + (r + 1) * 30 + jj, 1 + r * 30 + jj], 1))[:, ::-1] for r in range(4)]
         ring = np.concatenate([[0], np.repeat([.2, .4, .6, .8, 1.0], 30)]); col = np.where(((ring > .45) & (ring < .75))[:, None], np.array(srgb('#3d5f2c')), np.array(srgb('#55873e')))
@@ -286,12 +294,12 @@ def unit(v):
     v = np.asarray(v, float); return v / max(np.linalg.norm(v), 1e-12)
 
 
-def front_door(pm, tm, y=.40, colour='#5c9c96', seed=6):
+def front_door(pm, tm, y=.40, colour='#1f7d86', seed=6):
     """Her front door in a small whitewashed wall, its face at y. Returns the root."""
     root = bl.empty('door'); dw, dh, dz = 1.24, 2.60, .20; W, Hh = 3.4, 3.7
     hole = [(-dw / 2 - .02, dz), (dw / 2 + .02, dz), (dw / 2 + .02, dz + dh + .02), (-dw / 2 - .02, dz + dh + .02)]
     fl = flat('door_wall', [(-W / 2, 0), (W / 2, 0), (W / 2, Hh), (-W / 2, Hh)], door_card(dw, dh, dz, seed), (hole,), y); fl.parent = root
-    paint = T.painted_wood('p_door', srgb(colour), wear=.28, scale=2.2, rough=.32); white = T.painted_wood('p_frame', srgb('#efe9dc'), wear=.35, scale=2.0, rough=.4)
+    paint = T.painted_wood('p_door', srgb(colour), wear=.20, scale=2.2, rough=.30); white = T.painted_wood('p_frame', srgb('#f1eee6'), wear=.10, scale=2.0, rough=.4)
     q = bl.bevel_box('door_leaf', (dw, .05, dh), paint, .008, 2, loc=(0, y + .018, dz + dh / 2)); q.parent = root
     for x in (-.23 * dw, .23 * dw):
         for z0, z1 in ((dz + 1.62, dz + 2.42), (dz + .18, dz + 1.38)):
@@ -329,10 +337,10 @@ SIGNS = {'rob8': [('8', .46), ('ROBBERIES', .205)], 'ifnot': [('IF NOT', .25), (
          'fri': [('FRIDAY', .32)], 'fri6': [('FRIDAY', .27), ('6 PM', .27)], 'tue': [('TUESDAY', .26)]}
 
 
-def sign(tm, which, loc=(0, 0, 0), yaw=0.0, w=1.10, h=.88, card='#cdbb97', ink='#3a0806', gap=.085):
+def sign(tm, which, loc=(0, 0, 0), yaw=0.0, w=1.10, h=.88, card='#cdbb97', ink='#2a0402', gap=.085):
     """The easel (theatre.easel) with one of the six cards, its lines sized one by one so each fills the card."""
     root = T.easel(tm, loc, [' '], w, h, yaw, card=card, ink=ink); c = next(o for o in root.children if o.name.startswith('card'))
-    lines = SIGNS[which]; caps = [.70 * s for _, s in lines]; z = (sum(caps) + gap * (len(lines) - 1)) / 2; mt = M.plain('sink_' + which, srgb(ink), .5, bump_s=.2, scale=4)
+    lines = SIGNS[which]; caps = [.70 * s for _, s in lines]; z = (sum(caps) + gap * (len(lines) - 1)) / 2; mt = M.plain('sink_' + which, srgb(ink), .72, spec=.3, bump_s=.2, scale=4)
     for i, (txt, s) in enumerate(lines):
         T.painted_letters(txt, s, mt, c, -.018, z - caps[i] / 2, seed=40 + 7 * i, maxw=w * .82); z -= caps[i] + gap
     return root

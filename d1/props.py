@@ -85,7 +85,7 @@ def enamel_mat(name, h, r=.15, chip=None, allblue=False, old=False, blue='#0f2a6
         j2 = M.mth(t, 'MULTIPLY', M.mth(t, 'SUBTRACT', M.noise(t, co, 190, 2, .5).outputs[0], .5), .011)
         dj = M.mth(t, 'ADD', M.mth(t, 'ADD', d, j1), j2)
         cm = M.mth(t, 'LESS_THAN', dj, size); ring = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', dj, size + .0055), M.mth(t, 'SUBTRACT', 1.0, cm))
-        iron = M.mixc(t, M.maprange(t, M.noise(t, co, 80, 3, .6).outputs[0], .52, .70).outputs[0], (.016, .015, .017), srgb('#5e2d12'))
+        iron = M.mixc(t, M.maprange(t, M.noise(t, co, 80, 3, .6).outputs[0], .62, .80).outputs[0], (.010, .009, .011), srgb('#4a230e'))
         col = M.mixc(t, ring, col, srgb('#59606b')); col = M.mixc(t, cm, col, iron)
         rg = M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', rg, M.mth(t, 'SUBTRACT', 1.0, cm)), M.mth(t, 'MULTIPLY', cm, .60))
         coat = M.mth(t, 'MULTIPLY', M.mth(t, 'SUBTRACT', 1.0, cm), .9); metal = M.mth(t, 'MULTIPLY', cm, .5)
@@ -108,7 +108,7 @@ def steam_mat(name, k=1.0, col=(1.0, .95, .88)):
     rise = M.mth(t, 'MULTIPLY', M.maprange(t, v, .0, .16, smooth=True), M.mth(t, 'POWER', M.mth(t, 'SUBTRACT', 1.0, v), 1.5))
     co = M.coord(t); wisp = M.noise(t, co, 6.0, 4, .62, 1.4); br = M.maprange(t, wisp.outputs[0], .30, .74, .20, 1.0, smooth=True)
     kk = M.nd(t, 'ShaderNodeValue'); kk.outputs[0].default_value = k; kk.name = 'steam_k'; kk.label = 'steam_k'
-    a = M.mth(t, 'MULTIPLY', M.mth(t, 'MULTIPLY', across, rise), br); a = M.mth(t, 'MULTIPLY', a, M.mth(t, 'MULTIPLY', kk.outputs[0], .42), clamp=True)
+    a = M.mth(t, 'MULTIPLY', M.mth(t, 'MULTIPLY', across, rise), br); a = M.mth(t, 'MULTIPLY', a, M.mth(t, 'MULTIPLY', kk.outputs[0], .30), clamp=True)
     em = M.nd(t, 'ShaderNodeEmission', {0: (*col, 1), 1: .32}); tl = M.nd(t, 'ShaderNodeBsdfTranslucent', {0: (*col, 1)})
     add = M.nd(t, 'ShaderNodeAddShader', {0: em, 1: tl}); tr = M.nd(t, 'ShaderNodeBsdfTransparent')
     M.out(t, M.nd(t, 'ShaderNodeMixShader', {0: a, 1: tr, 2: add})); return m
@@ -118,25 +118,25 @@ def banana_mat(name='p_banana'):
     """The skin: its painted colour (vertex colour), sugar freckles, a waxy sheen."""
     m, t = M.new(name); base = M.attr(t, 'Col'); co = M.coord(t)
     vo = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': co, 'Scale': 52.0}, feature='F1'); cr = M.nd(t, 'ShaderNodeSeparateColor', {0: vo.outputs['Color']})
-    rad = M.maprange(t, cr.outputs[1], 0, 1, .10, .30)
-    spot = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', vo.outputs['Distance'], rad), M.mth(t, 'GREATER_THAN', cr.outputs[0], .90))
-    soft = M.mth(t, 'MULTIPLY', M.maprange(t, vo.outputs['Distance'], .42, .18), M.mth(t, 'GREATER_THAN', cr.outputs[0], .90))
+    rad = M.maprange(t, cr.outputs[1], 0, 1, .12, .34)
+    spot = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', vo.outputs['Distance'], rad), M.mth(t, 'GREATER_THAN', cr.outputs[0], .87))
+    soft = M.mth(t, 'MULTIPLY', M.maprange(t, vo.outputs['Distance'], .46, .20), M.mth(t, 'GREATER_THAN', cr.outputs[0], .87))
     col = M.mixc(t, M.mth(t, 'MULTIPLY', soft, .35), base, srgb('#9a6a1e')); col = M.mixc(t, M.mth(t, 'MULTIPLY', spot, .92), col, srgb('#3a2010'))
     n = M.noise(t, co, 90, 3, .6); b = M.bump(t, n, .10, .002); b = M.bump(t, M.noise(t, co, 14, 3, .5), .12, .01, b)
     M.out(t, M.principled(t, color=col, rough=M.maprange(t, n.outputs[0], .3, .7, .36, .52), spec=.4, coat=.12, coat_rough=.25, sss=.05, sss_r=(1, .8, .3), sss_s=.01, normal=b)); return m
 
 
-def bag_leather(name, col='#2c1711', worn='#74462b'):
+def bag_leather(name, col='#2b1813', worn='#6e4c36'):
     """Old handbag leather: polished once, rubbed pale on its edges and corners, fine pores, creases."""
     m, t = M.new(name); co = M.coord(t); geo = M.nd(t, 'ShaderNodeNewGeometry')
-    pt = M.maprange(t, geo.outputs['Pointiness'], .505, .55)
-    n1 = M.noise(t, co, 4.5, 4, .6); n2 = M.noise(t, co, 24, 4, .65, .5)
-    rub = M.mth(t, 'MAXIMUM', M.mth(t, 'MULTIPLY', pt, M.maprange(t, n2.outputs[0], .32, .58)), M.mth(t, 'MULTIPLY', M.maprange(t, n1.outputs[0], .64, .76), .7), clamp=True)
-    c0 = srgb(col); base = M.mixc(t, n1.outputs[0], tuple(c * .78 for c in c0), tuple(min(1, c * 1.25) for c in c0)); c = M.mixc(t, rub, base, srgb(worn))
-    po = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': co, 'Scale': 170.0}, feature='DISTANCE_TO_EDGE')
-    wr = M.noise(t, M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (3.0, 3.0, 26.0)}, operation='MULTIPLY'), 2.0, 4, .6, .4)
-    b = M.bump(t, M.maprange(t, po.outputs['Distance'], 0, .10), .25, .002); b = M.bump(t, wr, .35, .006, b); b = M.bump(t, n1, .25, .02, b)
-    M.out(t, M.principled(t, color=c, rough=M.maprange(t, rub, 0, 1, .34, .62), spec=.45, coat=.35, coat_rough=.25, normal=b)); return m
+    pt = M.maprange(t, geo.outputs['Pointiness'], .502, .535)
+    n1 = M.noise(t, co, 4.5, 4, .6); n2 = M.noise(t, co, 24, 4, .65, .5); n3 = M.noise(t, co, 1.6, 3, .5)
+    rub = M.mth(t, 'MAXIMUM', M.mth(t, 'MULTIPLY', pt, M.maprange(t, n2.outputs[0], .28, .56)), M.mth(t, 'MULTIPLY', M.maprange(t, n1.outputs[0], .60, .74), .75), clamp=True)
+    c0 = srgb(col); base = M.mixc(t, n1.outputs[0], tuple(c * .70 for c in c0), tuple(min(1, c * 1.40) for c in c0)); base = M.mixc(t, M.maprange(t, n3.outputs[0], .35, .65).outputs[0], base, tuple(c * 1.3 for c in c0)); c = M.mixc(t, rub, base, srgb(worn))
+    po = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': co, 'Scale': 260.0}, feature='DISTANCE_TO_EDGE')
+    wr = M.noise(t, M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (2.0, 2.0, 7.0)}, operation='MULTIPLY'), 2.0, 5, .65, .6)
+    b = M.bump(t, M.maprange(t, po.outputs['Distance'], 0, .12), .55, .0015); b = M.bump(t, wr, .30, .008, b); b = M.bump(t, n1, .30, .02, b)
+    M.out(t, M.principled(t, color=c, rough=M.maprange(t, rub, 0, 1, .46, .78), spec=.35, coat=.10, coat_rough=.30, normal=b)); return m
 
 
 def glove_mat(name='p_glove'):
@@ -190,7 +190,7 @@ def steam(base, r=.09, n=3, height=.55, k=1.0, seed=0, lean=(0.0, 0.0), name='st
         a0 = rng.uniform(0, 2 * np.pi); rr = r * math.sqrt(rng.uniform(0, .45)); p0 = np.array(base, float) + (rr * math.cos(a0), rr * math.sin(a0), .002)
         hh = height * rng.uniform(.72, 1.08) * (.62 + .38 * min(k, 1)); ns = 48; t = np.linspace(0, 1, ns); ph = rng.uniform(0, 6.3, 3); amp = rng.uniform(.038, .068)
         C = np.stack([p0[0] + amp * np.sin(ph[0] + t * rng.uniform(4, 7)) * t ** .8 + lean[0] * t ** 1.6, p0[1] + amp * .9 * np.sin(ph[1] + t * rng.uniform(3.5, 6)) * t ** .8 + lean[1] * t ** 1.6, p0[2] + hh * t], 1)
-        wd = (.024 + .105 * t ** .8) * rng.uniform(.8, 1.15)
+        wd = (.030 + .125 * t ** .8) * rng.uniform(.8, 1.15)
         for c in range(2):
             tw = ph[2] + c * np.pi / 2 + t * rng.uniform(1.2, 3.0); sd = np.stack([np.cos(tw), np.sin(tw), 0 * t], 1); nr = np.stack([-np.sin(tw), np.cos(tw), 0 * t], 1)
             nu = 7; V, uv = [], []
@@ -205,7 +205,7 @@ def mug(pm, name='mug', chipped=False, dent=0.0, tea=False, steam_k=0.0, seed=0,
     """One enamel mug standing on z = 0, its handle toward +X. chipped: a chip in the rim (angle from the handle, size) and an
     older skin. dent: how dented (0 round, 1 the old one). tea: full of tea. steam_k: 0 none, 1 full; lean: where it drifts."""
     root = bl.empty(name); pr, rw, ri = mug_profile(r, h); V, Q = lathe_geo(pr, 144)
-    dents = [(-68, .46 * h, .058, .056, .021 * dent), (-40, .78 * h, .030, .028, .008 * dent), (-95, .18 * h, .040, .030, .010 * dent), (150, .26 * h, .040, .030, .008 * dent)] if dent else []
+    dents = [(-66, .46 * h, .060, .058, .032 * dent), (-38, .78 * h, .030, .028, .010 * dent), (-95, .18 * h, .040, .030, .012 * dent), (150, .26 * h, .040, .030, .008 * dent)] if dent else []
     if dents:
         th = np.arctan2(V[:, 1], V[:, 0]); rr = np.hypot(V[:, 0], V[:, 1]); off = dent_off(th, V[:, 2], dents, r); k = np.where(rr > .05, (rr - off) / np.maximum(rr, 1e-9), 1.0)
         k = k * np.where(rr > .05, 1 + .0035 * dent * np.sin(2 * th + 1.3), 1.0); V = V * np.stack([k, k, np.ones_like(k)], 1)
@@ -253,11 +253,11 @@ def pent(n=5, g=.5, a0=0.0):
 def banana_geo(chord=.56, bow=.088, seed=3):
     """The fruit (local: along X, the stalk at -X, its back bowed up +Z) and its stalk. Returns [(V, T, uv, cols), ...]."""
     t = np.linspace(0, 1, 150); C = np.stack([(t - .5) * chord, 0 * t, bow * (1 - (2 * t - 1) ** 2)], 1)
-    Rr = np.interp(t, *zip(*BANANA_R)); V, Q, uv, tt, aa = loft(C, Rr, pent(5, .55), 80)
-    yel, grn, brn, tip = (np.array(srgb(c)) for c in ('#f0b81d', '#a3a23c', '#6b4a1c', '#22150a'))
+    Rr = np.interp(t, *zip(*BANANA_R)); V, Q, uv, tt, aa = loft(C, Rr, pent(5, .95), 80)
+    yel, grn, brn, tip = (np.array(srgb(c)) for c in ('#f2b414', '#8c972c', '#6b4a1c', '#1e1208'))
     n = S.fbm((V * 9).astype(np.float32), 3, seed); col = yel * (1 + .07 * n[:, None])
-    col = col + (grn - col) * (np.clip((.11 - tt) / .11, 0, 1) ** 1.2 * .78)[:, None]
-    ridge = np.clip((np.cos(5 * aa) - .90) / .10, 0, 1) * np.clip(np.maximum(.16 - tt, tt - .80) / .16, 0, 1); col = col + (brn - col) * (ridge * .45)[:, None]
+    col = col + (grn - col) * (np.clip((.15 - tt) / .15, 0, 1) ** 1.1 * .85)[:, None]
+    ridge = np.clip((np.cos(5 * aa) - .86) / .14, 0, 1) * (.35 + .65 * np.clip(np.maximum(.20 - tt, tt - .78) / .18, 0, 1)); col = col + (brn - col) * (ridge * .55)[:, None]
     col = col + (tip - col) * np.clip((tt - .962) / .024, 0, 1)[:, None]
     out = [(V, Q, uv, np.clip(col, 0, 1))]
     T0 = unit(C[1] - C[0]); s = np.linspace(0, 1, 30); Cs = C[0][None] - T0[None] * (.085 * s)[:, None] + np.array([0, 0, 1.0])[None] * (.016 * s ** 2)[:, None]
@@ -352,12 +352,13 @@ def tag(pm, text='EXHIBIT A', w=.30, h=.15, name='tag'):
     return o, hc
 
 
-def evidence(pm, name='evidence', w=.46, hh=.80, seed=5, ban_at=(.0, -.02), ban_yaw=-58):
-    """The banana sealed in a clear evidence bag, lying flat (z up, the bag's top toward +Y), a manila tag on a string."""
-    root = bl.empty(name); nx, ny = 110, 190
+def evidence(pm, name='evidence', w=.46, hh=.80, seed=5, ban_at=(.0, -.05), ban_yaw=-58, stand=78.0, tag_at=(-.13, -.265, 9.0)):
+    """The banana sealed in a clear evidence bag, a big manila tag (EXHIBIT A) tied to its top corner, lying on it. Built flat
+    (z up, the bag's top toward +Y); stand > 0 stands it up leaning back (degrees up from the floor), its foot on z = 0."""
+    root = bl.empty(name); fb = bl.empty(name + '_flat'); fb.parent = root; nx, ny = 110, 190
     Mb = np.array(Matrix.Translation((ban_at[0], ban_at[1], 0)) @ Matrix.Rotation(R(ban_yaw), 4, 'Z') @ Matrix.Rotation(R(90), 4, 'X'))
     parts = banana_geo(seed=3); Vall = np.vstack([p[0] for p in parts]); Vw = Vall @ Mb[:3, :3].T + Mb[:3, 3]; lift = .004 - Vw[:, 2].min()
-    bn = banana(pm, name + '_banana'); bn.matrix_world = Matrix.Translation((0, 0, lift)) @ Matrix(Mb.tolist()); bn.parent = root
+    bn = banana(pm, name + '_banana'); bn.matrix_world = Matrix.Translation((0, 0, lift)) @ Matrix(Mb.tolist()); bn.parent = fb
     Vw[:, 2] += lift; hm = splat_height(Vw, w, hh, nx, ny); hm = dilate(hm, 2); bh = _blur1(_blur1(hm, 3.0, 0), 3.0, 1); drape = np.maximum(hm, bh * 1.04)
     x = np.linspace(-w / 2, w / 2, nx); y = np.linspace(-hh / 2, hh / 2, ny); X, Y = np.meshgrid(x, y, indexing='ij'); e = np.minimum(w / 2 - np.abs(X), hh / 2 - np.abs(Y))
     rise = np.clip((e - .020) / .055, 0, 1); rise = rise * rise * (3 - 2 * rise)
@@ -367,20 +368,22 @@ def evidence(pm, name='evidence', w=.46, hh=.80, seed=5, ban_at=(.0, -.02), ban_
     V = np.stack([X, Y, Z], -1).reshape(-1, 3); i = (np.arange(nx - 1)[:, None] * ny + np.arange(ny - 1)[None]).ravel()
     uv = np.stack([(X / w + .5).ravel(), (Y / hh + .5).ravel()], 1)
     rgb, al = bag_print(w, hh); img = image_rgba(name + '_print', rgb, al)
-    o = bl.make_mesh(name + '_bag', V, np.stack([i, i + ny, i + ny + 1, i + 1], 1), plastic_mat(name + '_plastic', img), uv=uv); o.parent = root
+    o = bl.make_mesh(name + '_bag', V, np.stack([i, i + ny, i + ny + 1, i + 1], 1), plastic_mat(name + '_plastic', img), uv=uv); o.parent = fb
     yz = hh / 2 - .048; zz = .0022 + np.interp(yz, y, Z[nx // 2]) + .002
     for dy in (-.008, .008):
-        q = bl.tube_mesh(name + '_zip', [(-w / 2 + .012, yz + dy, zz), (0, yz + dy, zz + .001), (w / 2 - .012, yz + dy, zz)], .0042, plastic_mat(name + '_zipm'), seg=10); q.parent = root
-    tg, hc = tag(pm, name=name + '_tag'); tg.location = (-.10, -hh / 2 - .17, .0024); tg.rotation_euler = (0, 0, R(8)); tg.parent = root
+        q = bl.tube_mesh(name + '_zip', [(-w / 2 + .012, yz + dy, zz), (0, yz + dy, zz + .001), (w / 2 - .012, yz + dy, zz)], .0042, plastic_mat(name + '_zipm'), seg=10); q.parent = fb
+    tw, th_ = .32, .16; near = (np.abs(X - tag_at[0]) < tw * .6) & (np.abs(Y - tag_at[1]) < tw * .6); zt = float(Z[near].max() if near.any() else .01) + .004
+    tg, hc = tag(pm, name=name + '_tag', w=tw, h=th_); tg.location = (tag_at[0], tag_at[1], zt); tg.rotation_euler = (0, 0, R(tag_at[2])); tg.parent = fb
     hw = np.array(tg.matrix_basis @ Vector((hc[0], hc[1], .004)))[:3]; corner = np.array([-w / 2 + .030, hh / 2 - .030, .006])
-    path = [tuple(hw), tuple(hw + [-.06, .06, .012]), (-w / 2 - .07, -.10, .010), (-w / 2 - .05, hh / 2 - .20, .010), tuple(corner + [-.02, -.015, .006]), tuple(corner)]
-    q = bl.tube_mesh(name + '_string', S.catmull(path, 12), .0042, pm['twine'], seg=8); q.parent = root
-    kn = bl.sculpt(name + '_knot', S.union(S.sphere(tuple(hw + [0, 0, .004]), .010), S.sphere(tuple(hw + [.008, .004, .006]), .008), k=.006), tuple(hw - .03), tuple(hw + .03), .0018, pm['twine']); kn.parent = root
+    path = [tuple(hw), tuple(hw + [-.035, .05, .006]), (-w / 2 - .045, hw[1] + .22, .012), (-w / 2 - .040, hh / 2 - .16, .010), tuple(corner + [-.03, -.035, .006]), tuple(corner)]
+    q = bl.tube_mesh(name + '_string', S.catmull(path, 12), .0042, pm['twine'], seg=8); q.parent = fb
+    kn = bl.sculpt(name + '_knot', S.union(S.sphere(tuple(hw + [0, 0, .004]), .010), S.sphere(tuple(hw + [.008, .004, .006]), .008), k=.006), tuple(hw - .03), tuple(hw + .03), .0018, pm['twine']); kn.parent = fb
+    if stand: fb.rotation_euler = (R(stand), 0, 0); fb.location = (0, 0, hh / 2 * math.sin(R(stand)) + .004)
     return root
 
 
 # ------------------------------------------------------------------------------------------------ the handbag
-def handbag_geo(ab=.365, bb=.160, nb=3.4, at=.340, zh=.40, H=.240, phi=66, nt=160, nz=50, bulge=.032, th=.013):
+def handbag_geo(ab=.365, bb=.185, nb=3.4, at=.340, zh=.40, H=.260, phi=70, nt=160, nz=50, bulge=.030, th=.013):
     """A frame bag, its frame open: rings from the flat bottom (a rounded oblong) up to the mouth, which the two halves of
     the arched frame make as they swing open about the hinge line. Outer leather, inner lining, the rim between."""
     t = np.linspace(0, 2 * np.pi, nt, endpoint=False); ct, st = np.cos(t), np.sin(t)
@@ -403,7 +406,7 @@ def handbag_geo(ab=.365, bb=.160, nb=3.4, at=.340, zh=.40, H=.240, phi=66, nt=16
         Qs.append(tris(np.stack([no + k * nt + j, no + (k + 1) * nt + j, no + (k + 1) * nt + k_, no + k * nt + k_], 1))); mid.append(np.ones(2 * nt, int))
     top = (nz - 1) * nt; Qs.append(tris(np.stack([top + j, top + k_, no + top + k_, no + top + j], 1))); mid.append(np.zeros(2 * nt, int))
     c0, c1 = 2 * no, 2 * no + 1; Qs.append(np.stack([np.full(nt, c0), k_, j], 1)); mid.append(np.zeros(nt, int)); Qs.append(np.stack([np.full(nt, c1), no + j, no + k_], 1)); mid.append(np.ones(nt, int))
-    return V, np.concatenate(Qs), np.concatenate(mid), Mo, dict(at=at, zh=zh, H=H, phi=phi)
+    return V, np.concatenate(Qs), np.concatenate(mid), Mo, dict(at=at, zh=zh, H=H, phi=phi, O=O, t=t)
 
 
 def handbag(pm, name='handbag', mugs=True, seed=7, chip_front=True):
@@ -423,6 +426,12 @@ def handbag(pm, name='handbag', mugs=True, seed=7, chip_front=True):
     q = bl.tube_mesh(name + '_handle', S.catmull(hp, 12), .019, pm['leather'], seg=16); q.parent = root
     for s in (-1, 1):
         a = np.array(S.catmull(hp, 12)[3 if s < 0 else -4]); q = bl.tube_mesh(name + '_loop', [tuple(a + .027 * np.array([math.cos(u), math.sin(u), 0])) for u in np.linspace(0, 2 * np.pi, 24, endpoint=False)], .0055, pm['brass'], seg=8, closed=True); q.parent = root
+    O, tt = g['O'], g['t']
+    for tc in (R(42), R(138), R(222), R(318)):                               # the welts where the front and back meet the gussets
+        j = int(np.argmin(np.abs(np.angle(np.exp(1j * (tt - tc)))))); pts = O[2:-1, j]; d = pts.copy(); d[:, 2] = 0; d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9)
+        q = bl.tube_mesh(name + '_welt', pts + d * .004, .0075, pm['leather'], seg=10); q.parent = root
+    rb = O[3].copy(); d = rb.copy(); d[:, 2] = 0; d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9)
+    q = bl.tube_mesh(name + '_welt', rb + d * .004, .0080, pm['leather'], seg=10, closed=True); q.parent = root
     for x_, y_ in ((-.27, -.10), (.27, -.10), (-.27, .10), (.27, .10)):
         q = bl.lathe(name + '_foot', [(.001, -.004), (.018, -.004), (.020, .004), (.001, .010)], pm['brass'], seg=20, loc=(x_, y_, 0)); q.parent = root
     if mugs:
@@ -434,10 +443,10 @@ def handbag(pm, name='handbag', mugs=True, seed=7, chip_front=True):
 
 def mug_in_bag(x, z, yaw, lean, fwd):
     """Where a mug sits in the bag: its base at (x, 0, z), turned yaw, leaning out sideways and toward the front (degrees)."""
-    return np.array(Matrix.Translation((x, -.004, z)) @ Matrix.Rotation(R(fwd), 4, 'X') @ Matrix.Rotation(R(lean), 4, 'Y') @ Matrix.Rotation(R(yaw), 4, 'Z'))
+    return np.array(Matrix.Translation((x, .012, z)) @ Matrix.Rotation(R(fwd), 4, 'X') @ Matrix.Rotation(R(lean), 4, 'Y') @ Matrix.Rotation(R(yaw), 4, 'Z'))
 
 
-MUG_IN_BAG = [mug_in_bag(-.163, .360, 180, -5, 8), mug_in_bag(.160, .366, 0, 5, 8)]   # handles out over the hinges
+MUG_IN_BAG = [mug_in_bag(-.163, .362, 180, -6, 3), mug_in_bag(.160, .368, 0, 6, 3)]   # handles out over the hinges
 
 
 # ------------------------------------------------------------------------------------------------ the teller's gloves
@@ -452,8 +461,10 @@ class GloveStyle(H.Style):
 
 SPREAD = dict(index=(-16, 0, 4, 2), middle=(-3, -3, 3, 2), ring=(10, 0, 5, 3), little=(24, 3, 8, 5), thumb=(70, 10, 4, 2, (.75, .4, -.5)))
 CUP = dict(index=(-5, 20, 26, 14), middle=(-1, 24, 30, 16), ring=(3, 28, 34, 18), little=(8, 30, 36, 20), thumb=(52, 28, 14, 16, (.75, .35, -.55)))
+SOFT = dict(index=(-6, 10, 16, 9), middle=(-1, 12, 18, 10), ring=(4, 15, 20, 11), little=(10, 17, 22, 12), thumb=(54, 22, 10, 10, (.75, .38, -.52)))
 FLAT = dict(index=(-8, 6, 6, 3), middle=(-2, 4, 6, 3), ring=(5, 6, 8, 4), little=(13, 8, 10, 5), thumb=(56, 16, 6, 4, (.75, .4, -.5)))
 LIFT = dict(index=(-9, -14, 4, 2), middle=(-2, -16, 3, 2), ring=(6, -14, 4, 2), little=(15, -12, 5, 3), thumb=(58, 6, 4, 2, (.75, .4, -.5)))
+POINT = dict(H.P_POINT, index=(-3, 2, 6, 4))
 GLOVE_PC = (0, .06, 0)                                                      # the palm's middle, in the hand's own units
 
 
@@ -472,7 +483,7 @@ def glove_sdf(pose):
     return hd, f
 
 
-GLOVE_POSES = dict(spread=SPREAD, cup=CUP, flat=FLAT, lift=LIFT)
+GLOVE_POSES = dict(spread=SPREAD, cup=CUP, soft=SOFT, flat=FLAT, lift=LIFT, point=POINT)
 _GLOVES = {}                                                                # meshes already sculpted, kept across scene resets
 
 
@@ -505,12 +516,19 @@ def place_glove(o, pos, fingers, back, hs=.40, left=False, roll=0.0):
     o.matrix_world = Mx @ Matrix.Translation([-v for v in GLOVE_PC]); return o
 
 
-TELLER = {                                                                    # per glove: (left, fingers, palm offset, fingers dir, back dir, roll)
-    'up': [(False, 'spread', (-.37, -.10, .64), (-.22, -.12, 1), (0, 1, 0), 0), (True, 'spread', (.37, -.10, .64), (.22, -.12, 1), (0, 1, 0), 0)],
-    'giggle': [(False, 'cup', (-.06, -.14, .74), (.86, -.08, .50), (0, -1, 0), 9), (True, 'cup', (.13, -.12, .30), (-.95, -.05, -.18), (0, -1, 0), -7)],
-    'ring': [(False, 'spread', (-.40, -.10, .58), (-.26, -.12, 1), (0, 1, 0), 0), (True, 'flat', 'bell', (-.28, -.95, -.12), (0, 0, 1), 0)],
-    'hover': [(False, 'spread', (-.40, -.10, .58), (-.26, -.12, 1), (0, 1, 0), 0), (True, 'lift', 'over', (-.28, -.95, .12), (0, 0, 1), 0)],
+TELLER = {                                                                    # per glove: (left, fingers, where, fingers dir, back dir, roll)
+    # where: an offset from the middle of the sill, or ('tip', dz): the index fingertip dz above the bell's plunger
+    'up': [(False, 'spread', (-.44, -.10, .64), (-.30, -.12, 1), (0, 1, 0), 0), (True, 'spread', (.44, -.10, .64), (.30, -.12, 1), (0, 1, 0), 0)],
+    'giggle': [(False, 'soft', (-.05, -.20, .74), (.58, -.06, .81), (0, -1, 0), 8), (True, 'soft', (.09, -.27, .62), (-.55, -.06, .83), (0, -1, 0), -6)],
+    'ring': [(False, 'spread', (-.42, -.10, .62), (-.30, -.12, 1), (0, 1, 0), 0), (True, 'point', ('tip', -.004), (.10, -.66, -.75), (0, -.75, .66), 0)],
+    'hover': [(False, 'spread', (-.42, -.10, .62), (-.30, -.12, 1), (0, 1, 0), 0), (True, 'point', ('tip', .075), (.10, -.66, -.75), (0, -.75, .66), 0)],
 }
+
+
+def index_tip(pose):
+    """The tip of the glove's index finger, in the hand's own units."""
+    hd = H.Hand(GLOVE_POSES[pose], GloveStyle()); j = [np.array(q) for q in hd.j['index']]
+    return j[3] + unit(j[3] - j[2]) * GloveStyle.radius['index'][3] * .92
 
 
 def teller(pm, pose, at, bell_top, hs=.40, fuzz=4000, seed=11):
@@ -518,16 +536,17 @@ def teller(pm, pose, at, bell_top, hs=.40, fuzz=4000, seed=11):
     front face; bell_top = the top of the bell's plunger."""
     out = []
     for i, (left, fp, off, fd, bk, roll) in enumerate(TELLER[pose]):
-        o = glove(pm, fp, 'glove_%s_%d' % (pose, i), fuzz=fuzz, seed=seed + i)
-        if off == 'bell': pos = np.array(bell_top) + [0, .01, .066]
-        elif off == 'over': pos = np.array(bell_top) + [0, .01, .175]
+        o = glove(pm, fp, 'glove_%s_%d' % (pose, i), fuzz=fuzz, seed=seed)
+        if isinstance(off, tuple) and off and off[0] == 'tip':
+            Y = unit(fd); Z = unit(np.asarray(bk, float) - (np.asarray(bk, float) @ Y) * Y); Rm = np.stack([np.cross(Y, Z), Y, Z], 1)
+            tl = index_tip(fp) * ([-1, 1, 1] if left else 1) - np.array(GLOVE_PC); pos = np.array(bell_top) + [0, 0, off[1]] - Rm @ (tl * hs)
         else: pos = np.array(at, float) + off
         place_glove(o, pos, fd, bk, hs, left, roll); out.append(o)
     return out
 
 
 # ------------------------------------------------------------------------------------------------ the bell
-def desk_bell(pm, r=.095, name='bell'):
+def desk_bell(pm, r=.12, name='bell'):
     """A brass desk bell on a black base, standing on z = 0. Returns (root, the plunger's top)."""
     root = bl.empty(name)
     o = bl.lathe(name + '_base', [(.001, 0), (r * 1.30, 0), (r * 1.34, .008), (r * 1.32, .024), (r * 1.22, .034), (r * 1.06, .038), (.001, .038)], pm['japan'], seg=96); o.parent = root
