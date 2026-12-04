@@ -313,7 +313,7 @@ class Head:
 
     def mask_paint(self, P, N):
         h, row, col = knit_cells(self.knit_uv(P))
-        rasp = np.array(S.srgb('#c8336a')); lilac = np.array(S.srgb('#b4a0db'))
+        rasp = np.array(S.srgb('#c8336a' if OPTS.get('wool', 'rasp') != 'black' else '#211f24')); lilac = np.array(S.srgb('#b4a0db'))
         c = np.tile(rasp, (len(P), 1))
         if self.kind == 'hood':
             stripe = (row >= STRIPE[0]) & (row < STRIPE[1])
@@ -353,11 +353,14 @@ class Head:
         It covers her brows, so it rides with them: brows up, the mask goes up; brows knit, the holes tilt."""
         e = self.E; br, bl_ = e['brow_r'], e['brow_l']; tr, tl_ = e['tilt_r'], e['tilt_l']
 
-        def side(b, t, big):                                          # x >= 0: top centre, over the brow, the wing, under the eye, the nose
-            return [(0.00, .585 + .08 * (br + bl_) - .05 * (tr + tl_)), (.15, .640 + .16 * b - .11 * t), (.32, .668 + .17 * b - .03 * t),
-                    (.50, .640 + .14 * b + .05 * t), (.68, .560 + .08 * b + .06 * t), (.84 + big, .455 + .04 * b + .03 * t), (.915 + big, .405 + .02 * b),
-                    (.890 + big, .340), (.78, .225), (.62, .100), (.47, .010), (.33, -.048), (.20, -.010), (.10, .065), (0.00, .095)]
+        A_ = 1.0 if OPTS.get('brows') in ('arch', 'both') else .55     # how hard the top edge acts as her brows
+
+        def side(b, t, big):                                          # x >= 0: top centre, inner brow, the arch, the wing, under the eye, the nose
+            return [(0.00, .600 + A_ * (.10 * (br + bl_) - .10 * (tr + tl_))), (.13, .665 + A_ * (.22 * b - .20 * t)), (.30, .738 + A_ * (.24 * b - .06 * t)),
+                    (.48, .708 + A_ * (.18 * b + .08 * t)), (.66, .600 + .10 * b + .08 * t), (.84 + big, .500 + .04 * b + .03 * t), (.950 + big, .450 + .02 * b),
+                    (.930 + big, .360), (.80, .200), (.64, .060), (.48, -.035), (.33, -.095), (.20, -.050), (.10, .040), (0.00, .075)]
         lh, rh = side(bl_, tl_, 0), side(br, tr, .015)
+        self.brow_top = {'l': np.array(lh[:6], float), 'r': np.array(rh[:6], float) * [-1, 1]}   # its top edge over each eye (q), for the brow line
         ring = np.array(lh + [(-x, z) for x, z in rh[-2:0:-1]], float)
         out = G.smooth_poly(ring, 6); t = np.linspace(0, 2 * np.pi, len(out), endpoint=False)
         out = out + np.stack([.006 * np.sin(t * 7 + .4), .005 * np.sin(t * 5 + 1.3)], 1)        # hand-made
@@ -393,10 +396,23 @@ class Head:
             body = np.maximum(solid, -(uu - F(GAP))) if hollow else solid
             roll = np.sqrt(rg ** 2 + (uu - F(GAP + rh)) ** 2) - F(rr)
             return S.smin(body, roll, .010)
-        self.mask = knit
-        self.mask_solid = lambda P: knit(P, False)
+        plain = knit
+        self.mask_solid = lambda P: plain(P, False)                   # (the glasses rest on this: no wings)
         hair = lambda P: self.scalp(P) - F(HAIR_T) * np.clip(self.hair_w(P) / .04 + .5, 0, 1).astype(F)
-        self.solid = lambda P: np.minimum(np.minimum(self.f(P), knit(P, False)), hair(P))
+        self.solid = lambda P: np.minimum(np.minimum(self.f(P), plain(P, False)), hair(P))
+        if OPTS.get('fins', True):                                    # its pointed ends: flat knitted wings standing out past her glasses
+            fins = []
+            for s in (-1, 1):
+                p0 = self.onq((s * .80, .43), form, GAP + mt)
+                path = [p0 - v3(s * .10, 0, .02), p0, p0 + v3(s * .17, .03, .07), p0 + v3(s * .36, .05, .15)]
+                cy = float(p0[1]) + .01
+                tube = S.tube(path, [.115, .110, .070, .010])
+
+                def fin(P, tube=tube, cy=cy):
+                    Q = P.copy(); Q[:, 1] = F(cy) + (P[:, 1] - F(cy)) * F(2.8); return (tube(Q) / F(1.6)).astype(F)
+                fins.append(fin)
+            knit = lambda P, hollow=True, plain=plain, fins=fins: S.smin(plain(P, hollow), np.minimum(fins[0](P), fins[1](P)), .035)
+        self.mask = knit
         self._ties()
 
     def _band_disp(self, P, N):
@@ -428,9 +444,9 @@ class Head:
             pts = np.stack([np.sin(az) * .9, HC[1] - np.cos(az) * .9, zz], 1).astype(F)
             pts = snap(self.scalp, pts, off=off)
             self.ties.append(np.vstack([tip[None], pts, (knot + v3(s * .035, -.01, 0))[None]]).astype(F))
-            dn = np.array([knot + v3(s * .035, .015, -.050), knot + v3(s * .065, .035, -.16), knot + v3(s * .055, .035, -.30), knot + v3(s * .085, .025, -.44),
-                           knot + v3(s * .110, .0, -.55 + .05 * s)], F)
-            self.tie_ends.append(snap(self.scalp, dn, off=off * .9))
+            dn = np.array([knot + v3(s * .040, .030, -.040), knot + v3(s * .090, .110, -.120), knot + v3(s * .130, .190, -.230), knot + v3(s * .165, .245, -.360),
+                           knot + v3(s * .200, .285, -.480 + .05 * s)], F)                  # away from her head: they show against the light
+            self.tie_ends.append(dn)
 
     def hair_w(self, P):
         """Above her hairline (> 0): round the face over her forehead, down at the temples, round her ears, low at the nape."""

@@ -43,9 +43,9 @@ def materials():
 
 
 def floral(name):
-    """A small floral print: little pink and white five-petal flowers with yellow middles on navy."""
+    """A small floral print: little cream and deep-rose five-petal flowers with yellow middles on a light dusty rose."""
     mm, t = M.new(name); co = M.coord(t)
-    sc = M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (34, 34, 34)}, operation='MULTIPLY')
+    sc = M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (40, 40, 40)}, operation='MULTIPLY')
     vo = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': sc, 'Scale': 1.0, 'Randomness': .85}, voronoi_dimensions='3D', feature='F1')
     d = vo.outputs['Distance']; cell = M.nd(t, 'ShaderNodeSeparateColor', {0: vo.outputs['Color']})
     loc = M.nd(t, 'ShaderNodeVectorMath', {0: sc, 1: vo.outputs['Position']}, operation='SUBTRACT')
@@ -57,8 +57,8 @@ def floral(name):
     flower = M.mth(t, 'MULTIPLY', flower, keep)
     mid = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', d, .085), keep)
     which = M.mth(t, 'GREATER_THAN', cell.outputs[1], .55)
-    petals = M.mixc(t, which, srgb('#e88aa8'), srgb('#f3eee4'))
-    base = M.mixc(t, flower, srgb('#22345e'), petals)
+    petals = M.mixc(t, which, srgb('#a8475f'), srgb('#f8f1e7'))
+    base = M.mixc(t, flower, srgb('#d6a2a6'), petals)
     base = M.mixc(t, mid, base, srgb('#e7b83c'))
     nz = M.noise(t, co, 260, 3, .6)
     b = M.bump(t, nz, .18, .002)
@@ -93,9 +93,11 @@ POSES = dict(
 
 
 def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=None, aim=(0.1, -1.0, .30), bag_sc=None, bag_yaw=0.0, ban_sc=1.0,
-          strap=1.0, rest=-.065, hook_at=.70, mug_lean=0.0):
+          strap=1.0, rest=-.065, hook_at=.70, mug_lean=0.0, gun=None):
     """The whole woman. Returns the root empty and the places other things need (the banana's grip, the bag)."""
     m = m or materials(); root = bl.empty('gran'); info = {}; d = 1 / detail; po = POSES[pose]
+    if gun:                                                                     # the scene poses her banana arm: elbow, wrist, aim, back of the hand
+        po = dict(po); po['l'] = (gun['el'], gun['wr'], 'gun', None, None); po['aim'] = gun['aim']; po['back'] = gun.get('back', (0, 0, 1.0))
 
     def keep(o, p=root):
         o.parent = p; return o
@@ -107,13 +109,13 @@ def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=N
         o.parent = up; o.matrix_parent_inverse = Matrix.Translation([-float(a) for a in off]); return o
     b = core()
     # ---------------------------------------------------------------- the dress: a bodice under the cardigan, the skirt below it
-    skirt = S.union(S.grow(b, .016), S.scale3(S.cone((0, .045, .64), (0, .055, .345), .330, .400), (1, .80, 1)), k=.08)
-    skirt = S.inter(skirt, S.halfspace((0, 0, -1), -.355 + .006), k=.01)
+    skirt = S.union(S.grow(b, .016), S.scale3(S.cone((0, .045, .64), (0, .060, .300), .330, .445), (1, .82, 1)), k=.08)
+    skirt = S.inter(skirt, S.halfspace((0, 0, -1), -.310 + .006), k=.01)
 
     def sfold(P, N):
         a = np.arctan2(P[:, 0], -(P[:, 1] - .04)); lo_ = np.clip((.62 - P[:, 2]) / .25, 0, 1)
         return (.012 * lo_ * np.sin(a * 9 + 1.3 * np.sin(a * 2.3)) + .005 * S.fbm(P * 6, 2, 31)).astype(np.float32)
-    kup(bl.sculpt('g_skirt', skirt, (-.5, -.4, .33), (.5, .45, 1.2), .010 * d, m['dress'], disp=sfold))
+    kup(bl.sculpt('g_skirt', skirt, (-.55, -.45, .28), (.55, .5, 1.2), .010 * d, m['dress'], disp=sfold))
     # ---------------------------------------------------------------- the cardigan: knitted, buttoned one button off
     card0 = S.grow(b, .042)
 
@@ -205,6 +207,11 @@ def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=N
     hr, hd = gran.head(E, detail=detail, fur=fur, m=m, mask=mask); hr.parent = neck; hr.location = HEAD_AT; hr.scale = (HSC,) * 3
     info['head'] = hr; info['hd'] = hd
     kup(bl.sculpt('g_neck', S.cone((0, .035, 1.00), (0, .035, 1.17), .115, .100), (-.2, -.2, .95), (.2, .25, 1.3), .010 * d, m['skin'], disp=clay_disp, paint=lambda P, N: np.tile(np.array(srgb('#e4a787')), (len(P), 1))))
+    # ---------------------------------------------------------------- her pearls: a short string at the neckline
+    rest_on = S.union(S.grow(b, .016 + .019), S.cone((0, .035, 1.00), (0, .035, 1.17), .115 + .019, .100 + .019), k=.04)
+    th = np.radians(np.linspace(-118, 118, 23)); ring = np.stack([.150 * np.sin(th), .035 - .150 * np.cos(th), 1.035 - .060 * np.cos(th / 2) ** 6], 1)
+    for q in GH.snap(rest_on, ring.astype(np.float32), off=0.0):
+        kup(bl.sculpt('g_neckpearl', S.sphere(tuple(q), .019), q - .03, q + .03, .0026, m['pearl']))
     # ---------------------------------------------------------------- legs, tights, shoes
     legs(po, m, keep, d, info)
     # ---------------------------------------------------------------- the handbag, over her left forearm, the mugs in it
