@@ -6,13 +6,13 @@ import numpy as np, bpy, math
 from mathutils import Matrix, Vector
 from jl import bl, sdf as S, mats as M
 from d1 import gran, gran_head as GH, gran_body as GB, props as P, flats as F, theatre as T
-A = bl.args(w=1080, h=1920, spp=72, name='frame0', detail=1.0, fur=1.0, lens=52.0, bag=.95, ban=1.1, bx=.40, by=.55, bz=0.0, hx=-.36, hy=-.62, yaw=72.0,
-            cx=.02, cy=-6.6, cz=2.151, tx=.06, tz=1.651, face=1.0, glove=.72, bell=.40, reach=.25, rise=.38, strap=1.0, rest=.093, hook_at=.60,
+A = bl.args(w=1080, h=1920, spp=72, name='frame0', detail=1.0, fur=1.0, lens=40.0, bag=.95, ban=1.15, bx=.60, by=1.018, bz=-.30, hx=-.45, hy=-1.20, yaw=82.0,
+            cx=.02, cy=-4.8, cz=2.10, tx=.06, tz=1.45, face=1.0, glove=.72, bell=.40, reach=.44, rise=.26, strap=1.0, rest=.093, hook_at=.60,
             mug_lean=10.0, wools='RK', brows='arch', fins=1, mirror=0, foot=14.0, fstop=6.3)
 GH.OPTS.update(brows=A['brows'], fins=bool(A['fins']))
 bl.reset(); R = math.radians
 CAM = np.array([A['cx'], A['cy'], A['cz']]); TGT = np.array([A['tx'], 0.0, A['tz']])
-m = T.build(T.materials(), tuple(CAM), foot_power=A['foot'])
+m = T.build(T.materials(), tuple(CAM), foot_power=A['foot'], boards='calm', apron='plain')      # the film's one floor
 pm = P.materials(m)
 # the bank, cheated nearer and lower behind her; its bell along the counter; the teller's gloves up
 BL = np.array([A['bx'], A['by'], A['bz']]); bank, binfo = F.bank(pm, m, y=.30, bell_x=A['bell'], lamp=10.0); bank.location = tuple(BL)

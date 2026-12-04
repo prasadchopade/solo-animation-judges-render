@@ -1,0 +1,7 @@
+{"jobs": [
+ {"name": "f1", "script": "s/props_sheet.py", "args": "what=banana,mugs,mugs_thin,handbag sq=720 spp=56 npz=1 name=f1"},
+ {"name": "f2", "script": "s/props_sheet.py", "args": "what=steps,teller_up,teller_giggle sq=720 spp=48 fuzz=3000 npz=1 name=f2"},
+ {"name": "f3", "script": "s/props_sheet.py", "args": "what=teller_ring,teller_hover,signs sq=720 spp=44 fuzz=3000 npz=1 name=f3"},
+ {"name": "f4", "script": "s/props_sheet.py", "args": "what=bank_steps fw=1080 fh=1920 spp=64 npz=1 name=f4"},
+ {"name": "f5", "script": "s/props_sheet.py", "args": "what=door fw=1080 fh=1920 spp=64 npz=1 name=f5"}
+]}
