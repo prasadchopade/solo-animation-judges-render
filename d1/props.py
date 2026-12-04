@@ -258,7 +258,7 @@ def steam_anim_mat(name='p_steam_t'):
     uv2 = (across, along)."""
     m, t = M.new(name)
     u = M.nd(t, 'ShaderNodeSeparateXYZ', {0: M.attr(t, 'uv2', 'Vector')}).outputs[0]
-    across = M.mth(t, 'POWER', M.mth(t, 'SINE', M.mth(t, 'MULTIPLY', u, math.pi)), 2.6)
+    across = M.mth(t, 'POWER', M.mth(t, 'SINE', M.mth(t, 'MULTIPLY', u, math.pi)), 2.0)
     brk = M.attr(t, 'brk', 'Fac')
     wisp = M.nd(t, 'ShaderNodeTexNoise', {'Vector': M.attr(t, 'nco', 'Vector'), 'W': M.attr(t, 'nw', 'Fac'), 'Scale': 6.0, 'Detail': 4.0, 'Roughness': .62, 'Distortion': 1.4}, noise_dimensions='4D')
     br = M.nd(t, 'ShaderNodeMapRange', {0: wisp.outputs[0], 1: M.mth(t, 'MULTIPLY_ADD', brk, .20, .30), 2: M.mth(t, 'MULTIPLY_ADD', brk, .08, .74),
@@ -273,12 +273,12 @@ def steam_anim_mat(name='p_steam_t'):
     return m
 
 
-def steam_wisps(base, t, r=.09, n=3, height=.55, seed=0, lean=(0.0, 0.0), dens=1.0, alpha=.30, rise=.30, turn=.6, evolve=.25, fade=(.5, 1.0, 1.6)):
+def steam_wisps(base, t, r=.09, n=3, height=.55, seed=0, lean=(0.0, 0.0), dens=1.0, alpha=.30, rise=.30, turn=.6, evolve=.25, fade=(.45, 1.0, 1.6, 1.25), width=1.0):
     """The steam at time t (seconds) as arrays in the mug's own space, a pure function of its arguments: any picture can be made
     alone, in any order. n wisps from base (the tea's middle), each two ribbons crossed so it reads from any side. Waves climb
     them and the turbulence rises through them at `rise` (units a second) and slowly changes (evolve); the ribbons turn (turn,
     radians a second). dens = how much steam is left (1 full): as it drops the plume's top comes down, the wisps fade one after
-    another (fade: how fast each goes) and break into gaps. Returns [(V, Q, uv, attrs)], one per ribbon."""
+    another (fade: how fast each goes) and break into gaps. width scales the ribbons. Returns [(V, Q, uv, attrs)], one per ribbon."""
     rng = np.random.default_rng(seed); out = []
     for i in range(n):
         a0 = rng.uniform(0, 2 * np.pi); rr = r * math.sqrt(rng.uniform(0, .45)); p0 = np.array(base, float) + (rr * math.cos(a0), rr * math.sin(a0), .002)
@@ -287,7 +287,7 @@ def steam_wisps(base, t, r=.09, n=3, height=.55, seed=0, lean=(0.0, 0.0), dens=1
         w0, w1 = rise * f0 / hh, rise * f1 / hh                                   # the waves' crests climb at `rise`
         C = np.stack([p0[0] + amp * np.sin(ph[0] + s * f0 - w0 * t) * s ** .8 + lean[0] * s ** 1.6,
                       p0[1] + amp * .9 * np.sin(ph[1] + s * f1 - w1 * t) * s ** .8 + lean[1] * s ** 1.6, p0[2] + hh * s], 1)
-        wd = (.030 + .125 * s ** .8) * wsc
+        wd = (.030 + .125 * s ** .8) * wsc * width
         x = np.clip(s / .16, 0, 1); top = .55 + .45 * dens                        # clear at the cup, thickest a little above, gone at the top
         sd = alpha * x * x * (3 - 2 * x) * np.clip(1 - s / top, 0, 1) ** 1.5 * float(np.clip(1 - (1 - dens) * fade[i % len(fade)], 0, 1))
         brk = (1 - dens) * (.6 + .4 * s)

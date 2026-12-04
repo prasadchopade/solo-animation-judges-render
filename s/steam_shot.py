@@ -14,7 +14,7 @@ from mathutils import Vector, Matrix
 from jl import bl
 from d1 import theatre as T, props as P, flats as F
 A = bl.args(w=1080, h=1920, spp=72, name='sb', ks='0,1,2,3,4,5,6,7', whole='3', plate=1, fps=15.0, thin_s=.4667, thin_to=.40,
-            sb=.9, amb=.05, sa=.30, rise=.30, g=.35, margin=40, wholebox=1, calib=0, foot=14.0,
+            sb=1.5, amb=.05, sa=.40, rise=.30, g=.35, n=4, width=1.3, margin=40, wholebox=1, calib=0, foot=14.0,
             lens=68.0, fstop=5.6, cx=-.35, cy=-4.6, cz=1.55, tx=.06, ty=-.20, tz=.98)
 R = math.radians; W, H = A['w'], A['h']
 GRADE = dict(vignette=.26, lift=(.010, .011, .015), threshold=1.35, glow=.085, slope=1.06, power=1.10, sat=1.10, grain=.0085)   # finish2's
@@ -155,7 +155,7 @@ def steam_at(t, sb=None, amb=None):
     sb = A['sb'] if sb is None else sb; amb = A['amb'] if amb is None else amb
     for root, base, rr, seed, lean, nm in MUGS:
         fl = FIELDS[nm]; li = lambda V, root=root, fl=fl: ALB * (sb * fl(to_world(root, V)) / math.pi + amb * AMBC)
-        P.steam_t(root, base, t, MAT, light=li, name=f'steam_{nm}', r=rr, seed=seed, lean=lean, dens=dens(t), alpha=A['sa'], rise=A['rise'])
+        P.steam_t(root, base, t, MAT, light=li, name=f'steam_{nm}', r=rr, seed=seed, lean=lean, dens=dens(t), alpha=A['sa'], rise=A['rise'], n=A['n'], width=A['width'])
     bpy.context.view_layer.update()
 
 
@@ -173,7 +173,7 @@ pts = []
 for k in sorted(set(KS + WH)):
     t = k / A['fps']
     for root, base, rr, seed, lean, nm in MUGS:
-        for V, Q, uv, at in P.steam_wisps(base, t, r=rr, seed=seed, lean=lean, dens=dens(t), alpha=A['sa'], rise=A['rise']):
+        for V, Q, uv, at in P.steam_wisps(base, t, r=rr, seed=seed, lean=lean, dens=dens(t), alpha=A['sa'], rise=A['rise'], n=A['n'], width=A['width']):
             pts.append(to_world(root, V))
 px = project(np.concatenate(pts)); m = A['margin']
 x0, y0 = max(0, int(px[:, 0].min()) - m), max(0, int(px[:, 1].min()) - m); x1, y1 = min(W, int(px[:, 0].max()) + m + 1), min(H, int(px[:, 1].max()) + m + 1)

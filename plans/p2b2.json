@@ -1,0 +1,3 @@
+{"jobs": [
+ {"name": "p2b2", "script": "s/steam_shot.py", "args": "ks=0,1,2,3,4,5,6,7 whole=3 name=p2b2"}
+]}
