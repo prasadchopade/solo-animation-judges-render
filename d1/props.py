@@ -98,8 +98,9 @@ def enamel_mat(name, h, r=.15, chip=None, allblue=False, old=False, blue='#0f2a6
         yr = M.mth(t, 'SUBTRACT', M.mth(t, 'MULTIPLY', y, math.cos(a1)), M.mth(t, 'MULTIPLY', x, math.sin(a1)))
         u = M.mth(t, 'DIVIDE', M.mth(t, 'MULTIPLY', M.mth(t, 'ARCTAN2', yr, xr), r), sw); v = M.mth(t, 'DIVIDE', M.mth(t, 'SUBTRACT', z, zc), shh)
         e = M.mth(t, 'ADD', M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', u, u), M.mth(t, 'MULTIPLY', v, v)), M.mth(t, 'MULTIPLY', M.mth(t, 'SUBTRACT', M.noise(t, co, 22, 3, .6).outputs[0], .5), 1.2))
-        streak = M.noise(t, M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (6.0, 6.0, 140.0)}, operation='MULTIPLY'), 1.0, 3, .6)   # scratches run round the mug
-        sm = M.mth(t, 'MULTIPLY', M.maprange(t, e, 1.0, .55), M.maprange(t, streak.outputs[0], .40, .56))
+        streak = M.noise(t, M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (9.0, 9.0, 55.0)}, operation='MULTIPLY'), 1.0, 4, .65, .8)   # scratches mostly round the mug, broken up
+        blot = M.maprange(t, M.noise(t, co, 40, 3, .6).outputs[0], .38, .58)
+        sm = M.mth(t, 'MULTIPLY', M.maprange(t, e, 1.0, .50), M.mth(t, 'MAXIMUM', M.maprange(t, streak.outputs[0], .42, .60), M.mth(t, 'MULTIPLY', blot, .7)))
         col = M.mixc(t, sm, col, srgb('#1c2230')); rg = M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', rg, M.mth(t, 'SUBTRACT', 1.0, sm)), M.mth(t, 'MULTIPLY', sm, .85))
         coat = M.mth(t, 'MULTIPLY', coat, M.mth(t, 'SUBTRACT', 1.0, M.mth(t, 'MULTIPLY', sm, .9)))
     M.out(t, M.principled(t, color=col, rough=rg, metal=metal, spec=.22, coat=coat, coat_rough=.02, normal=b)); return m

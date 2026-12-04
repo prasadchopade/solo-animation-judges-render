@@ -270,8 +270,9 @@ def sandstone_mat(name='p_sandstone'):
     base = M.mixc(t, M.mth(t, 'MULTIPLY', M.maprange(t, geo.outputs['Pointiness'], .51, .56), .5), base, srgb('#e4cda2'))
     base = M.mixc(t, M.mth(t, 'MULTIPLY', dent, .85), base, srgb('#7f5c3a'))
     rough = M.mth(t, 'ADD', M.maprange(t, n3.outputs[0], .3, .7, .80, .94), M.mth(t, 'MULTIPLY', dent, -.62))
-    b = M.bump(t, n3, M.mth(t, 'SUBTRACT', .40, M.mth(t, 'MULTIPLY', dent, .36)), .006); b = M.bump(t, n2, M.mth(t, 'SUBTRACT', .25, M.mth(t, 'MULTIPLY', dent, .22)), .02, b)
-    M.out(t, M.principled(t, color=base, rough=rough, spec=.40, coat=M.mth(t, 'MULTIPLY', dent, .35), coat_rough=.25, normal=b)); return m
+    smooth = M.mth(t, 'MAXIMUM', dent, M.mth(t, 'MULTIPLY', up, .55))
+    b = M.bump(t, n3, M.mth(t, 'SUBTRACT', .36, M.mth(t, 'MULTIPLY', smooth, .32)), .006); b = M.bump(t, n2, M.mth(t, 'SUBTRACT', .25, M.mth(t, 'MULTIPLY', smooth, .20)), .02, b)
+    M.out(t, M.principled(t, color=base, rough=M.mth(t, 'SUBTRACT', rough, M.mth(t, 'MULTIPLY', up, .10)), spec=.40, coat=M.mth(t, 'MULTIPLY', dent, .35), coat_rough=.25, normal=b)); return m
 
 
 def weed(loc, seed=9, k=1.0):
@@ -299,9 +300,9 @@ def steps(pm, h=.0065, seed=5, weeds=True, **kw):
     worn = lambda Pp, N=None: np.clip(1 - D(Pp) / .035, 0, 1)
 
     def disp(Pp, N):
-        d1, _ = S.worley(Pp * 14 + 3.3, seed + 4); pits = -np.clip(.17 - d1, 0, .17) / .17 * .0035
-        bed = .0015 * np.sin(Pp[:, 2] * 95 + S.fbm(Pp * 3, 2, seed + 7) * 4) * (np.abs(N[:, 2]) < .5)
-        return (S.fbm(Pp * 6, 3, seed) * .0065 + S.fbm(Pp * 24, 2, seed + 1) * .002 + pits + bed) * (1 - .9 * worn(Pp)) * np.clip(C(Pp) / .02, 0, 1)
+        d1, _ = S.worley(Pp * 14 + 3.3, seed + 4); side = np.clip(1.2 - np.abs(N[:, 2]) * 1.4, .15, 1)          # treads worn smooth by feet, risers left rough
+        pits = -np.clip(.17 - d1, 0, .17) / .17 * .0028 * side; bed = .0015 * np.sin(Pp[:, 2] * 95 + S.fbm(Pp * 3, 2, seed + 7) * 4) * (np.abs(N[:, 2]) < .5)
+        return (S.fbm(Pp * 6, 3, seed) * .0060 + S.fbm(Pp * 24, 2, seed + 1) * .0018 * side + pits + bed) * (1 - .9 * worn(Pp)) * np.clip(C(Pp) / .02, 0, 1)
     root = bl.empty('steps'); key = (h, seed, tuple(sorted(kw.items())))
     if key in _STEPS: V, Q, at = _STEPS[key]; o = bl.make_mesh('steps_stone', V, Q, sandstone_mat(), attrs={'dent': at})
     else: o, V, Q, N, _ = bl.sculpt('steps_stone', f, lo, hi, h, sandstone_mat(), disp=disp, attrs={'dent': worn}, keep=True); _STEPS[key] = (V, Q, worn(V))
