@@ -8,11 +8,12 @@ import numpy as np, bpy, math
 from jl import bl, sdf as S, mats as M
 from jl import skin as HP
 from d1 import officer as O, officer_head as OH
-A = bl.args(view='face', e='polite', outfit='duty', cap=1, mask='bandit', views='front,34', w=520, h=580, spp=64, name='ofs', detail=1.0, fur=1.0, turn34=-32.0, pose='', lens=104.0)
+A = bl.args(view='face', e='polite', outfit='duty', cap=1, mask='bandit', views='front,34', w=520, h=580, spp=64, name='ofs', detail=1.0, fur=1.0, turn34=-32.0, pose='', lens=104.0, captip=0.0, shrug=0.0)
 bl.reset(); R = math.radians
 cap = bool(int(A['cap'])) if A['outfit'] == 'duty' else False
 root, info = O.build(OH.expr(A['e']), outfit=A['outfit'], cap=cap, mask=A['mask'], parts='bust' if A['view'] == 'face' else 'full',
-                     detail=A['detail'], fur=A['fur'], headrot=OH.POSE.get(A['e'], (0, 0, 0)), pose=dict(l='watch', r='hang') if A['pose'] == 'watch' else None)
+                     detail=A['detail'], fur=A['fur'], headrot=OH.POSE.get(A['e'], (0, 0, 0)), pose=dict(l='watch', r='hang') if A['pose'] == 'watch' else None,
+                     cap_tip=A['captip'], shrug=A['shrug'])
 bl.world((.06, .055, .075), .6)
 if A['view'] == 'face':
     up = O.HEAD[2] - 2.79                                               # Frank's face-sheet rig, moved up to his head

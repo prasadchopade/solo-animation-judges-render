@@ -1,0 +1,4 @@
+{"jobs": [
+ {"name": "o_halflaugh", "script": "s/officer_sheet.py", "args": "view=face e=halflaugh outfit=duty cap=0 shrug=1 views=front,34 spp=64 name=o_halflaugh"},
+ {"name": "o_full_watch", "script": "s/officer_sheet.py", "args": "view=full e=watch outfit=duty cap=1 pose=watch captip=0.10 views=q w=720 h=1080 spp=56 name=o_full_watch"}
+]}

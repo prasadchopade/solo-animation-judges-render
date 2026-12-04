@@ -209,7 +209,7 @@ def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=N
     # ---------------------------------------------------------------- the handbag, over her left forearm, the mugs in it
     if po.get('bag'):
         bsc = bag_sc or BAG_SC; pm = P.materials(); bag = P.handbag(pm, 'gran_bag'); bs = 1 if po['bag'] == 'l' else -1
-        el, wr = np.array(po[po['bag']][0]), np.array(po[po['bag']][1]); hook = el + (wr - el) * .70 - v3(0, 0, .050)        # the handle over her forearm
+        el, wr = np.array(po[po['bag']][0]), np.array(po[po['bag']][1]); hook = el + (wr - el) * .55 + v3(0, 0, .015)        # the handle over her forearm, resting on it
         top = (.40 + .43 + .019) * bsc
         # it hangs from the forearm, front to the front, and rests against her skirt, so its bottom swings out a little
         Mb = Matrix.Translation([float(a) for a in hook]) @ Matrix.Rotation(R(-18 * bs), 4, 'Y') @ Matrix.Rotation(R(-14 * bs + bag_yaw), 4, 'Z') @ Matrix.Translation((0, 0, -top)) @ Matrix.Scale(bsc, 4)

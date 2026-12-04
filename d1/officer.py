@@ -49,20 +49,20 @@ def cyl_uv(r=.5, c=(0, .04)):
 
 
 # ------------------------------------------------------------------------------------------------ the figure under the clothes
-def figure():
+def figure(shrug=0.0):
     f = S.ellip((0, .025, 2.31), (.372, .238, .360))                    # a narrow chest
     f = S.union(f, S.ellip((0, .050, 1.97), (.318, .214, .320)), k=.20)   # a long waist
     f = S.union(f, S.ellip((0, .065, 1.67), (.345, .232, .225)), k=.18)   # hips
     for s in (-1, 1):
-        f = S.union(f, S.sphere((s * .395, .052, 2.50), .142), k=.20)    # sloping shoulders
+        f = S.union(f, S.sphere((s * (.395 - .015 * shrug), .052, 2.50 + .075 * shrug), .142), k=.20)    # sloping shoulders (up in a shrug)
     f = S.union(f, S.cone((0, .060, 2.50), (0, .052, 2.68), .168, .162), k=.10)                  # the neck, up to the collar
     return f
 
 
 # ------------------------------------------------------------------------------------------------ arms: where they go for each pose
-def arm_path(side, pose):
+def arm_path(side, pose, shrug=0.0):
     """Shoulder to wrist, in theatre units; side +1 = his left (picture right)."""
-    s = side; sh = SH * [s, 1, 1]
+    s = side; sh = SH * [s, 1, 1] + np.array([0, 0, .075 * shrug])
     if pose == 'hang':
         return [sh, (s * .528, .070, 2.24), (s * .560, .072, 1.95), (s * .556, .030, 1.67), (s * .546, -.010, 1.45)]
     if pose == 'book':                                                  # the notebook, held at his waist
@@ -198,9 +198,9 @@ def materials():
 
 
 # ------------------------------------------------------------------------------------------------ Blender: the head
-def head(E, m, cap=True, mask=None, fur=1.0, detail=1.0, parent=None):
+def head(E, m, cap=True, mask=None, fur=1.0, detail=1.0, parent=None, cap_tip=0.0):
     """Head units; returns its root empty and the Head. Scale and place the root."""
-    hd = OH.Head(E, capped=cap, mask=mask); root = parent or bl.empty('o_head'); d = 1 / detail
+    hd = OH.Head(E, capped=cap, mask=mask, cap_tip=cap_tip); root = parent or bl.empty('o_head'); d = 1 / detail
 
     def keep(o): o.parent = root; return o
     keep(bl.sculpt('o_head', hd.f, (-1.06, -1.14, -2.00), (1.06, 1.00, 1.24), .0110 * d, m['skin'], disp=frank.clay_disp(amp=.7), paint=hd.paint))
@@ -435,8 +435,8 @@ def boot(keep, m, d, sx, outfit):
         keep(bl.tube_mesh('o_lace', [a, (a + b) / 2 + np.array([0, -.004, .010]), b], .0075, m['lace'], seg=8))
 
 
-def uniform(keep, m, d, info):
-    b = figure(); jo = jacket_form(b); jf = jacket_f(jo)
+def uniform(keep, m, d, info, shrug=0.0):
+    b = figure(shrug); jo = jacket_form(b); jf = jacket_f(jo)
     but = v3(0, -.30, 1.90)
 
     def jfold(P, N):
@@ -476,7 +476,7 @@ def uniform(keep, m, d, info):
         ring = [c + T * .0140 * np.cos(a) + up * .0085 * np.sin(a) for a in np.linspace(0, 2 * np.pi, 16, endpoint=False)]
         keep(bl.tube_mesh('o_chain', ring, .0034, m['btn'], seg=6, closed=True))
     for s in (-1, 1):                                                   # epaulettes: plain straps, a plain button
-        c = np.array([s * .305, .045, 2.700]); ax = np.array([s * 1.0, .0, -.42]); ax /= np.linalg.norm(ax)
+        c = np.array([s * .305, .045, 2.700 + .045 * shrug]); ax = np.array([s * 1.0, .0, -.42 + .20 * shrug]); ax /= np.linalg.norm(ax)
         Rr = S.frame(ax, (0, 1, 0))
         epf = lambda P, c=c, Rr=Rr: S.smax(S.shell(S.grow(jo, .036), .026)(P), S.box((0, 0, 0), (.058, .075, .150), .025)(((P - c) @ Rr).astype(np.float32)), .01)
         keep(bl.sculpt('o_epaulette', epf, tuple(c - .3), tuple(c + .3), .0080 * d, m['navy'], uv=cyl_uv(.5)))
@@ -576,20 +576,20 @@ def hold_cap(keep, m, Mx, Y, fc, d=1.0):
     return cr
 
 
-def build(E, outfit='duty', cap=True, mask=None, pose=None, parts='full', detail=1.0, fur=1.0, headrot=(0, 0, 0), root=None, pm=None):
+def build(E, outfit='duty', cap=True, mask=None, pose=None, parts='full', detail=1.0, fur=1.0, headrot=(0, 0, 0), root=None, pm=None, cap_tip=0.0, shrug=0.0):
     """The whole young man. outfit 'duty' or 'off'; parts 'full' or 'bust' (head, shoulders, no legs or hands)."""
     m = materials(); root = root or bl.empty('officer'); info = {}; d = 1 / detail
 
     def keep(o, p=root): o.parent = p; return o
-    neck = bl.empty('o_neck', tuple(NECK), parent=root); neck.rotation_euler = [math.radians(a) for a in headrot]
-    hr, hd = head(E, m, cap=cap, mask=mask if outfit == 'off' else None, fur=fur, detail=detail)
-    hr.parent = neck; hr.location = tuple(HEAD - NECK); hr.scale = (HS,) * 3
+    neck = bl.empty('o_neck', tuple(NECK - np.array([0, 0, .025 * shrug])), parent=root); neck.rotation_euler = [math.radians(a) for a in headrot]
+    hr, hd = head(E, m, cap=cap, mask=mask if outfit == 'off' else None, fur=fur, detail=detail, cap_tip=cap_tip)
+    hr.parent = neck; hr.location = tuple(HEAD - NECK); hr.scale = (HS,) * 3            # (in a shrug his head sinks a little)
     info['head'], info['hd'] = hr, hd
-    if outfit == 'duty': uniform(keep, m, d, info)
+    if outfit == 'duty': uniform(keep, m, d, info, shrug)
     else: jumper(keep, m, d, info)
     ps = POSES['bust' if parts == 'bust' else outfit] if pose is None else pose
     for side, k in ((1, 'l'), (-1, 'r')):
-        pts = [tuple(p) for p in arm_path(side, ps[k])]
+        pts = [tuple(p) for p in arm_path(side, ps[k], shrug)]
         L = sleeve(keep, m, pts, side, m['navy'] if outfit == 'duty' else m['jumper'], d, .5, 'o_sleeve_' + k, knit=outfit == 'off')
         info['limb_' + k] = L
         if parts == 'bust': continue

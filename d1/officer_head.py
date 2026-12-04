@@ -26,12 +26,12 @@ EXPR = dict(
     # on duty
     polite=dict(lid_r=.79, lid_l=.78, low_r=.32, low_l=.31, brow_r=.46, brow_l=.50, tilt_r=-.34, tilt_l=-.32, smile=.48, wide=.06, cheek=.42, skew=.06,
                 gaze=(0.0, .02)),
-    halflaugh=dict(lid_r=.84, lid_l=.88, low_r=.72, low_l=.64, brow_r=.80, brow_l=.68, tilt_r=-.50, tilt_l=-.36, smile=.55, wide=.20, press=1.0, skew=.72,
-                   cheek=1.05, puff=.60, nose=.55, chin=.55, dimple=1.0, gaze=(-.20, -.24)),            # holding it in: lips pressed, one corner escaping, a snort
+    halflaugh=dict(lid_r=.82, lid_l=.82, low_r=.98, low_l=.98, brow_r=.74, brow_l=.74, tilt_r=-.30, tilt_l=-.30, smile=.92, wide=.24, press=1.0, skew=.0,
+                   cheek=1.25, puff=.95, nose=.35, chin=.50, dimple=1.0, gaze=(.34, .32)),     # composing himself: lips rolled in, both corners up, eyes up and away
     mug=dict(lid_r=.80, lid_l=.79, low_r=.22, low_l=.22, brow_r=.54, brow_l=.58, tilt_r=-.55, tilt_l=-.50, smile=.02, open=.05, wide=-.12, cheek=.14, skew=.0,
              gaze=(.04, -.46)),
-    watch=dict(lid_r=.70, lid_l=.70, low_r=.30, low_l=.30, brow_r=.52, brow_l=.58, tilt_r=-.48, tilt_l=-.44, smile=.12, wide=-.05, cheek=.25, skew=.0,
-               gaze=(.10, -.62)),                                                                          # dusk, the empty Friday: what time is it?
+    watch=dict(lid_r=.78, lid_l=.77, low_r=.26, low_l=.26, brow_r=.80, brow_l=.86, tilt_r=-.96, tilt_l=-.90, smile=-.10, press=.45, wide=-.12, cheek=.15,
+               skew=.0, gaze=(-.42, -.12)),                                                    # worried: lips pressed, eyes off toward the steps
     # at her door, in the mask
     voice=dict(lid_r=.64, lid_l=.54, low_r=.50, low_l=.56, brow_r=1.12, brow_l=1.00, tilt_r=-.12, tilt_l=.0, purse=.85, smile=.25, wide=-.28, cheek=.65,
                chin=.70, skew=-.40, gaze=(.0, -.06)),
@@ -44,7 +44,7 @@ LABEL = dict(neutral='neutral', polite='polite (on duty)', watch='checking his w
              iknow='"I know."', scold='"You could\'ve just asked."')
 
 # how he holds his head for each face: degrees about X (minus = chin up), Y (roll), Z (turn to his left)
-POSE = dict(neutral=(-2, 1, 2), polite=(-3, -2, 3), watch=(24, 4, 12), halflaugh=(10, 9, -10), mug=(11, 3, -5), voice=(-9, -13, 6), iknow=(10, 7, 3), scold=(6, -9, -5))
+POSE = dict(neutral=(-2, 1, 2), polite=(-3, -2, 3), watch=(7, 2, -7), halflaugh=(-6, 4, 8), mug=(11, 3, -5), voice=(-9, -13, 6), iknow=(10, 7, 3), scold=(6, -9, -5))
 
 
 def expr(name, **kw):
@@ -112,8 +112,9 @@ def knit_cells(uv, g=GAUGE):
 
 
 class Head:
-    def __init__(self, E, capped=False, mask=None):
+    def __init__(self, E, capped=False, mask=None, cap_tip=0.0):
         self.E = e = E; self.capped = capped; self.mask_kind = mask
+        if cap_tip: self.CF = self.CF + v3(0, .02, cap_tip)                # the cap pushed back on his head (a worried man does this)
         ck, sm, oc = e['cheek'], e['smile'], e['open']
         smp = max(sm, 0); pf = e['puff']; ch = e['chin']
         # ---------------------------------------------------------------- the masses: tall skull, long face (the cap and knit fit these)
@@ -217,10 +218,10 @@ class Head:
         base = S.sub(base, S.tube(snap(base, [(-.13, -.715, dz_ + .01), (0, -.735, dz_), (.13, -.715, dz_ + .01)]), [.008, .013 - .006 * ch, .008]), k=.045)
         if ch > 0:
             base = S.disp(base, lambda P: -.012 * ch * S.fbm(P * 11, 2, 4) * np.exp(-((P - v3(.0, -.62, -.88 - .2 * oc)) ** 2).sum(1) / .02))
-        if e['dimple'] > 0:                                             # one dimple, on the side his smile goes up
-            s = 1 if e['skew'] >= 0 else -1
-            dp = snap(base, [(s * (w + .085) + sk_, -.71, mz + .10 * sm + .02)])[0]
-            base = S.sub(base, S.sphere(tuple(dp + v3(s * .012, -.010, 0)), .024), k=.030 * e['dimple'])
+        if e['dimple'] > 0:                                             # a dimple on the side his smile goes up (both, if it goes up evenly)
+            for s in ((1, -1) if abs(e['skew']) < .1 else ((1,) if e['skew'] > 0 else (-1,))):
+                dp = snap(base, [(s * (w + .085) + sk_, -.71, mz + .10 * sm + .02)])[0]
+                base = S.sub(base, S.sphere(tuple(dp + v3(s * .012, -.010, 0)), .024), k=.030 * e['dimple'])
         # ---------------------------------------------------------------- eyelids: shells round the eyeball, cut by tilted planes
         self.lid_planes = {}
         for k, c in EYE.items():
