@@ -91,7 +91,7 @@ def enamel_mat(name, h, r=.15, chip=None, allblue=False, old=False, blue='#0f2a6
         coat = M.mth(t, 'MULTIPLY', M.mth(t, 'SUBTRACT', 1.0, cm), .9); metal = 0.0
         b = M.bump(t, M.mth(t, 'SUBTRACT', 1.0, cm), .7, .0022, M.bump(t, height, .05, .0016))
     else: b = M.bump(t, height, .05, .0016)
-    M.out(t, M.principled(t, color=col, rough=rg, metal=metal, spec=.5, coat=coat, coat_rough=.025, normal=b)); return m
+    M.out(t, M.principled(t, color=col, rough=rg, metal=metal, spec=.22, coat=coat, coat_rough=.02, normal=b)); return m
 
 
 def tea_mat(name='p_tea'):

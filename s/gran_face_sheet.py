@@ -9,11 +9,11 @@ from d1 import gran, gran_head as GH
 A = bl.args(e='robber', views='front,34', w=520, h=580, spp=64, name='gfs', detail=1.0, fur=1.0, turn34=-32.0)
 bl.reset(); R = math.radians
 turn = bl.empty('turn')
-neck = bl.empty('neck', (0, .03, 2.40), parent=turn)                  # she tilts her head from the neck, like a puppet
+neck = bl.empty('neck', (0, .03, 2.22), parent=turn)                  # she tilts her head from the base of her neck, like a puppet
 neck.rotation_euler = [R(a) for a in GH.POSE.get(A['e'], (0, 0, 0))]
 m = gran.materials()
 root, hd = gran.head(GH.expr(A['e']), detail=A['detail'], fur=A['fur'], m=m)
-root.parent = neck; root.location = (0, -.045, .39); root.scale = (.56,) * 3
+root.parent = neck; root.location = (0, -.045, .57); root.scale = (.56,) * 3
 
 # a placeholder for her mustard cardigan: shoulders and a ribbed neckband, so the head doesn't float
 sh = S.union(S.ellip((0, .06, 1.78), (.58, .40, .44)), S.sphere((-.39, .07, 1.96), .19), S.sphere((.39, .07, 1.96), .19), k=.18)

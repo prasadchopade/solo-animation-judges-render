@@ -47,7 +47,7 @@ EXPR = dict(
     # at her door
     oh=dict(lid_r=1.08, lid_l=1.09, low_r=.0, low_l=.0, brow_r=1.10, brow_l=1.10, tilt_r=-.10, tilt_l=-.08, open=.48, wide=-.85, purse=.60, smile=.0, cheek=.10),
     moved=dict(lid_r=.80, lid_l=.78, low_r=.80, low_l=.80, brow_r=.85, brow_l=.88, tilt_r=-1.0, tilt_l=-.95, press=.80, chin=1.0, smile=.50, nose=.60,
-               cheek=.80, glint=1, gaze=(-.08, .16)),
+               cheek=.80, glint=1, gaze=(-.30, .06)),
 )
 
 # how she holds her head for each face: degrees about X (minus = chin up), Y (roll), Z (turn to her left)
@@ -338,7 +338,7 @@ class Head:
             h0 = self.temple_start[k]
             ear = v3(s * .735, .10, .17)
             pts = np.array([h0 + (ear - h0) * t for t in np.linspace(0, 1, 22)], np.float32)
-            pts = np.vstack([pts, [ear + v3(-s * .02, .085, -.075), ear + v3(-s * .05, .12, -.17)]]).astype(np.float32)
+            pts = np.vstack([pts, [ear + v3(-s * .015, .075, -.060), ear + v3(-s * .035, .105, -.120)]]).astype(np.float32)
             xs = np.linspace(1.25, 0, 500).astype(F)                   # seen from the side: lay it over whatever sticks out most
             for _ in range(3):
                 for i in range(1, len(pts)):
