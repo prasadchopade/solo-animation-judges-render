@@ -7,7 +7,7 @@ from mathutils import Matrix, Vector
 from jl import bl, sdf as S, mats as M
 from d1 import gran_head as GH, gran_body as GB, props as P, flats as F, theatre as T
 A = bl.args(w=1080, h=1920, spp=72, name='frame0', detail=1.0, fur=1.0, lens=52.0, bag=.95, ban=1.25, bx=.40, by=.55, hx=-.36, hy=-.62, yaw=55.0, look=-24.0,
-            mx=-1.15, my=.30, cx=.02, cy=-6.6, cz=2.30, tx=.06, tz=1.80, face=1.0, glove=.72, variants='AB', bell=.40)
+            mx=-1.15, my=.30, cx=.02, cy=-6.6, cz=2.215, tx=.06, tz=1.715, face=1.0, glove=.72, variants='AB', bell=.40)
 bl.reset(); R = math.radians
 CAM = np.array([A['cx'], A['cy'], A['cz']]); TGT = np.array([A['tx'], 0.0, A['tz']])
 m = T.build(T.materials(), tuple(CAM), foot_power=26)
@@ -45,7 +45,7 @@ bl.light('SPOT', (-1.6, -9.8, 6.2), tuple(HER + [.05, 0, .95]), 4200, bl.kelvin(
 bl.light('SPOT', (-.2, -.9, 5.6), (-.1, 2.75, 1.5), 380, (1, .50, .42), .5, spot=58, blend=1.0, name='glow_curtain')
 bl.light('AREA', (-3.0, -4.6, 2.6), tuple(face), 60, bl.kelvin(4200), 1.2, name='side_fill')
 bl.light('AREA', (1.9, 2.0, 4.4), tuple(face), 170, bl.kelvin(4600), 1.0, name='rim_cool')
-bl.light('AREA', (-2.4, 2.0, 2.9), tuple(face), 130, (1, .36, .22), .9, name='rim_red')
+rr = bl.light('AREA', (-2.4, 2.0, 2.9), tuple(face), 130, (1, .36, .22), .9, name='rim_red'); rr.visible_glossy = False   # the turned mirror saw it: a hot streak
 mf = bl.light('AREA', tuple(bag + np.array([-.55, -.75, .9])), tuple(bag), 22, bl.kelvin(4600), .9, name='bag_fill'); mf.visible_glossy = False
 ls = bl.light('AREA', tuple(bag + np.array([.10, -.70, -.12])), tuple(bag), 12, bl.kelvin(5200), .9, size_y=.05, name='low_strip'); ls.visible_diffuse = False   # glossy-only: white enamel
 for o in bpy.data.objects:                                              # she's three-quarters to us: thin glass, so both eyes read
@@ -54,17 +54,37 @@ for o in bpy.data.objects:                                              # she's 
 cam = bl.camera(tuple(CAM), tuple(TGT), A['lens'], fstop=4.5, focus=tuple(face))
 
 
-def safe(tag):
-    """Where what matters lands in the frame, against the safe zone (x <= 950, 269 <= y <= 1536 of 1080 x 1920)."""
+def safe(tag, vis=True):
+    """Where what matters lands in the frame, against the safe zone (x <= 950, 269 <= y <= 1536 of 1080 x 1920). Counts what the camera
+    sees: mesh points with nothing in front of them (a mug's bottom inside the bag doesn't count); hair by its box. The bag's body and her
+    shoes are logged too, as context."""
     from bpy_extras.object_utils import world_to_camera_view
     sc = bpy.context.scene; sc.render.resolution_x, sc.render.resolution_y = A['w'], A['h']; bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get(); eye = Vector(cam.matrix_world.translation)
     def px_(pts):
         q = [world_to_camera_view(sc, cam, Vector([float(v) for v in p])) for p in pts]; xs = [c.x * A['w'] for c in q]; ys = [(1 - c.y) * A['h'] for c in q]
         return min(xs), min(ys), max(xs), max(ys)
-    def obox(prefixes):
+    def seen(p, own):
+        d = p - eye; L = d.length; d.normalize(); o = eye.copy(); t = 0.0
+        for _ in range(10):
+            hit, loc, _n, _i, ob, _m = sc.ray_cast(dg, o, d, distance=max(L - t - 2e-3, 1e-4))
+            if not hit: return True
+            if ob is None or ob.name.startswith(own + ('g_lens', 'cglare')) or ob.hide_render:
+                t += (loc - o).length + 1e-3; o = loc + d * 1e-3; continue
+            return False
+        return True
+    def obox(prefixes, skip=('~',), n=500):
         pts = []
         for o in bpy.data.objects:
-            if o.name.startswith(prefixes) and o.type in ('MESH', 'CURVES'): pts += [o.matrix_world @ Vector(c) for c in o.bound_box]
+            if not o.name.startswith(prefixes) or o.name.startswith(skip) or o.hide_render: continue
+            if o.type == 'MESH' and vis:
+                ev = o.evaluated_get(dg); me = ev.to_mesh(); nv = len(me.vertices)
+                if nv:
+                    co = np.empty(nv * 3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)[::max(1, nv // n)]
+                    mw = np.array(o.matrix_world); co = co @ mw[:3, :3].T + mw[:3, 3]
+                    pts += [p for p in (Vector(c.tolist()) for c in co) if seen(p, prefixes)]
+                ev.to_mesh_clear()
+            elif o.type in ('MESH', 'CURVES'): pts += [o.matrix_world @ Vector(c) for c in o.bound_box]
         return px_(pts) if pts else None
     fy = A['by'] + .30
     items = dict(BANK=px_([(A['bx'] + dx, fy, z) for dx in (-.45, .45) for z in (3.45, 3.69)]), gloves=obox(('glove_up', 'sleeve_', 'cuff_')),
@@ -74,7 +94,9 @@ def safe(tag):
         if b is None: continue
         out = [w for w, c in (('right', b[2] > 950), ('top', b[1] < 269), ('bottom', b[3] > 1536), ('left', b[0] < 0)) if c]; bad += bool(out)
         bl.log(f'SAFE {tag} {k}: x {b[0]:.0f}..{b[2]:.0f} y {b[1]:.0f}..{b[3]:.0f}', 'OUTSIDE ' + ','.join(out) if out else 'inside')
-    bl.log(f'SAFE {tag}: {bad} outside')
+    bl.log(f'SAFE {tag}: {bad} outside' + ('' if vis else ' (boxes, not the visible parts)'))
+    for k, b in dict(bag=obox(('gran_bag',), skip=('gran_bag_mug',)), shoes=obox(('g_shoe', 'g_sole', 'g_strap'))).items():
+        if b is not None: bl.log(f'SAFE {tag} (context) {k}: x {b[0]:.0f}..{b[2]:.0f} y {b[1]:.0f}..{b[3]:.0f}')
 
 
 def gloves_b(k=.75):
@@ -96,4 +118,8 @@ for v in A['variants']:
         safe(v)
     except Exception as ex:                                              # the check never stops the picture
         bl.log('SAFE check failed:', repr(ex))
+        try:
+            safe(v, vis=False)
+        except Exception as ex2:
+            bl.log('SAFE box check failed:', repr(ex2))
     bl.render(f"out/{A['name']}_{v}", A['w'], A['h'], A['spp'])

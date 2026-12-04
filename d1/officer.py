@@ -49,20 +49,20 @@ def cyl_uv(r=.5, c=(0, .04)):
 
 
 # ------------------------------------------------------------------------------------------------ the figure under the clothes
-def figure(shrug=0.0):
+def figure(shrug=0.0, hunch=0.0):
     f = S.ellip((0, .025, 2.31), (.372, .238, .360))                    # a narrow chest
     f = S.union(f, S.ellip((0, .050, 1.97), (.318, .214, .320)), k=.20)   # a long waist
     f = S.union(f, S.ellip((0, .065, 1.67), (.345, .232, .225)), k=.18)   # hips
     for s in (-1, 1):
-        f = S.union(f, S.sphere((s * (.395 - .015 * shrug), .052, 2.50 + .075 * shrug), .142), k=.20)    # sloping shoulders (up in a shrug)
+        f = S.union(f, S.sphere((s * (.395 - .015 * shrug - .012 * hunch), .052 - .060 * hunch, 2.50 + .075 * shrug - .015 * hunch), .142), k=.20)    # sloping shoulders (up in a shrug, forward in a hunch)
     f = S.union(f, S.cone((0, .060, 2.50), (0, .052, 2.68), .168, .162), k=.10)                  # the neck, up to the collar
     return f
 
 
 # ------------------------------------------------------------------------------------------------ arms: where they go for each pose
-def arm_path(side, pose, shrug=0.0):
+def arm_path(side, pose, shrug=0.0, hunch=0.0):
     """Shoulder to wrist, in theatre units; side +1 = his left (picture right)."""
-    s = side; sh = SH * [s, 1, 1] + np.array([0, 0, .075 * shrug])
+    s = side; sh = SH * [s, 1, 1] + np.array([0, -.060 * hunch, .075 * shrug - .015 * hunch])
     if pose == 'hang':
         return [sh, (s * .528, .070, 2.24), (s * .560, .072, 1.95), (s * .556, .030, 1.67), (s * .546, -.010, 1.45)]
     if pose == 'book':                                                  # the notebook, held at his waist
@@ -77,6 +77,7 @@ def arm_path(side, pose, shrug=0.0):
 
 
 POSES = dict(duty=dict(l='book', r='hang'), off=dict(l='behind', r='pistol'), bust=dict(l='hang', r='hang'))
+COUGH_T = np.array([-.15, .35, -.73])     # the face of his fist (curled fingers, the thumb across them): it covers his lips
 
 
 class HandStyle(H.Style):
@@ -97,6 +98,8 @@ def hand_pose(kind):
         p = H.mixpose(H.P_GRIP, H.P_REST, .45); p['thumb'] = (40, 8, 4, 2, (0.75, 0.4, -0.5)); return p
     if kind == 'tray':
         p = H.mixpose(H.P_REST, H.P_OPEN, .35); return p
+    if kind == 'cough':                                                 # a loose, polite fist
+        return H.mixpose(H.P_GRIP, H.P_FIST, .55)
     if kind == 'hang':                                                  # relaxed, fingers together
         return dict(index=(-3, 18, 26, 14), middle=(0, 22, 30, 17), ring=(3, 26, 34, 19), little=(7, 28, 36, 21), thumb=(36, 22, 12, 12, (0.75, 0.35, -0.55)))
     return H.P_REST
@@ -227,6 +230,10 @@ def lashes(hd, E, m, keep):
         pts = c[None] + r_ * (np.cos(ph)[:, None] * e1 + np.sin(ph)[:, None] * e2)
         tap = np.sin(np.linspace(0, np.pi, 26)) ** .6 * (1 + .5 * np.clip((pts[:, 0] - c[0]) * s / .12, 0, 1))
         keep(bl.tube_mesh('o_lash', pts, .0052 * (.25 + .75 * tap), m['lash'], seg=8))
+        if E['low_' + k] > 1.1:                                         # eyes squeezed into crescents: a fine dark line on the lower lid too
+            e1 = np.array([1.0, 0, 0]) - lo * lo[0]; e1 /= np.linalg.norm(e1); e2 = np.cross(lo, e1); e2 = e2 if e2[1] < 0 else -e2
+            ph = np.radians(np.linspace(28, 152, 22)); pts = c[None] + (OH.EYE_R + .014) * (np.cos(ph)[:, None] * e1 + np.sin(ph)[:, None] * e2)
+            keep(bl.tube_mesh('o_lash', pts, .0034 * (.3 + .7 * np.sin(np.linspace(0, np.pi, 22)) ** .6), m['lash'], seg=8))
 
 
 def brows(hd, E, m, keep, fur, cover=None):
@@ -435,8 +442,8 @@ def boot(keep, m, d, sx, outfit):
         keep(bl.tube_mesh('o_lace', [a, (a + b) / 2 + np.array([0, -.004, .010]), b], .0075, m['lace'], seg=8))
 
 
-def uniform(keep, m, d, info, shrug=0.0):
-    b = figure(shrug); jo = jacket_form(b); jf = jacket_f(jo)
+def uniform(keep, m, d, info, shrug=0.0, hunch=0.0):
+    b = figure(shrug, hunch); jo = jacket_form(b); jf = jacket_f(jo)
     but = v3(0, -.30, 1.90)
 
     def jfold(P, N):
@@ -476,7 +483,7 @@ def uniform(keep, m, d, info, shrug=0.0):
         ring = [c + T * .0140 * np.cos(a) + up * .0085 * np.sin(a) for a in np.linspace(0, 2 * np.pi, 16, endpoint=False)]
         keep(bl.tube_mesh('o_chain', ring, .0034, m['btn'], seg=6, closed=True))
     for s in (-1, 1):                                                   # epaulettes: plain straps, a plain button
-        c = np.array([s * .305, .045, 2.700 + .045 * shrug]); ax = np.array([s * 1.0, .0, -.42 + .20 * shrug]); ax /= np.linalg.norm(ax)
+        c = np.array([s * .305, .045 - .045 * hunch, 2.700 + .045 * shrug]); ax = np.array([s * 1.0, .0, -.42 + .20 * shrug]); ax /= np.linalg.norm(ax)
         Rr = S.frame(ax, (0, 1, 0))
         epf = lambda P, c=c, Rr=Rr: S.smax(S.shell(S.grow(jo, .036), .026)(P), S.box((0, 0, 0), (.058, .075, .150), .025)(((P - c) @ Rr).astype(np.float32)), .01)
         keep(bl.sculpt('o_epaulette', epf, tuple(c - .3), tuple(c + .3), .0080 * d, m['navy'], uv=cyl_uv(.5)))
@@ -576,23 +583,40 @@ def hold_cap(keep, m, Mx, Y, fc, d=1.0):
     return cr
 
 
-def build(E, outfit='duty', cap=True, mask=None, pose=None, parts='full', detail=1.0, fur=1.0, headrot=(0, 0, 0), root=None, pm=None, cap_tip=0.0, shrug=0.0):
+def build(E, outfit='duty', cap=True, mask=None, pose=None, parts='full', detail=1.0, fur=1.0, headrot=(0, 0, 0), root=None, pm=None, cap_tip=0.0, shrug=0.0, hunch=0.0):
     """The whole young man. outfit 'duty' or 'off'; parts 'full' or 'bust' (head, shoulders, no legs or hands)."""
     m = materials(); root = root or bl.empty('officer'); info = {}; d = 1 / detail
 
     def keep(o, p=root): o.parent = p; return o
-    neck = bl.empty('o_neck', tuple(NECK - np.array([0, 0, .025 * shrug])), parent=root); neck.rotation_euler = [math.radians(a) for a in headrot]
+    NK = NECK - np.array([0, .040 * hunch, .025 * shrug + .010 * hunch])                   # a shrug sinks his head, a hunch brings it forward
+    neck = bl.empty('o_neck', tuple(NK), parent=root); neck.rotation_euler = [math.radians(a) for a in headrot]
     hr, hd = head(E, m, cap=cap, mask=mask if outfit == 'off' else None, fur=fur, detail=detail, cap_tip=cap_tip)
     hr.parent = neck; hr.location = tuple(HEAD - NECK); hr.scale = (HS,) * 3            # (in a shrug his head sinks a little)
     info['head'], info['hd'] = hr, hd
-    if outfit == 'duty': uniform(keep, m, d, info, shrug)
+    if outfit == 'duty': uniform(keep, m, d, info, shrug, hunch)
     else: jumper(keep, m, d, info)
     ps = POSES['bust' if parts == 'bust' else outfit] if pose is None else pose
     for side, k in ((1, 'l'), (-1, 'r')):
-        pts = [tuple(p) for p in arm_path(side, ps[k], shrug)]
+        if ps[k] == 'cough':                                            # a polite fist to his lips, as if clearing his throat
+            Rn = np.asarray(S.euler(*headrot), float); mouth = NK + Rn @ (HEAD - NECK + HS * np.array([0, -.755, -.47]))
+            Yc = np.array([-side * .85, -.35, .10]); Yc /= np.linalg.norm(Yc); Xc = np.array([0, 0, -1.0]) - (np.array([0, 0, -1.0]) @ Yc) * Yc; Xc /= np.linalg.norm(Xc)
+            Rc = np.stack([Xc, Yc, np.cross(Xc, Yc)], 1); hsc = .29
+            T = mouth + Rn @ np.array([0, -.022, 0])                    # just touching his lips
+            wcough = T - Rc @ ((COUGH_T + np.array([0, .56, 0])) * hsc)
+            sh = SH * [side, 1, 1] + np.array([0, -.060 * hunch, .075 * shrug - .015 * hunch])
+            dv = wcough - sh; dd = np.linalg.norm(dv); nv = dv / dd; la, lb = .52, .56         # the elbow: where an upper arm and a forearm of these lengths meet,
+            pref = np.array([side * .45, -.25, -1.0]); pref = pref - (pref @ nv) * nv; pref /= np.linalg.norm(pref)    # down, and a little out to his side
+            if dd < la + lb:
+                a_ = (dd * dd + la * la - lb * lb) / (2 * dd); el = sh + nv * a_ + pref * math.sqrt(max(la * la - a_ * a_, 0))
+            else:
+                el = sh + nv * la
+            pts = [tuple(sh), tuple(sh + (el - sh) * .5 + np.array([side * .05, 0, 0])), tuple(el), tuple(el + (wcough - el) * .5), tuple(wcough)]
+            info['cough'] = (Yc, Rc)
+        else:
+            pts = [tuple(p) for p in arm_path(side, ps[k], shrug, hunch)]
         L = sleeve(keep, m, pts, side, m['navy'] if outfit == 'duty' else m['jumper'], d, .5, 'o_sleeve_' + k, knit=outfit == 'off')
         info['limb_' + k] = L
-        if parts == 'bust': continue
+        if parts == 'bust' or (parts == 'upper' and ps[k] == 'hang'): continue
         wr = np.array(pts[-1]); frm = wr - np.array(pts[-2]); frm /= np.linalg.norm(frm)
         if outfit == 'duty':                                           # the shirt cuff shows below the sleeve, then a bony wrist
             keep(bl.lathe('o_cuff', [(.086, -.080), (.094, -.070), (.098, -.040), (.098, -.016), (.092, -.008), (.084, -.016), (.082, -.080)], m['shirt'], seg=48,
@@ -627,6 +651,8 @@ def build(E, outfit='duty', cap=True, mask=None, pose=None, parts='full', detail
             g_b = np.array([(tg - .5) * .56, 0, BOW * (1 - (2 * tg - 1) ** 2)]); hs = .29; BS = 1.36
             ban.matrix_world = Mx @ Matrix.Translation((.06, .30, -.475)) @ Matrix(Rb.tolist()).to_4x4() @ Matrix.Scale(BS / hs, 4) @ Matrix.Translation((-g_b).tolist())
             info['pistol_hand'] = Mx
+        elif kind == 'cough':
+            Yc, Rc = info['cough']; Mx = put_hand(keep, m, wr, Yc, -Rc[:, 2], 'cough', side > 0, d=d, fore=(wr, frm))
         elif kind == 'watch':                                          # checking the time: palm down, the watch turned up toward his eyes
             B = np.array([0, -.50, .87]); Mx = put_hand(keep, m, wr + frm * .03, frm + np.array([0, 0, -.12]), -B, 'hang', side > 0, d=d, fore=(wr, frm))
         elif kind == 'behind':                                         # palm up behind his back, her mug standing on it, steaming
@@ -637,6 +663,6 @@ def build(E, outfit='duty', cap=True, mask=None, pose=None, parts='full', detail
             info['tray_hand'] = Mx
         info['hand_' + k] = Mx
         if side > 0: wristwatch(keep, m, Mx, wr, frm)
-    if parts != 'bust':
+    if parts == 'full':
         legs(keep, m, d, outfit)
     return root, info

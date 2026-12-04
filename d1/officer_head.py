@@ -28,6 +28,8 @@ EXPR = dict(
                 gaze=(0.0, .02)),
     halflaugh=dict(lid_r=.82, lid_l=.82, low_r=.98, low_l=.98, brow_r=.74, brow_l=.74, tilt_r=-.30, tilt_l=-.30, smile=.92, wide=.24, press=1.0, skew=.0,
                    cheek=1.25, puff=.95, nose=.35, chin=.50, dimple=1.0, gaze=(.34, .32)),     # composing himself: lips rolled in, both corners up, eyes up and away
+    stifle=dict(lid_r=.86, lid_l=.86, low_r=1.32, low_l=1.28, brow_r=.46, brow_l=.42, tilt_r=-.16, tilt_l=-.12, smile=.90, wide=.22, press=1.0, skew=.0,
+                cheek=1.55, puff=.45, nose=.40, chin=.50, dimple=1.0, crow=1.0, gaze=(-.45, .30)),    # hiding a laugh: eyes squeezed into happy crescents (irises up in the slits)
     mug=dict(lid_r=.80, lid_l=.79, low_r=.22, low_l=.22, brow_r=.54, brow_l=.58, tilt_r=-.55, tilt_l=-.50, smile=.02, open=.05, wide=-.12, cheek=.14, skew=.0,
              gaze=(.04, -.46)),
     watch=dict(lid_r=.78, lid_l=.77, low_r=.26, low_l=.26, brow_r=.80, brow_l=.86, tilt_r=-.96, tilt_l=-.90, smile=-.10, press=.45, wide=-.12, cheek=.15,
@@ -40,11 +42,12 @@ EXPR = dict(
     scold=dict(lid_r=.78, lid_l=.80, low_r=.38, low_l=.37, brow_r=.60, brow_l=.46, tilt_r=-.75, tilt_l=-.60, smile=.26, open=.07, wide=.04, cheek=.40,
                skew=-.22, teeth=0, gaze=(.0, -.20)),
 )
-LABEL = dict(neutral='neutral', polite='polite (on duty)', watch='checking his watch', halflaugh="the half-laugh he can't hold in", mug='finding the mug', voice="doing her voice",
+EXPR['stifle_c'] = dict(EXPR['stifle'], gaze=(-.12, .30))                # the same, the irises nearly centred in the crescents (the head still turned away)
+LABEL = dict(neutral='neutral', polite='polite (on duty)', watch='checking his watch', stifle='hiding a laugh behind his fist', halflaugh="the half-laugh he can't hold in", mug='finding the mug', voice="doing her voice",
              iknow='"I know."', scold='"You could\'ve just asked."')
 
 # how he holds his head for each face: degrees about X (minus = chin up), Y (roll), Z (turn to his left)
-POSE = dict(neutral=(-2, 1, 2), polite=(-3, -2, 3), watch=(7, 2, -7), halflaugh=(-6, 4, 8), mug=(11, 3, -5), voice=(-9, -13, 6), iknow=(10, 7, 3), scold=(6, -9, -5))
+POSE = dict(neutral=(-2, 1, 2), polite=(-3, -2, 3), watch=(7, 2, -7), halflaugh=(-6, 4, 8), stifle=(7, -5, -9), stifle_c=(7, -5, -9), mug=(11, 3, -5), voice=(-9, -13, 6), iknow=(10, 7, 3), scold=(6, -9, -5))
 
 
 def expr(name, **kw):
@@ -160,6 +163,14 @@ class Head:
             base = S.sub(base, S.ellip(c + v3(0, -.12, .0), (.182, .140, .160)), k=.10)
         for k, c in EYE.items():
             base = S.union(base, S.tube([c + v3(-.14, -.050, -.175), c + v3(0, -.098, -.210), c + v3(.14, -.050, -.175)], [.012, .016, .012]), k=.07)
+        cw = e.get('crow', 0.0)
+        if cw > 0:                                                     # a real smile in the eyes: crow's feet, and the bulge it pushes up under them
+            for k, c in EYE.items():
+                s = -1 if k == 'r' else 1
+                for j, dz in enumerate((.080, .012, -.058)):
+                    pts = snap(base, [c + v3(s * .190, .040, dz * .30), c + v3(s * .262, .112, dz * .95 + .004), c + v3(s * .332, .188, dz * 1.50 + .008)])
+                    base = S.sub(base, S.tube(pts, [.003, .0070 * cw, .002]), k=.016)
+                base = S.union(base, S.tube([c + v3(-.13, -.070, -.150), c + v3(0, -.122, -.172), c + v3(.13, -.070, -.150)], [.016 * cw, .028 * cw, .016 * cw]), k=.06)
         # ---------------------------------------------------------------- the nose: long, straight, a soft round end turned up a little
         nw = e['nose']
         tip = v3(.006, -.950 - .01 * nw, -.120 + .03 * nw)
