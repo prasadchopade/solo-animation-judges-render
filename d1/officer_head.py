@@ -24,18 +24,18 @@ NEUTRAL = dict(
 
 EXPR = dict(
     # on duty
-    polite=dict(lid_r=.84, lid_l=.83, low_r=.32, low_l=.31, brow_r=.46, brow_l=.50, tilt_r=-.34, tilt_l=-.32, smile=.42, wide=.06, cheek=.40, skew=.06,
+    polite=dict(lid_r=.84, lid_l=.83, low_r=.32, low_l=.31, brow_r=.46, brow_l=.50, tilt_r=-.34, tilt_l=-.32, smile=.48, wide=.06, cheek=.42, skew=.06,
                 gaze=(0.0, .02)),
-    halflaugh=dict(lid_r=.50, lid_l=.60, low_r=.86, low_l=.74, brow_r=.66, brow_l=.52, tilt_r=-.60, tilt_l=-.42, smile=1.00, wide=.42, press=.90, skew=.62,
-                   cheek=1.05, puff=.45, dimple=1.0, gaze=(-.12, -.14)),
-    mug=dict(lid_r=.95, lid_l=.94, low_r=.10, low_l=.10, brow_r=.62, brow_l=.66, tilt_r=-.66, tilt_l=-.60, smile=.0, open=.08, wide=-.18, cheek=.12, skew=.0,
+    halflaugh=dict(lid_r=.72, lid_l=.78, low_r=1.00, low_l=.88, brow_r=.74, brow_l=.60, tilt_r=-.48, tilt_l=-.32, smile=1.05, wide=.45, press=.95, skew=.60,
+                   cheek=1.10, puff=.40, dimple=1.0, gaze=(-.18, -.16)),
+    mug=dict(lid_r=.95, lid_l=.94, low_r=.12, low_l=.12, brow_r=.62, brow_l=.66, tilt_r=-.66, tilt_l=-.60, smile=.04, open=.08, wide=-.18, cheek=.14, skew=.0,
              gaze=(.04, -.42)),
     # at her door, in the mask
-    voice=dict(lid_r=.46, lid_l=.36, low_r=.46, low_l=.50, brow_r=1.10, brow_l=.98, tilt_r=-.10, tilt_l=.02, purse=1.0, smile=.25, wide=-.30, cheek=.65,
-               chin=.70, skew=-.40, gaze=(.0, -.08)),
-    iknow=dict(lid_r=.64, lid_l=.62, low_r=.52, low_l=.50, brow_r=.36, brow_l=.40, tilt_r=-.40, tilt_l=-.36, smile=.58, wide=.14, cheek=.60, skew=.12,
+    voice=dict(lid_r=.64, lid_l=.54, low_r=.50, low_l=.56, brow_r=1.12, brow_l=1.00, tilt_r=-.12, tilt_l=.0, purse=.85, smile=.25, wide=-.28, cheek=.65,
+               chin=.70, skew=-.40, gaze=(.0, -.06)),
+    iknow=dict(lid_r=.72, lid_l=.70, low_r=.56, low_l=.54, brow_r=.40, brow_l=.44, tilt_r=-.42, tilt_l=-.38, smile=.62, wide=.14, cheek=.64, skew=.08,
                gaze=(.02, -.24)),
-    scold=dict(lid_r=.80, lid_l=.82, low_r=.36, low_l=.35, brow_r=.56, brow_l=.42, tilt_r=-.92, tilt_l=-.74, smile=.20, open=.14, wide=.04, cheek=.36,
+    scold=dict(lid_r=.80, lid_l=.82, low_r=.38, low_l=.37, brow_r=.58, brow_l=.44, tilt_r=-.85, tilt_l=-.68, smile=.22, open=.13, wide=.04, cheek=.38,
                skew=-.22, teeth=1, gaze=(.0, -.20)),
 )
 LABEL = dict(neutral='neutral', polite='polite (on duty)', halflaugh="the half-laugh he can't hold in", mug='finding the mug', voice="doing her voice",

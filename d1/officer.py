@@ -541,14 +541,17 @@ def build(E, outfit='duty', cap=True, mask=None, pose=None, parts='full', detail
             nb = notebook(keep, m)
             c = np.array(Mx @ Vector((0.0, .42, -.20))) + fc * .040
             yb = -fc; zb = Y; xb = np.cross(yb, zb); nb.matrix_world = Matrix.Translation(c.tolist()) @ Matrix(np.stack([xb, yb, zb], 1).tolist()).to_4x4()
-        elif kind == 'pistol':                                         # the banana held like a pistol: grip up through the fist, index along it
-            D = np.array([-side * .52, -.82, .22]); D /= np.linalg.norm(D)
-            Mx = put_hand(keep, m, wr + frm * .03, D, (-side * 1.0, 0, 0), 'pistol', side > 0, d=d)
+        elif kind == 'pistol':                                         # the banana held like a pistol: it rises out of his fist and levels off
+            D = np.array([side * .55, -.83, .06]); D /= np.linalg.norm(D)                   # where he points it
+            gu = math.cos(math.radians(30)) * np.array([0, 0, 1.0]) + math.sin(math.radians(30)) * D; gu /= np.linalg.norm(gu)
+            Xh = -gu; Yh = D - (D @ Xh) * Xh; Yh /= np.linalg.norm(Yh); Zh = np.cross(Xh, Yh)
+            Mx = put_hand(keep, m, wr + frm * .03, Yh, -Zh, 'pistol', side > 0, d=d)
             from . import props as PR
             pm = pm or PR.materials(); ban = PR.banana(pm, 'o_banana', seed=5); keep(ban)
-            tb = np.array([1.0, 0, .377]); tb /= np.linalg.norm(tb); nb_ = np.array([-.377, 0, 1.0]); nb_ /= np.linalg.norm(nb_)
+            tg = .12; sl = .088 * 4 * (1 - 2 * tg) / .56                                      # held near the stalk
+            tb = np.array([1.0, 0, sl]); tb /= np.linalg.norm(tb); nb_ = np.array([-sl, 0, 1.0]); nb_ /= np.linalg.norm(nb_)
             Rb = np.stack([[-1.0, 0, 0], [0, -1.0, 0], [0, 0, 1.0]], 1) @ np.stack([tb, nb_, np.cross(tb, nb_)], 0)
-            g_b = np.array([-.168, 0, .0563]); hs = .33
+            g_b = np.array([(tg - .5) * .56, 0, .088 * (1 - (2 * tg - 1) ** 2)]); hs = .33
             ban.matrix_world = Mx @ Matrix.Translation((.10, .30, -.475)) @ Matrix(Rb.tolist()).to_4x4() @ Matrix.Scale(1 / hs, 4) @ Matrix.Translation((-g_b).tolist())
             info['pistol_hand'] = Mx
         elif kind == 'behind':                                         # palm up behind his back, her mug standing on it, steaming
