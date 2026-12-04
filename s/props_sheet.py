@@ -12,8 +12,11 @@ GRADE = dict(vignette=.26, lift=(.010, .011, .015), threshold=1.35, glow=.085, s
 LOG = {}
 
 
-def stage():
-    bl.reset(); tm = T.build(T.materials(), foot_power=A['foot']); return tm, P.materials(tm)
+def stage(nails=True):
+    bl.reset(); tm = T.build(T.materials(), foot_power=A['foot'])
+    for o in bpy.data.objects:
+        if o.name.startswith('nail') and not nails: o['off'] = 1                # in close-ups the floor's nail heads read as specks
+    return tm, P.materials(tm)
 
 
 def prop_light(c=(0, 0, .2), k=1.0, d=1.0, rim=1.0, foot=1.0):
@@ -26,6 +29,7 @@ def prop_light(c=(0, 0, .2), k=1.0, d=1.0, rim=1.0, foot=1.0):
     bl.light('AREA', tuple(c + np.array((-1.7, 1.9, 1.3)) * d), tuple(c), 120 * rim * k * d * d, (1, .36, .22), .8 * d, name='rim_red')
     bl.light('AREA', tuple(c + np.array((1.6, 1.8, 1.7)) * d), tuple(c), 140 * rim * k * d * d, bl.kelvin(5400), .8 * d, name='rim_cool')
     bl.light('SPOT', (-.2, -.9, 5.6), (-.1, 2.75, 1.5), 420 * k, (1, .50, .42), .5, spot=58, blend=1.0, name='glow_curtain')
+    bl.light('AREA', tuple(c + np.array((-1.1, -2.1, 1.5)) * d), tuple(c), 55 * k * d * d, bl.kelvin(5000), .28 * d, size_y=1.3 * d, name='strip')   # a tall soft light: long highlights on glaze and metal
 
 
 def set_light(c=(0, .3, 1.8), k=1.0, spread=44):
@@ -50,7 +54,7 @@ def family(o):
 
 # ------------------------------------------------------------------------------------------------ the scenes: each returns [(shot, camera, w, h)]
 def mugs(k):
-    tm, pm = stage()
+    tm, pm = stage(False)
     a = P.mug(pm, 'mug_his', tea=True, steam_k=k, seed=1, lean=(-.02, .03)); a.location = (-.205, .03, 0); a.rotation_euler = (0, 0, R(160))
     b = P.mug(pm, 'mug_hers', chipped=True, dent=1.0, tea=True, steam_k=k, seed=2, lean=(.02, .03)); b.location = (.20, -.05, 0); b.rotation_euler = (0, 0, R(20))
     prop_light((0, 0, .22)); c = cam((0, -3.30, 1.12), (0, .0, .27), 70, 1.6, (.12, -.16, .22))
@@ -58,19 +62,20 @@ def mugs(k):
 
 
 def banana():
-    tm, pm = stage(); b = P.banana(pm); b.location = (0, 0, .054); b.rotation_euler = (R(90), 0, R(-14))
-    prop_light((0, 0, .06), d=.8); c = cam((0, -1.85, 1.30), (0, .02, .04), 72, 1.8, (0, -.04, .06))
+    tm, pm = stage(False); b = P.banana(pm); b.location = (0, 0, .016); b.rotation_euler = (0, 0, R(-18))
+    prop_light((0, 0, .08), d=.8); c = cam((.10, -1.70, .44), (0, 0, .075), 58, 2.0, (0, -.03, .08))
     return [('banana', c, A['sq'], A['sq'])]
 
 
 def evidence():
-    tm, pm = stage(); e = P.evidence(pm); e.rotation_euler = (0, 0, R(5))
-    prop_light((0, -.10, .02), d=.9); c = cam((0, -1.55, 2.05), (0, -.10, 0), 56, 2.2, (-.05, -.30, .02))
-    return [('evidence', c, A['sq'], A['sq'])]
+    tm, pm = stage(False); e = P.evidence(pm); e.rotation_euler = (0, 0, R(4))
+    sp = bl.empty('ev_reel', (.02, .39, 0)); T.spool(tm, 3, r=.27, h=.46, parent=sp)                    # what it leans on: a cotton reel
+    prop_light((-.03, 0, .40), d=1.0); c = cam((-.03, -2.70, .62), (-.03, .05, .40), 82, 2.8, (-.08, -.05, .30))
+    return [('evidence', c, A['fw'], A['fh'])]
 
 
 def handbag():
-    tm, pm = stage(); b = P.handbag(pm); b.rotation_euler = (0, 0, R(-8))
+    tm, pm = stage(False); b = P.handbag(pm); b.rotation_euler = (0, 0, R(-8))
     prop_light((0, 0, .42)); c = cam((0, -3.45, 1.35), (0, 0, .44), 66, 1.8, (.10, -.20, .55))
     return [('handbag', c, A['sq'], A['sq'])]
 
@@ -86,7 +91,7 @@ def bank(pose):
 
 def steps():
     tm, pm = stage(); F.steps(pm)
-    set_light((0, .1, .5), spread=34); bl.light('AREA', (-2.2, -2.4, 2.4), (0, .2, .7), 120 * A['key'], bl.kelvin(4300), 1.0, name='step_key')
+    set_light((0, .1, .5), k=.70, spread=34); bl.light('SPOT', (-3.2, -1.0, 1.9), (0, .35, .70), 900 * A['key'], bl.kelvin(4300), .15, spot=40, blend=.5, name='step_rake')   # raking from the wing: the hollows fill with shadow
     c = cam((0, -6.0, 2.2), (0, .05, .52), 52, 3.0, (0, .0, .6))
     return [('steps', c, A['sq'], A['sq'])]
 
@@ -98,9 +103,9 @@ def door():
 
 
 def signs():
-    tm, pm = stage(); roots = {}
+    tm, pm = stage(False); roots = {}
     for k in F.SIGNS: roots[k] = F.sign(tm, k, (0, 0, 0))
-    prop_light((0, 0, .86), d=1.2); c = cam((0, -3.30, 1.00), (0, 0, .86), 60, 2.8, (0, -.02, .86)); out = []
+    prop_light((0, 0, .86), k=.80, d=1.2); c = cam((0, -3.30, 1.00), (0, 0, .86), 60, 2.8, (0, -.02, .86)); out = []
     for k in F.SIGNS: out.append(('sign_' + k, c, A['sq'], A['sq'], [o for kk, r in roots.items() if kk != k for o in family(r)]))
     return out
 
@@ -112,9 +117,9 @@ for what in A['what'].split(','):
         t0 = time.time(); shots = SCENES[what](); bl.log('BUILT', what, round(time.time() - t0, 1))
         for sh in shots:
             shot, c, w, h = sh[:4]; hide = sh[4] if len(sh) > 4 else []
+            hs = set(o.name for o in hide)
             for o in bpy.data.objects:
-                if o.type != 'LIGHT' and o.type != 'CAMERA': o.hide_render = False
-            for o in hide: o.hide_render = True
+                if o.type not in ('LIGHT', 'CAMERA'): o.hide_render = bool(o.get('off', 0)) or o.name in hs
             bpy.context.scene.camera = c; t1 = time.time()
             bl.render(f"out/{A['name']}_{shot}", w, h, A['spp'], look=GRADE, save_npz=bool(A['npz']))
             LOG[shot] = dict(build=round(t1 - t0, 1), render=round(time.time() - t1, 1))

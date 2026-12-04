@@ -115,7 +115,7 @@ def wallpaper(name, a='#1f3b36', b='#2a4d46', stripe='#b89a52'):
     M.out(t, M.principled(t, color=col, rough=.8, spec=.2, normal=M.bump(t, M.noise(t, co, 60, 3, .6), .1, .003))); return m
 
 
-def stone_mat(name='p_stone', light='#cbc1aa', mid='#b2a78f', dark='#958a74'):
+def stone_mat(name='p_stone', light='#c9c7c0', mid='#aeaca4', dark='#8d8b84'):
     """Old sandstone: mottled, darker in its cracks and corners; where people sit it's worn smooth, a shade darker, and shines."""
     m, t = M.new(name); co = M.coord(t); dent = M.attr(t, 'dent', 'Fac')
     n1 = M.noise(t, co, 2.0, 4, .6); n2 = M.noise(t, co, 9, 4, .65); n3 = M.noise(t, co, 42, 3, .7)
@@ -123,8 +123,10 @@ def stone_mat(name='p_stone', light='#cbc1aa', mid='#b2a78f', dark='#958a74'):
     base = M.mixc(t, 1.0, base, M.ramp(t, n2, [(.3, (.86, .86, .86)), (.7, (1.06, 1.06, 1.06))]), 'MULTIPLY')
     ao = M.nd(t, 'ShaderNodeAmbientOcclusion', {'Distance': .06}); grime = M.maprange(t, ao.outputs['AO'], .55, 1.0, 1.0, 0.0)
     base = M.mixc(t, M.mth(t, 'MULTIPLY', grime, .55), base, srgb('#4c4337'))
-    base = M.mixc(t, M.mth(t, 'MULTIPLY', dent, .70), base, srgb('#857761'))
-    rough = M.mth(t, 'ADD', M.maprange(t, n3.outputs[0], .3, .7, .78, .92), M.mth(t, 'MULTIPLY', dent, -.52))
+    up = M.maprange(t, M.nd(t, 'ShaderNodeSeparateXYZ', {0: M.nd(t, 'ShaderNodeNewGeometry').outputs['Normal']}).outputs[2], .3, .9)
+    base = M.mixc(t, M.mth(t, 'MULTIPLY', up, .45), base, srgb('#d4d2ca'))                    # treads paler than risers
+    base = M.mixc(t, M.mth(t, 'MULTIPLY', dent, .88), base, srgb('#6a6153'))
+    rough = M.mth(t, 'ADD', M.maprange(t, n3.outputs[0], .3, .7, .78, .92), M.mth(t, 'MULTIPLY', dent, -.58))
     b = M.bump(t, n3, M.mth(t, 'SUBTRACT', .38, M.mth(t, 'MULTIPLY', dent, .30)), .006); b = M.bump(t, n2, .22, .02, b)
     M.out(t, M.principled(t, color=base, rough=rough, spec=.38, normal=b)); return m
 
@@ -266,7 +268,7 @@ def geranium(loc, seed=3, k=1.0):
         c = base + [0, 0, .05 * k] + d * rng.uniform(.13, .21) * k; nrm = unit(d + [0, 0, .8]); Rm = S.frame(nrm); rad = rng.uniform(.062, .088) * k
         a = np.linspace(0, 2 * np.pi, 30, endpoint=False); pts = [c]
         for f in (.2, .4, .6, .8, 1.0):
-            rr = rad * f * (1 + .07 * np.sin(8 * a + i)); loc_ = np.stack([rr * np.cos(a), rr * np.sin(a), .30 * rad * f * f], 1); pts.append(c + loc_ @ Rm.T)
+            rr = rad * f * (1 + .07 * np.sin(8 * a + i)); loc_ = np.stack([rr * np.cos(a), rr * np.sin(a), np.full(30, .30 * rad * f * f)], 1); pts.append(c + loc_ @ Rm.T)
         V = np.vstack([pts[0][None]] + pts[1:]); j = np.arange(30); jj = (j + 1) % 30
         T_ = [np.stack([np.zeros(30, int), 1 + j, 1 + jj], 1)] + [P.tris(np.stack([1 + r * 30 + j, 1 + (r + 1) * 30 + j, 1 + (r + 1) * 30 + jj, 1 + r * 30 + jj], 1))[:, ::-1] for r in range(4)]
         ring = np.concatenate([[0], np.repeat([.2, .4, .6, .8, 1.0], 30)]); col = np.where(((ring > .45) & (ring < .75))[:, None], np.array(srgb('#3d5f2c')), np.array(srgb('#55873e')))
@@ -329,10 +331,10 @@ SIGNS = {'rob8': [('8', .46), ('ROBBERIES', .205)], 'ifnot': [('IF NOT', .25), (
          'fri': [('FRIDAY', .32)], 'fri6': [('FRIDAY', .27), ('6 PM', .27)], 'tue': [('TUESDAY', .26)]}
 
 
-def sign(tm, which, loc=(0, 0, 0), yaw=0.0, w=1.10, h=.88, card='#cdbb97', ink='#3a0806', gap=.085):
+def sign(tm, which, loc=(0, 0, 0), yaw=0.0, w=1.10, h=.88, card='#cdbb97', ink='#2a0402', gap=.085):
     """The easel (theatre.easel) with one of the six cards, its lines sized one by one so each fills the card."""
     root = T.easel(tm, loc, [' '], w, h, yaw, card=card, ink=ink); c = next(o for o in root.children if o.name.startswith('card'))
-    lines = SIGNS[which]; caps = [.70 * s for _, s in lines]; z = (sum(caps) + gap * (len(lines) - 1)) / 2; mt = M.plain('sink_' + which, srgb(ink), .5, bump_s=.2, scale=4)
+    lines = SIGNS[which]; caps = [.70 * s for _, s in lines]; z = (sum(caps) + gap * (len(lines) - 1)) / 2; mt = M.plain('sink_' + which, srgb(ink), .72, spec=.3, bump_s=.2, scale=4)
     for i, (txt, s) in enumerate(lines):
         T.painted_letters(txt, s, mt, c, -.018, z - caps[i] / 2, seed=40 + 7 * i, maxw=w * .82); z -= caps[i] + gap
     return root

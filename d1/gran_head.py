@@ -141,7 +141,7 @@ class Head:
         nw = e['nose']
         tip = v3(.008, -.915 - .01 * nw, -.035 + .03 * nw)
         base = S.union(base, S.tube([(0, -.655, .175), (0, -.735, .095), (.004, -.83, .020), tip], [.042, .054, .084, .116], k=.03), k=.07)
-        base = S.union(base, S.ellip(tip, (.128, .118, .115)), k=.05)
+        base = S.union(base, S.ellip(tip, (.120, .114, .110)), k=.05)
         for s in (-1, 1):
             base = S.union(base, S.ellip((s * (.112 + .02 * nw) + .006, -.805, -.090 + .028 * nw), (.082, .095, .072)), k=.05)
             base = S.sub(base, S.ellip((s * .062 + .006, -.874, -.146 + .022 * nw), (.036, .046, .032)), k=.03)
@@ -305,9 +305,9 @@ class Head:
     def _glasses(self):
         """Big round frames, a little crooked, resting on her nose and pushed out by her cheeks and the knit."""
         e = self.E
-        self.RL, self.RR = .188, .030                                 # lens radius, rim thickness
+        self.RL, self.RR = .182, .030                                 # lens radius, rim thickness
         R = S.euler(-8, 3.5, 0)                                       # tilted in at the bottom; crooked
-        sep, x0 = .290, .004
+        sep, x0 = .306, .004
         solid = self.solid
         ys = np.linspace(-1.3, -.45, 300).astype(F)
 
@@ -335,11 +335,14 @@ class Head:
             h0 = self.temple_start[k]
             ear = v3(s * .735, .10, .17)
             pts = np.array([h0 + (ear - h0) * t for t in np.linspace(0, 1, 22)], np.float32)
-            pts = np.vstack([pts, [ear + v3(-s * .005, .10, -.06), ear + v3(-s * .012, .16, -.16)]]).astype(np.float32)
-            for _ in range(12):
-                pts[1:-1] = .5 * pts[1:-1] + .25 * (pts[:-2] + pts[2:])
-                d = solid(pts) - F(.016 + .010)
-                pts = pts - S.grad(solid, pts, .01) * np.minimum(d, 0)[:, None]
+            pts = np.vstack([pts, [ear + v3(-s * .02, .085, -.075), ear + v3(-s * .05, .12, -.17)]]).astype(np.float32)
+            xs = np.linspace(1.25, 0, 500).astype(F)                   # seen from the side: lay it over whatever sticks out most
+            for _ in range(3):
+                for i in range(1, len(pts)):
+                    Pq = np.stack([s * xs, np.full_like(xs, pts[i, 1]), np.full_like(xs, pts[i, 2])], 1)
+                    j = int(np.argmax(solid(Pq) < F(.016 + .010)))
+                    pts[i, 0] = s * max(abs(float(pts[i, 0])), float(xs[max(j - 1, 0)]))
+                pts[1:-1, 0] = s * np.maximum(np.abs(pts[1:-1, 0]), np.abs(.5 * pts[1:-1, 0] + .25 * (pts[:-2, 0] + pts[2:, 0])))
             self.temples.append(pts)
 
     def _frame(self, g0, R, sep, nose=None):
