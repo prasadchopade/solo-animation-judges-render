@@ -65,7 +65,7 @@ def mugs(k):
 
 def banana():
     tm, pm = stage(False); b = P.banana(pm); b.location = (0, 0, .055); b.rotation_euler = (0, R(8), R(-18))   # tipped so its stalk clears the floor
-    prop_light((0, 0, .08), d=.8); c = cam((.10, -1.70, .44), (0, 0, .075), 66, 2.0, (0, -.03, .08))
+    prop_light((0, 0, .08), d=.8); c = cam((.07, -1.70, .44), (-.03, 0, .075), 58, 2.0, (0, -.03, .08))   # the whole of it, stalk to tip
     return [('banana', c, A['sq'], A['sq'])]
 
 

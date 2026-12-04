@@ -39,6 +39,10 @@ else:                                                                   # the st
 if A['view'] == 'face':
     V, Q = HP.curtain(y=4.4)
     bl.make_mesh('curtain', V, Q, M.velvet('v', S.srgb('#3a0d12'), S.srgb('#a32a2a')))
+if A['outfit'] == 'duty' and cap:                                      # a soft fill on his hair alone, under the cap's shadow (it touches nothing else)
+    hz = O.HEAD[2]; fills = [bl.light('AREA', (sx * 1.7, 2.3, hz + .9), (0, 0, hz - .05), 55, bl.kelvin(3900), .9, name='hair_fill') for sx in (-1, 1)]
+    fills.append(bl.light('AREA', (0, -3.6, hz + .35), (0, 0, hz - .05), 26, bl.kelvin(4200), 1.6, name='hair_fill'))
+    bl.unlink_light(fills, [o for o in bpy.data.objects if o.type in ('MESH', 'CURVES', 'CURVE', 'FONT') and not o.name.startswith(('o_hairclay', 'o_hair'))])
 for v in A['views'].split(','):
     root.rotation_euler = (0, 0, R({'front': 0.0, '34': A['turn34'], 'back': 180.0, 'back34': 150.0, 'q': -25.0}[v]))
     if A['view'] == 'face':

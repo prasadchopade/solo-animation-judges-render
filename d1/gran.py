@@ -182,7 +182,7 @@ def wool_switch(m):
     for mat in (m['knit'], m['fz']):
         nt = mat.node_tree; at = next((n for n in nt.nodes if n.bl_idname == 'ShaderNodeAttribute' and n.attribute_name == 'Col'), None)
         if at is None: continue
-        hsv = nt.nodes.new('ShaderNodeHueSaturation'); hsv.inputs['Saturation'].default_value = .10; hsv.inputs['Value'].default_value = .16
+        hsv = nt.nodes.new('ShaderNodeHueSaturation'); hsv.inputs['Saturation'].default_value = .0; hsv.inputs['Value'].default_value = .07
         hsv.inputs['Fac'].default_value = 0.0
         for l in list(getattr(at.outputs['Color'], 'links', [])):
             to = l.to_socket; nt.links.remove(l); nt.links.new(hsv.outputs['Color'], to)
