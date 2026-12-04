@@ -28,16 +28,16 @@ def main(name):
     from vlab import ears, listen, werr, pink
     from laugh import ast
     x, sr = sf.read(os.path.join(HERE, 'tr', name + '.wav'), dtype='float32'); meta = json.load(open(os.path.join(HERE, 'tr', name + '.json'), encoding='utf-8'))
-    L, TP = lufs(x, sr); m = x.mean(1) if x.ndim == 2 else x; x16 = librosa.resample(m, orig_sr=sr, target_sr=16000).astype(np.float32)
+    script = meta.get('script', SCRIPT); L, TP = lufs(x, sr); m = x.mean(1) if x.ndim == 2 else x; x16 = librosa.resample(m, orig_sr=sr, target_sr=16000).astype(np.float32)
     e1, e2 = ears(); rows = []
     for cond in ('clean', 'phone', 'room'):
         if cond == 'phone': z = signal.sosfilt(signal.butter(4, [300, 7000], 'band', fs=16000, output='sos'), x16); z = (np.tanh(z / (np.abs(z).max() + 1e-9) * 2) * .5).astype(np.float32)
         elif cond == 'room': pn = pink(len(x16)); a = np.sqrt(np.mean(x16[np.abs(x16) > np.abs(x16).max() * .05] ** 2)); z = (x16 + pn * a * 10 ** (-12 / 20) / np.sqrt(np.mean(pn ** 2))).astype(np.float32)
         else: z = x16
-        for nm, mdl in (('small', e1), ('large', e2)): h = listen(mdl, z); er, n = werr(SCRIPT, h); rows.append(dict(cond=cond, ear=nm, err=er, words=n, heard=h)); print(name, cond, nm, er, '/', n, '|', h, flush=True)
+        for nm, mdl in (('small', e1), ('large', e2)): h = listen(mdl, z); er, n = werr(script, h); rows.append(dict(cond=cond, ear=nm, err=er, words=n, heard=h)); print(name, cond, nm, er, '/', n, '|', h, flush=True)
     ear = ast(); laughs = []
     for ev in meta['events']:                                   # the classifier on every grandma line, as advice
-        if ev['what'] == 'frank':
+        if ev['what'] in ('frank', 'chorus'):
             a, b = int((ev['t'] + .3) * sr), int((ev['t'] + .3 + ev['secs']) * sr); r = ear(librosa.resample(m[a:b], orig_sr=sr, target_sr=24000)); laughs.append(dict(t=ev['t'], laugh=r['laugh'], top=r['top']))
     out = dict(name=name, secs=meta['secs'], lufs=L, true_peak=TP, ears=rows, laughs=laughs); os.makedirs('out/tablecheck', exist_ok=True)
     json.dump(out, open(f'out/tablecheck/{name}.json', 'w'), indent=1, ensure_ascii=False); print(json.dumps({k: v for k, v in out.items() if k != 'ears'}, ensure_ascii=False)[:1500], flush=True)
