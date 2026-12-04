@@ -1,0 +1,4 @@
+{"jobs": [
+ {"name": "keys_steps", "script": "s/fr_keys_officer.py", "args": "set=steps keys=SM w=540 h=960 spp=24 detail=0.6 fur=0.5 name=fr_keys"},
+ {"name": "keys_door", "script": "s/fr_keys_officer.py", "args": "set=door keys=DR2_a,DO w=540 h=960 spp=24 detail=0.6 fur=0.5 name=fr_keys"}
+]}

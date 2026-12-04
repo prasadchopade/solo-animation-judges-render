@@ -20,9 +20,9 @@ SAFE_C = (237 / 540, 451 / 960)                      # the middle of the safe zo
 # where people and sets stand (stage units). Him: root, yaw (deg), scale O.SC. Her: root, yaw.
 PLACE = dict(
     steps=(0, YS, 0),
-    SB_him=((-1.02, -.86, .25), -38.0),              # on the bottom step, left of his dent, turned to camera-right
+    SB_him=((-1.02, -.86, .25), 5.0),                # on the bottom step, left of his dent, three-quarters to us
     door_y=.40, door_open=96.0,                      # her door's face, how far its leaf swings in
-    DR2_him=((.95, -.30, 0.0), -69.3),               # outside, side-on, the banana at her (his aim: 29 deg in front of his right side)
+    DR2_him=((1.20, -.50, 0.0), -69.6),               # outside, side-on, the banana at her (his aim: 29 deg in front of his right side)
     DR2_her=((.0, .52, .20), 25.0),                  # in her doorway, on the hall floor (the threshold's height), turned to him
 )
 
@@ -41,11 +41,11 @@ def aim(cam, subj, want, lens):
 SEAT_W = np.array(O.DENT) + np.array([0, YS, 0])     # his dent, on the stage
 CAMS = {}
 CAMS['SB'] = ((.55, -5.15, .95), None, 46.0, 5.6, (-1.02, -.86, 1.0))
-CAMS['SM'] = ((.95, -3.55, 1.45), None, 50.0, 4.0, tuple(SEAT_W + [0, -.35, .55]))
-CAMS['DR2'] = ((-2.05, -3.15, 1.62), None, 38.0, 5.6, (.45, .10, 1.75))
-CAMS['DG'] = ((1.15, -1.85, 1.66), None, 52.0, 2.8, (.0, .44, 1.68))
+CAMS['SM'] = ((.95, -3.55, 1.12), None, 44.0, 4.0, tuple(SEAT_W + [0, -.35, .55]))
+CAMS['DR2'] = ((-2.15, -3.40, 1.70), None, 38.0, 5.6, (.55, .05, 1.85))
+CAMS['DG'] = ((1.15, -1.85, 1.66), None, 46.0, 2.8, (.0, .44, 1.68))
 CAMS['DO'] = None                                    # set from his head once he's built (lens 138, his eye height, 6.8 = 11 x O.SC away)
-SUBJ = dict(SB=((-1.02, -.86, 1.42), SAFE_C), SM=(tuple(SEAT_W + [0, -.30, .45]), SAFE_C), DR2=((.45, .10, 1.62), SAFE_C), DG=((.0, .48, 1.52), SAFE_C))
+SUBJ = dict(SB=((-1.02, -.86, 1.42), SAFE_C), SM=(tuple(SEAT_W + [0, -.36, .62]), SAFE_C), DR2=((.58, .02, 1.80), SAFE_C), DG=((.0, .48, 1.52), SAFE_C))
 for k, (subj, want) in SUBJ.items():
     loc, _, lens, fs, foc = CAMS[k]; CAMS[k] = (loc, aim(loc, subj, want, lens), lens, fs, foc)
 
@@ -230,12 +230,12 @@ else:
             remember(gob); show(gob); hf = head_at(ginf); day_door([hf])
             render(k, CAMS['DG'], dict(her=pick(gob, 'g_', 'gran'), hands=pick(gob, 'g_hand', 'gran_hand')))
         elif k == 'DO':                               # his close: the face sheet's lens and height, from where she stands
-            (rt, inf), ob = him_stand(OH.expr('iknow'), dict(l='hang', r='pistol_down'), 'off', False, (6, 4, -28), *PLACE['DR2_him'])
+            (rt, inf), ob = him_stand(OH.expr('iknow'), dict(l='hang', r='pistol_down'), 'off', False, (6, 4, -12), PLACE['DR2_him'][0], -110.0)   # turned to her
             remember(ob); show(ob); bpy.context.view_layer.update()
             hc = head_at(inf); her_face = np.array(PLACE['DR2_her'][0]) + [0, 0, 1.50]
             dvec = her_face - hc; dvec[2] = 0; dvec /= np.linalg.norm(dvec)
             eye = hc + np.array([0, 0, .06 * O.SC]); loc = eye + dvec * 11 * O.SC
-            CAMS['DO'] = (tuple(loc), tuple(hc + [0, 0, -.04 * O.SC]), 138.0, 1.6, tuple(hc - dvec * .45 * O.SC))
+            CAMS['DO'] = (tuple(loc), aim(loc, hc, SAFE_C, 138.0), 138.0, 1.6, tuple(hc - dvec * .45 * O.SC))   # his face in the safe zone's middle
             mine = set(o.name for o in ob)            # from where she stands: only he is seen; behind him, the stage's red velvet (his face sheet's)
             for o in bpy.data.objects:
                 if o.name not in mine and o.type in ('MESH', 'CURVES'): o.visible_camera = False

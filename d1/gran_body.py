@@ -88,6 +88,8 @@ POSES = dict(
     curtsy=dict(r=((-.48, -.04, .70), (-.68, -.12, .52), 'pinch', (-.30, -.3, -1), (1, .2, 0)),
                 l=((.48, -.04, .70), (.68, -.12, .52), 'pinch', (.30, -.3, -1), (-1, .2, 0)), bag=None, lift=-.12, lean=12.0, legs='curtsy',
                 pull=[((-.22, -.05, .56), (-.68, -.14, .47)), ((.22, -.05, .56), (.68, -.14, .47))]),   # her skirt held out at both sides: a fan from hip and hem
+    sit=dict(r=((-.33, -.06, .80), (-.17, -.27, .66), 'rest', (.3, -1, -.15), (0, 0, -1)), l=((.33, -.06, .80), (.17, -.27, .66), 'rest', (-.3, -1, -.15), (0, 0, -1)),
+             bag=None, lift=0.0, lean=-3.0, legs='sit'),                        # sitting in her dent, hands in her lap (her bag stands beside her: bag_at)
     rob=dict(r=((-.430, .08, .775), (-.470, -.16, .920), 'rest', (-.05, -1, .25), (.6, 0, -.8)),
              l=((.470, -.06, 1.18), (.620, -.130, 1.430), 'gun', None, None), bag='r', lift=.085, lean=5.0, legs='tiptoe', aim=(.86, -.16, .48), back=(-.45, -.35, .82)),
 )
@@ -132,7 +134,7 @@ def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=N
     def kup(o):
         o.parent = up; o.matrix_parent_inverse = Matrix.Translation([-float(a) for a in off]); return o
     b = core(); mustard = np.array(srgb('#c9962a'))                          # (the cardigan's colour: its sleeves need it too)
-    kd = repr((po.get('pull'), d))
+    kd = repr((po.get('pull'), po['legs'], d))
     if fresh('dress', kd):
         # ---------------------------------------------------------------- the dress: a bodice under the cardigan, the skirt below it
         skirt = S.union(S.grow(b, .016), S.scale3(S.cone((0, .045, .64), (0, .060, .300), .330, .445), (1, .82, 1)), k=.08)
@@ -143,6 +145,10 @@ def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=N
             fan = S.union(S.tube([tuple(a_), tuple(mid_), tuple(b_)], [.19, .13, .045]), S.tube([tuple(hem_), tuple((hem_ + b_) / 2), tuple(b_)], [.17, .11, .045]), k=.08)
             skirt = S.union(skirt, fan, k=.10)
         skirt = S.inter(skirt, S.halfspace((0, 0, -1), -.310 + .006), k=.01)
+        if po['legs'] == 'sit':                                                # sitting: the skirt over her lap, falling a little at her knees
+            skirt = S.union(S.grow(b, .016), S.scale3(S.cone((0, .045, .64), (0, .05, .50), .330, .370), (1, .82, 1)), k=.08)
+            skirt = S.union(skirt, S.union(S.box((0, -.15, .57), (.30, .20, .065), .06), S.box((0, -.33, .47), (.29, .045, .13), .045), k=.05), k=.06)
+            skirt = S.inter(skirt, S.halfspace((0, 0, -1), -.33), k=.01)
 
         def sfold(P, N):
             a = np.arctan2(P[:, 0], -(P[:, 1] - .04)); lo_ = np.clip((.62 - P[:, 2]) / .25, 0, 1)
@@ -241,11 +247,9 @@ def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=N
             tis.location = [float(x) for x in (wr - T * .015 + nn * .050 + v3(0, 0, .02))]; tis.rotation_euler = Matrix(S.frame(T).tolist()).to_euler(); tis.scale = (.42,) * 3; kup(tis)
         done('tissue', kt)
     # ---------------------------------------------------------------- the head
-    kh = repr((sorted(E.items()), mask, d, fur, sorted(GH.OPTS.items())))
-    if fresh('head', kh):
-        hr, hd = gran.head(E, detail=detail, fur=fur, m=m, mask=mask); hr.parent = neck; hr.location = HEAD_AT; hr.scale = (HSC,) * 3
-        info['head'] = hr; info['hd'] = hd
-        done('head', kh, head=hr, hd=hd)
+    hst = parts.get('head_state')                                              # her head rebuilds only the parts that changed (gran.head)
+    hr, hd = gran.head(E, detail=detail, fur=fur, m=m, mask=mask, reuse=hst); hr.parent = neck; hr.location = HEAD_AT; hr.scale = (HSC,) * 3
+    parts['head_state'] = hd.state; info['head'] = hr; info['hd'] = hd
     if fresh('neck_pearls', repr(d)):
         kup(bl.sculpt('g_neck', S.cone((0, .035, 1.00), (0, .035, 1.17), .115, .100), (-.2, -.2, .95), (.2, .25, 1.3), .010 * d, m['skin'], disp=clay_disp, paint=lambda P, N: np.tile(np.array(srgb('#e4a787')), (len(P), 1))))
         # ---------------------------------------------------------------- her pearls: a short string at the neckline
@@ -340,6 +344,8 @@ def legs(po, m, keep, d, info):
         elif kind == 'curtsy':
             back = sx < 0
             hip = (sx * .115, .05, .53); kn = (sx * .13, (.15 if back else -.11), .28); base = np.array([sx * .10, (.31 if back else .00), 0]); heel_up = 42 if back else 0
+        elif kind == 'sit':                                                     # on a step: thighs forward, shins down, feet on the step below
+            hip = (sx * .115, .05, .60); kn = (sx * .13, -.29, .58); base = np.array([sx * .125, -.36, po.get('feet_z', .34)]); heel_up = 0
         else:
             hip = (sx * .115, .05, .62); kn = (sx * .125, .03, .34); base = np.array([sx * .118, .06, 0]); heel_up = 0
         # the shoe: built flat, turned out a little, the heel lifted about the ball of the foot

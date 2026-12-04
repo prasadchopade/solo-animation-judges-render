@@ -431,7 +431,7 @@ def bulb_sign(lines, w, h, power=10.0, name='sign', paint='#1d2742', letters='#f
     for li, (txt, cap) in enumerate(lines):
         zc = z - cap / 2; z -= cap * (1 + gap)
         widths = [BULB_WIDTH.get(ch, .74) * cap if ch != ' ' else .45 * cap for ch in txt]
-        sp = .30 * cap; tw = sum(widths) + sp * (len(txt) - 1); x = -tw / 2; rad = .0335 * cap / .23; spacing = .047 * cap / .23
+        sp = .22 * cap; tw = sum(widths) + sp * (len(txt) - 1); x = -tw / 2; rad = .0335 * cap / .23; spacing = .047 * cap / .23
         for k, ch in enumerate(txt):
             lw = widths[k]
             if ch != ' ':
