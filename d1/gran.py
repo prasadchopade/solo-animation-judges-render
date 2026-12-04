@@ -303,12 +303,12 @@ def bun(hd, m, keep, fur=1.0):
     rng = np.random.default_rng(101)
     # the dome: hair wrapped round it in long arcs, each a little higher at the end than the start, layered
     n = int(15000 * fur); k = 28
-    rx, rz, zc = .318, .330, .215
-    ph0 = rng.uniform(-.45, 1.30, n); dph = rng.uniform(.05, .22, n) * np.sign(rng.normal(size=n) + .6)
+    rx, rz, zc = .300, .312, .165                                      # a round ball, tucked into her hair: no hat brim
+    ph0 = rng.uniform(-.95, 1.30, n); dph = rng.uniform(.05, .22, n) * np.sign(rng.normal(size=n) + .6)
     th0 = rng.uniform(0, 2 * np.pi, n); dth = rng.uniform(1.6, 3.6, n)
     lay = rng.uniform(0, .024, n) ** 1.3
     u_ = np.linspace(0, 1, k)[None]
-    ph = np.clip(ph0[:, None] + dph[:, None] * u_, -.5, 1.42); th = th0[:, None] + dth[:, None] * u_
+    ph = np.clip(ph0[:, None] + dph[:, None] * u_, -1.0, 1.42); th = th0[:, None] + dth[:, None] * u_
     wob = .006 * np.sin(th * 3 + ph0[:, None] * 5)
     rr = rx * np.cos(ph) + lay[:, None] + wob; zz = zc + rz * np.sin(ph) + lay[:, None] * .6
     p = L(np.stack([rr * np.cos(th), rr * np.sin(th), zz], -1).reshape(-1, 3)).reshape(n, k, 3)
@@ -317,14 +317,14 @@ def bun(hd, m, keep, fur=1.0):
     keep(bl.strands('g_bun', p, .0062 * np.concatenate([np.linspace(.5, 1, 4), np.ones(k - 8), np.linspace(1, .35, 4)]), m['hair'], c))
     # one twist of rope round its waist, so it reads as wound, not moulded
     t = np.linspace(0, 1, 60); a = t * 2 * np.pi * 1.08 + .4
-    path = L(np.stack([(.312 + .014 * np.sin(t * 9)) * np.cos(a), (.312 + .014 * np.sin(t * 9)) * np.sin(a), .140 + .065 * t], 1))
+    path = L(np.stack([(.290 + .014 * np.sin(t * 9)) * np.cos(a), (.290 + .014 * np.sin(t * 9)) * np.sin(a), .060 + .065 * t], 1))
     p2, lock2 = W.along(path, (.052, .060, .060, .052), int(2600 * fur), locks=14, seed=106, span=(.30, .55), start=(0, .7), tight=.3, wave=.05, freq=5, twist=2.6, k=24)
     keep(bl.strands('g_twist', p2, .0056 * np.linspace(1, .4, 24), m['hair'], W.shade(len(p2), HAIR_D, HAIR_L, 107, lock2, .3)))
     # the hair gathered up from her scalp, showing in the ring of the hole (with the bandit mask her combed hair does this)
-    if hd.kind == 'hood':
+    if True:                                                          # (both masks: her hair drawn up from her scalp into it)
         n = int(1400 * fur)
         a = rng.uniform(0, 2 * np.pi, n); sw = .25 + rng.normal(size=n) * .05
-        r0 = .262 + rng.normal(size=n) * .012
+        r0 = (.262 if hd.kind == 'hood' else .30) + rng.normal(size=n) * .012
         roots = GH.snap(hd.f, L(np.stack([r0 * np.cos(a), r0 * np.sin(a), np.full(n, -.03)], 1)))
         mid = L(np.stack([.245 * np.cos(a + sw * .5), .245 * np.sin(a + sw * .5), np.full(n, .045)], 1))
         end = L(np.stack([.215 * np.cos(a + sw), .215 * np.sin(a + sw), np.full(n, .095)], 1))
@@ -349,7 +349,7 @@ def bun(hd, m, keep, fur=1.0):
         keep(bl.strands('g_wisp', wisp, .0040 * np.linspace(1, .35, 14), m['hair'], W.shade(n3, HAIR_D, HAIR_T, 106)))
     # two bobby pins
     for j, (ang, hh, tw) in enumerate(((.9, .25, .35), (3.6, .30, -.25))):
-        o = L((.330 * np.cos(ang), .330 * np.sin(ang), hh)); i_ = L((.12 * np.cos(ang + tw), .12 * np.sin(ang + tw), hh + .06))
+        o = L((.305 * np.cos(ang), .305 * np.sin(ang), hh)); i_ = L((.12 * np.cos(ang + tw), .12 * np.sin(ang + tw), hh + .06))
         dv = i_ - o; dv /= np.linalg.norm(dv); sd = np.cross(dv, d); sd /= np.linalg.norm(sd)
         pin = [o + dv * .13 + sd * .012, o + sd * .012 - dv * .004, o - dv * .014, o - sd * .012 - dv * .004, o - sd * .012 + dv * .13]
         keep(bl.tube_mesh('g_pin', S.catmull(pin, 5), .0065, m['pin'], seg=8))

@@ -556,7 +556,7 @@ TELLER = {                                                                    # 
 }
 
 
-def clasp(c=(-.04, -.17, .64), yaw=40.0, tilt=17.0, d=.060, pose='flat'):
+def clasp(c=(-.10, -.18, .58), yaw=52.0, tilt=31.0, d=.066, pose='soft'):
     """Two gloves palm to palm (delight: a little clap held), turned yaw so the near glove's back is to us, tilted."""
     Rz, Ry = S.rot((0, 0, 1), yaw), S.rot((0, 1, 0), tilt); n = Ry @ (Rz @ np.array([1.0, 0, 0])); F = Ry @ np.array([0, -.10, 1.0]); c = np.array(c)
     return [(False, pose, tuple(c - n * d), tuple(F), tuple(-n), 0), (True, pose, tuple(c + n * d), tuple(F), tuple(n), 0)]

@@ -32,8 +32,8 @@ NEUTRAL = dict(
 
 EXPR = dict(
     # the bank: planning it, doing it, the giggle she can't hold, the laugh
-    robber=dict(lid_r=.72, lid_l=.66, low_r=.62, low_l=.66, brow_r=.34, brow_l=.40, tilt_r=.62, tilt_l=.55, smile=1.15, wide=.30, open=.13, teeth=1,
-                cheek=1.15, skew=.35, gaze=(.0, .05), lips=1.0, teethw=.55),
+    robber=dict(lid_r=.72, lid_l=.66, low_r=.62, low_l=.66, brow_r=.34, brow_l=.40, tilt_r=.62, tilt_l=.55, smile=1.30, wide=.55, open=.11, teeth=1,
+                cheek=1.15, skew=.30, gaze=(.0, .05), lips=.85, teethw=.42),
     mischief=dict(lid_r=.76, lid_l=.68, low_r=.50, low_l=.56, brow_r=.02, brow_l=.95, tilt_r=.70, tilt_l=-.20, purse=.70, smile=.80, skew=1.0, wide=-.25,
                   cheek=.80, gaze=(.72, .05)),
     giggle=dict(squeeze=1, lid_r=.0, lid_l=.0, low_r=1.15, low_l=1.15, brow_r=.70, brow_l=.74, tilt_r=-.55, tilt_l=-.52, press=1.0, smile=1.0, wide=.35,
@@ -474,7 +474,7 @@ class Head:
         P = np.stack(P, 1).reshape(-1, 3).astype(F)
         front = np.clip(-(roots[:, 1] + .15) / .35, 0, 1)            # swept back from the front with a little lift, so it shows from the front
         side = np.clip((np.abs(roots[:, 0]) - .38) / .22, 0, 1) * np.clip((roots[:, 2] + .1) / .3, 0, 1)    # soft waves at the temples
-        wave = (1 + .85 * side[:, None] * np.sin(tt[None] * np.pi * 3.2 + roots[:, 2:3] * 9) * np.sin(np.pi * np.clip(tt[None] * 1.4, 0, 1))) * (1 + 1.8 * side[:, None])
+        wave = (1 + .85 * side[:, None] * np.sin(tt[None] * np.pi * 3.2 + roots[:, 2:3] * 9) * np.sin(np.pi * np.clip(tt[None] * 1.4, 0, 1))) * (1 + 1.0 * side[:, None])
         lift = (HAIR_T * (.25 + .75 * lay)[:, None] * (.55 + .45 * np.sin(np.pi * np.clip(tt[None] * 1.3, 0, 1))) * (1 + 1.1 * front[:, None]
                 * np.sin(np.pi * np.clip(tt[None] * 1.6, 0, 1))) * wave).reshape(-1).astype(F)
         for _ in range(8):

@@ -12,21 +12,8 @@ GRADE = dict(vignette=.26, lift=(.010, .011, .015), threshold=1.35, glow=.085, s
 LOG = {}
 
 
-def calm_boards():
-    """The stage boards for these stills: a fine grain running along each board, each board its own tone, no big dark rings
-    (theatre.py's own boards, under shallow focus, smeared into streaks that read as leaf shadows)."""
-    m, t = M.new('p_boards_calm'); co = M.coord(t); rnd = M.nd(t, 'ShaderNodeObjectInfo').outputs['Random']
-    g = M.noise(t, M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (34.0, 1.2, 34.0)}, operation='MULTIPLY'), 3.0, 5, .65)
-    base = M.mixc(t, M.maprange(t, g.outputs[0], .3, .7).outputs[0], S.srgb('#734a2c'), S.srgb('#9c6b41')); base = M.mixc(t, 1.0, base, M.mixc(t, rnd, (.86, .84, .82), (1.08, 1.06, 1.04)), 'MULTIPLY')
-    M.out(t, M.principled(t, color=base, rough=M.maprange(t, g.outputs[0], .3, .7, .48, .62), spec=.3, coat=.06, normal=M.bump(t, g, .15, .004))); return m
-
-
 def stage(nails=True, table=False):
-    bl.reset(); tm = T.build(T.materials(), foot_power=A['foot'])
-    cb = calm_boards(); ap = M.plain('p_apron_plain', S.srgb('#1b1613'), .85, spec=.2, bump_s=.12, scale=3)
-    for o in bpy.data.objects:                                                  # in these scenes only: calm boards, a plain dark apron
-        if o.name.startswith('board') and o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(cb)
-        if o.name.startswith('apron') and o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(ap)
+    bl.reset(); tm = T.build(T.materials(), foot_power=A['foot'], boards='calm', apron='plain')   # the film's floor, a plain dark apron
     if table: T.sewing_table(tm)                                            # what the theatre stands on, seen below the stage
     for o in bpy.data.objects:
         if o.name.startswith('nail') and not nails: o['off'] = 1                # in close-ups the floor's nail heads read as specks
@@ -94,10 +81,10 @@ def handbag():
     return [('handbag', c, A['sq'], A['sq'])]
 
 
-def bank(pose, crop=True):
+def bank(pose, crop=True, full=True):
     tm, pm = stage(table=True); root, info = F.bank(pm, tm, y=.30); P.teller(pm, pose, info['sill'], info['bell_top'], fuzz=A['fuzz'], sleeves=True)
     set_light((0, .3, 2.1)); shots = []
-    if pose == 'up': shots.append(('bank', cam((0, -12.0, 2.8), (0, .30, 1.90), 74, 4.0, (0, .1, 2.0)), A['fw'], A['fh']))
+    if pose == 'up' and full: shots.append(('bank', cam((0, -12.0, 2.8), (0, .30, 1.90), 74, 4.0, (0, .1, 2.0)), A['fw'], A['fh']))
     bl.light('AREA', (-1.2, -2.6, 3.4), (0, .2, 2.3), 60 * A['key'], bl.kelvin(4300), .9, name='window_key')
     if crop: shots.append(('teller_' + pose, cam((0, -5.2, 2.32), (0, .30, 2.24), 80, 2.6, (0, .16, 2.2)), A['sq'], A['sq']))
     return shots
@@ -134,7 +121,7 @@ def signs():
     return out
 
 
-SCENES = dict(mugs=lambda: mugs(A['steam']), mugs_thin=lambda: mugs(A['thin']), banana=banana, evidence=evidence, handbag=handbag, bank=lambda: bank('up'), bank_only=lambda: bank('up', False),
+SCENES = dict(mugs=lambda: mugs(A['steam']), mugs_thin=lambda: mugs(A['thin']), banana=banana, evidence=evidence, handbag=handbag, bank=lambda: bank('up'), bank_only=lambda: bank('up', False), teller_up=lambda: bank('up', True, False),
               teller_giggle=lambda: bank('giggle'), teller_ring=lambda: bank('ring'), teller_hover=lambda: bank('hover'), steps=steps, bank_steps=bank_steps, door=door, signs=signs)
 for what in A['what'].split(','):
     try:

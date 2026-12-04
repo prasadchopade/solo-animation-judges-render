@@ -1,0 +1,9 @@
+{"jobs": [
+ {"name": "o_full_duty", "script": "s/officer_sheet.py", "args": "view=full e=polite outfit=duty cap=1 views=front,back w=720 h=1080 spp=44 name=o_full_duty"},
+ {"name": "o_full_cap", "script": "s/officer_sheet.py", "args": "view=full e=polite outfit=duty cap=0 views=front w=720 h=1080 spp=44 name=o_full_cap"},
+ {"name": "o_full_watch", "script": "s/officer_sheet.py", "args": "view=full e=watch outfit=duty cap=1 pose=watch captip=0.10 views=q w=720 h=1080 spp=44 name=o_full_watch"},
+ {"name": "o_polite", "script": "s/officer_sheet.py", "args": "view=face e=polite outfit=duty cap=1 views=front,34 spp=44 name=o_polite"},
+ {"name": "o_mug", "script": "s/officer_sheet.py", "args": "view=face e=mug outfit=duty cap=1 views=front,34 spp=44 name=o_mug"},
+ {"name": "o_neutral", "script": "s/officer_sheet.py", "args": "view=face e=neutral outfit=duty cap=0 views=front,34 spp=44 name=o_neutral"},
+ {"name": "o_smilefist", "script": "s/officer_sheet.py", "args": "view=face e=stifle outfit=duty cap=0 pose=cough hunch=1 views=front,34 spp=44 flens=112 aimz=-0.22 name=o_smilefist"}
+]}
