@@ -68,7 +68,7 @@ def enamel_mat(name, h, r=.15, chip=None, allblue=False, old=False, blue='#0f2a6
     w0 = srgb('#ecebe4' if old else white); wt = tuple(c * (.90 if old else .95) for c in w0), w0
     col = M.mixc(t, bm, M.mixc(t, n1.outputs[0], *wt), srgb(blue))
     vo = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': co, 'Scale': 30.0}, feature='F1'); cr = M.nd(t, 'ShaderNodeSeparateColor', {0: vo.outputs['Color']}).outputs[0]
-    spk = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', vo.outputs['Distance'], .15), M.mth(t, 'GREATER_THAN', cr, .955 if old else .985))
+    spk = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', vo.outputs['Distance'], .12), M.mth(t, 'GREATER_THAN', cr, .962 if old else 1.1))
     col = M.mixc(t, spk, col, (.025, .022, .024))
     if old:                                                                       # a little grey where hands and shelves rub
         g = M.mth(t, 'MULTIPLY', M.maprange(t, M.noise(t, co, 5, 3, .6).outputs[0], .55, .75), .35)
@@ -87,11 +87,11 @@ def enamel_mat(name, h, r=.15, chip=None, allblue=False, old=False, blue='#0f2a6
         cm = M.mth(t, 'LESS_THAN', dj, size); ring = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', dj, size + .0055), M.mth(t, 'SUBTRACT', 1.0, cm))
         iron = M.mixc(t, M.maprange(t, M.noise(t, co, 80, 3, .6).outputs[0], .62, .80).outputs[0], (.010, .009, .011), srgb('#4a230e'))
         col = M.mixc(t, ring, col, srgb('#59606b')); col = M.mixc(t, cm, col, iron)
-        rg = M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', rg, M.mth(t, 'SUBTRACT', 1.0, cm)), M.mth(t, 'MULTIPLY', cm, .60))
-        coat = M.mth(t, 'MULTIPLY', M.mth(t, 'SUBTRACT', 1.0, cm), .9); metal = M.mth(t, 'MULTIPLY', cm, .5)
+        rg = M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', rg, M.mth(t, 'SUBTRACT', 1.0, cm)), M.mth(t, 'MULTIPLY', cm, .72))
+        coat = M.mth(t, 'MULTIPLY', M.mth(t, 'SUBTRACT', 1.0, cm), .9); metal = 0.0
         b = M.bump(t, M.mth(t, 'SUBTRACT', 1.0, cm), .7, .0022, M.bump(t, height, .05, .0016))
     else: b = M.bump(t, height, .05, .0016)
-    M.out(t, M.principled(t, color=col, rough=rg, metal=metal, spec=.5, coat=coat, coat_rough=.025, normal=b)); return m
+    M.out(t, M.principled(t, color=col, rough=rg, metal=metal, spec=.22, coat=coat, coat_rough=.02, normal=b)); return m
 
 
 def tea_mat(name='p_tea'):
@@ -133,10 +133,10 @@ def bag_leather(name, col='#3a1d12', worn='#7a5236'):
     n1 = M.noise(t, co, 4.5, 4, .6); n2 = M.noise(t, co, 24, 4, .65, .5); n3 = M.noise(t, co, 1.6, 3, .5)
     rub = M.mth(t, 'MAXIMUM', M.mth(t, 'MULTIPLY', pt, M.maprange(t, n2.outputs[0], .28, .56)), M.mth(t, 'MULTIPLY', M.maprange(t, n1.outputs[0], .60, .74), .75), clamp=True)
     c0 = srgb(col); base = M.mixc(t, n1.outputs[0], tuple(c * .70 for c in c0), tuple(min(1, c * 1.40) for c in c0)); base = M.mixc(t, M.maprange(t, n3.outputs[0], .35, .65).outputs[0], base, tuple(c * 1.3 for c in c0)); c = M.mixc(t, rub, base, srgb(worn))
-    po = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': co, 'Scale': 260.0}, feature='DISTANCE_TO_EDGE')
+    po = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': co, 'Scale': 190.0}, feature='DISTANCE_TO_EDGE')
     wr = M.noise(t, M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (2.0, 2.0, 7.0)}, operation='MULTIPLY'), 2.0, 5, .65, .6)
-    b = M.bump(t, M.maprange(t, po.outputs['Distance'], 0, .12), .55, .0015); b = M.bump(t, wr, .30, .008, b); b = M.bump(t, n1, .30, .02, b)
-    M.out(t, M.principled(t, color=c, rough=M.maprange(t, rub, 0, 1, .40, .74), spec=.40, coat=.22, coat_rough=.28, normal=b)); return m
+    b = M.bump(t, M.maprange(t, po.outputs['Distance'], 0, .12), .22, .0012); b = M.bump(t, wr, .30, .008, b); b = M.bump(t, n1, .30, .02, b)
+    M.out(t, M.principled(t, color=c, rough=M.maprange(t, rub, 0, 1, .52, .80), spec=.30, coat=.08, coat_rough=.35, normal=b)); return m
 
 
 def glove_mat(name='p_glove'):

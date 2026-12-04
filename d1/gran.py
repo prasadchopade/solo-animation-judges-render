@@ -66,6 +66,8 @@ def materials():
     m['pin'] = M.metal('g_pin', (.10, .10, .11), .32)
     m['lash'] = M.plain('g_lash', srgb('#3b2721'), .6)
     m['wet'] = M.glass('g_wet', (1, 1, 1), .02, 1.33)
+    tm_, tt_ = M.new('g_tear'); M.out(tt_, M.principled(tt_, color=(.90, .96, 1.0), rough=.03, spec=.9, coat=1.0, trans=.45, ior=1.33, emit=(.75, .88, 1), emit_s=.30))
+    m['tear'] = tm_
     m['teeth'] = M.plain('g_teeth', srgb('#efe8d6'), .25, coat=.5, sss=.2)
     m['tongue'] = M.clay('g_tongue', color=srgb('#b4454c'), use_col=False, scale=1.2, rough=.32, sss=.3)
     return m
@@ -78,7 +80,7 @@ def head(E, h=.0125, detail=1.0, fur=1.0, parent=None, m=None):
     hd = GH.Head(E); root = parent or bl.empty('gran_head')
 
     def keep(o): o.parent = root; return o
-    keep(bl.sculpt('g_head', hd.f, (-.95, -1.12, -1.22), (.95, .86, 1.02), h * d, m['skin'], disp=frank.clay_disp(amp=.8), paint=hd.paint))
+    keep(bl.sculpt('g_head', hd.f, (-.95, -1.12, -1.14), (.95, .86, 1.02), h * d, m['skin'], disp=frank.clay_disp(amp=.8), paint=hd.paint))
     # eyes
     for k, c in GH.EYE.items():
         th = np.linspace(.001, np.pi - .001, 48); o = bl.lathe('g_eye', [(GH.EYE_R * np.sin(a), GH.EYE_R * np.cos(a)) for a in th[::-1]], m['eye'], seg=64)
@@ -114,6 +116,9 @@ def lids(hd, E, m, keep):
             if which == 'up':                                          # heavier at the outer corner
                 tap = tap * (1 + .5 * np.clip((pts[:, 0] - c[0]) * s / .12, 0, 1))
             keep(bl.tube_mesh('g_' + which, pts, rad * (.25 + .75 * tap), mat, seg=8))
+        if E.get('glint') and k == 'l':                                # one tear, welling, not falling: she won't let it
+            q = c + GH.EYE_R * 1.0 * (np.cos(np.radians(70)) * e1 + np.sin(np.radians(70)) * e2) + v3(0, -.012, -.004)
+            keep(bl.sculpt('g_tear', S.ellip(tuple(q), (.034, .022, .020)), q - .08, q + .08, .004, m['tear']))
 
 
 def brows(hd, E, fur, keep):
@@ -144,11 +149,17 @@ def mouth(hd, E, m, keep):
 
 def mask(hd, E, m, keep, d=1.0, fur=1.0):
     """The balaclava: knitted, fuzzy, a bit wonky."""
-    ob, V, Q, N, cols = bl.sculpt('g_mask', hd.mask, (-1.0, -1.12, -1.48), (1.0, 1.0, 1.10), .0088 * d, m['knit'], disp=hd.knit_disp, paint=hd.mask_paint,
+    ob, V, Q, N, cols = bl.sculpt('g_mask', hd.mask, (-1.0, -1.12, -1.21), (1.0, 1.0, 1.10), .0088 * d, m['knit'], disp=hd.knit_disp, paint=hd.mask_paint,
                                   uv=lambda P, N: GH.knit_uv(P), keep=True)
     keep(ob)
     out = np.clip((N * S.grad(hd.under, V.astype(np.float32), .01)).sum(1) * 2, 0, 1)
     keep(bl.fuzz('g_maskfz', V, Q, int(20000 * fur), .030, .0010, m['fz'], cols, seed=17, lift=.45, curl=1.1, k=6, weight=out + .001, col_jitter=.08))
+    # the end of the yarn she never wove in, hanging at the back of her neck
+    start = GH.snap(hd.mask_solid, [(.16, .52, -.62)], off=.004)[0]
+    path = np.array([start, start + v3(.015, .045, -.06), start + v3(.035, .060, -.15), start + v3(.030, .055, -.24), start + v3(.050, .040, -.31)], float)
+    p, lock = W.along(S.catmull(path, 6), (.010, .011, .011, .010, .006), 70, locks=2, seed=33, span=(.9, 1.0), start=(0, .05), tight=.15, wave=.0,
+                      twist=14.0, k=22)
+    keep(bl.strands('g_yarnend', p, .0032 * np.concatenate([np.ones(18), np.linspace(1, .5, 4)]), m['fz'], W.shade(len(p), srgb('#a8204f'), srgb('#d4497c'), 34, lock, .3)))
 
 
 def glasses(hd, m, keep):
@@ -191,7 +202,7 @@ def bun(hd, m, keep, fur=1.0):
     rng = np.random.default_rng(101)
     # the dome: hair wrapped round it in long arcs, each a little higher at the end than the start, layered
     n = int(8000 * fur); k = 26
-    rx, rz, zc = .205, .165, .105
+    rx, rz, zc = .195, .205, .140
     ph0 = rng.uniform(-.45, 1.30, n); dph = rng.uniform(.05, .22, n) * np.sign(rng.normal(size=n) + .6)
     th0 = rng.uniform(0, 2 * np.pi, n); dth = rng.uniform(1.6, 3.6, n)
     lay = rng.uniform(0, .018, n) ** 1.3
@@ -205,7 +216,7 @@ def bun(hd, m, keep, fur=1.0):
     keep(bl.strands('g_bun', p, .0058 * np.concatenate([np.linspace(.5, 1, 4), np.ones(k - 8), np.linspace(1, .35, 4)]), m['hair'], c))
     # one twist of rope round its waist, so it reads as wound, not moulded
     t = np.linspace(0, 1, 60); a = t * 2 * np.pi * 1.08 + .4
-    path = L(np.stack([(.205 + .012 * np.sin(t * 9)) * np.cos(a), (.205 + .012 * np.sin(t * 9)) * np.sin(a), .075 + .05 * t], 1))
+    path = L(np.stack([(.192 + .012 * np.sin(t * 9)) * np.cos(a), (.192 + .012 * np.sin(t * 9)) * np.sin(a), .095 + .05 * t], 1))
     p2, lock2 = W.along(path, (.040, .046, .046, .040), int(1800 * fur), locks=14, seed=106, span=(.30, .55), start=(0, .7), tight=.3, wave=.05, freq=5, twist=2.6, k=24)
     keep(bl.strands('g_twist', p2, .0056 * np.linspace(1, .4, 24), m['hair'], W.shade(len(p2), HAIR_D, HAIR_L, 107, lock2, .3)))
     # the hair gathered up from her scalp, showing in the ring of the hole
@@ -219,15 +230,15 @@ def bun(hd, m, keep, fur=1.0):
     gp = (1 - uu) ** 2 * roots[:, None] + 2 * (1 - uu) * uu * mid[:, None] + uu ** 2 * end[:, None]
     keep(bl.strands('g_gather', gp, .0052 * np.linspace(1, .5, 9), m['hair'], W.shade(n, HAIR_D, HAIR_L, 104, None, .9)))
     # a few that won't stay put
-    n2 = int(30 * max(fur, .5)); a = rng.uniform(0, 2 * np.pi, n2); pp = rng.uniform(-.2, 1.1, n2)
+    n2 = int(16 * max(fur, .5)); a = rng.uniform(0, 2 * np.pi, n2); pp = rng.uniform(-.2, 1.1, n2)
     base = L(np.stack([(rx + .01) * np.cos(pp) * np.cos(a), (rx + .01) * np.cos(pp) * np.sin(a), zc + rz * np.sin(pp)], 1))
     up_ = base - L((0, 0, zc - .05)); up_ /= np.linalg.norm(up_, axis=1, keepdims=True)
-    side = rng.normal(size=(n2, 3)) * .5; ln = rng.uniform(.06, .13, n2)[:, None, None]; u_ = np.linspace(0, 1, 8)[None, :, None]
-    fly = base[:, None] + (up_[:, None] * (.7 - .3 * u_) + side[:, None] * u_) * ln * u_ * 1.4
+    side = rng.normal(size=(n2, 3)) * .6; ln = rng.uniform(.035, .075, n2)[:, None, None]; u_ = np.linspace(0, 1, 8)[None, :, None]
+    fly = base[:, None] + (up_[:, None] * (.6 - .3 * u_) + side[:, None] * u_) * ln * u_ * 1.4
     keep(bl.strands('g_fly', fly, .0034 * np.linspace(1, .3, 8), m['hair'], W.shade(n2, HAIR_D, HAIR_T, 105)))
     # two bobby pins
-    for j, (ang, hh, tw) in enumerate(((.9, .16, .35), (3.6, .19, -.25))):
-        o = L((.215 * np.cos(ang), .215 * np.sin(ang), hh)); i_ = L((.08 * np.cos(ang + tw), .08 * np.sin(ang + tw), hh + .05))
+    for j, (ang, hh, tw) in enumerate(((.9, .19, .35), (3.6, .23, -.25))):
+        o = L((.205 * np.cos(ang), .205 * np.sin(ang), hh)); i_ = L((.08 * np.cos(ang + tw), .08 * np.sin(ang + tw), hh + .05))
         dv = i_ - o; dv /= np.linalg.norm(dv); sd = np.cross(dv, d); sd /= np.linalg.norm(sd)
         pin = [o + dv * .11 + sd * .010, o + sd * .010 - dv * .004, o - dv * .012, o - sd * .010 - dv * .004, o - sd * .010 + dv * .11]
         keep(bl.tube_mesh('g_pin', S.catmull(pin, 5), .0055, m['pin'], seg=8))
