@@ -77,6 +77,7 @@ def arm_path(side, pose, shrug=0.0):
 
 
 POSES = dict(duty=dict(l='book', r='hang'), off=dict(l='behind', r='pistol'), bust=dict(l='hang', r='hang'))
+COUGH_T = np.array([-.50, .62, -.32])     # the side of his curled index finger: it goes to his lips
 
 
 class HandStyle(H.Style):
@@ -97,6 +98,8 @@ def hand_pose(kind):
         p = H.mixpose(H.P_GRIP, H.P_REST, .45); p['thumb'] = (40, 8, 4, 2, (0.75, 0.4, -0.5)); return p
     if kind == 'tray':
         p = H.mixpose(H.P_REST, H.P_OPEN, .35); return p
+    if kind == 'cough':                                                 # a loose, polite fist
+        return H.mixpose(H.P_GRIP, H.P_FIST, .55)
     if kind == 'hang':                                                  # relaxed, fingers together
         return dict(index=(-3, 18, 26, 14), middle=(0, 22, 30, 17), ring=(3, 26, 34, 19), little=(7, 28, 36, 21), thumb=(36, 22, 12, 12, (0.75, 0.35, -0.55)))
     return H.P_REST
@@ -589,10 +592,20 @@ def build(E, outfit='duty', cap=True, mask=None, pose=None, parts='full', detail
     else: jumper(keep, m, d, info)
     ps = POSES['bust' if parts == 'bust' else outfit] if pose is None else pose
     for side, k in ((1, 'l'), (-1, 'r')):
-        pts = [tuple(p) for p in arm_path(side, ps[k], shrug)]
+        if ps[k] == 'cough':                                            # a polite fist to his lips, as if clearing his throat
+            Rn = np.asarray(S.euler(*headrot), float); mouth = NECK + Rn @ (HEAD - NECK + HS * np.array([0, -.755, -.47]))
+            Yc = np.array([-side * .85, -.35, .10]); Yc /= np.linalg.norm(Yc); Xc = np.array([0, 0, -1.0]) - (np.array([0, 0, -1.0]) @ Yc) * Yc; Xc /= np.linalg.norm(Xc)
+            Rc = np.stack([Xc, Yc, np.cross(Xc, Yc)], 1); hsc = .29
+            T = mouth + np.array([side * .015, -.078, -.035])
+            wcough = T - Rc @ ((COUGH_T + np.array([0, .56, 0])) * hsc)
+            sh = SH * [side, 1, 1] + np.array([0, 0, .075 * shrug]); el = np.array([side * .36, -.42, 2.38])
+            pts = [tuple(sh), tuple(sh + (el - sh) * .5 + np.array([side * .05, 0, 0])), tuple(el), tuple(el + (wcough - el) * .5), tuple(wcough)]
+            info['cough'] = (Yc, Rc)
+        else:
+            pts = [tuple(p) for p in arm_path(side, ps[k], shrug)]
         L = sleeve(keep, m, pts, side, m['navy'] if outfit == 'duty' else m['jumper'], d, .5, 'o_sleeve_' + k, knit=outfit == 'off')
         info['limb_' + k] = L
-        if parts == 'bust': continue
+        if parts == 'bust' or (parts == 'upper' and ps[k] == 'hang'): continue
         wr = np.array(pts[-1]); frm = wr - np.array(pts[-2]); frm /= np.linalg.norm(frm)
         if outfit == 'duty':                                           # the shirt cuff shows below the sleeve, then a bony wrist
             keep(bl.lathe('o_cuff', [(.086, -.080), (.094, -.070), (.098, -.040), (.098, -.016), (.092, -.008), (.084, -.016), (.082, -.080)], m['shirt'], seg=48,
@@ -627,6 +640,8 @@ def build(E, outfit='duty', cap=True, mask=None, pose=None, parts='full', detail
             g_b = np.array([(tg - .5) * .56, 0, BOW * (1 - (2 * tg - 1) ** 2)]); hs = .29; BS = 1.36
             ban.matrix_world = Mx @ Matrix.Translation((.06, .30, -.475)) @ Matrix(Rb.tolist()).to_4x4() @ Matrix.Scale(BS / hs, 4) @ Matrix.Translation((-g_b).tolist())
             info['pistol_hand'] = Mx
+        elif kind == 'cough':
+            Yc, Rc = info['cough']; Mx = put_hand(keep, m, wr, Yc, -Rc[:, 2], 'cough', side > 0, d=d, fore=(wr, frm))
         elif kind == 'watch':                                          # checking the time: palm down, the watch turned up toward his eyes
             B = np.array([0, -.50, .87]); Mx = put_hand(keep, m, wr + frm * .03, frm + np.array([0, 0, -.12]), -B, 'hang', side > 0, d=d, fore=(wr, frm))
         elif kind == 'behind':                                         # palm up behind his back, her mug standing on it, steaming
@@ -637,6 +652,6 @@ def build(E, outfit='duty', cap=True, mask=None, pose=None, parts='full', detail
             info['tray_hand'] = Mx
         info['hand_' + k] = Mx
         if side > 0: wristwatch(keep, m, Mx, wr, frm)
-    if parts != 'bust':
+    if parts == 'full':
         legs(keep, m, d, outfit)
     return root, info

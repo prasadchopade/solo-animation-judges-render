@@ -8,11 +8,11 @@ import numpy as np, bpy, math
 from jl import bl, sdf as S, mats as M
 from jl import skin as HP
 from d1 import officer as O, officer_head as OH
-A = bl.args(view='face', e='polite', outfit='duty', cap=1, mask='bandit', views='front,34', w=520, h=580, spp=64, name='ofs', detail=1.0, fur=1.0, turn34=-32.0, pose='', lens=104.0, captip=0.0, shrug=0.0)
+A = bl.args(view='face', e='polite', outfit='duty', cap=1, mask='bandit', views='front,34', w=520, h=580, spp=64, name='ofs', detail=1.0, fur=1.0, turn34=-32.0, pose='', lens=104.0, captip=0.0, shrug=0.0, flens=138.0, aimz=0.0)
 bl.reset(); R = math.radians
 cap = bool(int(A['cap'])) if A['outfit'] == 'duty' else False
-root, info = O.build(OH.expr(A['e']), outfit=A['outfit'], cap=cap, mask=A['mask'], parts='bust' if A['view'] == 'face' else 'full',
-                     detail=A['detail'], fur=A['fur'], headrot=OH.POSE.get(A['e'], (0, 0, 0)), pose=dict(l='watch', r='hang') if A['pose'] == 'watch' else None,
+root, info = O.build(OH.expr(A['e']), outfit=A['outfit'], cap=cap, mask=A['mask'], parts=('upper' if A['pose'] == 'cough' else 'bust') if A['view'] == 'face' else 'full',
+                     detail=A['detail'], fur=A['fur'], headrot=OH.POSE.get(A['e'], (0, 0, 0)), pose=dict(l='watch', r='hang') if A['pose'] == 'watch' else dict(l='hang', r='cough') if A['pose'] == 'cough' else None,
                      cap_tip=A['captip'], shrug=A['shrug'])
 bl.world((.06, .055, .075), .6)
 if A['view'] == 'face':
@@ -33,7 +33,7 @@ for v in A['views'].split(','):
     root.rotation_euler = (0, 0, R({'front': 0.0, '34': A['turn34'], 'back': 180.0, 'back34': 150.0, 'q': -25.0}[v]))
     if A['view'] == 'face':
         hz = O.HEAD[2]
-        bl.camera((0, -11, hz + .06), (0, 0, hz - .04), 138, fstop=1.6, focus=(0, -.45, hz))
+        bl.camera((0, -11, hz + .06 + A['aimz']), (0, 0, hz - .04 + A['aimz']), A['flens'], fstop=1.6, focus=(0, -.45, hz))
     else:
         bl.camera((0, -14, 2.15), (0, 0, 2.02), A['lens'], fstop=3.2, focus=(0, -.40, 2.2))
     bl.render(f"out/{A['name']}_{v}", A['w'], A['h'], A['spp'])
