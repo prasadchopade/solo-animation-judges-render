@@ -13,7 +13,7 @@ from d1 import gran, gran_head as GH, gran_body as GB, props as P, flats as F, t
 A = bl.args(w=1080, h=1920, spp=72, name='giggle', detail=1.0, fur=1.0, lens=40.0, bag=.95, ban=1.15, bx=.60, by=1.018, bz=-.30, hx=-.40, hy=-1.05, yaw=82.0,
             cx=.02, cy=-4.8, cz=2.05, tx=.06, tz=1.40, face=1.0, glove=.72, bell=.40, reach=.44, rise=.18, strap=1.0, rest=.093, hook_at=.60,
             mug_lean=10.0, brows='arch', fins=1, foot=14.0, fstop=6.3, seat=0,
-            ks='0,1,2,3,4,5,6,7', whole='0,3,7', margin=24, ext_r=60, ext_d=60, feather=16, mask_spp=4)
+            ks='0,1,2,3,4,5,6,7', whole='0,3,7', margin=24, ext_r=60, ext_d=60, feather=16, mask_spp=4, box='')     # box: x0,y0,x1,y1 to fix the region
 GH.OPTS.update(brows=A['brows'], fins=bool(A['fins']), seat=bool(A['seat']))
 OUT = 'out/' + A['name']; os.makedirs(OUT, exist_ok=True)
 W_, H_ = int(A['w']), int(A['h'])
@@ -157,8 +157,8 @@ def show(k):
         for o in b['objs']: o.hide_render = b['hidden'][o.name] if k2 == k else True
 
 
-builds[KS[0]] = build_her(KS[0])
-info0 = builds[KS[0]]['info']
+builds[0] = build_her(0)                                               # the lights' reference is always k=0 (rendered only if asked for)
+info0 = builds[0]['info']
 
 
 def centre(objs, fallback):
@@ -170,7 +170,7 @@ try:
     bag = np.array(info0['bag'].matrix_world.translation) + np.array([0, 0, .30]); face0 = np.array(info0['head'].matrix_world.translation)
 except Exception:
     bag = HER + np.array([-.40, .05, .45]); face0 = HER + np.array([0, 0, 1.59])
-objs0 = builds[KS[0]]['objs']
+objs0 = builds[0]['objs']
 try:
     banc = centre([o for o in objs0 if o.name.startswith('gran_banana')], face0 + np.array([.5, 0, 0])); bunc = centre([o for o in objs0 if o.name.startswith('g_bun')], face0 + np.array([-.1, .1, .3]))
 except Exception:
@@ -209,8 +209,9 @@ def gloves_b(k=.75):
 
 gloves_b()
 wool = gran.wool_switch(hm); wool('rasp')
-for o in builds[KS[0]]['objs']: o.hide_render = builds[KS[0]]['hidden'][o.name]
-for k in KS[1:]:
+for o in builds[0]['objs']: o.hide_render = builds[0]['hidden'][o.name]
+for k in KS:
+    if k in builds: continue
     show(None); builds[k] = build_her(k)
     for o in builds[k]['objs']: o.hide_render = True
 # ---------------------------------------------------------------- the region: everything that changes in any pose, plus shadows and a margin
@@ -268,6 +269,8 @@ for (k, base, i), b in bounds.items():
         box = [min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3])]
 mg = A['margin']; box = [int(max(0, math.floor(box[0] - mg))), int(max(0, math.floor(box[1] - mg))), int(min(W_, math.ceil(box[2] + mg + A['ext_r']))),
                           int(min(H_, math.ceil(box[3] + mg + A['ext_d'])))]
+if str(A['box']).strip():                                              # a region fixed by hand (the shadow-safe box: her shadows reach the frame's edges)
+    box = [int(float(v)) for v in str(A['box']).split(',')]
 TIMES['region_s'] = round(time.time() - tb, 1)
 mv = sorted(set(b if isinstance(b, str) else b[0] for b in moving))
 bl.log('REGION x %d..%d y %d..%d (%.1f %% of the frame); moving groups: %s' % (box[0], box[2], box[1], box[3], 100 * (box[2] - box[0]) * (box[3] - box[1]) / (W_ * H_), ', '.join(mv)))
@@ -297,9 +300,13 @@ for k in KS:
     tk['region_total_s'] = round(tk.get('build_s', 0) + tk['region_render_s'], 1)
     bl.log(f'PICTURE k={k}: build {tk.get("build_s")}s, region render {tk["region_render_s"]}s, mask {tk["mask_render_s"]}s' + (f', whole {tk["whole_render_s"]}s' if 'whole_render_s' in tk else ''))
 # ---------------------------------------------------------------- the composites: each region over the plate, in linear light, then frame 0's finish
+if not os.path.exists(f'{OUT}/whole_k{KS[0]}.npz'):                   # (no plate in this run: the regions are laid over an earlier plate elsewhere)
+    TIMES['total_s'] = round(time.time() - t_start, 1); json.dump(TIMES, open(f'{OUT}/times.json', 'w'), indent=1); bl.log('TIMES ' + json.dumps(TIMES)); sys.exit(0)
 plate = np.load(f'{OUT}/whole_k{KS[0]}.npz')['rgb'].astype(np.float32)
 x0, y0, x1, y1 = box; fe = max(1, int(A['feather']))
 yy, xx = np.mgrid[y0:y1, x0:x1]; dist = np.minimum(np.minimum(xx - x0, x1 - 1 - xx), np.minimum(yy - y0, y1 - 1 - yy)).astype(np.float32)
+dist = np.minimum(np.minimum(np.where(x0 > 0, xx - x0, 1e9), np.where(x1 < W_, x1 - 1 - xx, 1e9)),
+                  np.minimum(np.where(y0 > 0, yy - y0, 1e9), np.where(y1 < H_, y1 - 1 - yy, 1e9))).astype(np.float32)   # (no feather at the frame's own edges)
 wgt = np.clip((dist + .5) / fe, 0, 1)[..., None]                          # the outer feather of the box blends into the plate
 for k in KS:
     reg = np.load(f'{OUT}/region_k{k}.npz')['rgb'].astype(np.float32); comp = plate.copy()

@@ -1,0 +1,1 @@
+{"jobs": [{"name": "p2b", "script": "s/gran_giggle.py", "args": "spp=72 name=p2b ks=3,7 whole= box=14,580,1080,1920"}]}
