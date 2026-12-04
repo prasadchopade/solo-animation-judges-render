@@ -11,7 +11,7 @@ from jl.sdf import F, v3, norm
 
 # l = his left = +X (picture right); r = -X
 NEUTRAL = dict(
-    lid_r=.86, lid_l=.85,          # upper lid: 0 shut .. 1 wide open
+    lid_r=.76, lid_l=.75,          # upper lid: 0 shut .. 1 wide open
     low_r=.30, low_l=.29,          # lower lid push (a smile pushes it up)
     brow_r=.30, brow_l=.34,        # brow height
     tilt_r=-.30, tilt_l=-.26,      # brow slant: - inner end up (kind, a little anxious); + inner end down (cross)
@@ -24,18 +24,18 @@ NEUTRAL = dict(
 
 EXPR = dict(
     # on duty
-    polite=dict(lid_r=.84, lid_l=.83, low_r=.32, low_l=.31, brow_r=.46, brow_l=.50, tilt_r=-.34, tilt_l=-.32, smile=.48, wide=.06, cheek=.42, skew=.06,
+    polite=dict(lid_r=.79, lid_l=.78, low_r=.32, low_l=.31, brow_r=.46, brow_l=.50, tilt_r=-.34, tilt_l=-.32, smile=.48, wide=.06, cheek=.42, skew=.06,
                 gaze=(0.0, .02)),
     halflaugh=dict(lid_r=.72, lid_l=.78, low_r=1.00, low_l=.88, brow_r=.74, brow_l=.60, tilt_r=-.48, tilt_l=-.32, smile=1.05, wide=.45, press=.95, skew=.60,
                    cheek=1.10, puff=.40, dimple=1.0, gaze=(-.18, -.16)),
-    mug=dict(lid_r=.95, lid_l=.94, low_r=.12, low_l=.12, brow_r=.62, brow_l=.66, tilt_r=-.66, tilt_l=-.60, smile=.04, open=.08, wide=-.18, cheek=.14, skew=.0,
+    mug=dict(lid_r=.88, lid_l=.87, low_r=.12, low_l=.12, brow_r=.62, brow_l=.66, tilt_r=-.66, tilt_l=-.60, smile=.04, open=.08, wide=-.18, cheek=.14, skew=.0,
              gaze=(.04, -.42)),
     # at her door, in the mask
     voice=dict(lid_r=.64, lid_l=.54, low_r=.50, low_l=.56, brow_r=1.12, brow_l=1.00, tilt_r=-.12, tilt_l=.0, purse=.85, smile=.25, wide=-.28, cheek=.65,
                chin=.70, skew=-.40, gaze=(.0, -.06)),
     iknow=dict(lid_r=.72, lid_l=.70, low_r=.56, low_l=.54, brow_r=.40, brow_l=.44, tilt_r=-.42, tilt_l=-.38, smile=.62, wide=.14, cheek=.64, skew=.08,
                gaze=(.02, -.24)),
-    scold=dict(lid_r=.80, lid_l=.82, low_r=.38, low_l=.37, brow_r=.58, brow_l=.44, tilt_r=-.85, tilt_l=-.68, smile=.22, open=.13, wide=.04, cheek=.38,
+    scold=dict(lid_r=.74, lid_l=.76, low_r=.38, low_l=.37, brow_r=.58, brow_l=.44, tilt_r=-.85, tilt_l=-.68, smile=.22, open=.13, wide=.04, cheek=.38,
                skew=-.22, teeth=1, gaze=(.0, -.20)),
 )
 LABEL = dict(neutral='neutral', polite='polite (on duty)', halflaugh="the half-laugh he can't hold in", mug='finding the mug', voice="doing her voice",
@@ -50,7 +50,7 @@ def expr(name, **kw):
     return e
 
 
-EYE_R = .174
+EYE_R = .166
 EYE = {'r': v3(-.258, -.552, .262), 'l': v3(.254, -.548, .270)}         # kind, set a little wide, not quite level
 
 
@@ -116,12 +116,12 @@ class Head:
         # ---------------------------------------------------------------- the masses: tall skull, long face (the cap and knit fit these)
         sk = S.union(S.ellip((0, .07, .50), (.552, .610, .630)), S.ellip((0, -.30, .52), (.470, .300, .440)), k=.32)
         self.skull = sk
-        u = S.union(sk, S.ellip((0, -.06, -.24), (.500, .590, .720)), k=.42)
+        u = S.union(sk, S.ellip((0, -.06, -.24), (.486, .576, .700)), k=.42)
         for s, o in ((-1, .0), (1, .010)):
             u = S.union(u, S.ellip((s * (.330 + .02 * ck + .02 * pf), -.468 - .045 * ck - .02 * pf, -.060 + .085 * ck + o), (.200 + .02 * ck + .04 * pf, .190 + .02 * pf, .200 + .02 * ck)), k=.18)
-            u = S.union(u, S.ellip((s * .360, -.175, -.550 - .06 * oc), (.175, .310, .240)), k=.22)                      # the corners of his jaw
+            u = S.union(u, S.ellip((s * .305, -.175, -.540 - .06 * oc), (.160, .300, .232)), k=.22)                      # the corners of his jaw
             u = S.union(u, S.ellip((s * .320, -.420 - .02 * ck, -.290 + .04 * ck), (.170, .200, .200)), k=.20)            # young: no hollow under the cheekbone
-        u = S.union(u, S.ellip((0, -.490 - .025 * ch, -.862 - .20 * oc + .035 * ch), (.192, .168, .165)), k=.16)           # a long, kind chin
+        u = S.union(u, S.ellip((0, -.475 - .025 * ch, -.835 - .20 * oc + .035 * ch), (.178, .158, .155)), k=.16)           # a long, kind chin
         u = S.union(u, S.ellip((0, -.20, -.83 - .10 * oc), (.36, .34, .20)), k=.18)
         for s, b in ((-1, e['brow_r']), (1, e['brow_l'])):
             z0 = .445 + .085 * b
@@ -160,26 +160,26 @@ class Head:
         nw = e['nose']
         tip = v3(.006, -.950 - .01 * nw, -.120 + .03 * nw)
         base = S.union(base, S.tube([(0, -.610, .300), (0, -.690, .160), (.003, -.808, .010), tip], [.060, .068, .084, .096], k=.03), k=.08)
-        base = S.union(base, S.ellip(tip + v3(0, .008, .004), (.104, .096, .096)), k=.06)
+        base = S.union(base, S.ellip(tip + v3(0, .008, .004), (.098, .092, .092)), k=.06)
         for s in (-1, 1):
-            base = S.union(base, S.ellip((s * (.100 + .015 * nw) + .006, -.848, -.218 + .025 * nw), (.074, .082, .064)), k=.05)
+            base = S.union(base, S.ellip((s * (.096 + .015 * nw) + .006, -.842, -.216 + .025 * nw), (.064, .072, .056)), k=.07)
             base = S.sub(base, S.ellip((s * .056 + .006, -.912, -.268 + .02 * nw), (.030, .040, .026)), k=.03)
         if nw > .2:
             for s in (-1, 1):
                 base = S.sub(base, S.tube(snap(base, [(s * .050, -.735, .12), (s * .080, -.76, .06)]), .007), k=.02 * min(1, nw * 1.3))
         # ---------------------------------------------------------------- round the mouth
         pr, pu = e['press'], e['purse']; wd = e['wide']
-        base = S.union(base, S.ellip((0, -.642 - .045 * pu, -.405 + .02 * sm), (.272 + .03 * wd - .08 * pu, .120, .130)), k=.12)
+        base = S.union(base, S.ellip((0, -.622 - .045 * pu, -.405 + .02 * sm), (.272 + .03 * wd - .08 * pu, .104, .126)), k=.12)
         for s in (-1, 1):                                              # the lines from his nose to the corners of his mouth: only when he smiles
             ww = .03 * wd + .02 * ck
-            pts = snap(base, [(s * (.142 + .01 * ck), -.845, -.180), (s * (.232 + ww), -.805, -.285 + .02 * ck), (s * (.278 + ww), -.760, -.395 + .03 * smp),
-                              (s * (.282 + ww), -.715, -.490 + .04 * smp - .10 * oc)])
+            pts = snap(base, [(s * (.140 + .01 * ck), -.835, -.180), (s * (.236 + ww), -.790, -.285 + .02 * ck), (s * (.286 + ww), -.745, -.395 + .03 * smp),
+                              (s * (.292 + ww), -.700, -.490 + .04 * smp - .10 * oc)])
             r = .002 + .007 * smp + .004 * max(ck - .3, 0)
             base = S.sub(base, S.tube(pts, [r * .5, r, r * .8, r * .2]), k=.045)
         sk_ = e['skew'] * .07
-        w = .205 + .095 * wd + .040 * smp - .090 * pu - .022 * pr
-        mz = -.488 - .03 * oc
-        my = -.742 - .045 * pu
+        w = .218 + .095 * wd + .040 * smp - .090 * pu - .022 * pr
+        mz = -.486 - .03 * oc
+        my = -.716 - .040 * pu
         cl = v3(w + sk_, my + .090 + .03 * abs(wd) + .02 * pu, mz + .085 * sm + .040 * e['skew'])
         cr = v3(-w + sk_, my + .090 + .03 * abs(wd) + .02 * pu, mz + .085 * sm - .040 * e['skew'])
         lowz = mz - .020 - .300 * oc - .015 * smp - .03 * pu * oc
@@ -201,8 +201,8 @@ class Head:
         else:
             seam = S.bez(cr, v3(sk_, my - .045, mz - .006 - .02 * sm), cl, n=12)
             base = S.sub(base, S.tube(seam, .009 + .006 * pr), k=.032 + .014 * pr); self.hole = None
-        lowlip = S.tube(self.low_pts + v3(0, 0, -.024), [(.017 + .021 * np.sin(np.pi * t)) * thin + .032 * pu * np.sin(np.pi * t) for t in tt])
-        uplip = S.tube(self.up_pts + v3(0, -.004, .016), [(.012 + .013 * np.sin(np.pi * t) - .004 * np.sin(np.pi * t) ** 8) * thin + .028 * pu * np.sin(np.pi * t) for t in tt])
+        lowlip = S.tube(self.low_pts + v3(0, 0, -.022), [(.015 + .017 * np.sin(np.pi * t)) * thin + .026 * pu * np.sin(np.pi * t) for t in tt])
+        uplip = S.tube(self.up_pts + v3(0, -.004, .015), [(.011 + .011 * np.sin(np.pi * t) - .004 * np.sin(np.pi * t) ** 8) * thin + .022 * pu * np.sin(np.pi * t) for t in tt])
         base = S.union(base, lowlip, k=.030)
         base = S.union(base, uplip, k=.024)
         if pu > .2:                                                    # the little lines round a pursed mouth
@@ -211,12 +211,12 @@ class Head:
                 p0 = c0 + v3(np.cos(a) * w * 1.15, 0, np.sin(a) * .085); p1 = c0 + v3(np.cos(a) * w * 1.75, 0, np.sin(a) * .15)
                 base = S.sub(base, S.tube(snap(base, [p0, p1]), [.003, .006 * pu]), k=.014)
         dz_ = lowz - .095 - .02 * ch                                    # the dip between his lower lip and chin
-        base = S.sub(base, S.tube(snap(base, [(-.13, -.735, dz_ + .01), (0, -.757, dz_), (.13, -.735, dz_ + .01)]), [.008, .013 - .006 * ch, .008]), k=.045)
+        base = S.sub(base, S.tube(snap(base, [(-.13, -.715, dz_ + .01), (0, -.735, dz_), (.13, -.715, dz_ + .01)]), [.008, .013 - .006 * ch, .008]), k=.045)
         if ch > 0:
             base = S.disp(base, lambda P: -.012 * ch * S.fbm(P * 11, 2, 4) * np.exp(-((P - v3(.0, -.62, -.88 - .2 * oc)) ** 2).sum(1) / .02))
         if e['dimple'] > 0:                                             # one dimple, on the side his smile goes up
             s = 1 if e['skew'] >= 0 else -1
-            dp = snap(base, [(s * (w + .085) + sk_, -.73, mz + .10 * sm + .02)])[0]
+            dp = snap(base, [(s * (w + .085) + sk_, -.71, mz + .10 * sm + .02)])[0]
             base = S.sub(base, S.sphere(tuple(dp + v3(s * .012, -.010, 0)), .024), k=.030 * e['dimple'])
         # ---------------------------------------------------------------- eyelids: shells round the eyeball, cut by tilted planes
         self.lid_planes = {}
@@ -260,7 +260,11 @@ class Head:
 
     def hairline(self, az):
         a = np.abs(az)
-        return np.interp(a, [0, .40, .62, .85, 1.05, 1.17, 1.25, 1.33, 1.42, 1.62, 1.85, 2.20, 2.70, np.pi], [.64, .67, .61, .46, .28, .14, .08, .26, .44, .44, .10, -.25, -.52, -.60])
+        h = np.interp(a, [0, .40, .62, .85, 1.05, 1.17, 1.25, 1.33, 1.42, 1.62, 1.85, 2.20, 2.70, np.pi], [.64, .67, .61, .46, .28, .14, .08, .26, .44, .44, .10, -.25, -.52, -.60])
+        if not self.capped:                                            # a soft fringe, swept off the parting to his left, over his forehead
+            f = np.interp(az, [-.42, -.28, 0, .30, .55, .78, .95], [0, .05, .11, .15, .16, .11, 0])
+            h = h - f
+        return h
 
     def _hair(self):
         """The hair's solid: thicker on top, a soft wave lifting off the parting at the front (combed flat under the cap)."""
@@ -277,7 +281,8 @@ class Head:
                 t = t + .135 * q * np.clip((az - self.PART) / .14, 0, 1)
             else:
                 t = np.minimum(t, .040)
-            t = t * np.clip((el - self.hairline(az)) / .14, 0, 1) ** .55                                              # thin at the hairline
+            fr = 0 if capped else np.interp(az, [-.42, -.28, .80, .95], [0, 1, 1, 0])                                 # the fringe keeps a soft, thick edge
+            t = t * np.clip((el - self.hairline(az)) / (.14 - .09 * fr), 0, 1) ** (.55 - .25 * fr)                  # thin at the hairline
             return t.astype(F)
 
         def hair(P):
@@ -295,21 +300,23 @@ class Head:
             self.part_line = None
 
     def hair_flow(self, P):
-        """Which way the combed hair lies at P: away from the parting, then down."""
+        """Which way the combed hair lies at P: away from the parting, then down; the fringe forward and across to his left."""
         az, el = self.hair_angles(P)
         side = np.where(az > self.PART, 1.0, -1.0)
         across = np.stack([np.cos(az) * side, np.sin(az) * side, 0 * az], 1)            # round the head, away from the parting
-        down = np.stack([-np.sin(el) * np.sin(az) * 0, 0 * az, -np.ones_like(az)], 1)
+        down = np.stack([0 * az, 0 * az, -np.ones_like(az)], 1)
         back = np.stack([0 * az, np.ones_like(az), 0 * az], 1)
         w_side = np.clip((el - .25) / .5, 0, 1) * np.clip(1 - (np.abs(az) - 2.1) / .6, 0, 1)
-        f = across[:, :] * w_side[:, None] + (down * .9 + back * .25) * (1 - w_side[:, None])
-        front = np.clip(1 - np.abs(az) / .9, 0, 1) * np.clip((el - .5) / .3, 0, 1)
-        f = f + back * front[:, None] * .35 * (az > self.PART)[:, None]
+        f = across * w_side[:, None] + (down * .9 + back * .25) * (1 - w_side[:, None])
+        if not self.capped:
+            fr = np.clip((az - self.PART) / .10, 0, 1) * np.clip((.95 - az) / .2, 0, 1) * np.clip((.98 - el) / .25, 0, 1)
+            fw = np.stack([np.cos(az) * .75, -np.ones_like(az) * .35, -np.ones_like(az) * .55], 1)
+            f = f * (1 - fr[:, None]) + fw * fr[:, None]
         return f / np.maximum(np.linalg.norm(f, axis=1, keepdims=True), 1e-6)
 
     # ==================================================================== the cap: navy, a plain black band, a black peak
-    CF = v3(0, -.585, .735)                                            # the front of the band's lower edge
-    CB = v3(0, .735, .505)                                             # its back
+    CF = v3(0, -.585, .805)                                            # the front of the band's lower edge: high enough to show his brows
+    CB = v3(0, .735, .545)                                             # its back
 
     def _cap(self):
         hair = lambda P: np.minimum(self.under(P), self.hair_f(P))
@@ -536,13 +543,13 @@ class Head:
         z = .470 + .120 * b
         p = [(s * .085, -.700, z - .025 - .13 * t), (s * .225, -.722, z + .035 - .02 * t), (s * .365, -.668, z + .040 + .05 * t), (s * .475, -.570, z - .025 + .09 * t)]
         return S.catmull(p, n)
-    BROW_R = (.030, .046, .040, .018)
+    BROW_R = (.024, .037, .032, .014)
 
     # ==================================================================== paint
     def paint(self, P, N):
         srgb = S.srgb
         c = np.tile(np.array(srgb('#edb393')), (len(P), 1))
-        rosy = np.array(srgb('#e0806c')); lip = np.array(srgb('#c3705f')); lid = np.array(srgb('#d99a86')); frk = np.array(srgb('#b0623f'))
+        rosy = np.array(srgb('#e0806c')); lip = np.array(srgb('#c3705f')); lid = np.array(srgb('#d99a86')); frk = np.array(srgb('#a9573a'))
 
         def blob(p, r):
             d = P - v3(*p); return np.exp(-(d * d).sum(1) / (r * r))[:, None]
@@ -559,7 +566,7 @@ class Head:
         acc = np.zeros(len(P), F)
         for i in range(len(fp)):
             d2 = ((P - fp[i]) ** 2).sum(1); acc = np.maximum(acc, fs[i] * np.exp(-d2 / (fr[i] * fr[i])))
-        c = c + (frk - c) * (np.clip(acc, 0, 1) * .85)[:, None]
+        c = c + (frk - c) * (np.clip(acc * 1.15, 0, 1) * .90)[:, None]
         lz = np.min(np.stack([np.linalg.norm(P - (q + np.array([0, 0, -.022])), axis=1) for q in self.low_pts]), 0)
         uz = np.min(np.stack([np.linalg.norm(P - (q + np.array([0, -.004, .014])), axis=1) for q in self.up_pts]), 0)
         c = c + (lip - c) * (np.clip(1.25 - np.minimum(lz, uz * 1.15) / .040, 0, 1) * .70)[:, None]

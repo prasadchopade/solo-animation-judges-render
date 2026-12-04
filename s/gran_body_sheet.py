@@ -19,8 +19,8 @@ root.parent = turn
 if A['pose'] == 'rob' and A['bank']:
     from d1 import flats as F, theatre as T
     tm = T.materials(); pm = P.materials(tm)
-    bank, binfo = F.bank(pm, tm, y=.30, lamp=12.0); bank.location = (1.02, .25, 0); bank.parent = turn
-    P.teller(pm, 'up', binfo['sill'], binfo['bell_top'], fuzz=2500)
+    BL = np.array([1.02, .25, 0]); bank, binfo = F.bank(pm, tm, y=.30, lamp=12.0); bank.location = tuple(BL); bank.parent = turn
+    gl = P.teller(pm, 'up', tuple(np.array(binfo['sill']) + BL), tuple(np.array(binfo['bell_top']) + BL), fuzz=2500)
     root.rotation_euler = (0, 0, R(70)); root.location = (-.34, -.10, 0)
 else:
     root.rotation_euler = (0, 0, R(A['yaw']))

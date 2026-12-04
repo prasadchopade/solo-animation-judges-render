@@ -19,13 +19,13 @@ try:
 except ImportError:                                                     # outside Blender: shapes only
     bpy = None
 
-HS = .55                                 # head units -> theatre units
+HS = .58                                 # head units -> theatre units
 HEAD = np.array([0, -.035, 3.44])        # the head's centre when he stands
 NECK = np.array([0, .035, 2.81])         # he nods and tilts from here
 SH = np.array([.440, .05, 2.53])         # his left shoulder joint (the right is the mirror)
 JG = .056                                # the jumper's stitch: chunky
 COLS = dict(navy_d='#121a2d', navy_l='#26314f', shirt='#f2efe8', jumper='#4f8f3a', jumper2='#6aa64a', cord_d='#5e3f25', cord_l='#87603c',
-            sock='#3b3c43', shoe='#3a2214', hair_d='#4a3020', hair_l='#9a7150', brow_d='#3a2519', brow_l='#6e4c33')
+            sock='#3b3c43', shoe='#3a2214', hair_d='#4a3020', hair_l='#9a7150', brow_d='#4a3424', brow_l='#7d5a3e')
 
 
 # ------------------------------------------------------------------------------------------------ small shape helpers
@@ -68,7 +68,7 @@ def arm_path(side, pose):
     if pose == 'book':                                                  # the notebook, held at his waist
         return [sh, (s * .540, .085, 2.24), (s * .565, .060, 1.96), (s * .430, -.140, 1.86), (s * .265, -.300, 1.83)]
     if pose == 'pistol':                                                # the banana, out to his right, at chest height
-        return [sh, (s * .585, .030, 2.27), (s * .650, -.035, 2.00), (s * .650, -.250, 2.09), (s * .600, -.455, 2.17)]
+        return [sh, (s * .600, .010, 2.30), (s * .720, -.070, 2.12), (s * .800, -.230, 2.17), (s * .870, -.385, 2.23)]
     if pose == 'behind':                                                # her mug, hidden behind his back
         return [sh, (s * .560, .140, 2.25), (s * .600, .300, 1.99), (s * .430, .505, 1.86), (s * .240, .580, 1.83)]
     raise ValueError(pose)
@@ -90,11 +90,13 @@ class HandStyle(H.Style):
 
 def hand_pose(kind):
     if kind == 'pistol':
-        p = dict(H.P_GRIP); p['index'] = (-3, 8, 10, 5); return p
+        p = dict(H.P_GRIP); p['index'] = (-4, 30, 44, 22); return p                     # the index rests on it, like a finger by a trigger
     if kind == 'book':
         p = H.mixpose(H.P_GRIP, H.P_REST, .45); p['thumb'] = (40, 8, 4, 2, (0.75, 0.4, -0.5)); return p
     if kind == 'tray':
         p = H.mixpose(H.P_REST, H.P_OPEN, .35); return p
+    if kind == 'hang':                                                  # relaxed, fingers together
+        return dict(index=(-3, 18, 26, 14), middle=(0, 22, 30, 17), ring=(3, 26, 34, 19), little=(7, 28, 36, 21), thumb=(36, 22, 12, 12, (0.75, 0.35, -0.55)))
     return H.P_REST
 
 
@@ -160,11 +162,11 @@ def materials():
     m['eye'] = frank.eye_mat('o_eye', iris='#86592c', pupil=.926, iris_c=.805)
     m['lash'] = M.plain('o_lash', srgb('#3a261c'), .6)
     m['hairclay'] = M.clay('o_hairclay', scale=1.7, sss=.04, rough=.66, sss_s=.01, prints=.06, lumps=.10)
-    m['hair'] = M.fibre('o_hair', .58, .45)
+    m['hair'] = M.fibre('o_hair', .72, .40)
     m['brow'] = M.fibre('o_brow', .70, .45)
     m['teeth'] = M.plain('o_teeth', srgb('#f1ead9'), .25, coat=.5, sss=.2)
     m['tongue'] = M.clay('o_tongue', color=srgb('#b4454c'), use_col=False, scale=1.2, rough=.32, sss=.3)
-    m['navy'] = M.cloth('o_navy', srgb(COLS['navy_d']), srgb(COLS['navy_l']), uvscale=95, kind='twill', flecks=0, sheen=.32, bumps=.32, rough=.88)
+    m['navy'] = M.cloth('o_navy', srgb(COLS['navy_d']), srgb(COLS['navy_l']), uvscale=200, kind='twill', flecks=0, sheen=.32, bumps=.16, rough=.86)
     m['capnavy'] = M.cloth('o_capnavy', srgb('#141b2f'), srgb('#29345a'), uvscale=130, kind='twill', flecks=0, sheen=.3, bumps=.25)
     m['band'] = M.felt('o_band', srgb('#0c0c0e'), scale=3, sheen=.45)
     m['peak'] = M.glossblack('o_peak', (.008, .008, .010), .10, coat=1.0)
@@ -225,7 +227,7 @@ def brows(hd, E, m, keep, fur, cover=None):
     for k in 'rl':
         sd = 3 if k == 'r' else 8
         path = hd.brow_path(k); nn = S.grad(hd.f, path.astype(np.float32), .01); path = OH.snap(hd.f, path) + nn * .014
-        b, lock = W.along(path, hd.BROW_R, int(700 * fur), locks=10, seed=sd + 20, span=(.30, .55), start=(0, .72), tight=.5, wave=.14, freq=4, twist=.8, k=12)
+        b, lock = W.along(path, hd.BROW_R, int(520 * fur), locks=10, seed=sd + 20, span=(.30, .55), start=(0, .72), tight=.5, wave=.14, freq=4, twist=.8, k=12)
         if cover is not None:                                          # the knit hides what's under it
             ok = (cover(b.reshape(-1, 3).astype(np.float32)).reshape(len(b), -1) > -.004).all(1); b, lock = b[ok], lock[ok]
         if len(b): keep(bl.strands('o_brow', b, .0062 * np.linspace(1, .25, 12), m['brow'], W.shade(len(b), srgb(COLS['brow_d']), srgb(COLS['brow_l']), sd, lock)))
@@ -239,18 +241,18 @@ def hair(hd, m, keep, fur, d=1.0):
     w = np.ones(len(V))
     if hd.capped:
         w = (((V - hd.cap_o) @ hd.cap_n) < -.025).astype(float) + 1e-4
-    n = int((9000 if not hd.capped else 4200) * fur)
+    n = int((6500 if not hd.capped else 3200) * fur)
     roots, nr, _, _ = bl.scatter(V, Q, n, seed=11, weight=w)
     if hd.capped:
         ok = ((roots - hd.cap_o) @ hd.cap_n) < -.02; roots, nr = roots[ok], nr[ok]
     fl = hd.hair_flow(roots.astype(np.float32))
-    p = W.on_surface(roots, nr, fl, .17, seed=12, lift=.04, curl=0.0, spread=.10, k=9, jitter=.30)
+    p = W.on_surface(roots, nr, fl, .21, seed=12, lift=.0, curl=0.0, spread=.05, k=9, jitter=.30)
     P = p.reshape(-1, 3).astype(np.float32); u = np.tile(np.linspace(0, 1, 9), len(p)).astype(np.float32)
-    for _ in range(6):                                                 # combed: they lie on the clay
-        P = P - S.grad(hd.hair_f, P, .006) * (hd.hair_f(P) - (F(.005) + F(.010) * u))[:, None]
+    for _ in range(10):                                                # combed: they lie on the clay
+        P = P - S.grad(hd.hair_f, P, .006) * (hd.hair_f(P) - (F(.004) + F(.006) * u))[:, None]
     p = P.reshape(p.shape)
     lock = np.random.default_rng(13).integers(0, 40, len(p))
-    keep(bl.strands('o_hair', p, .0058 * np.linspace(1, .35, 9), m['hair'], W.shade(len(p), srgb(COLS['hair_d']), srgb(COLS['hair_l']), 14, lock, .45)))
+    keep(bl.strands('o_hair', p, .0050 * np.linspace(1, .35, 9), m['hair'], W.shade(len(p), srgb(COLS['hair_d']), srgb(COLS['hair_l']), 14, lock, .45)))
 
 
 def _comb(hd, P):
@@ -317,7 +319,7 @@ def button(keep, m, p, n, r=.034, name='o_btn'):
     o.rotation_euler = Matrix(S.frame(n).tolist()).to_euler(); o.location = [float(x) for x in p + n * .004]; keep(o)
 
 
-def put_hand(keep, m, wrist, Y, face, kind, left, hs=.33, d=1.0, name='o_hand'):
+def put_hand(keep, m, wrist, Y, face, kind, left, hs=.29, d=1.0, name='o_hand'):
     """A hand at the wrist: fingers along Y, the palm facing 'face'. Returns its matrix."""
     hd = H.Hand(hand_pose(kind), HandStyle(nails=True, lines=True, creases=True, knuckle=1.15, plump=.95, flesh=.70))
     Y = np.asarray(Y, float); Y /= np.linalg.norm(Y); fc = np.asarray(face, float); fc = fc - (fc @ Y) * Y; fc /= np.linalg.norm(fc)
@@ -375,7 +377,7 @@ def _knit_paint(P, uv, g):
 
 def legs(keep, m, d, outfit):
     mat = m['navy'] if outfit == 'duty' else m['cord']
-    hem = .32 if outfit == 'duty' else .26                               # a little too short, on duty
+    hem = .40 if outfit == 'duty' else .27                               # a little too short, on duty
     for sx in (-1, 1):
         pts = [(sx * .175, .062, 1.68), (sx * .192, .050, 1.20), (sx * .196, .030, .80), (sx * .200, .040, .45), (sx * .202, .045, hem)]
         L = G.Limb(pts, [.150, .128, .110, .105, .105], smooth=8, k=.03)
@@ -441,6 +443,16 @@ def uniform(keep, m, d, info):
     dropj = G.conform(jo, [(-.05, 1.4), (.05, 1.4), (.05, 2.2), (-.05, 2.2)], start=-1.2, h=.04)[3]
     for z in (2.080, 1.905, 1.730, 1.575):                              # four plain buttons down the front
         p, n = dropj([(.022, z)]); button(keep, m, p[0] + n[0] * .010, n[0], .036)
+    # a whistle chain from the top button into his left breast pocket: the one thing on him that says police, and it isn't a badge
+    ch = []
+    for t in np.linspace(0, 1, 50):
+        x = .030 + .175 * t; z = 2.080 + .190 * t - .085 * np.sin(np.pi * t); q, nq = dropj([(x, z)]); ch.append(q[0] + nq[0] * (.024 + .010 * np.sin(np.pi * t)))
+    ch = np.array(ch); Lc = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(ch, axis=0), axis=1))]); nl = int(Lc[-1] / .020)
+    for i in range(nl):
+        s0 = (i + .5) / nl * Lc[-1]; c = np.array([np.interp(s0, Lc, ch[:, k]) for k in range(3)]); t2 = np.array([np.interp(min(s0 + .01, Lc[-1]), Lc, ch[:, k]) for k in range(3)]) - c
+        T = t2 / max(np.linalg.norm(t2), 1e-9); up = np.array([0, -1.0, 0]) if i % 2 else np.cross(T, (0, -1.0, 0)); up = up - (up @ T) * T; up /= np.linalg.norm(up)
+        ring = [c + T * .0140 * np.cos(a) + up * .0085 * np.sin(a) for a in np.linspace(0, 2 * np.pi, 16, endpoint=False)]
+        keep(bl.tube_mesh('o_chain', ring, .0034, m['btn'], seg=6, closed=True))
     for s in (-1, 1):                                                   # epaulettes: plain straps, a plain button
         c = np.array([s * .305, .045, 2.700]); ax = np.array([s * 1.0, .0, -.42]); ax /= np.linalg.norm(ax)
         Rr = S.frame(ax, (0, 1, 0))
@@ -497,18 +509,31 @@ def jumper(keep, m, d, info):
                    paint=lambda P, N: _knit_paint(P, np.stack([np.arctan2(P[:, 0], -(P[:, 1] - .045)) * .22, P[:, 2] * 3], 1), JG)))
     ob, V_, Q_, N_, c_ = J
     Vd = np.empty(len(ob.data.vertices) * 3, np.float32); ob.data.vertices.foreach_get('co', Vd)
-    keep(bl.fuzz('o_fzk', Vd.reshape(-1, 3), Q_, 26000, .032, .0010, m['fz'], c_, seed=33, lift=.55, curl=1.1, col_jitter=.08))
+    keep(bl.fuzz('o_fzk', Vd.reshape(-1, 3), Q_, 7000, .016, .0008, m['fz'], c_, seed=33, lift=.35, curl=1.1, col_jitter=.08))
 
 
 def notebook(keep, m):
     """A small black notebook: the cover toward us, an elastic band, a pencil tucked in the band. Box: x across, y thickness, z up."""
-    W_, H_, T_ = .200, .300, .045
+    W_, H_, T_ = .250, .350, .052
     root = bl.empty('o_notebook'); keep(root)
     o = bl.bevel_box('o_nbcover', (W_, T_, H_), m['nb'], .010, 3); o.parent = root
     o = bl.bevel_box('o_nbpages', (W_ - .012, T_ - .010, H_ - .014), m['page'], .003, 2, loc=(.008, 0, 0)); o.parent = root
-    o = bl.bevel_box('o_nbband', (.016, T_ + .006, H_ + .006), m['elastic'], .004, 2, loc=(.070, 0, 0)); o.parent = root
-    o = bl.tube_mesh('o_pencil', [(.070, -T_ / 2 - .016, -.12), (.070, -T_ / 2 - .016, .19)], .011, m['pencil'], seg=6); o.parent = root
+    o = bl.bevel_box('o_nbband', (.018, T_ + .006, H_ + .006), m['elastic'], .004, 2, loc=(.088, 0, 0)); o.parent = root
+    o = bl.tube_mesh('o_pencil', [(.088, -T_ / 2 - .016, -.14), (.088, -T_ / 2 - .016, .22)], .012, m['pencil'], seg=6); o.parent = root
     return root
+
+
+def hold_cap(keep, m, Mx, Y, fc, d=1.0):
+    """His cap in his hand: the same cap, crown toward us, the peak hanging down."""
+    hdc = OH.Head(OH.expr('neutral'), capped=True); cr = bl.empty('o_heldcap'); keep(cr)
+    put_cap(hdc, m, lambda o: (setattr(o, 'parent', cr), o)[1], d)
+    u1 = np.asarray(hdc.cap_n, float); u2 = np.array([0, -1.0, 0]) - (np.array([0, -1.0, 0]) @ u1) * u1; u2 /= np.linalg.norm(u2)
+    a1 = np.asarray(fc, float); a2 = -np.asarray(Y, float); a2 = a2 - (a2 @ a1) * a1; a2 /= np.linalg.norm(a2)
+    Rc = np.stack([a1, a2, np.cross(a1, a2)], 1) @ np.stack([u1, u2, np.cross(u1, u2)], 0)
+    cc = np.asarray(hdc.cap_o, float) + np.array([0, .66, 0]) + u1 * .16                       # the middle of the cap
+    c = np.array(Mx @ Vector((0.0, .60, -.20))) + a1 * .10
+    cr.matrix_world = Matrix.Translation(c.tolist()) @ Matrix(Rc.tolist()).to_4x4() @ Matrix.Scale(HS, 4) @ Matrix.Translation((-cc).tolist())
+    return cr
 
 
 def build(E, outfit='duty', cap=True, mask=None, pose=None, parts='full', detail=1.0, fur=1.0, headrot=(0, 0, 0), root=None, pm=None):
@@ -534,16 +559,19 @@ def build(E, outfit='duty', cap=True, mask=None, pose=None, parts='full', detail
                           loc=tuple(wr), R=S.frame(frm)))
         kind = ps[k]
         if kind == 'hang':
-            Mx = put_hand(keep, m, wr + frm * .03, frm + np.array([0, -.10, 0]), (-side * 1.0, .25, 0), 'rest', side > 0, d=d)
+            Mx = put_hand(keep, m, wr + frm * .03, frm + np.array([0, -.06, 0]), (-side * 1.0, .30, 0), 'hang', side > 0, d=d)
         elif kind == 'book':                                           # the palm toward us, the notebook in front of it, fingers round its edges
             Y = np.array([-side * .30, -.08, .95]); Y /= np.linalg.norm(Y); fc = np.array([-side * .22, -.97, 0]); fc = fc - (fc @ Y) * Y; fc /= np.linalg.norm(fc)
             Mx = put_hand(keep, m, wr + frm * .03, Y, fc, 'book', side > 0, d=d)
-            nb = notebook(keep, m)
-            c = np.array(Mx @ Vector((0.0, .42, -.20))) + fc * .040
-            yb = -fc; zb = Y; xb = np.cross(yb, zb); nb.matrix_world = Matrix.Translation(c.tolist()) @ Matrix(np.stack([xb, yb, zb], 1).tolist()).to_4x4()
+            if cap:
+                nb = notebook(keep, m)
+                c = np.array(Mx @ Vector((0.05, .55, -.20))) + fc * .045
+                yb = -fc; zb = Y; xb = np.cross(yb, zb); nb.matrix_world = Matrix.Translation(c.tolist()) @ Matrix(np.stack([xb, yb, zb], 1).tolist()).to_4x4()
+            else:                                                       # cap off: he holds it against his chest, the crown toward us
+                hold_cap(keep, m, Mx, Y, fc, d)
         elif kind == 'pistol':                                         # the banana held like a pistol: it rises out of his fist and levels off
-            D = np.array([side * .55, -.83, .06]); D /= np.linalg.norm(D)                   # where he points it
-            gu = math.cos(math.radians(30)) * np.array([0, 0, 1.0]) + math.sin(math.radians(30)) * D; gu /= np.linalg.norm(gu)
+            D = np.array([side * .80, -.58, .04]); D /= np.linalg.norm(D)                   # where he points it: off to his right, toward us a little
+            gu = math.cos(math.radians(48)) * np.array([0, 0, 1.0]) + math.sin(math.radians(48)) * D; gu /= np.linalg.norm(gu)
             Xh = -gu; Yh = D - (D @ Xh) * Xh; Yh /= np.linalg.norm(Yh); Zh = np.cross(Xh, Yh)
             Mx = put_hand(keep, m, wr + frm * .03, Yh, -Zh, 'pistol', side > 0, d=d)
             from . import props as PR
@@ -551,8 +579,8 @@ def build(E, outfit='duty', cap=True, mask=None, pose=None, parts='full', detail
             tg = .12; sl = .088 * 4 * (1 - 2 * tg) / .56                                      # held near the stalk
             tb = np.array([1.0, 0, sl]); tb /= np.linalg.norm(tb); nb_ = np.array([-sl, 0, 1.0]); nb_ /= np.linalg.norm(nb_)
             Rb = np.stack([[-1.0, 0, 0], [0, -1.0, 0], [0, 0, 1.0]], 1) @ np.stack([tb, nb_, np.cross(tb, nb_)], 0)
-            g_b = np.array([(tg - .5) * .56, 0, .088 * (1 - (2 * tg - 1) ** 2)]); hs = .33
-            ban.matrix_world = Mx @ Matrix.Translation((.10, .30, -.475)) @ Matrix(Rb.tolist()).to_4x4() @ Matrix.Scale(1 / hs, 4) @ Matrix.Translation((-g_b).tolist())
+            g_b = np.array([(tg - .5) * .56, 0, .088 * (1 - (2 * tg - 1) ** 2)]); hs = .29; BS = 1.30
+            ban.matrix_world = Mx @ Matrix.Translation((.06, .30, -.475)) @ Matrix(Rb.tolist()).to_4x4() @ Matrix.Scale(BS / hs, 4) @ Matrix.Translation((-g_b).tolist())
             info['pistol_hand'] = Mx
         elif kind == 'behind':                                         # palm up behind his back, her mug standing on it, steaming
             Y = np.array([-side * 1.0, .12, .05]); Mx = put_hand(keep, m, wr + frm * .03, Y, (0, 0, 1.0), 'tray', side > 0, d=d)
