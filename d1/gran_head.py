@@ -1,7 +1,9 @@
 # Direction 1, the Friday robber: the grandmother's head. Small and round, apple cheeks, a button nose, a strong little chin,
-# laugh lines and crow's feet (she has laughed all her life). Over it, the balaclava she knitted herself: a face opening so
-# wide it hides nothing (two eye holes and a mouth hole that ran into each other), a hole in the top for her bun, one lilac
-# stripe. Big round glasses sit on her nose, outside the mask.
+# laugh lines and crow's feet (she has laughed all her life). Over it, the mask she knitted herself, one of two (Head(E, mask=)):
+#   'hood'   a balaclava with a face opening so wide it hides nothing, a hole in the top for her bun, one lilac stripe at the neck;
+#   'bandit' a knitted domino mask across her eyes, tied at the back of her head with the ends she never wove in; her silver hair
+#            combed back into the bun.
+# Big round glasses sit on her nose, outside the mask.
 # Head units like Frank's: about 2 tall, centre at the cheekbones, facing -Y. Every expression is a fresh sculpt, and the
 # knit is sculpted round each one, so it stretches with her face. Pure numpy: it previews outside Blender.
 import numpy as np
@@ -73,6 +75,8 @@ GAUGE = 2 * np.pi * .72 / 68         # 68 stitches round her head
 BUN_D = norm((0, .45, 1))            # where the bun comes out
 BUN_C = v3(0, .05, .20)
 BUN_A = .44                          # the hole's size, as an angle from BUN_C
+HAIR_T = .028                        # how far her combed hair stands off her scalp (the bandit look)
+CORD_R = .020                        # the mask's knitted ties
 
 
 def snap(f, pts, it=10, off=0.0):
@@ -107,8 +111,8 @@ def knit_cells(uv, g=GAUGE):
 
 
 class Head:
-    def __init__(self, E):
-        self.E = e = E
+    def __init__(self, E, mask='hood'):
+        self.E = e = E; self.kind = mask
         ck, sm, oc = e['cheek'], e['smile'], e['open']
         smp = max(sm, 0)
         # ---------------------------------------------------------------- the masses (the knit follows these)
@@ -125,11 +129,13 @@ class Head:
         for s, b in ((-1, e['brow_r']), (1, e['brow_l'])):
             z0 = .425 + .09 * b
             u = S.union(u, S.tube([(s * .11, -.630, z0 - .02), (s * .29, -.640, z0 + .025), (s * .49, -.50, z0 - .03)], [.062, .070, .05]), k=.12)
+        neck = S.cone((0, .12, -.55), (0, .17, -1.55), .39, .37)
+        self.scalp = S.union(u, neck, k=.16)                                                                       # no ears: her hair lies on this
         for s in (-1, 1):
-            u = S.union(u, S.ellip((s * .70, .08, .02), (.10, .17, .24), S.euler(0, s * 10, s * 18)), k=.10)         # ears, only bumps
-        u = S.union(u, S.cone((0, .12, -.55), (0, .17, -1.55), .39, .37), k=.16)                                   # neck
+            u = S.union(u, S.ellip((s * .70, .08, .02), (.10, .17, .24), S.euler(0, s * 10, s * 18)), k=.10)         # ears, only bumps under the hood
+        u = S.union(u, neck, k=.16)
         self.under = u
-        base = u
+        base = u if mask == 'hood' else S.union(self.scalp, *self._ears(), k=.07)
         # ---------------------------------------------------------------- eyes: sockets, bags, the hooded fold
         for k, c in EYE.items():
             base = S.sub(base, S.ellip(c + v3(0, -.13, .0), (.185, .155, .168)), k=.12)
@@ -230,7 +236,8 @@ class Head:
             base = S.sub(base, S.sphere(c, EYE_R + .003))
         self.f = base
         self.mouth = (w, mz, lowz, sk, my, upz)
-        self._mask()
+        if mask == 'hood': self._mask()
+        else: self._bandit()
         self._glasses()
 
     # ==================================================================== the balaclava
@@ -277,8 +284,12 @@ class Head:
         self.solid = lambda P: np.minimum(self.f(P), knit(P, False))
         self.holes = holes
 
+    def knit_uv(self, P):
+        return knit_uv(P) if self.kind == 'hood' else q_of(P) * F(.95)          # the domino mask was knitted flat, in rows across
+
     def knit_disp(self, P, N):
         """V stitches on the outside of the knit, ribs on the rolled edges, and the lumps of a home-made thing."""
+        if self.kind != 'hood': return self._band_disp(P, N)
         h, row, col = knit_cells(knit_uv(P))
         out = np.clip((N * S.grad(self.under, P, .01)).sum(1) * 2, 0, 1)              # outside only, so it never touches her skin
         d = .0105 * (h - .38)
@@ -294,16 +305,147 @@ class Head:
         return ((d + .010 * S.fbm(P * 2.6, 2, 51) + .004 * S.fbm(P * 7, 2, 53)) * out).astype(F)
 
     def mask_paint(self, P, N):
-        h, row, col = knit_cells(knit_uv(P))
+        h, row, col = knit_cells(self.knit_uv(P))
         rasp = np.array(S.srgb('#c8336a')); lilac = np.array(S.srgb('#b4a0db'))
         c = np.tile(rasp, (len(P), 1))
-        stripe = (row >= STRIPE[0]) & (row < STRIPE[1])
-        c[stripe] = lilac
+        if self.kind == 'hood':
+            stripe = (row >= STRIPE[0]) & (row < STRIPE[1])
+            c[stripe] = lilac
         rng = np.random.default_rng(3); jit = rng.normal(size=4096) * .045
         c = c * (1 + jit[(row * 131 + col * 31) % 4096][:, None])                            # one stitch a shade off the next
         c = c * (.80 + .22 * h[:, None])                                                         # deep between the stitches
         c = c * (1 + .06 * S.fbm(P * 3, 2, 57)[:, None])
         return np.clip(c, 0, 1)
+
+    # ==================================================================== the bandit mask
+    def _ears(self):
+        """Her own ears, out in the open: smaller and closer to the head than Frank's."""
+        out = []; k_ = .80
+        for s, zz, tw in ((-1, .02, 0), (1, .00, 5)):
+            R = S.euler(0, s * 10, s * (20 + tw)); c = v3(s * .690, .075, zz)
+            ear = S.ellip(c, (.085 * k_, .235 * k_, .300 * k_), R)
+            ear = S.union(ear, S.ellip(c + R @ v3(s * .01 * k_, -.06 * k_, -.235 * k_), (.075 * k_, .125 * k_, .135 * k_), R), k=.08)
+            ear = S.sub(ear, S.ellip(c + R @ v3(s * .085 * k_, -.045 * k_, .02 * k_), (.075 * k_, .145 * k_, .195 * k_), R), k=.05)
+            rim = [c + R @ v3(s * .055 * k_, .235 * k_ * np.sin(a) * .88, .300 * k_ * np.cos(a) * .92) for a in np.radians(np.linspace(-70, 165, 14))]
+            ear = S.union(ear, S.tube(rim, .032), k=.04)
+            ear = S.union(ear, S.ellip(c + R @ v3(s * .060 * k_, -.150 * k_, -.035 * k_), (.034, .042, .062), R), k=.035)
+            out.append(ear)
+        return out
+
+    def _bandit(self):
+        """A domino mask she knitted: a band across her brows and eyes, two big eye holes, rolled edges, ties at the wing tips.
+        It covers her brows, so it rides with them: brows up, the mask goes up; brows knit, the holes tilt."""
+        e = self.E; br, bl_ = e['brow_r'], e['brow_l']
+
+        def side(b, big):                                             # x >= 0: top centre, over the brow, the wing, under the eye, the nose
+            return [(0.00, .600 + .06 * (br + bl_)), (.15, .650 + .10 * b), (.32, .672 + .11 * b), (.50, .640 + .09 * b), (.68, .560 + .05 * b),
+                    (.84 + big, .455 + .03 * b), (.915 + big, .405 + .02 * b), (.890 + big, .340), (.78, .225), (.62, .100), (.47, .010), (.33, -.048),
+                    (.20, -.010), (.10, .065), (0.00, .095)]
+        lh, rh = side(bl_, 0), side(br, .015)
+        ring = np.array(lh + [(-x, z) for x, z in rh[-2:0:-1]], float)
+        out = G.smooth_poly(ring, 6); t = np.linspace(0, 2 * np.pi, len(out), endpoint=False)
+        out = out + np.stack([.006 * np.sin(t * 7 + .4), .005 * np.sin(t * 5 + 1.3)], 1)        # hand-made
+        self.outline = out.astype(np.float64)
+        qs = np.linspace(-QG, QG, QN); QX, QZ = np.meshgrid(qs, qs, indexing='ij'); QQ = np.stack([QX.ravel(), QZ.ravel()], 1)
+        band = G.polydist(QQ, self.outline).reshape(QN, QN)
+        # the eye holes: big ovals round her eyes, lifted and tilted by her brows
+        hole = np.full(QN * QN, 9.0)
+        for k, c in EYE.items():
+            s = -1 if k == 'r' else 1; b, tl = e['brow_' + k], e['tilt_' + k]
+            qc = q_of(c[None])[0].astype(float) + np.array([s * .012, .012 + .035 * b])
+            a = -s * .16 * tl; ca, sa = np.cos(a), np.sin(a)
+            d = QQ - qc; dx = d[:, 0] * ca + d[:, 1] * sa; dz = -d[:, 0] * sa + d[:, 1] * ca
+            rx, rz = .262 + (.012 if k == 'r' else 0), .255 + .02 * b
+            hole = np.minimum(hole, (np.sqrt((dx / rx) ** 2 + (dz / rz) ** 2) - 1) * min(rx, rz))
+        grid = np.maximum(band, -hole.reshape(QN, QN)).astype(F)    # inside the band and outside the holes: negative
+
+        def region(P):
+            q = (q_of(P) + QG) * ((QN - 1) / (2 * QG)); q = np.clip(q, 0, QN - 1.001)
+            i = q.astype(np.int32); f = (q - i).astype(F); x, z = i[:, 0], i[:, 1]
+            a = grid[x, z] * (1 - f[:, 1]) + grid[x, z + 1] * f[:, 1]; b = grid[x + 1, z] * (1 - f[:, 1]) + grid[x + 1, z + 1] * f[:, 1]
+            r = (a * (1 - f[:, 0]) + b * f[:, 0]).astype(F)
+            return np.where(P[:, 1] < OC[1], r, F(1.0))
+        self.band_region = region
+        nose = S.tube([(0, -.655, .185), (0, -.740, .100), (.004, -.845, .020)], [.042, .056, .090], k=.03)
+        form = S.union(self.under, nose, k=.07); self.band_form = form
+
+        mt, rr, rh = .030, .026, .020                                 # knitted finer than the hood: it sits under her glasses
+
+        def knit(P, hollow=True):
+            uu = form(P); rg = region(P)
+            solid = S.smax(uu - F(GAP + mt), rg, .005)
+            body = np.maximum(solid, -(uu - F(GAP))) if hollow else solid
+            roll = np.sqrt(rg ** 2 + (uu - F(GAP + rh)) ** 2) - F(rr)
+            return S.smin(body, roll, .010)
+        self.mask = knit
+        self.mask_solid = lambda P: knit(P, False)
+        hair = lambda P: self.scalp(P) - F(HAIR_T) * np.clip(self.hair_w(P) / .04 + .5, 0, 1).astype(F)
+        self.solid = lambda P: np.minimum(np.minimum(self.f(P), knit(P, False)), hair(P))
+        self._ties()
+
+    def _band_disp(self, P, N):
+        """The domino mask's knit: V stitches in rows across it, a twisted look on its rolled edges, a little lumpy."""
+        h, row, col = knit_cells(self.knit_uv(P))
+        out = np.clip((N * S.grad(self.band_form, P, .01)).sum(1) * 2, 0, 1)
+        rim = np.clip(1 - np.abs(self.band_region(P)) / .040, 0, 1)
+        q = q_of(P); rib = .0070 * np.sin((q[:, 0] + q[:, 1]) * 110) ** 2
+        d = .0085 * (h - .38) * (1 - rim) + rib * rim
+        return ((d + .006 * S.fbm(P * 2.6, 2, 51) + .003 * S.fbm(P * 7, 2, 53)) * out).astype(F)
+
+    def onq(self, q, f, off=0.0):
+        """Where the ray from OC in the direction q first meets the surface f (from outside)."""
+        az, el = q; dr = v3(np.sin(az) * np.cos(el), -np.cos(az) * np.cos(el), np.sin(el))
+        t = np.linspace(1.7, .2, 600).astype(F); P = OC[None] + t[:, None] * dr[None]
+        i = int(np.argmax(f(P) < F(off))); return P[max(i - 1, 0)]
+
+    def _ties(self):
+        """The ties: from each wing tip back over her hair, above her ears, to a knot at the back; and the two loose ends."""
+        HC = v3(0, .06, .15); off = HAIR_T + CORD_R
+        knot = snap(self.scalp, [(0, .74, .34)], off=off + .01)[0]
+        self.knot = knot; self.ties = []; self.tie_ends = []
+        tipq = {-1: (-.89, .385), 1: (.875, .385)}
+        for s in (-1, 1):
+            tip = self.onq(tipq[s], self.mask_solid, .0)
+            a0 = float(np.arctan2(tip[0] - HC[0], -(tip[1] - HC[1]))); a1 = s * (np.pi - .16)
+            az = np.linspace(a0, a1, 28)[2:]; f_ = np.linspace(0, 1, 28)[2:]
+            zz = tip[2] + (knot[2] - tip[2]) * f_ + .03 * np.sin(np.pi * f_)
+            pts = np.stack([np.sin(az) * .9, HC[1] - np.cos(az) * .9, zz], 1).astype(F)
+            pts = snap(self.scalp, pts, off=off)
+            self.ties.append(np.vstack([tip[None], pts, (knot + v3(s * .035, -.01, 0))[None]]).astype(F))
+            dn = np.array([knot + v3(s * .030, .015, -.045), knot + v3(s * .055, .030, -.14), knot + v3(s * .045, .030, -.25), knot + v3(s * .075, .02, -.35),
+                           knot + v3(s * .095, .0, -.42 + .04 * s)], F)
+            self.tie_ends.append(snap(self.scalp, dn, off=off * .9))
+
+    def hair_w(self, P):
+        """Above her hairline (> 0): round the face over her forehead, down at the temples, round her ears, low at the nape."""
+        az = np.abs(np.arctan2(P[:, 0], -(P[:, 1] - .06)))
+        zh = np.interp(az, [0, .55, .95, 1.12, 1.45, 1.80, 2.2, 2.6, np.pi], [.72, .69, .46, .34, .33, .10, -.25, -.40, -.45])
+        return (P[:, 2] - zh).astype(F)
+
+    def hair_cap(self, n=9000, k=16, seed=11):
+        """Her silver hair, combed back from the hairline into the bun: strands (n, k, 3) lying on her scalp, layered."""
+        rng = np.random.default_rng(seed); HC = v3(0, .06, .12)
+        d = rng.normal(size=(n * 4, 3)).astype(F); d /= np.linalg.norm(d, axis=1, keepdims=True)
+        roots = snap(self.scalp, HC + d * .7, it=8)
+        roots = roots[self.hair_w(roots) > .005][:n]; n = len(roots)
+        top, bd = self.bun(); base = top - bd * HAIR_T
+        tg = roots - base; tg = tg - (tg @ bd)[:, None] * bd; tg /= np.maximum(np.linalg.norm(tg, axis=1, keepdims=True), 1e-6)
+        ends = base + tg * (.18 + .03 * rng.random(n))[:, None]
+        a = roots - HC; a /= np.linalg.norm(a, axis=1, keepdims=True); b = ends - HC; b /= np.linalg.norm(b, axis=1, keepdims=True)
+        om = np.arccos(np.clip((a * b).sum(1), -1, 1))[:, None]; so = np.maximum(np.sin(om), 1e-4)
+        tt = np.linspace(0, 1, k)
+        lay = rng.random(n) ** 1.5
+        P = []
+        for t in tt:
+            dr = (np.sin((1 - t) * om) * a + np.sin(t * om) * b) / so
+            P.append(HC + dr * .8)
+        P = np.stack(P, 1).reshape(-1, 3).astype(F)
+        lift = (HAIR_T * (.25 + .75 * lay)[:, None] * (.55 + .45 * np.sin(np.pi * np.clip(tt[None] * 1.3, 0, 1)))).reshape(-1).astype(F)
+        for _ in range(8):
+            P = P - S.grad(self.scalp, P, .004) * (self.scalp(P) - lift)[:, None]
+        P = P.reshape(n, k, 3)
+        P[:, 0] = roots + (P[:, 0] - roots) * .0                       # the root stays put
+        return P
 
     # ==================================================================== the glasses
     def _glasses(self):
@@ -314,8 +456,8 @@ class Head:
         solid = self.solid
         ys = np.linspace(-1.3, -.45, 300).astype(F)
 
-        def nose_y(z):                                                # the front of her nose at this height
-            P = np.stack([np.full_like(ys, x0), ys, np.full_like(ys, z)], 1); d = self.f(P)
+        def nose_y(z):                                                # the front of her nose (or of the mask on it) at this height
+            P = np.stack([np.full_like(ys, x0), ys, np.full_like(ys, z)], 1); d = self.f(P) if self.kind == 'hood' else solid(P)
             i = int(np.argmax(d < 0)); return float(ys[i])
         z, y = .185, -.80
         for _ in range(30):                                           # lenses at her eyes; whatever they touch pushes them out
@@ -336,7 +478,7 @@ class Head:
         self.temples = []
         for k, s in (('r', -1), ('l', 1)):
             h0 = self.temple_start[k]
-            ear = v3(s * .735, .10, .17)
+            ear = v3(s * .735, .10, .17) if self.kind == 'hood' else v3(s * .705, .03, .215)
             pts = np.array([h0 + (ear - h0) * t for t in np.linspace(0, 1, 22)], np.float32)
             pts = np.vstack([pts, [ear + v3(-s * .015, .075, -.060), ear + v3(-s * .035, .105, -.120)]]).astype(np.float32)
             xs = np.linspace(1.25, 0, 500).astype(F)                   # seen from the side: lay it over whatever sticks out most
@@ -373,10 +515,10 @@ class Head:
 
     # ==================================================================== the bun
     def bun(self):
-        """Where the bun sits: its base centre on the scalp, and its axis (gran.bun winds the hair)."""
+        """Where the bun sits: its base centre (on the scalp, or on her combed hair), and its axis (gran.bun winds the hair)."""
         d = BUN_D
-        top = snap(self.under, [BUN_C + d * .75])[0]
-        return top, d
+        top = snap(self.scalp, [BUN_C + d * .75])[0]
+        return (top if self.kind == 'hood' else top + d * HAIR_T * .8), d
 
     # ==================================================================== where the wool goes
     def brow_path(self, k, n=12):
@@ -408,9 +550,14 @@ class Head:
         if self.hole is not None:
             inside = np.clip(1.2 - np.abs(self.hole(P)) / .030, 0, 1) * np.clip((P[:, 1] - (self.mouth[4] + .03)) / .05, 0, 1)
             c = c + (np.array(srgb('#3a0e10')) - c) * inside[:, None]
-        tp = np.clip(1 - self.top(P) / .10, 0, 1)                    # the scalp under the bun is hair-coloured
+        if self.kind == 'hood':
+            tp = np.clip(1 - self.top(P) / .10, 0, 1)                # the scalp under the bun is hair-coloured
+        else:
+            tp = np.clip(self.hair_w(P) / .03 + .5, 0, 1)           # under her hair
+            for s in (-1, 1):
+                c = c + (rosy - c) * blob((s * .73, .06, .04), .16) * .35          # pink ears
         c = c + (np.array(srgb('#b9b4ac')) - c) * tp[:, None]
         return np.clip(c, 0, 1)
 
 
-STRIPE = (11, 14)                    # which rows are lilac: one stripe, round her head above the face
+STRIPE = (-18, -15)                  # which rows of the hood are lilac: one stripe, round her neck

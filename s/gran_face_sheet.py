@@ -1,18 +1,22 @@
 # The grandmother's face sheet: one expression per job, from the front and three-quarters (or from behind), in Frank's
 # face-sheet light, in front of the same red velvet curtain. Her head is at Frank's size and place, so the sheets match.
-#   e=<expression> views=front,34,back
+#   e=<expression> views=front,34,back mask=hood|bandit banana=0|1 (the banana beside her, at the film's scale)
 import sys, os; sys.path.insert(0, os.getcwd())
 import numpy as np, bpy, math
 from jl import bl, sdf as S, mats as M
 from jl import skin as HP
 from d1 import gran, gran_head as GH
-A = bl.args(e='robber', views='front,34', w=520, h=580, spp=64, name='gfs', detail=1.0, fur=1.0, turn34=-32.0)
+A = bl.args(e='robber', views='front,34', w=520, h=580, spp=64, name='gfs', detail=1.0, fur=1.0, turn34=-32.0, mask='hood', banana=0)
 bl.reset(); R = math.radians
 turn = bl.empty('turn')
 neck = bl.empty('neck', (0, .03, 2.22), parent=turn)                  # she tilts her head from the base of her neck, like a puppet
 neck.rotation_euler = [R(a) for a in GH.POSE.get(A['e'], (0, 0, 0))]
 m = gran.materials()
-root, hd = gran.head(GH.expr(A['e']), detail=A['detail'], fur=A['fur'], m=m)
+root, hd = gran.head(GH.expr(A['e']), detail=A['detail'], fur=A['fur'], m=m, mask=A['mask'])
+if A['banana']:                                                       # .60 long against her film head (scale .50); this head is at .56
+    from d1 import props as PR
+    ban = PR.banana(PR.materials()); ban.parent = turn; ban.location = (.74, -.44, 2.47); ban.scale = (.56 / gran.SCALE,) * 3
+    ban.rotation_euler = (R(8), R(-35), R(-25))
 root.parent = neck; root.location = (0, -.045, .57); root.scale = (.56,) * 3
 
 # a placeholder for her mustard cardigan: shoulders and a ribbed neckband, so the head doesn't float
@@ -51,5 +55,6 @@ bl.make_mesh('curtain', V, Q, M.velvet('v', S.srgb('#3a0d12'), S.srgb('#a32a2a')
 for v in A['views'].split(','):
     turn.rotation_euler = (0, 0, R({'front': 0.0, '34': A['turn34'], 'back': 145.0}[v]))
     focus = (0, -.40, 2.85) if v != 'back' else (0, -.15, 3.05)
-    bl.camera((0, -11, 2.92), (0, 0, 2.86), 158, fstop=1.6, focus=focus)
+    if A['banana']: bl.camera((.26, -11, 2.84), (.26, 0, 2.78), 118, fstop=2.2, focus=focus)       # wider, to hold her and the banana
+    else: bl.camera((0, -11, 2.92), (0, 0, 2.86), 158, fstop=1.6, focus=focus)
     bl.render(f"out/{A['name']}_{v}", A['w'], A['h'], A['spp'])

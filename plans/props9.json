@@ -1,0 +1,5 @@
+{"jobs": [
+ {"name": "k1", "script": "s/props_sheet.py", "args": "what=mugs,mugs_thin sq=1080 spp=64 npz=1 name=k1"},
+ {"name": "k2", "script": "s/props_sheet.py", "args": "what=handbag,steps sq=1080 spp=64 npz=1 name=k2"},
+ {"name": "k3", "script": "s/props_sheet.py", "args": "what=bank_steps fw=1080 fh=1920 spp=64 npz=1 name=k3"}
+]}

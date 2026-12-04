@@ -205,30 +205,113 @@ def bank(pm, tm, y=.30, bell_x=.28, lamp=30.0, seed=4):
 
 
 # ------------------------------------------------------------------------------------------------ the steps
-def steps_sdf(w=2.7, rise=.25, tread=.33, top=.66, y0=-.55, seed=5, dents=((-.44, .80, .50, .125), (.47, .54, .38, .088))):
-    """The steps' shape and the dents' own shape (for the worn polish). dents: (x, width, depth front to back, how deep)."""
-    rng = np.random.default_rng(seed); z3 = 3 * rise; y3 = y0 + 2 * tread; yb = y3 + top
-    blocks = [S.box((rng.normal() * .004, (y0 + k * tread + yb) / 2, (k + 1) * rise / 2 - .005), (w / 2 - .008 * k, (yb - y0 - k * tread) / 2, (k + 1) * rise / 2 + .005), .030) for k in range(3)]
+def bounded(f, lo, hi):
+    """f evaluated only inside its box; outside, the distance to the box (for small details on a big shape)."""
+    lo, hi = np.asarray(lo, np.float32), np.asarray(hi, np.float32)
+
+    def g(P):
+        q = np.maximum(np.maximum(lo - P, P - hi), 0); d = np.sqrt((q * q).sum(1)).astype(np.float32) + np.float32(.02); i = np.where(d <= .02)[0]
+        if len(i): d[i] = f(P[i])
+        return d
+    return g
+
+
+def steps_sdf(w=2.7, rise=.25, tread=.33, top=.66, y0=-.55, seed=5, dents=((-.44, .80, .50, .125), (.47, .54, .38, .088)), crack_x=-.82):
+    """Old sandstone steps: rounded by weather, chipped on their edges, the lower nosings worn down in the middle by feet, a crack
+    up the middle step and back across it to the riser behind (where a weed grows), and two seat-shaped dents worn side by side
+    in the top step, breaking its front edge so they show from the front. dents: (x, width, depth front to back, how deep).
+    Returns (shape, the dents' shape, the crack's shape, bounds, where the weed grows)."""
+    rng = np.random.default_rng(seed); z3 = 3 * rise; y1, y2 = y0 + tread, y0 + 2 * tread; y3 = y2; yb = y3 + top
+    blocks = [S.box((rng.normal() * .004, (y0 + k * tread + yb) / 2, (k + 1) * rise / 2 - .005), (w / 2 - .008 * k, (yb - y0 - k * tread) / 2, (k + 1) * rise / 2 + .005), .055) for k in range(3)]
     f0 = S.union(*blocks)
     slots = [S.box((xj, (y0 + k * tread + yb) / 2, (k + 1) * rise / 2), (.0055, (yb - y0 - k * tread) / 2 + .02, (k + 1) * rise / 2 + .02)) for k, xs in enumerate(((-.62, .55), (-.15, .98), (-1.0, .02, 1.02))) for xj in xs]
     near = lambda Pp: -(f0(Pp) + .016)
     f1 = S.sub(f0, S.inter(S.union(*slots), near), k=.004)
+    f1 = S.sub(f1, S.union(*[S.ellip((0, y0 + k * tread + .015, (k + 1) * rise + .022), (.72, .085, .048)) for k in range(2)]), k=.05)   # feet wore the nosings
+    chips = []
+    for k in range(3):
+        yk, zk = y0 + k * tread, (k + 1) * rise
+        for x in rng.uniform(-w / 2 + .12, w / 2 - .12, 5):
+            if k == 2 and -.92 < x < .82: continue                                   # the dents have that edge
+            chips.append(S.ellip((x, yk + .004, zk - .004), (rng.uniform(.03, .06), rng.uniform(.022, .036), rng.uniform(.022, .036))))
+        rng.uniform(size=6)                                                       # (corner chips read as drilled holes: left out, same seeds after)
+    f1 = S.sub(f1, bounded(S.union(*chips), (-w / 2 - .1, y0 - .1, -.05), (w / 2 + .1, y2 + .1, z3 + .05)), k=.012)
+    cx = crack_x
+    cp = np.array([(cx - .02, y1 + .004, rise + .015), (cx + .015, y1 + .004, rise + .07), (cx - .03, y1 + .004, rise + .14), (cx + .01, y1 + .004, rise + .20), (cx - .005, y1 + .022, 2 * rise - .012),
+                   (cx + .02, y1 + .07, 2 * rise - .004), (cx - .025, y1 + .15, 2 * rise - .004), (cx + .01, y1 + .23, 2 * rise - .004), (cx - .01, y2 - .006, 2 * rise - .004), (cx - .012, y2 + .004, 2 * rise + .05)])
+    C = bounded(S.tube(cp, [.006, .009, .011, .012, .014, .012, .010, .009, .007, .005]), cp.min(0) - .06, cp.max(0) + .06); f1 = S.sub(f1, C, k=.004)   # straight runs, sharp turns
     lobes = []
     for xc, wd, dp, dd in dents:
         Rz = dd * 3.0; fac = math.sqrt(1 - (1 - dd / Rz) ** 2); a, b = wd / 2 / fac, dp / 2 / fac; yc, zc = y3 + dp / 2 - .055, z3 + Rz - dd
         lobes.append(S.union(S.ellip((xc - wd * .17, yc, zc), (a * .72, b, Rz)), S.ellip((xc + wd * .17, yc, zc), (a * .72, b, Rz)), k=wd * .25))
-    D = S.union(*lobes); return S.sub(f1, D, k=.035), D, ((-w / 2 - .06, y0 - .06, -.02), (w / 2 + .06, yb + .06, z3 + .06))
+    D = S.union(*lobes); f = S.sub(f1, D, k=.035)
+    return f, D, C, ((-w / 2 - .06, y0 - .06, -.02), (w / 2 + .06, yb + .06, z3 + .06)), (cx - .012, y2 - .032, 2 * rise)
 
 
-def steps(pm, h=.009, seed=5, **kw):
-    """Three stone steps, their front at y = -.55, z = 0 up to .75; the top one is deep enough to sit on, with two seat-shaped
-    dents worn side by side in it, a big one and a small one, breaking its front edge so they show from the front."""
-    f, D, (lo, hi) = steps_sdf(seed=seed, **kw)
+def sandstone_mat(name='p_sandstone'):
+    """Old honey sandstone: bedded and mottled, grimy in its cracks and corners, lichen on the risers, moss in the joints, the
+    edges rubbed pale; where people have sat for years it's polished smooth, a shade darker, and has a soft shine."""
+    m, t = M.new(name); co = M.coord(t); dent = M.attr(t, 'dent', 'Fac'); geo = M.nd(t, 'ShaderNodeNewGeometry')
+    n1 = M.noise(t, co, 2.4, 4, .62); n2 = M.noise(t, co, 10, 4, .65); n3 = M.noise(t, co, 46, 3, .7)
+    base = M.ramp(t, n1, [(.28, srgb('#94704a')), (.52, srgb('#b98f60')), (.78, srgb('#d3b07e'))])
+    bed = M.noise(t, M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (1.5, 1.5, 34.0)}, operation='MULTIPLY'), 1.0, 3, .55)
+    base = M.mixc(t, M.mth(t, 'MULTIPLY', M.maprange(t, bed.outputs[0], .45, .70), .40), base, srgb('#a07a4e'))
+    base = M.mixc(t, 1.0, base, M.ramp(t, n2, [(.3, (.86, .86, .86)), (.7, (1.07, 1.06, 1.05))]), 'MULTIPLY')
+    up = M.maprange(t, M.nd(t, 'ShaderNodeSeparateXYZ', {0: geo.outputs['Normal']}).outputs[2], .3, .9)
+    base = M.mixc(t, M.mth(t, 'MULTIPLY', up, .35), base, srgb('#d9bf93'))
+    li = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': co, 'Scale': 7.0}, feature='F1'); lc = M.nd(t, 'ShaderNodeSeparateColor', {0: li.outputs['Color']}).outputs[0]
+    lich = M.mth(t, 'MULTIPLY', M.mth(t, 'MULTIPLY', M.maprange(t, li.outputs['Distance'], .30, .18), M.mth(t, 'GREATER_THAN', lc, .80)), M.mth(t, 'SUBTRACT', 1.0, up))
+    base = M.mixc(t, M.mth(t, 'MULTIPLY', lich, .55), base, srgb('#b9b49a'))
+    ao = M.nd(t, 'ShaderNodeAmbientOcclusion', {'Distance': .08}); grime = M.maprange(t, ao.outputs['AO'], .45, 1.0, 1.0, 0.0)
+    base = M.mixc(t, M.mth(t, 'MULTIPLY', grime, .80), base, srgb('#3f2d1d'))
+    moss = M.mth(t, 'MULTIPLY', M.maprange(t, ao.outputs['AO'], .55, .30), M.maprange(t, M.noise(t, co, 18, 3, .6).outputs[0], .45, .62))
+    base = M.mixc(t, M.mth(t, 'MULTIPLY', moss, .7), base, srgb('#56622a'))
+    base = M.mixc(t, M.mth(t, 'MULTIPLY', M.maprange(t, geo.outputs['Pointiness'], .51, .56), .5), base, srgb('#e4cda2'))
+    base = M.mixc(t, M.mth(t, 'MULTIPLY', dent, .95), base, srgb('#5e4126'))            # sat in for years: darker, satin
+    rough = M.mth(t, 'ADD', M.maprange(t, n3.outputs[0], .3, .7, .80, .94), M.mth(t, 'MULTIPLY', dent, -.50))
+    smooth = M.mth(t, 'MAXIMUM', dent, M.mth(t, 'MULTIPLY', up, .55))
+    b = M.bump(t, n3, M.mth(t, 'SUBTRACT', .36, M.mth(t, 'MULTIPLY', smooth, .32)), .006); b = M.bump(t, n2, M.mth(t, 'SUBTRACT', .25, M.mth(t, 'MULTIPLY', smooth, .20)), .02, b)
+    M.out(t, M.principled(t, color=base, rough=M.mth(t, 'SUBTRACT', rough, M.mth(t, 'MULTIPLY', up, .10)), spec=.40, coat=M.mth(t, 'MULTIPLY', dent, .10), coat_rough=.30, normal=b)); return m
+
+
+def weed(loc, seed=9, k=1.0):
+    """A dandelion seedling in a crack: a rosette of toothed leaves (none into the riser behind it) and one small flower.
+    Returns (leaves V, T), the stem's points, the flower's centre."""
+    rng = np.random.default_rng(seed); base = np.array(loc, float); Vs, Ts = [], []; nv = 0
+    for i in range(9):
+        az = np.radians(rng.uniform(185, 355)) if i < 7 else np.radians(rng.uniform(60, 120)); L = rng.uniform(.05, .085) * k; lift = rng.uniform(.35, .8) if i < 7 else 1.6
+        d = np.array([math.cos(az), math.sin(az), 0.0]); t = np.linspace(0, 1, 14)
+        spine = base + np.outer(t * L * (.35 if i >= 7 else 1), d) + np.outer(np.sin(t * np.pi * .5) * L * lift * .55 - t ** 2 * L * .12 * (i < 7), (0, 0, 1))
+        wd = L * .22 * np.sin(np.pi * t) ** .7 * (1 + .40 * (np.sin(t * 30) > 0) * (t > .15)); sd = np.cross(d, (0, 0, 1.0))
+        V = np.vstack([spine + sd * wd[:, None], spine + [0, 0, .002], spine - sd * wd[:, None]]); n = 14; j = np.arange(n - 1)
+        T_ = P.tris(np.concatenate([np.stack([j, j + 1, n + j + 1, n + j], 1), np.stack([n + j, n + j + 1, 2 * n + j + 1, 2 * n + j], 1)]))
+        Vs.append(V); Ts.append(T_ + nv); nv += len(V)
+    top = base + [.012 * k, -.010 * k, .085 * k]; stem = S.catmull([tuple(base), tuple(base + [.004, -.006, .045 * k]), tuple(top)], 6)
+    return (np.vstack(Vs), np.vstack(Ts)), (stem, top + [0, 0, .006])
+
+
+_STEPS = {}                                                                     # sculpted once, kept across scene resets
+
+
+def steps(pm, h=.0065, seed=5, weeds=True, **kw):
+    """Three old sandstone steps (see steps_sdf), their front at y0 (default -.55), z = 0 to .75, the weed in their crack."""
+    f, D, C, (lo, hi), wl = steps_sdf(seed=seed, **kw)
     worn = lambda Pp, N=None: np.clip(1 - D(Pp) / .035, 0, 1)
 
     def disp(Pp, N):
-        return (S.fbm(Pp * 7, 3, seed) * .0045 + S.fbm(Pp * 30, 2, seed + 1) * .0014) * (1 - .85 * worn(Pp))
-    return bl.sculpt('steps', f, lo, hi, h, stone_mat(), disp=disp, attrs={'dent': worn})
+        d1, _ = S.worley(Pp * 14 + 3.3, seed + 4); side = np.clip(1.2 - np.abs(N[:, 2]) * 1.4, .15, 1)          # treads worn smooth by feet, risers left rough
+        pits = -np.clip(.17 - d1, 0, .17) / .17 * .0028 * side; bed = .0015 * np.sin(Pp[:, 2] * 95 + S.fbm(Pp * 3, 2, seed + 7) * 4) * (np.abs(N[:, 2]) < .5)
+        return (S.fbm(Pp * 6, 3, seed) * .0060 + S.fbm(Pp * 24, 2, seed + 1) * .0018 * side + pits + bed) * (1 - .9 * worn(Pp)) * np.clip(C(Pp) / .02, 0, 1)
+    root = bl.empty('steps'); key = (h, seed, tuple(sorted(kw.items())))
+    if key in _STEPS: V, Q, at = _STEPS[key]; o = bl.make_mesh('steps_stone', V, Q, sandstone_mat(), attrs={'dent': at})
+    else: o, V, Q, N, _ = bl.sculpt('steps_stone', f, lo, hi, h, sandstone_mat(), disp=disp, attrs={'dent': worn}, keep=True); _STEPS[key] = (V, Q, worn(V))
+    o.parent = root
+    if weeds:
+        (lv, lt), (sv, fc) = weed(wl, seed + 4)
+        q = bl.make_mesh('steps_weed', lv, lt, M.plain('p_weed', srgb('#4b7a2a'), .5, sss=.15, sheen=.25)); q.parent = root
+        q = bl.tube_mesh('steps_stem', sv, .0026, M.plain('p_weedstem', srgb('#5d8a35'), .55), seg=8); q.parent = root
+        q = bl.sculpt('steps_flower', S.scale3(S.sphere((0, 0, 0), .017), (1, 1, .6)), (-.025,) * 3, (.025,) * 3, .0015, M.plain('p_dandelion', srgb('#f4c21a'), .65, sheen=.6)); q.location = tuple(float(v) for v in fc); q.parent = root
+    return root
 
 
 # ------------------------------------------------------------------------------------------------ her front door

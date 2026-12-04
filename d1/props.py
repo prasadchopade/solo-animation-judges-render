@@ -57,22 +57,23 @@ def materials(tm=None):
     return pm
 
 
-def enamel_mat(name, h, r=.15, chip=None, allblue=False, old=False, blue='#0f2a6e', white='#f3f4f5'):
+def enamel_mat(name, h, r=.15, chip=None, allblue=False, old=False, blue='#0f2a6e', white='#f7f9fc', scuff=None):
     """Old enamel over steel: a glassy skin, the rolled lip and the foot dark blue, tiny dark specks, a chip (angle round the
-    mug from +X in degrees, size) that shows black iron with rust in it and the dark ground coat round the break."""
+    mug from +X in degrees, size) that shows black iron and the dark ground coat round the break; scuff = (angle, height as a
+    fraction of h, half width, half height): a patch rubbed through to the dark ground coat in streaks."""
     m, t = M.new(name); co = M.coord(t); sp = M.nd(t, 'ShaderNodeSeparateXYZ', {0: co}); x, y, z = sp.outputs[0], sp.outputs[1], sp.outputs[2]
     n1 = M.noise(t, co, 24, 3, .6); wob = M.mth(t, 'MULTIPLY', M.mth(t, 'SUBTRACT', M.noise(t, co, 9, 2, .5).outputs[0], .5), .007)
     if allblue: bm = 1.0
     else:
         rim = M.mth(t, 'GREATER_THAN', M.mth(t, 'ADD', z, wob), h - .031); foot = M.mth(t, 'LESS_THAN', M.mth(t, 'SUBTRACT', z, wob), .0130); bm = M.mth(t, 'MAXIMUM', rim, foot)
-    w0 = srgb('#ecebe4' if old else white); wt = tuple(c * (.90 if old else .95) for c in w0), w0
+    w0 = srgb('#f1f2f2' if old else white); wt = tuple(c * (.93 if old else .96) for c in w0), w0
     col = M.mixc(t, bm, M.mixc(t, n1.outputs[0], *wt), srgb(blue))
     vo = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': co, 'Scale': 30.0}, feature='F1'); cr = M.nd(t, 'ShaderNodeSeparateColor', {0: vo.outputs['Color']}).outputs[0]
     spk = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', vo.outputs['Distance'], .12), M.mth(t, 'GREATER_THAN', cr, .962 if old else 1.1))
     col = M.mixc(t, spk, col, (.025, .022, .024))
     if old:                                                                       # a little grey where hands and shelves rub
-        g = M.mth(t, 'MULTIPLY', M.maprange(t, M.noise(t, co, 5, 3, .6).outputs[0], .55, .75), .35)
-        col = M.mixc(t, g, col, srgb('#b9b3a3'))
+        g = M.mth(t, 'MULTIPLY', M.maprange(t, M.noise(t, co, 5, 3, .6).outputs[0], .58, .78), .22)
+        col = M.mixc(t, g, col, srgb('#c4c2bc'))
     rg = M.maprange(t, n1.outputs[0], .3, .7, .10, .24); coat = 1.0; metal = 0.0; height = M.noise(t, co, 150, 3, .6)
     if chip is not None:
         a0, size = R(chip[0]), chip[1]
@@ -85,12 +86,23 @@ def enamel_mat(name, h, r=.15, chip=None, allblue=False, old=False, blue='#0f2a6
         j2 = M.mth(t, 'MULTIPLY', M.mth(t, 'SUBTRACT', M.noise(t, co, 190, 2, .5).outputs[0], .5), .011)
         dj = M.mth(t, 'ADD', M.mth(t, 'ADD', d, j1), j2)
         cm = M.mth(t, 'LESS_THAN', dj, size); ring = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', dj, size + .0055), M.mth(t, 'SUBTRACT', 1.0, cm))
-        iron = M.mixc(t, M.maprange(t, M.noise(t, co, 80, 3, .6).outputs[0], .62, .80).outputs[0], (.010, .009, .011), srgb('#4a230e'))
-        col = M.mixc(t, ring, col, srgb('#59606b')); col = M.mixc(t, cm, col, iron)
-        rg = M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', rg, M.mth(t, 'SUBTRACT', 1.0, cm)), M.mth(t, 'MULTIPLY', cm, .72))
+        iron = M.mixc(t, M.maprange(t, M.noise(t, co, 80, 3, .6).outputs[0], .72, .86).outputs[0], (.0045, .0042, .005), srgb('#3a1a0a'))
+        col = M.mixc(t, ring, col, srgb('#141a2a')); col = M.mixc(t, cm, col, iron)
+        rg = M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', rg, M.mth(t, 'SUBTRACT', 1.0, cm)), cm)
         coat = M.mth(t, 'MULTIPLY', M.mth(t, 'SUBTRACT', 1.0, cm), .9); metal = 0.0
         b = M.bump(t, M.mth(t, 'SUBTRACT', 1.0, cm), .7, .0022, M.bump(t, height, .05, .0016))
     else: b = M.bump(t, height, .05, .0016)
+    if scuff is not None:
+        a1, zc, sw, shh = R(scuff[0]), scuff[1] * h, scuff[2], scuff[3]
+        xr = M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', x, math.cos(a1)), M.mth(t, 'MULTIPLY', y, math.sin(a1)))
+        yr = M.mth(t, 'SUBTRACT', M.mth(t, 'MULTIPLY', y, math.cos(a1)), M.mth(t, 'MULTIPLY', x, math.sin(a1)))
+        u = M.mth(t, 'DIVIDE', M.mth(t, 'MULTIPLY', M.mth(t, 'ARCTAN2', yr, xr), r), sw); v = M.mth(t, 'DIVIDE', M.mth(t, 'SUBTRACT', z, zc), shh)
+        e = M.mth(t, 'ADD', M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', u, u), M.mth(t, 'MULTIPLY', v, v)), M.mth(t, 'MULTIPLY', M.mth(t, 'SUBTRACT', M.noise(t, co, 22, 3, .6).outputs[0], .5), 1.2))
+        streak = M.noise(t, M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (9.0, 9.0, 55.0)}, operation='MULTIPLY'), 1.0, 4, .65, .8)   # scratches mostly round the mug, broken up
+        blot = M.maprange(t, M.noise(t, co, 40, 3, .6).outputs[0], .38, .58)
+        sm = M.mth(t, 'MULTIPLY', M.maprange(t, e, 1.0, .50), M.mth(t, 'MAXIMUM', M.maprange(t, streak.outputs[0], .42, .60), M.mth(t, 'MULTIPLY', blot, .7)))
+        col = M.mixc(t, sm, col, srgb('#1c2230')); rg = M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', rg, M.mth(t, 'SUBTRACT', 1.0, sm)), M.mth(t, 'MULTIPLY', sm, .85))
+        coat = M.mth(t, 'MULTIPLY', coat, M.mth(t, 'SUBTRACT', 1.0, M.mth(t, 'MULTIPLY', sm, .9)))
     M.out(t, M.principled(t, color=col, rough=rg, metal=metal, spec=.22, coat=coat, coat_rough=.02, normal=b)); return m
 
 
@@ -201,7 +213,7 @@ def steam(base, r=.09, n=3, height=.55, k=1.0, seed=0, lean=(0.0, 0.0), name='st
     return out
 
 
-def mug(pm, name='mug', chipped=False, dent=0.0, tea=False, steam_k=0.0, seed=0, r=.150, h=.280, chip=(-112, .052), lean=(0.0, 0.0), steam_h=.55):
+def mug(pm, name='mug', chipped=False, dent=0.0, tea=False, steam_k=0.0, seed=0, r=.150, h=.280, chip=(-112, .066), lean=(0.0, 0.0), steam_h=.55, scuff=None):
     """One enamel mug standing on z = 0, its handle toward +X. chipped: a chip in the rim (angle from the handle, size) and an
     older skin. dent: how dented (0 round, 1 the old one). tea: full of tea. steam_k: 0 none, 1 full; lean: where it drifts."""
     root = bl.empty(name); pr, rw, ri = mug_profile(r, h); V, Q = lathe_geo(pr, 144)
@@ -209,7 +221,7 @@ def mug(pm, name='mug', chipped=False, dent=0.0, tea=False, steam_k=0.0, seed=0,
     if dents:
         th = np.arctan2(V[:, 1], V[:, 0]); rr = np.hypot(V[:, 0], V[:, 1]); off = dent_off(th, V[:, 2], dents, r); k = np.where(rr > .05, (rr - off) / np.maximum(rr, 1e-9), 1.0)
         k = k * np.where(rr > .05, 1 + .0035 * dent * np.sin(2 * th + 1.3), 1.0); V = V * np.stack([k, k, np.ones_like(k)], 1)
-    o = bl.make_mesh(name + '_body', V, Q, enamel_mat(name + '_enamel', h, r, chip if chipped else None, old=chipped)); o.parent = root
+    o = bl.make_mesh(name + '_body', V, Q, enamel_mat(name + '_enamel', h, r, chip if chipped else None, old=chipped, scuff=scuff)); o.parent = root
     hp = [(rw(.80 * h) - .006, 0, .80 * h), (r + .055, 0, .845 * h), (r + .098, 0, .74 * h), (r + .104, 0, .52 * h), (r + .086, 0, .35 * h), (r + .042, 0, .275 * h), (rw(.26 * h) - .006, 0, .265 * h)]
     o = bl.tube_mesh(name + '_handle', S.catmull(hp, 10), .0155, enamel_mat(name + '_blue', h, r, allblue=True, old=chipped), seg=18, squash=.45); o.parent = root
     if tea:
@@ -436,7 +448,7 @@ def handbag(pm, name='handbag', mugs=True, seed=7, chip_front=True):
         q = bl.lathe(name + '_foot', [(.001, -.004), (.018, -.004), (.020, .004), (.001, .010)], pm['brass'], seg=20, loc=(x_, y_, 0)); q.parent = root
     if mugs:
         for i, ch in enumerate((False, True)):
-            mg = mug(pm, name + ('_mug_a', '_mug_b')[i], chipped=ch and chip_front, dent=1.0 if ch else 0.0, seed=seed + i)
+            mg = mug(pm, name + ('_mug_a', '_mug_b')[i], **(HERS if ch and chip_front else HIS), seed=seed + i)
             mg.matrix_world = Matrix(MUG_IN_BAG[i].tolist()); mg.parent = root
     return root
 
@@ -446,7 +458,9 @@ def mug_in_bag(x, z, yaw, lean, fwd):
     return np.array(Matrix.Translation((x, .012, z)) @ Matrix.Rotation(R(fwd), 4, 'X') @ Matrix.Rotation(R(lean), 4, 'Y') @ Matrix.Rotation(R(yaw), 4, 'Z'))
 
 
-MUG_IN_BAG = [mug_in_bag(-.163, .362, 180, -6, 3), mug_in_bag(.160, .368, 0, 6, 3)]   # handles out over the hinges
+MUG_IN_BAG = [mug_in_bag(-.163, .362, 180, -6, 3), mug_in_bag(.160, .372, 0, 6, 3)]   # handles out over the hinges
+HIS = dict(r=.150, h=.300)                                                    # the pair: his a touch taller and unmarked;
+HERS = dict(r=.146, h=.272, chipped=True, dent=1.0, scuff=(-62, .42, .050, .036))   # hers shorter, chipped, dented, scuffed
 
 
 # ------------------------------------------------------------------------------------------------ the teller's gloves
