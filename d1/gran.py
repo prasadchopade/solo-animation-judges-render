@@ -25,8 +25,8 @@ def knit_mat(name='g_knit', g=GH.GAUGE):
     leg = M.mth(t, 'POWER', M.mth(t, 'MULTIPLY', l1, l2), .7)
     ply = M.mth(t, 'SINE', M.mth(t, 'MULTIPLY', M.mth(t, 'ADD', r, M.mth(t, 'MULTIPLY', ac, 1.6)), 18.0))           # the twist of the plies
     h = M.mth(t, 'ADD', leg, M.mth(t, 'MULTIPLY', M.mth(t, 'MULTIPLY', ply, leg), .14))
-    co = M.coord(t)
-    fz = M.noise(t, co, 140, 4, .7)
+    co = M.attr(t, 'uv2', 'Vector')                                    # (in the knit's own coordinates: it travels with a moving sleeve)
+    fz = M.noise(t, co, 58, 4, .7)
     b = M.bump(t, h, .62, .010)
     b = M.bump(t, fz, .30, .003, b)
     shade = M.maprange(t, leg, 0, 1, .74, 1.04)
@@ -103,7 +103,7 @@ def head(E, h=.0125, detail=1.0, fur=1.0, parent=None, m=None, mask='hood'):
     # eyes
     for k, c in GH.EYE.items():
         th = np.linspace(.001, np.pi - .001, 48); o = bl.lathe('g_eye', [(GH.EYE_R * np.sin(a), GH.EYE_R * np.cos(a)) for a in th[::-1]], m['eye'], seg=64)
-        o.location = [float(x) for x in c]; g = E['gaze']; o.rotation_euler = (-g[1], 0, g[0] + (.04 if k == 'r' else -.04)); keep(o)
+        o.location = [float(x) for x in c]; g = E['gaze']; o.rotation_euler = (-g[1], 0, g[0] + (.012 if k == 'r' else -.012)); keep(o)   # (hardly converging: no crossed look)
     lids(hd, E, m, keep)
     if mask == 'hood': brows(hd, E, fur, keep)                        # under the bandit mask they don't show: the mask's edge does their work
     mouth(hd, E, m, keep)
@@ -198,15 +198,17 @@ def mouth(hd, E, m, keep):
     oc = E['open']
     if oc > .12 and E.get('tongue', 0) or oc > .3:
         keep(bl.sculpt('g_tongue', S.ellip((sk, my + .16, lowz + .06), (w * .50, .12, .045 + .02 * oc)), (-.6, -1, -1.3), (.6, 0, 0), .016, m['tongue']))
-    if oc > .03 and (E.get('teeth', 0) or oc > .3):
-        tw = E.get('teethw', 1.0)                                     # how much of the row shows
-        top = S.inter(S.box((sk, my + .10, upz - .030), (w * .74 * tw, .085, .040), .022), S.ellip((sk, my + .19, upz - .02), (w * .82 * tw, .20, .30)))
-        for j in range(-3 if tw > .8 else -1, 4 if tw > .8 else 2):                                        # the gaps between her (very good) teeth
-            top = S.sub(top, S.box((sk + j * w * .21, my + .05, upz - .06), (.0035, .09, .035)), k=.006)
-        keep(bl.sculpt('g_teeth', top, (-.6, -1.1, -1.2), (.6, .1, .1), .010, m['teeth']))
-        if oc > .45:
-            bot = S.inter(S.box((sk, my + .13, lowz + .032), (w * .62, .08, .030), .02), S.ellip((sk, my + .21, lowz + .02), (w * .70, .20, .30)))
-            keep(bl.sculpt('g_teeth', bot, (-.6, -1.1, -1.3), (.6, .1, .1), .010, m['teeth']))
+    if oc > .03 and (E.get('teeth', 0) or oc > .3):                  # two front teeth that touch, centred, half behind her top lip
+        if oc > .6:                                                   # a big laugh: her neat short top row (dentures), six small even teeth side by side,
+            top = None                                                # tucked up under her top lip; rounded corners make the seams
+            for gx in (-.090, -.054, -.018, .018, .054, .090):
+                t_ = S.box((sk + gx, my + .060 + .012 * abs(gx) / .09, upz - .006), (.0172, .040, .028), .010)
+                top = t_ if top is None else S.union(top, t_, k=.002)
+        else:
+            hw = .058; rec = .008
+            top = S.inter(S.box((sk, my + .10 + rec, upz - .030 + .7 * rec), (hw, .085, .040 - .5 * rec), .020), S.ellip((sk, my + .19 + rec, upz - .02), (hw * 1.12, .20, .30)))
+            top = S.sub(top, S.box((sk, my + .045 + rec, upz - .065), (.0011, .09, .03)), k=.002)     # where they meet: a hairline, no gap
+        keep(bl.sculpt('g_teeth', top, (-.4, -1.05, -.75), (.4, -.55, -.1), .0045, m['teeth']))       # fine enough for the seams
 
 
 def knit_mask(hd, E, m, keep, d=1.0, fur=1.0):
@@ -216,7 +218,11 @@ def knit_mask(hd, E, m, keep, d=1.0, fur=1.0):
     ob, V, Q, N, cols = bl.sculpt('g_mask', hd.mask, lo, hi, .0088 * d, m['knit'], disp=hd.knit_disp, paint=hd.mask_paint, uv=lambda P, N: hd.knit_uv(P), keep=True)
     keep(ob)
     out = np.clip((N * S.grad(hd.under if hood else hd.band_form, V.astype(np.float32), .01)).sum(1) * 2, 0, 1)
-    keep(bl.fuzz('g_maskfz', V, Q, int((20000 if hood else 7000) * fur), .030, .0010, m['fz'], cols, seed=17, lift=.45, curl=1.1, k=6, weight=out + .001, col_jitter=.08))
+    if hood:
+        keep(bl.fuzz('g_maskfz', V, Q, int(20000 * fur), .030, .0010, m['fz'], cols, seed=17, lift=.45, curl=1.1, k=6, weight=out + .001, col_jitter=.08))
+    else:                                                             # fibres fixed on her stitches: they move with the mask, not swarm
+        Pf, Nf, Cf = hd.mask_fuzz_roots(int(7000 * fur))
+        keep(bl.fuzz_at('g_maskfz', Pf, Nf, .030, .0010, m['fz'], Cf, seed=17, lift=.45, curl=1.1, k=6, col_jitter=.08))
     if not hood:
         return
     # the end of the yarn she never wove in, hanging at the back of her neck

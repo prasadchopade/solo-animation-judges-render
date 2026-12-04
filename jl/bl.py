@@ -241,6 +241,23 @@ def fuzz(name, V, Q, n, length, rad, mat, cols=None, seed=0, lift=0.55, curl=0.6
     return strands(name, pts, rad * np.linspace(1, .45, k), mat, c, parent)
 
 
+def fuzz_at(name, P, N, length, rad, mat, cols=None, seed=0, lift=0.55, curl=0.6, k=5, col_jitter=0.06, parent=None):
+    """Like fuzz, from roots the caller fixed on the surface (positions, normals, colours): fibre i is the same fibre in every pose,
+    so it travels with the cloth instead of landing somewhere new each time the cloth is rebuilt."""
+    P = np.asarray(P, float); N = np.asarray(N, float); n = len(P)
+    rng = np.random.default_rng(seed + 1)
+    r = rng.normal(size=(n, 3)); r -= (r * N).sum(1, keepdims=True) * N; r /= np.maximum(np.linalg.norm(r, axis=1, keepdims=True), 1e-9)
+    L = length * (0.35 + 0.9 * rng.random(n) ** 1.6)
+    d = N * lift + r * (1 - lift * .5); d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9)
+    b = rng.normal(size=(n, 3)) * curl
+    s = np.linspace(0, 1, k)
+    pts = P[:, None] + d[:, None] * (s * L[:, None])[..., None] + b[:, None] * ((s ** 2) * L[:, None])[..., None] * 0.5
+    c = None
+    if cols is not None:
+        c = np.clip(np.asarray(cols, float) * (1 + rng.normal(size=(n, 1)) * col_jitter * 3) + col_jitter * .15, 0, 1)
+    return strands(name, pts, rad * np.linspace(1, .45, k), mat, c, parent)
+
+
 # ------------------------------------------------------------------------------------------------ light and camera
 def kelvin(k):
     k = k / 100.0

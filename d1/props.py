@@ -5,6 +5,8 @@
 #   mug(pm, ...)             white enamel, a dark blue rolled rim and handle; one is chipped (black iron shows) and dented;
 #                            tea in it, steam over it. Stands on z = 0, its handle toward +X.
 #   steam(...)               soft wisps: crossed translucent ribbons. k thins them (1 full, 0 gone); the node 'steam_k' animates it
+#   steam_t(root, base, t, ...)  steam that moves (P2): a pure function of time, rising and thinning; emission and transparency
+#                            only, lit per point by the scene script, so it renders alone as an exact layer (steam_anim_mat)
 #   banana(pm)               ripe, a few freckles, the stalk;  evidence(pm) the same banana bagged and tagged EXHIBIT A
 #   handbag(pm)              worn leather, a brass frame and kiss clasp, a handle; the two mugs poking out of its mouth
 #   glove(pm, pose, left)    the teller's white cotton glove (no arm);  teller(pm, pose, at, bell) the two of them at the window
@@ -245,6 +247,75 @@ def mug(pm, name='mug', chipped=False, dent=0.0, tea=False, steam_k=0.0, seed=0,
         if steam_k > 0:
             for s in steam((0, 0, zt), ri(zt) * .7, 3, steam_h, steam_k, seed + 7, lean, name + '_steam'): s.parent = root
     return root
+
+
+# ------------------------------------------------------------------------------------------------ steam that moves (P2)
+def steam_anim_mat(name='p_steam_t'):
+    """Steam for moving pictures. Only emission and transparency, so how much it covers is exact, not sampled: every picture of it
+    is clean, alone over a transparent film or inside the whole picture, and the two agree. The scene's light reaches it through
+    the per-point colour 'Col' (the scene script works it out from the lamps). Per point: 'sd' how dense (the plume's shape, the
+    thinning, the strength), 'brk' how broken into gaps, 'nco' and 'nw' where the turbulence is (it rises, and slowly changes).
+    uv2 = (across, along)."""
+    m, t = M.new(name)
+    u = M.nd(t, 'ShaderNodeSeparateXYZ', {0: M.attr(t, 'uv2', 'Vector')}).outputs[0]
+    across = M.mth(t, 'POWER', M.mth(t, 'SINE', M.mth(t, 'MULTIPLY', u, math.pi)), 2.6)
+    brk = M.attr(t, 'brk', 'Fac')
+    wisp = M.nd(t, 'ShaderNodeTexNoise', {'Vector': M.attr(t, 'nco', 'Vector'), 'W': M.attr(t, 'nw', 'Fac'), 'Scale': 6.0, 'Detail': 4.0, 'Roughness': .62, 'Distortion': 1.4}, noise_dimensions='4D')
+    br = M.nd(t, 'ShaderNodeMapRange', {0: wisp.outputs[0], 1: M.mth(t, 'MULTIPLY_ADD', brk, .20, .30), 2: M.mth(t, 'MULTIPLY_ADD', brk, .08, .74),
+                                        3: M.mth(t, 'MULTIPLY_ADD', brk, -.20, .20), 4: 1.0}, interpolation_type='SMOOTHSTEP')
+    a = M.mth(t, 'MULTIPLY', M.mth(t, 'MULTIPLY', across, M.attr(t, 'sd', 'Fac')), br.outputs[0], clamp=True)
+    em = M.nd(t, 'ShaderNodeEmission', {0: M.attr(t, 'Col', 'Color'), 1: 1.0})
+    M.out(t, M.nd(t, 'ShaderNodeMixShader', {0: a, 1: M.nd(t, 'ShaderNodeBsdfTransparent'), 2: em}))
+    try:
+        m.cycles.emission_sampling = 'NONE'                                     # not a lamp: it mustn't change how the rest is sampled
+    except Exception as ex:
+        bl.log('steam: emission sampling left as it is', repr(ex))
+    return m
+
+
+def steam_wisps(base, t, r=.09, n=3, height=.55, seed=0, lean=(0.0, 0.0), dens=1.0, alpha=.30, rise=.30, turn=.6, evolve=.25, fade=(.5, 1.0, 1.6)):
+    """The steam at time t (seconds) as arrays in the mug's own space, a pure function of its arguments: any picture can be made
+    alone, in any order. n wisps from base (the tea's middle), each two ribbons crossed so it reads from any side. Waves climb
+    them and the turbulence rises through them at `rise` (units a second) and slowly changes (evolve); the ribbons turn (turn,
+    radians a second). dens = how much steam is left (1 full): as it drops the plume's top comes down, the wisps fade one after
+    another (fade: how fast each goes) and break into gaps. Returns [(V, Q, uv, attrs)], one per ribbon."""
+    rng = np.random.default_rng(seed); out = []
+    for i in range(n):
+        a0 = rng.uniform(0, 2 * np.pi); rr = r * math.sqrt(rng.uniform(0, .45)); p0 = np.array(base, float) + (rr * math.cos(a0), rr * math.sin(a0), .002)
+        hh = height * rng.uniform(.72, 1.08); ns = 48; s = np.linspace(0, 1, ns); ph = rng.uniform(0, 6.3, 3); amp = rng.uniform(.038, .068)
+        f0, f1, wsc = rng.uniform(4, 7), rng.uniform(3.5, 6), rng.uniform(.8, 1.15); tws = rng.uniform(1.2, 3.0, 2)
+        w0, w1 = rise * f0 / hh, rise * f1 / hh                                   # the waves' crests climb at `rise`
+        C = np.stack([p0[0] + amp * np.sin(ph[0] + s * f0 - w0 * t) * s ** .8 + lean[0] * s ** 1.6,
+                      p0[1] + amp * .9 * np.sin(ph[1] + s * f1 - w1 * t) * s ** .8 + lean[1] * s ** 1.6, p0[2] + hh * s], 1)
+        wd = (.030 + .125 * s ** .8) * wsc
+        x = np.clip(s / .16, 0, 1); top = .55 + .45 * dens                        # clear at the cup, thickest a little above, gone at the top
+        sd = alpha * x * x * (3 - 2 * x) * np.clip(1 - s / top, 0, 1) ** 1.5 * float(np.clip(1 - (1 - dens) * fade[i % len(fade)], 0, 1))
+        brk = (1 - dens) * (.6 + .4 * s)
+        for c in range(2):
+            tw = ph[2] + c * np.pi / 2 + s * tws[c] + turn * t; sv = np.stack([np.cos(tw), np.sin(tw), 0 * s], 1); nv = np.stack([-np.sin(tw), np.cos(tw), 0 * s], 1)
+            nu = 7; V, uv = [], []
+            for j in range(nu):
+                f = j / (nu - 1) - .5; V.append(C + sv * (f * wd)[:, None] + nv * (.18 * wd * (f * f - .08))[:, None]); uv.append(np.stack([np.full(ns, j / (nu - 1)), s], 1))
+            V = np.concatenate(V)
+            Q = np.concatenate([np.stack([j * ns + np.arange(ns - 1), j * ns + np.arange(1, ns), (j + 1) * ns + np.arange(1, ns), (j + 1) * ns + np.arange(ns - 1)], 1) for j in range(nu - 1)])
+            nco = V - np.array((0.0, 0.0, rise * t)) + np.array((seed * 1.37, seed * 2.11, 0.0))
+            out.append((V, Q, np.concatenate(uv), dict(sd=np.tile(sd, nu), brk=np.tile(brk, nu), nw=np.full(len(V), seed * 3.1 + evolve * t), nco=nco)))
+    return out
+
+
+def steam_t(root, base, t, mat, light=None, name='steam_t', **k):
+    """The steam at time t as objects under root (the mug), made by steam_wisps(base, t, **k). light(V) -> (N, 3): the light on
+    those points (the mug's own space); without it a flat grey. Only the camera sees it: no shadows, reflections or light from it."""
+    out = []
+    for i, (V, Q, uv, at) in enumerate(steam_wisps(base, t, **k)):
+        cols = light(V) if light is not None else np.full((len(V), 3), .3)
+        o = bl.make_mesh(f'{name}{i}', V, Q, mat, cols=cols, uv=uv, attrs=dict(sd=at['sd'], brk=at['brk'], nw=at['nw']))
+        a = o.data.attributes.new('nco', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', at['nco'].astype(np.float32).ravel())
+        o.parent = root; o['steam'] = 1
+        for v in ('diffuse', 'glossy', 'transmission', 'volume_scatter', 'shadow'):
+            setattr(o, 'visible_' + v, False)
+        out.append(o)
+    return out
 
 
 # ------------------------------------------------------------------------------------------------ the banana
