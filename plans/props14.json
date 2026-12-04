@@ -1,0 +1,4 @@
+{"jobs": [
+ {"name": "c1", "script": "s/props_sheet.py", "args": "what=mugs,steps,teller_giggle,signs sq=540 spp=24 fuzz=1500 name=c1"},
+ {"name": "c2", "script": "s/props_sheet.py", "args": "what=door,bank_steps fw=540 fh=960 spp=24 name=c2"}
+]}

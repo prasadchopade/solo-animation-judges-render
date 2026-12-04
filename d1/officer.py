@@ -162,6 +162,10 @@ def cord_mat(name, c1, c2, wale=.024):
 def materials():
     m = {}
     m['skin'] = M.clay('o_skin', scale=1.0, sss=.32, rough=.55, sss_s=.065, prints=.18, lumps=.14)
+    t_ = m['skin'].node_tree; pb_ = next(n for n in t_.nodes if n.bl_idname == 'ShaderNodeBsdfPrincipled')        # far less light through his ears
+    t_.links.new(M.mth(t_, 'SUBTRACT', .32, M.mth(t_, 'MULTIPLY', M.attr(t_, 'earmask', 'Fac'), .27)).outputs[0], pb_.inputs['Subsurface Weight'])
+    m['belt'] = M.leather('o_belt', (.012, .011, .012), .30, 3.0, worn=(.05, .045, .045))
+    m['steel'] = M.metal('o_steel', (.80, .81, .83), .17, .07)
     m['hskin'] = M.clay('o_hskin', scale=1.4, sss=.22, rough=.58, sss_s=.04, prints=.20, lumps=.24)
     m['nail'] = M.plain('o_nail', srgb('#e8b49c'), .45, sss=.3)
     m['eye'] = frank.eye_mat('o_eye', iris='#86592c', pupil=.926, iris_c=.805)
@@ -184,7 +188,7 @@ def materials():
     m['lace'] = M.plain('o_lace', srgb('#141212'), .6, sheen=.3)
     m['sock'] = M.felt('o_sock', srgb(COLS['sock']), scale=3)
     m['fz'] = M.fibre('o_fz', .95, .7)
-    m['nb'] = M.leather('o_nb', srgb('#bfa068'), .58, 3.0, worn=srgb('#8c6f42'))
+    m['nb'] = M.leather('o_nb', (.016, .015, .017), .36, 3.0, worn=(.07, .065, .07))
     m['page'] = M.plain('o_page', srgb('#efe7d0'), .80, bump_s=.2, scale=6)
     m['elastic'] = M.plain('o_elastic', srgb('#101013'), .5, sheen=.3)
     m['pencil'] = M.plain('o_pencil', srgb('#d8a530'), .35, coat=.4)
@@ -206,7 +210,8 @@ def head(E, m, cap=True, mask=None, fur=1.0, detail=1.0, parent=None, cap_tip=0.
     hd = OH.Head(E, capped=cap, mask=mask, cap_tip=cap_tip); root = parent or bl.empty('o_head'); d = 1 / detail
 
     def keep(o): o.parent = root; return o
-    keep(bl.sculpt('o_head', hd.f, (-1.06, -1.14, -2.00), (1.06, 1.00, 1.24), .0110 * d, m['skin'], disp=frank.clay_disp(amp=.7), paint=hd.paint))
+    em = lambda P, N: (np.clip(1 - hd.ears(P) / .035, 0, 1) * np.clip((np.abs(P[:, 0]) - .46) / .06, 0, 1)).astype(np.float32)
+    keep(bl.sculpt('o_head', hd.f, (-1.06, -1.14, -2.00), (1.06, 1.00, 1.24), .0110 * d, m['skin'], disp=frank.clay_disp(amp=.7), paint=hd.paint, attrs={'earmask': em}))
     for k, c in OH.EYE.items():
         th = np.linspace(.001, np.pi - .001, 48); o = bl.lathe('o_eye', [(OH.EYE_R * np.sin(a), OH.EYE_R * np.cos(a)) for a in th[::-1]], m['eye'], seg=64)
         o.location = [float(x) for x in c]; g = E['gaze']; o.rotation_euler = (-g[1], 0, g[0] + (.035 if k == 'r' else -.035)); keep(o)
@@ -475,13 +480,15 @@ def uniform(keep, m, d, info, shrug=0.0, hunch=0.0):
     # a whistle chain from the top button into his right breast pocket: the one thing on him that says police, and it isn't a badge
     ch = []
     for t in np.linspace(0, 1, 50):
-        x = -.030 - .175 * t; z = 2.080 + .190 * t - .085 * np.sin(np.pi * t); q, nq = dropj([(x, z)]); ch.append(q[0] + nq[0] * (.024 + .010 * np.sin(np.pi * t)))
+        x = -.030 - .196 * t; z = 2.080 + .152 * t - .085 * np.sin(np.pi * t); q, nq = dropj([(x, z)]); ch.append(q[0] + nq[0] * (.024 + .010 * np.sin(np.pi * t)))
     ch = np.array(ch); Lc = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(ch, axis=0), axis=1))]); nl = int(Lc[-1] / .020)
     for i in range(nl):
         s0 = (i + .5) / nl * Lc[-1]; c = np.array([np.interp(s0, Lc, ch[:, k]) for k in range(3)]); t2 = np.array([np.interp(min(s0 + .01, Lc[-1]), Lc, ch[:, k]) for k in range(3)]) - c
         T = t2 / max(np.linalg.norm(t2), 1e-9); up = np.array([0, -1.0, 0]) if i % 2 else np.cross(T, (0, -1.0, 0)); up = up - (up @ T) * T; up /= np.linalg.norm(up)
         ring = [c + T * .0140 * np.cos(a) + up * .0085 * np.sin(a) for a in np.linspace(0, 2 * np.pi, 16, endpoint=False)]
         keep(bl.tube_mesh('o_chain', ring, .0034, m['btn'], seg=6, closed=True))
+    whistle(keep, m, dropj)
+    belt_and_cuffs(keep, m, d, jo, dropj)
     for s in (-1, 1):                                                   # epaulettes: plain straps, a plain button
         c = np.array([s * .305, .045 - .045 * hunch, 2.700 + .045 * shrug]); ax = np.array([s * 1.0, .0, -.42 + .20 * shrug]); ax /= np.linalg.norm(ax)
         Rr = S.frame(ax, (0, 1, 0))
@@ -541,14 +548,52 @@ def jumper(keep, m, d, info):
     keep(bl.fuzz('o_fzk', Vd.reshape(-1, 3), Q_, 7000, .016, .0008, m['fz'], c_, seed=33, lift=.35, curl=1.1, col_jitter=.08))
 
 
+def whistle(keep, m, dropj):
+    """A plain nickel whistle hanging on the end of the chain, below his right breast pocket's flap. Big enough to read."""
+    p, n = dropj([(-.236, 2.165)]); p, n = p[0], n[0]
+    ax = np.array([1.0, 0, -.45]); ax = ax - (ax @ n) * n; ax /= np.linalg.norm(ax); up = np.cross(n, ax); up = up if up[2] > 0 else -up
+    c = p + n * .050; wm = M.metal('o_whistle', (.90, .90, .92), .30, .08)
+    keep(bl.lathe('o_whistle', [(.001, -.046), (.021, -.046), (.031, -.040), (.034, -.026), (.034, .026), (.031, .040), (.021, .046), (.001, .046)], wm, seg=28, loc=tuple(c), R=S.frame(ax)))
+    keep(bl.tube_mesh('o_whistle', [c + ax * .030 + up * .007, c + ax * .100 + up * .007], .016, wm, seg=12, squash=.45))
+    ring = [c - ax * .020 + up * .050 + .013 * (np.cos(a) * ax + np.sin(a) * up) for a in np.linspace(0, 2 * np.pi, 14, endpoint=False)]
+    keep(bl.tube_mesh('o_whistle', ring, .0034, wm, seg=6, closed=True))
+    keep(bl.tube_mesh('o_chain', [c - ax * .020 + up * .063, c - ax * .016 + up * .088], .0032, m['btn'], seg=6))
+
+
+def belt_and_cuffs(keep, m, d, jo, dropj):
+    """A plain black belt with a plain buckle, and a pair of plain steel handcuffs hooked on it at his right hip."""
+    belt = lambda P: S.smax(S.shell(S.grow(jo, .026), .030)(P), (np.abs(P[:, 2] - np.float32(1.815)) - np.float32(.036)).astype(np.float32), .006)
+    keep(bl.sculpt('o_belt', belt, (-.62, -.52, 1.74), (.62, .52, 1.89), .0070 * d, m['belt'], disp=lambda P, N: (.0015 * S.fbm(P * 12, 2, 5)).astype(np.float32)))
+    p, n = dropj([(0.0, 1.815)])
+    o = bl.extrude_poly('o_buckle', [(-.046, -.040), (.046, -.040), (.046, .040), (-.046, .040)], .012, m['steel'], .003, 2, holes=([(-.030, -.025), (-.030, .025), (.030, .025), (.030, -.025)],))
+    o.location = tuple(p[0] + n[0] * .034); keep(o)
+    keep(bl.tube_mesh('o_buckle', [p[0] + n[0] * .040 + np.array([-.022, 0, 0]), p[0] + n[0] * .040 + np.array([.004, 0, 0])], .0055, m['steel'], seg=8))
+    for j, (zc, r) in enumerate(((1.790, .052), (1.648, .050))):               # two rings and their chain: the top one through the belt
+        q, nq = dropj([(-.300 - .010 * j, zc)]); q, nq = q[0], nq[0]
+        ax = np.array([1.0, 0, 0]); ax = ax - (ax @ nq) * nq; ax /= np.linalg.norm(ax); up = np.cross(nq, ax); up = up if up[2] > 0 else -up
+        c = q + nq * (.044 if j == 0 else .050)
+        ring = [c + r * (np.cos(a) * ax + np.sin(a) * up) for a in np.linspace(0, 2 * np.pi, 40, endpoint=False)]
+        keep(bl.tube_mesh('o_cuff_ring', ring, .0095, m['steel'], seg=10, closed=True, squash=.7))
+        hb = c + ax * (r + .004) - up * .010                                    # the lock: a plain block, no markings
+        keep(bl.tube_mesh('o_cuff_lock', [hb - up * .016, hb + up * .016], .014, m['steel'], seg=10, squash=.55))
+        if j == 0: top = c - up * r
+        else: bot = c + up * r
+    for i, t in enumerate(np.linspace(.18, .82, 3)):                             # the links between them
+        cc = top + (bot - top) * t; T = (bot - top) / np.linalg.norm(bot - top); w = np.cross(T, nq) if i % 2 else nq
+        lk = [cc + T * .013 * np.cos(a) + w * .008 * np.sin(a) for a in np.linspace(0, 2 * np.pi, 14, endpoint=False)]
+        keep(bl.tube_mesh('o_cuff_link', lk, .0032, m['steel'], seg=6, closed=True))
+
+
 def notebook(keep, m):
-    """A small black notebook: the cover toward us, an elastic band, a pencil tucked in the band. Box: x across, y thickness, z up."""
-    W_, H_, T_ = .250, .350, .052
+    """A small black notebook, closed: two black covers, the cream edges of the pages between them, a black elastic band round it.
+    Box: x across, y thickness, z up."""
+    W_, H_, T_ = .250, .350, .056
     root = bl.empty('o_notebook'); keep(root)
-    o = bl.bevel_box('o_nbcover', (W_, T_, H_), m['nb'], .010, 3); o.parent = root
-    o = bl.bevel_box('o_nbpages', (W_ - .012, T_ - .010, H_ - .014), m['page'], .003, 2, loc=(.008, 0, 0)); o.parent = root
-    o = bl.bevel_box('o_nbband', (.018, T_ + .006, H_ + .006), m['elastic'], .004, 2, loc=(.088, 0, 0)); o.parent = root
-    o = bl.tube_mesh('o_pencil', [(.088, -T_ / 2 - .016, -.14), (.088, -T_ / 2 - .016, .22)], .012, m['pencil'], seg=6); o.parent = root
+    for yy in (-T_ / 2 + .005, T_ / 2 - .005):
+        o = bl.bevel_box('o_nbcover', (W_, .010, H_), m['nb'], .004, 2, loc=(0, yy, 0)); o.parent = root
+    o = bl.bevel_box('o_nbspine', (.012, T_, H_), m['nb'], .005, 2, loc=(-W_ / 2 + .006, 0, 0)); o.parent = root
+    o = bl.bevel_box('o_nbpages', (W_ - .014, T_ - .016, H_ - .014), m['page'], .002, 2, loc=(.005, 0, 0)); o.parent = root
+    o = bl.bevel_box('o_nbband', (.016, T_ + .006, H_ + .006), m['elastic'], .004, 2, loc=(.088, 0, 0)); o.parent = root
     return root
 
 
@@ -655,11 +700,12 @@ def build(E, outfit='duty', cap=True, mask=None, pose=None, parts='full', detail
             Yc, Rc = info['cough']; Mx = put_hand(keep, m, wr, Yc, -Rc[:, 2], 'cough', side > 0, d=d, fore=(wr, frm))
         elif kind == 'watch':                                          # checking the time: palm down, the watch turned up toward his eyes
             B = np.array([0, -.50, .87]); Mx = put_hand(keep, m, wr + frm * .03, frm + np.array([0, 0, -.12]), -B, 'hang', side > 0, d=d, fore=(wr, frm))
-        elif kind == 'behind':                                         # palm up behind his back, her mug standing on it, steaming
-            Y = np.array([-side * 1.0, .12, .05]); Mx = put_hand(keep, m, wr + frm * .03, Y, (0, 0, 1.0), 'tray', side > 0, d=d, fore=(wr, frm))
+        elif kind == 'behind':                                         # behind his back, his left hand round her mug (whose hand it is reads in the mirror)
+            Y = np.array([-side * .10, .42, .90]); Y /= np.linalg.norm(Y); fcm = np.array([-side * 1.0, 0, 0]); fcm = fcm - (fcm @ Y) * Y; fcm /= np.linalg.norm(fcm)
+            Mx = put_hand(keep, m, wr + frm * .03, Y, fcm, 'rest', side > 0, d=d, fore=(wr, frm))
             from . import props as PR
             pm = pm or PR.materials(); mug = PR.mug(pm, 'o_mug', chipped=True, dent=.5, tea=True, steam_k=1.0, seed=3, lean=(-.05, .06)); keep(mug)
-            base = np.array(Mx @ Vector((0.0, .22, -.30))); mug.location = tuple(base + np.array([0, 0, .004])); mug.rotation_euler = (0, 0, math.radians(100))
+            pc = np.array(Mx @ Vector((0.0, .35, -.30))); mug.location = tuple(pc + fcm * .178 + np.array([0, 0, -.13])); mug.rotation_euler = (0, 0, math.radians(-150))
             info['tray_hand'] = Mx
         info['hand_' + k] = Mx
         if side > 0: wristwatch(keep, m, Mx, wr, frm)

@@ -1,0 +1,3 @@
+{"jobs": [
+ {"name": "o_full_duty", "script": "s/officer_sheet.py", "args": "view=full e=polite outfit=duty cap=1 views=front w=720 h=1080 spp=52 name=o_full_duty"}
+]}

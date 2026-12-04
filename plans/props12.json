@@ -1,0 +1,3 @@
+{"jobs": [
+ {"name": "q2", "script": "s/props_sheet.py", "args": "what=banana sq=540 spp=32 name=q2"}
+]}

@@ -126,9 +126,9 @@ class Head:
         u = S.union(sk, S.ellip((0, -.06, -.20), (.486, .576, .620)), k=.42)
         for s, o in ((-1, .0), (1, .010)):
             u = S.union(u, S.ellip((s * (.330 + .02 * ck + .02 * pf), -.468 - .045 * ck - .02 * pf, -.060 + .085 * ck + o), (.200 + .02 * ck + .04 * pf, .190 + .02 * pf, .200 + .02 * ck)), k=.18)
-            u = S.union(u, S.ellip((s * .305, -.175, -.470 - .06 * oc), (.160, .300, .225)), k=.22)                      # the corners of his jaw
+            u = S.union(u, S.ellip((s * .322, -.185, -.482 - .06 * oc), (.168, .300, .232)), k=.20)                      # the corners of his jaw: a young man's, not a boy's
             u = S.union(u, S.ellip((s * .320, -.420 - .02 * ck, -.260 + .04 * ck), (.170, .200, .190)), k=.20)            # young: no hollow under the cheekbone
-        u = S.union(u, S.ellip((0, -.462 - .025 * ch, -.712 - .20 * oc + .035 * ch), (.166, .148, .140)), k=.16)           # a small, kind chin
+        u = S.union(u, S.ellip((0, -.464 - .025 * ch, -.715 - .20 * oc + .035 * ch), (.178, .150, .142)), k=.15)           # a kind chin, a little squarer
         u = S.union(u, S.ellip((0, -.20, -.735 - .10 * oc), (.34, .32, .18)), k=.18)
         for s, b in ((-1, e['brow_r']), (1, e['brow_l'])):
             z0 = .445 + .085 * b
@@ -275,7 +275,7 @@ class Head:
 
     def hairline(self, az):
         a = np.abs(az)
-        h = np.interp(a, [0, .40, .62, .85, 1.05, 1.17, 1.25, 1.33, 1.42, 1.62, 1.85, 2.15, 2.45, 2.80, np.pi], [.64, .67, .61, .46, .28, .14, .08, .26, .44, .44, -.05, -.50, -.90, -1.04, -1.08])
+        h = np.interp(a, [0, .40, .62, .85, 1.05, 1.12, 1.20, 1.28, 1.35, 1.42, 1.62, 1.85, 2.15, 2.45, 2.80, np.pi], [.64, .67, .61, .46, .30, .10, -.15, -.13, .22, .44, .44, -.05, -.50, -.90, -1.04, -1.08])     # short sideburns
         if not self.capped:                                            # a soft fringe, swept off the parting to his left, over his forehead
             f = np.interp(az, [-.42, -.28, 0, .30, .55, .78, .95], [0, .05, .11, .15, .16, .11, 0])
             h = h - f
@@ -596,7 +596,7 @@ class Head:
         for p, r, a in (((-.36, -.66, -.10 + .08 * ck), .22, .55), ((.36, -.66, -.09 + .08 * ck), .22, .55), ((.01, -1.06, -.15), .12, .45), ((0, -.70, -.88), .16, .18)):
             c = c + (rosy - c) * blob(p, r) * np.clip(a + .20 * n2 + .10 * n, 0, 1)
         for k, (root, cc, R) in self.ear_root.items():                 # ears go pink
-            c = c + (rosy - c) * blob(tuple(cc), .30) * .55
+            c = c + (rosy - c) * blob(tuple(cc), .30) * .28
         for k in EYE:
             c = c + (lid - c) * blob(EYE[k] + v3(0, -.10, .13), .12) * .35
         fp, fr, fs = self.freckles
