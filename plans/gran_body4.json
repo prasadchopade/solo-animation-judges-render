@@ -1,0 +1,2 @@
+{"jobs": [{"name": "b_rob", "script": "s/gran_body_sheet.py", "args": "pose=rob bank=1 views=front spp=56 name=b_rob"},
+ {"name": "f0", "script": "s/gran_frame0.py", "args": "spp=72 name=frame0"}]}

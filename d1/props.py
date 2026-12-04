@@ -127,13 +127,21 @@ def steam_mat(name, k=1.0, col=(1.0, .95, .88)):
 
 
 def banana_mat(name='p_banana'):
-    """The skin: its painted colour (vertex colour), sugar freckles, a waxy sheen."""
-    m, t = M.new(name); base = M.attr(t, 'Col'); co = M.coord(t)
-    vo = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': co, 'Scale': 52.0}, feature='F1'); cr = M.nd(t, 'ShaderNodeSeparateColor', {0: vo.outputs['Color']})
-    rad = M.maprange(t, cr.outputs[1], 0, 1, .12, .34)
-    spot = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', vo.outputs['Distance'], rad), M.mth(t, 'GREATER_THAN', cr.outputs[0], .87))
-    soft = M.mth(t, 'MULTIPLY', M.maprange(t, vo.outputs['Distance'], .46, .20), M.mth(t, 'GREATER_THAN', cr.outputs[0], .87))
-    col = M.mixc(t, M.mth(t, 'MULTIPLY', soft, .35), base, srgb('#9a6a1e')); col = M.mixc(t, M.mth(t, 'MULTIPLY', spot, .92), col, srgb('#3a2010'))
+    """The skin: its painted colour (vertex colour), sugar freckles in uneven clusters, most of them toward the two ends and few
+    in the middle, every one a different size and a little out of round; a waxy sheen. (Local X runs along the fruit, -.28 to .28.)"""
+    m, t = M.new(name); base = M.attr(t, 'Col'); co = M.coord(t); sp = M.nd(t, 'ShaderNodeSeparateXYZ', {0: co})
+    ends = M.maprange(t, M.mth(t, 'ABSOLUTE', sp.outputs[0]), .07, .25)                 # 0 in the middle, 1 toward either end
+    clus = M.maprange(t, M.noise(t, co, 4.5, 3, .6).outputs[0], .48, .72)              # patches where they gather
+    dens = M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', ends, .80), M.mth(t, 'MULTIPLY', clus, .45), clamp=True)
+    wco = M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: M.nd(t, 'ShaderNodeVectorMath', {0: M.noise(t, co, 26, 2, .5).outputs['Color'], 3: .011}, operation='SCALE')}, operation='ADD')   # out of round
+    vo = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': wco, 'Scale': 64.0}, feature='F1'); cr = M.nd(t, 'ShaderNodeSeparateColor', {0: vo.outputs['Color']})
+    keep = M.mth(t, 'LESS_THAN', cr.outputs[0], M.mth(t, 'MULTIPLY', dens, .20))
+    rad = M.maprange(t, cr.outputs[1], 0, 1, .07, .36)
+    spot = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', vo.outputs['Distance'], rad), keep)
+    soft = M.mth(t, 'MULTIPLY', M.maprange(t, vo.outputs['Distance'], M.mth(t, 'ADD', rad, .18), rad), keep)
+    vo2 = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': wco, 'Scale': 190.0}, feature='F1'); cr2 = M.nd(t, 'ShaderNodeSeparateColor', {0: vo2.outputs['Color']})
+    spk = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', vo2.outputs['Distance'], M.maprange(t, cr2.outputs[1], 0, 1, .10, .24)), M.mth(t, 'LESS_THAN', cr2.outputs[0], M.mth(t, 'MULTIPLY', dens, .16)))
+    col = M.mixc(t, M.mth(t, 'MULTIPLY', soft, .40), base, srgb('#9a6a1e')); col = M.mixc(t, M.mth(t, 'MULTIPLY', spot, .92), col, srgb('#3a2010')); col = M.mixc(t, M.mth(t, 'MULTIPLY', spk, .80), col, srgb('#4a2a12'))
     n = M.noise(t, co, 90, 3, .6); b = M.bump(t, n, .10, .002); b = M.bump(t, M.noise(t, co, 14, 3, .5), .12, .01, b)
     M.out(t, M.principled(t, color=col, rough=M.maprange(t, n.outputs[0], .3, .7, .36, .52), spec=.4, coat=.12, coat_rough=.25, sss=.05, sss_r=(1, .8, .3), sss_s=.01, normal=b)); return m
 
@@ -270,12 +278,14 @@ def banana_geo(chord=.56, bow=.088, seed=3):
     n = S.fbm((V * 9).astype(np.float32), 3, seed); col = yel * (1 + .07 * n[:, None])
     col = col + (grn - col) * (np.clip((.15 - tt) / .15, 0, 1) ** 1.1 * .85)[:, None]
     ridge = np.clip((np.cos(5 * aa) - .86) / .14, 0, 1) * (.35 + .65 * np.clip(np.maximum(.20 - tt, tt - .78) / .18, 0, 1)); col = col + (brn - col) * (ridge * .55)[:, None]
-    col = col + (tip - col) * np.clip((tt - .962) / .024, 0, 1)[:, None]
+    col = col + (brn - col) * (np.clip((tt - .885) / .045, 0, 1) * .55)[:, None]            # the blossom end browns, then goes dark
+    col = col + (tip - col) * np.clip((tt - .935) / .040, 0, 1)[:, None]
     out = [(V, Q, uv, np.clip(col, 0, 1))]
     T0 = unit(C[1] - C[0]); s = np.linspace(0, 1, 30); Cs = C[0][None] - T0[None] * (.085 * s)[:, None] + np.array([0, 0, 1.0])[None] * (.016 * s ** 2)[:, None]
     Rs = .0160 - .0012 * s; Rs[-1] *= .97; Vs, Qs, uvs, ts, as_ = loft(Cs, Rs, pent(4, .7, .4), 40, caps=(False, True))
-    cs = np.tile(np.array(srgb('#5d5a24')), (len(Vs), 1)) * (1 + .10 * S.fbm((Vs * 30).astype(np.float32), 2, seed + 1))[:, None]
-    cs[ts > .985] = srgb('#3b2a14'); cs[-1] = srgb('#3b2a14')
+    g0, b0, d0 = (np.array(srgb(c)) for c in ('#5d5a24', '#6b4a22', '#2c1a0b'))          # the stalk: green at the fruit, brown, a dark cut tip
+    f = np.clip((ts - .25) / .55, 0, 1)[:, None]; cs = g0 * (1 - f) + b0 * f; cs = cs + (d0 - cs) * np.clip((ts - .82) / .14, 0, 1)[:, None]
+    cs = cs * (1 + .10 * S.fbm((Vs * 30).astype(np.float32), 2, seed + 1))[:, None]; cs[-1] = d0
     out.append((Vs, Qs, uvs, np.clip(cs, 0, 1)))
     return out
 

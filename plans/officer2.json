@@ -1,0 +1,12 @@
+{"jobs": [
+ {"name": "o_polite", "script": "s/officer_sheet.py", "args": "view=face e=polite outfit=duty cap=1 views=front,34 spp=56 name=o_polite"},
+ {"name": "o_halflaugh", "script": "s/officer_sheet.py", "args": "view=face e=halflaugh outfit=duty cap=0 views=front,34 spp=56 name=o_halflaugh"},
+ {"name": "o_mug", "script": "s/officer_sheet.py", "args": "view=face e=mug outfit=duty cap=1 views=front,34 spp=56 name=o_mug"},
+ {"name": "o_voice", "script": "s/officer_sheet.py", "args": "view=face e=voice outfit=off views=front,34 spp=56 name=o_voice"},
+ {"name": "o_iknow", "script": "s/officer_sheet.py", "args": "view=face e=iknow outfit=off views=front,34 spp=56 name=o_iknow"},
+ {"name": "o_scold", "script": "s/officer_sheet.py", "args": "view=face e=scold outfit=off views=front,34 spp=56 name=o_scold"},
+ {"name": "o_neutral", "script": "s/officer_sheet.py", "args": "view=face e=neutral outfit=duty cap=0 views=front,34 spp=56 name=o_neutral"},
+ {"name": "o_full_duty", "script": "s/officer_sheet.py", "args": "view=full e=polite outfit=duty cap=1 views=front,back w=600 h=900 spp=56 name=o_full_duty"},
+ {"name": "o_full_cap", "script": "s/officer_sheet.py", "args": "view=full e=polite outfit=duty cap=0 views=front w=600 h=900 spp=56 name=o_full_cap"},
+ {"name": "o_full_off", "script": "s/officer_sheet.py", "args": "view=full e=iknow outfit=off views=front,back w=600 h=900 spp=56 name=o_full_off"}
+]}

@@ -1,0 +1,4 @@
+{"jobs": [{"name": "b_stand", "script": "s/gran_body_sheet.py", "args": "pose=stand views=front,back spp=56 name=b_stand"},
+ {"name": "b_rob", "script": "s/gran_body_sheet.py", "args": "pose=rob bank=1 views=front spp=56 name=b_rob"},
+ {"name": "b_moved", "script": "s/gran_body_sheet.py", "args": "pose=moved views=front spp=56 name=b_moved"},
+ {"name": "b_giggle", "script": "s/gran_body_sheet.py", "args": "pose=giggle views=front spp=56 name=b_giggle"}]}
