@@ -12,8 +12,9 @@ GRADE = dict(vignette=.26, lift=(.010, .011, .015), threshold=1.35, glow=.085, s
 LOG = {}
 
 
-def stage(nails=True):
+def stage(nails=True, table=False):
     bl.reset(); tm = T.build(T.materials(), foot_power=A['foot'])
+    if table: T.sewing_table(tm)                                            # what the theatre stands on, seen below the stage
     for o in bpy.data.objects:
         if o.name.startswith('nail') and not nails: o['off'] = 1                # in close-ups the floor's nail heads read as specks
     return tm, P.materials(tm)
@@ -23,13 +24,13 @@ def prop_light(c=(0, 0, .2), k=1.0, d=1.0, rim=1.0, foot=1.0, strip=1.0, fill=1.
     """The theatre's light on a small thing at c: a warm spot from the front left, the footlights' glow from below, a red-orange
     rim and a cool rim from behind to cut it from the curtain, a little fill."""
     c = np.array(c, float); k = k * A['key']; bl.world((.030, .030, .045), .42)
-    bl.light('SPOT', tuple(c + np.array((-1.7, -3.3, 2.5)) * d), tuple(c), 1250 * k * d * d, bl.kelvin(4300), .30 * d, spot=34, blend=.55, name='key')
+    bl.light('SPOT', tuple(c + np.array((-2.5, -2.6, 2.4)) * d), tuple(c), 1250 * k * d * d, bl.kelvin(4300), .30 * d, spot=34, blend=.55, name='key')
     bl.light('AREA', tuple(c + np.array((2.3, -2.7, .9)) * d), tuple(c), 16 * fill * k * d * d, bl.kelvin(5200), 1.4 * d, name='fill')
     bl.light('AREA', tuple(c + np.array((0, -2.2, -.05)) * d), tuple(c + np.array((0, 0, .15)) * d), 30 * foot * k * d * d, bl.kelvin(2700), 1.6 * d, size_y=.15 * d, name='foot_glow')
     bl.light('AREA', tuple(c + np.array((-1.7, 1.9, 1.3)) * d), tuple(c), 120 * rim * k * d * d, (1, .36, .22), .8 * d, name='rim_red')
     bl.light('AREA', tuple(c + np.array((1.6, 1.8, 1.7)) * d), tuple(c), 140 * rim * k * d * d, bl.kelvin(5400), .8 * d, name='rim_cool')
     bl.light('SPOT', (-.2, -.9, 5.6), (-.1, 2.75, 1.5), 420 * k, (1, .50, .42), .5, spot=58, blend=1.0, name='glow_curtain')
-    if strip: s_ = bl.light('AREA', tuple(c + np.array((-1.1, -2.1, 1.5)) * d), tuple(c), 700 * strip * k * d * d, bl.kelvin(5000), .24 * d, size_y=1.2 * d, name='strip'); s_.visible_diffuse = False   # seen only in reflections: long highlights on glaze and metal
+    if strip: s_ = bl.light('AREA', tuple(c + np.array((-1.15, -2.3, .55)) * d), tuple(c + np.array((0, 0, .25)) * d), 700 * strip * k * d * d, bl.kelvin(5000), .22 * d, size_y=1.7 * d, name='strip'); s_.visible_diffuse = False   # seen only in reflections: long highlights on glaze and metal
 
 
 def set_light(c=(0, .3, 1.8), k=1.0, spread=44):
@@ -80,9 +81,9 @@ def handbag():
 
 
 def bank(pose):
-    tm, pm = stage(); root, info = F.bank(pm, tm, y=.30); P.teller(pm, pose, info['sill'], info['bell_top'], fuzz=A['fuzz'])
+    tm, pm = stage(table=True); root, info = F.bank(pm, tm, y=.30); P.teller(pm, pose, info['sill'], info['bell_top'], fuzz=A['fuzz'])
     set_light((0, .3, 2.1)); shots = []
-    if pose == 'up': shots.append(('bank', cam((0, -12.0, 2.1), (0, .30, 2.0), 66, 4.0, (0, .1, 2.0)), A['fw'], A['fh']))
+    if pose == 'up': shots.append(('bank', cam((0, -12.0, 2.1), (0, .30, 1.50), 66, 4.0, (0, .1, 2.0)), A['fw'], A['fh']))
     bl.light('AREA', (-1.2, -2.6, 3.4), (0, .2, 2.3), 60 * A['key'], bl.kelvin(4300), .9, name='window_key')
     shots.append(('teller_' + pose, cam((0, -5.2, 2.32), (0, .30, 2.24), 80, 2.6, (0, .16, 2.2)), A['sq'], A['sq']))
     return shots
@@ -96,8 +97,8 @@ def steps():
 
 
 def door():
-    tm, pm = stage(); F.front_door(pm, tm, y=.40)
-    set_light((0, .4, 1.7)); c = cam((0, -12.0, 2.1), (0, .40, 1.92), 66, 4.0, (0, .1, 1.6))
+    tm, pm = stage(table=True); F.front_door(pm, tm, y=.40)
+    set_light((0, .4, 1.7)); c = cam((0, -12.0, 2.1), (0, .40, 1.45), 66, 4.0, (0, .1, 1.6))
     return [('door', c, A['fw'], A['fh'])]
 
 

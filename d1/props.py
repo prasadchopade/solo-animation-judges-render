@@ -126,7 +126,7 @@ def banana_mat(name='p_banana'):
     M.out(t, M.principled(t, color=col, rough=M.maprange(t, n.outputs[0], .3, .7, .36, .52), spec=.4, coat=.12, coat_rough=.25, sss=.05, sss_r=(1, .8, .3), sss_s=.01, normal=b)); return m
 
 
-def bag_leather(name, col='#2b1813', worn='#6e4c36'):
+def bag_leather(name, col='#3a1d12', worn='#7a5236'):
     """Old handbag leather: polished once, rubbed pale on its edges and corners, fine pores, creases."""
     m, t = M.new(name); co = M.coord(t); geo = M.nd(t, 'ShaderNodeNewGeometry')
     pt = M.maprange(t, geo.outputs['Pointiness'], .502, .535)
@@ -136,7 +136,7 @@ def bag_leather(name, col='#2b1813', worn='#6e4c36'):
     po = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': co, 'Scale': 260.0}, feature='DISTANCE_TO_EDGE')
     wr = M.noise(t, M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (2.0, 2.0, 7.0)}, operation='MULTIPLY'), 2.0, 5, .65, .6)
     b = M.bump(t, M.maprange(t, po.outputs['Distance'], 0, .12), .55, .0015); b = M.bump(t, wr, .30, .008, b); b = M.bump(t, n1, .30, .02, b)
-    M.out(t, M.principled(t, color=c, rough=M.maprange(t, rub, 0, 1, .46, .78), spec=.35, coat=.10, coat_rough=.30, normal=b)); return m
+    M.out(t, M.principled(t, color=c, rough=M.maprange(t, rub, 0, 1, .40, .74), spec=.40, coat=.22, coat_rough=.28, normal=b)); return m
 
 
 def glove_mat(name='p_glove'):
@@ -261,8 +261,8 @@ def banana_geo(chord=.56, bow=.088, seed=3):
     col = col + (tip - col) * np.clip((tt - .962) / .024, 0, 1)[:, None]
     out = [(V, Q, uv, np.clip(col, 0, 1))]
     T0 = unit(C[1] - C[0]); s = np.linspace(0, 1, 30); Cs = C[0][None] - T0[None] * (.085 * s)[:, None] + np.array([0, 0, 1.0])[None] * (.016 * s ** 2)[:, None]
-    Rs = .0148 - .0016 * s; Rs[-1] *= .97; Vs, Qs, uvs, ts, as_ = loft(Cs, Rs, pent(4, .7, .4), 40, caps=(False, True))
-    cs = np.tile(np.array(srgb('#6c6428')), (len(Vs), 1)) * (1 + .10 * S.fbm((Vs * 30).astype(np.float32), 2, seed + 1))[:, None]
+    Rs = .0160 - .0012 * s; Rs[-1] *= .97; Vs, Qs, uvs, ts, as_ = loft(Cs, Rs, pent(4, .7, .4), 40, caps=(False, True))
+    cs = np.tile(np.array(srgb('#5d5a24')), (len(Vs), 1)) * (1 + .10 * S.fbm((Vs * 30).astype(np.float32), 2, seed + 1))[:, None]
     cs[ts > .985] = srgb('#3b2a14'); cs[-1] = srgb('#3b2a14')
     out.append((Vs, Qs, uvs, np.clip(cs, 0, 1)))
     return out
@@ -520,8 +520,8 @@ TELLER = {                                                                    # 
     # where: an offset from the middle of the sill, or ('tip', dz): the index fingertip dz above the bell's plunger
     'up': [(False, 'spread', (-.44, -.10, .64), (-.30, -.12, 1), (0, 1, 0), 0), (True, 'spread', (.44, -.10, .64), (.30, -.12, 1), (0, 1, 0), 0)],
     'giggle': [(False, 'soft', (-.05, -.20, .74), (.58, -.06, .81), (0, -1, 0), 8), (True, 'soft', (.09, -.27, .62), (-.55, -.06, .83), (0, -1, 0), -6)],
-    'ring': [(False, 'spread', (-.42, -.10, .62), (-.30, -.12, 1), (0, 1, 0), 0), (True, 'point', ('tip', -.004), (.10, -.66, -.75), (0, -.75, .66), 0)],
-    'hover': [(False, 'spread', (-.42, -.10, .62), (-.30, -.12, 1), (0, 1, 0), 0), (True, 'point', ('tip', .075), (.10, -.66, -.75), (0, -.75, .66), 0)],
+    'ring': [(False, 'spread', (-.42, -.10, .62), (-.30, -.12, 1), (0, 1, 0), 0), (True, 'point', ('tip', -.004), (.10, -.80, -.59), (0, -.59, .80), 0)],
+    'hover': [(False, 'spread', (-.42, -.10, .62), (-.30, -.12, 1), (0, 1, 0), 0), (True, 'point', ('tip', .075), (.10, -.80, -.59), (0, -.59, .80), 0)],
 }
 
 
@@ -531,7 +531,7 @@ def index_tip(pose):
     return j[3] + unit(j[3] - j[2]) * GloveStyle.radius['index'][3] * .92
 
 
-def teller(pm, pose, at, bell_top, hs=.40, fuzz=4000, seed=11):
+def teller(pm, pose, at, bell_top, hs=.37, fuzz=4000, seed=11):
     """The teller: two white gloves and nobody in them, at the window. at = the middle of the window's sill at the card's
     front face; bell_top = the top of the bell's plunger."""
     out = []

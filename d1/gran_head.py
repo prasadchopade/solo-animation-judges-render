@@ -41,8 +41,8 @@ EXPR = dict(
                gaze=(.0, -.24), chin=.25, skew=.18),
     # the Fridays
     wait=dict(lid_r=.90, lid_l=.90, low_r=.30, low_l=.30, brow_r=.60, brow_l=.64, tilt_r=-.40, tilt_l=-.38, smile=.55, cheek=.55, gaze=(.55, .16)),
-    empty=dict(lid_r=.66, lid_l=.66, low_r=.36, low_l=.36, brow_r=.30, brow_l=.30, tilt_r=.0, tilt_l=.0, smile=.05, press=.75, cheek=.30, chin=.10,
-               gaze=(.42, -.40)),
+    empty=dict(lid_r=.58, lid_l=.58, low_r=.34, low_l=.34, brow_r=.26, brow_l=.26, tilt_r=.05, tilt_l=.05, smile=.08, press=.80, cheek=.32, chin=.10,
+               gaze=(.06, -.46)),
     curtsy=dict(lid_r=.30, lid_l=.30, low_r=.55, low_l=.55, brow_r=.62, brow_l=.62, tilt_r=-.12, tilt_l=-.12, smile=.80, wide=.15, cheek=.80, gaze=(.0, -.30)),
     # at her door
     oh=dict(lid_r=1.08, lid_l=1.09, low_r=.0, low_l=.0, brow_r=1.10, brow_l=1.10, tilt_r=-.10, tilt_l=-.08, open=.48, wide=-.85, purse=.60, smile=.0, cheek=.10),
@@ -52,7 +52,7 @@ EXPR = dict(
 
 # how she holds her head for each face: degrees about X (minus = chin up), Y (roll), Z (turn to her left)
 POSE = dict(neutral=(-5, 2, 3), robber=(-12, 4, 6), mischief=(3, -7, -14), giggle=(7, 11, -4), laugh=(-20, -5, 4), caught=(10, 11, 6),
-            tease=(-4, -10, 10), sniff=(-18, 6, -16), wait=(-4, 3, 22), empty=(5, -2, 16), curtsy=(11, -13, 3), oh=(-7, 0, -2), moved=(-12, 4, 6))
+            tease=(-4, -10, 10), sniff=(-18, 6, -16), wait=(-4, 3, 22), empty=(2, -3, 30), curtsy=(11, -13, 3), oh=(-7, 0, -2), moved=(-12, 4, 6))
 
 
 def expr(name, **kw):
@@ -340,8 +340,9 @@ class Head:
             for _ in range(3):
                 for i in range(1, len(pts)):
                     Pq = np.stack([s * xs, np.full_like(xs, pts[i, 1]), np.full_like(xs, pts[i, 2])], 1)
-                    j = int(np.argmax(solid(Pq) < F(.016 + .010)))
-                    pts[i, 0] = s * max(abs(float(pts[i, 0])), float(xs[max(j - 1, 0)]))
+                    hit = solid(Pq) < F(.016 + .010)
+                    if hit.any():                                      # nothing there (in front of her face): leave it in the air
+                        j = int(np.argmax(hit)); pts[i, 0] = s * max(abs(float(pts[i, 0])), float(xs[max(j - 1, 0)]))
                 pts[1:-1, 0] = s * np.maximum(np.abs(pts[1:-1, 0]), np.abs(.5 * pts[1:-1, 0] + .25 * (pts[:-2, 0] + pts[2:, 0])))
             self.temples.append(pts)
 
