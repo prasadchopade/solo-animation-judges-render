@@ -2,17 +2,17 @@
 # outfits (from the front and from behind, for the mirror). Frank's face-sheet light and the same red velvet curtain, raised to
 # his height (his head is at 3.4, Frank's at 2.8).
 #   view=face e=<expression> outfit=duty|off cap=1|0 views=front,34
-#   view=full e=<expression> outfit=duty|off cap=1|0 views=front,back
+#   view=full e=<expression> outfit=duty|off cap=1|0 views=front,back   (pose=watch: his left forearm up, checking his watch; views=q: turned 25 degrees)
 import sys, os; sys.path.insert(0, os.getcwd())
 import numpy as np, bpy, math
 from jl import bl, sdf as S, mats as M
 from jl import skin as HP
 from d1 import officer as O, officer_head as OH
-A = bl.args(view='face', e='polite', outfit='duty', cap=1, mask='bandit', views='front,34', w=520, h=580, spp=64, name='ofs', detail=1.0, fur=1.0, turn34=-32.0)
+A = bl.args(view='face', e='polite', outfit='duty', cap=1, mask='bandit', views='front,34', w=520, h=580, spp=64, name='ofs', detail=1.0, fur=1.0, turn34=-32.0, pose='')
 bl.reset(); R = math.radians
 cap = bool(int(A['cap'])) if A['outfit'] == 'duty' else False
 root, info = O.build(OH.expr(A['e']), outfit=A['outfit'], cap=cap, mask=A['mask'], parts='bust' if A['view'] == 'face' else 'full',
-                     detail=A['detail'], fur=A['fur'], headrot=OH.POSE.get(A['e'], (0, 0, 0)))
+                     detail=A['detail'], fur=A['fur'], headrot=OH.POSE.get(A['e'], (0, 0, 0)), pose=dict(l='watch', r='hang') if A['pose'] == 'watch' else None)
 bl.world((.06, .055, .075), .6)
 if A['view'] == 'face':
     up = O.HEAD[2] - 2.79                                               # Frank's face-sheet rig, moved up to his head
@@ -29,7 +29,7 @@ else:                                                                   # the sa
 V, Q = HP.curtain(y=4.4 if A['view'] == 'face' else 4.6)
 bl.make_mesh('curtain', V, Q, M.velvet('v', S.srgb('#3a0d12'), S.srgb('#a32a2a')))
 for v in A['views'].split(','):
-    root.rotation_euler = (0, 0, R({'front': 0.0, '34': A['turn34'], 'back': 180.0, 'back34': 150.0}[v]))
+    root.rotation_euler = (0, 0, R({'front': 0.0, '34': A['turn34'], 'back': 180.0, 'back34': 150.0, 'q': -25.0}[v]))
     if A['view'] == 'face':
         hz = O.HEAD[2]
         bl.camera((0, -11, hz + .06), (0, 0, hz - .04), 138, fstop=1.6, focus=(0, -.45, hz))
