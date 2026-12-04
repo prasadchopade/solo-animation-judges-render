@@ -6,7 +6,9 @@ import numpy as np, bpy, math
 from jl import bl, sdf as S, mats as M
 from jl import skin as HP
 from d1 import gran, gran_head as GH
-A = bl.args(e='robber', views='front,34', w=520, h=580, spp=64, name='gfs', detail=1.0, fur=1.0, turn34=-32.0, mask='hood', banana=0)
+A = bl.args(e='robber', views='front,34', w=520, h=580, spp=64, name='gfs', detail=1.0, fur=1.0, turn34=-32.0, mask='hood', banana=0, brows='arch', fins=1,
+            wool='rasp')
+GH.OPTS.update(brows=A['brows'], fins=bool(A['fins']), wool=A['wool'])
 bl.reset(); R = math.radians
 turn = bl.empty('turn')
 neck = bl.empty('neck', (0, .03, 2.22), parent=turn)                  # she tilts her head from the base of her neck, like a puppet
@@ -52,6 +54,8 @@ bl.light('AREA', (-3.4, 2.8, 2.9), (0, 0, 2.5), 210, (1, .38, .22), 1.0)
 bl.light('AREA', (2.8, -5, 1.6), (0, 0, 2.4), 60, (1, .78, .55), 2.5)
 V, Q = HP.curtain(y=4.4)
 bl.make_mesh('curtain', V, Q, M.velvet('v', S.srgb('#3a0d12'), S.srgb('#a32a2a')))
+for o in bpy.data.objects:                                              # the curtain stays out of her lenses: one soft highlight, no glare
+    if o.type == 'MESH' and (o.name.startswith('curtain') or any(ms.material is not None and 'velvet' in ms.material.name for ms in o.material_slots)): o.visible_glossy = False
 for v in A['views'].split(','):
     turn.rotation_euler = (0, 0, R({'front': 0.0, '34': A['turn34'], 'back': 145.0}[v]))
     for o in bpy.data.objects:                                         # magnifiers from the front, thin glass at three-quarters

@@ -8,7 +8,7 @@
 #   sign(tm, which)     the easel with one of its six cards (SIGNS)
 # Flats stand with their painted face at y (facing -Y, the audience); x across, z up; the stage floor is z = 0.
 import numpy as np, bpy, math
-from PIL import Image, ImageDraw, ImageFont, ImageChops, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageChops, ImageFilter, ImageColor
 from jl import bl, sdf as S, mats as M
 from jl.sdf import srgb
 from d1 import theatre as T, props as P
@@ -20,18 +20,20 @@ INK = '#3a2a1e'
 
 # ------------------------------------------------------------------------------------------------ painting
 class Card:
-    """A sheet of card to paint, in the flat's own units (x right, z up)."""
+    """A sheet of card to paint, in the flat's own units (x right, z up), by hand: flat washes; brush lines that swell and thin and
+    drift a little, start and lift off like a brush, and break up where the brush ran dry; brush lettering. finish() -> linear."""
 
     def __init__(self, x0, z0, w, h, ppu=500, paper='#efe3c6', seed=0):
         self.x0, self.z0, self.w, self.h, self.k = x0, z0, w, h, ppu
         self.W, self.H = int(round(w * ppu)), int(round(h * ppu)); self.rng = np.random.default_rng(seed)
         self.im = Image.new('RGB', (self.W, self.H), paper); self.d = ImageDraw.Draw(self.im)
+        self.ink = Image.new('RGBA', (self.W, self.H), (0, 0, 0, 0))                # the brush lines, laid over the washes at the end
 
     def p(self, x, z):
         return ((x - self.x0) * self.k, (self.z0 + self.h - z) * self.k)
 
-    def path(self, pts, closed=False, wob=.0025, step=.02):
-        """Densified, with a slow hand-drawn wobble across the line."""
+    def path(self, pts, closed=False, wob=.0025, step=.02, knot=.3):
+        """Densified, with a slow hand-drawn drift across the line."""
         Pn = np.asarray(pts, float)
         if closed: Pn = np.vstack([Pn, Pn[:1]])
         out = []
@@ -39,17 +41,35 @@ class Card:
             n = max(int(np.linalg.norm(b - a) / step), 1); out += [a + (b - a) * f for f in np.arange(n) / n]
         out.append(Pn[-1]); Q = np.array(out)
         if wob and len(Q) > 2:
-            L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]); kn = np.arange(0, L[-1] + .3, .3)
+            L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]); kn = np.arange(0, L[-1] + knot, knot)
             off = np.stack([np.interp(L, kn, self.rng.normal(size=len(kn))), np.interp(L, kn, self.rng.normal(size=len(kn)))], 1) * wob
             if closed: off[-1] = off[0]
             Q = Q + off
         return Q
 
-    def fill(self, pts, col, wob=.0015):
-        self.d.polygon([self.p(*q) for q in self.path(pts, True, wob)], fill=col)
+    def flush(self, dry=.30):
+        """Lay the brush lines painted so far onto the card (broken where the brush ran dry), so later washes go over them."""
+        if self.ink.getbbox() is None: return
+        if not hasattr(self, '_dn'): self._dn = np.asarray(Image.fromarray((np.random.default_rng(7).random((self.H, self.W)) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.9)), np.float32) / 255
+        ink = np.asarray(self.ink, np.float32) / 255; ia = ink[..., 3] * np.clip(1 - dry * np.clip((self._dn - .50) / .12, 0, 1), 0, 1)
+        base = np.asarray(self.im, np.float32) / 255; base = base * (1 - ia[..., None]) + ink[..., :3] * ia[..., None]
+        self.im = Image.fromarray((np.clip(base, 0, 1) * 255 + .5).astype(np.uint8)); self.d = ImageDraw.Draw(self.im); self.ink = Image.new('RGBA', (self.W, self.H), (0, 0, 0, 0))
 
-    def line(self, pts, col=INK, wd=.009, wob=.0022, closed=False):
-        self.d.line([self.p(*q) for q in self.path(pts, closed, wob)], fill=col, width=max(1, int(round(wd * self.k))), joint='curve')
+    def fill(self, pts, col, wob=.0028):
+        self.flush(); self.d.polygon([self.p(*q) for q in self.path(pts, True, wob)], fill=col)
+
+    def stroke(self, Q, col, wd, layer=None, closed=False):
+        """One brush stroke along Q: its width swells and thins along the way, and it starts and lifts off thin, like a brush."""
+        Q = np.asarray(Q, float); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]); kn = np.arange(0, L[-1] + .12, .12)
+        wv = 1 + .30 * np.interp(L, kn, self.rng.normal(size=len(kn)))
+        if not closed:
+            e = min(.035, L[-1] * .3) + 1e-6; tp = np.clip(np.minimum(L, L[-1] - L) / e, .30, 1) ** .7
+            wv = wv * tp * np.where(L > L[-1] * .5, 1, 1.08)                       # a little more paint where the brush comes down
+        r = np.clip(wd * .5 * wv * self.k, .6, None); dr = ImageDraw.Draw(layer or self.ink); c = ImageColor.getrgb(col) + (255,)
+        for (x, y), rr in zip((self.p(*q) for q in Q), r): dr.ellipse((x - rr, y - rr, x + rr, y + rr), fill=c)
+
+    def line(self, pts, col=INK, wd=.009, wob=.0032, closed=False):
+        self.stroke(self.path(pts, closed, wob, step=max(wd * .35, .0022), knot=.45), col, wd, closed=closed)
 
     def rect(self, x0, z0, x1, z1, fill=None, ink=None, wd=.009):
         pts = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
@@ -57,30 +77,47 @@ class Card:
         if ink: self.line(pts, ink, wd, closed=True)
 
     def hatch(self, pts, col=INK, gap=.030, ang=50, wd=.0055):
-        """Parallel strokes inside a shape: the engraver's shading."""
+        """Parallel brush strokes inside a shape: the engraver's shading, by hand."""
         mk = Image.new('L', (self.W, self.H), 0); ImageDraw.Draw(mk).polygon([self.p(*q) for q in pts], fill=255)
-        ly = Image.new('L', (self.W, self.H), 0); dl = ImageDraw.Draw(ly); Pn = np.asarray(pts, float); c = Pn.mean(0); rr = np.linalg.norm(Pn - c, axis=1).max() + .05
-        u = np.array([math.cos(R(ang)), math.sin(R(ang))]); v = np.array([-u[1], u[0]])
-        for s in np.arange(-rr, rr, gap):
-            a, b = c + v * s - u * rr, c + v * s + u * rr; dl.line([self.p(*a), self.p(*b)], fill=255, width=max(1, int(round(wd * self.k))))
-        self.im.paste(Image.new('RGB', (self.W, self.H), col), (0, 0), ImageChops.multiply(mk, ly))
+        ly = Image.new('RGBA', (self.W, self.H), (0, 0, 0, 0)); Pn = np.asarray(pts, float); c = Pn.mean(0)
+        u = np.array([math.cos(R(ang)), math.sin(R(ang))]); v = np.array([-u[1], u[0]]); pu, pv = (Pn - c) @ u, (Pn - c) @ v
+        for s_ in np.arange(pv.min() - gap * .5, pv.max() + gap, gap):                 # only the strokes that cross the shape
+            q = self.path([c + v * s_ + u * (pu.min() - .02), c + v * s_ + u * (pu.max() + .02)], False, .0015, step=max(wd * .4, .0022), knot=.2); self.stroke(q, col, wd, layer=ly)
+        ly.putalpha(ImageChops.multiply(ly.getchannel('A'), mk)); self.ink.alpha_composite(ly)
 
     def arc(self, cx, cz, r, a0, a1, n=48):
         return [(cx + r * math.cos(a), cz + r * math.sin(a)) for a in np.radians(np.linspace(a0, a1, n))]
 
     def text(self, s, x, z, cap, col, spacing=1.06, tilt=2.0):
-        """Letters painted one by one, centred on (x, z); cap = the capitals' height in units."""
-        size = int(cap / .70 * self.k); f = ImageFont.truetype(FONT, size); adv = [f.getlength(ch) * spacing for ch in s]; px0, pz = self.p(x, z); px = px0 - sum(adv) / 2
-        for ch, a in zip(s, adv):
-            if ch != ' ':
-                g = Image.new('L', (int(size * 1.4), int(size * 1.4)), 0); ImageDraw.Draw(g).text((size * .7, size * .7), ch, fill=255, font=f, anchor='mm')
-                g = g.rotate(self.rng.normal() * tilt, resample=Image.BICUBIC); jy = self.rng.normal() * cap * .02 * self.k
-                self.im.paste(Image.new('RGB', g.size, col), (int(px + a / 2 - size * .7), int(pz + jy - size * .7)), g)
-            px += a
+        self.brush_text(s, x, z, cap, col, loose=.5, spacing=spacing)
 
-    def finish(self, mottle=.045, grain=.03, seed=1):
-        """The wash's blotches and the card's grain; returns the linear picture."""
-        rng = np.random.default_rng(seed); a = np.asarray(self.im.filter(ImageFilter.GaussianBlur(.6)), np.float32) / 255
+    def brush_text(self, s, x, z, cap, col, loose=1.0, spacing=1.06, solid=False, maxw=None):
+        """Letters painted one at a time by a sign-writer, on Barlow's skeleton: the stroke weight drifts, the spacing is uneven, each
+        letter sits a little off the line and leans its own way, the edges are ragged where the brush ran dry, and the paint is
+        streaked inside. solid: kept bold and closed (texture inside, edges only a little broken), for words read small."""
+        self.flush(); rng = np.random.default_rng(int(self.rng.integers(1 << 30))); size = int(cap / .70 * self.k); f = ImageFont.truetype(FONT, size)
+        adv = [f.getlength(ch) * spacing * (1 + rng.normal() * .028 * loose) for ch in s]
+        if maxw and sum(adv) > maxw * self.k: k_ = maxw * self.k / sum(adv); size = int(size * k_); f = ImageFont.truetype(FONT, size); adv = [a_ * k_ for a_ in adv]; cap *= k_
+        px0, pz = self.p(x, z); px = px0 - sum(adv) / 2; rgb = np.array(ImageColor.getrgb(col), np.float32)
+        for ch, a_ in zip(s, adv):
+            if ch == ' ': px += a_; continue
+            fl = ImageFont.truetype(FONT, max(8, int(size * (1 + rng.normal() * .03 * loose)))); Wd = int(size * 1.5); g = Image.new('L', (Wd, Wd), 0)
+            ImageDraw.Draw(g).text((Wd / 2, Wd / 2), ch, fill=255, font=fl, anchor='mm'); g = g.rotate(rng.normal() * (1.4 + 1.7 * loose), resample=Image.BICUBIC)
+            Bl = np.asarray(g.filter(ImageFilter.GaussianBlur(max(1.0, size * .022))), np.float32) / 255
+            dr = np.asarray(Image.fromarray((rng.random((5, 5)) * 255).astype(np.uint8)).resize((Wd, Wd), Image.BICUBIC), np.float32) / 255 * 2 - 1
+            rough = np.asarray(Image.fromarray((rng.random((Wd, Wd)) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(max(.8, size * .006))), np.float32) / 255 - .5
+            thr = .5 + dr * (.07 if solid else .15 * loose); A = np.clip((Bl - thr + rough * (.10 if solid else .28 * loose)) / .05 + .5, 0, 1)
+            st = np.asarray(Image.fromarray((rng.random((max(2, Wd // 60), max(4, Wd // 7))) * 255).astype(np.uint8)).resize((Wd, Wd), Image.BICUBIC), np.float32) / 255   # streaks down the strokes
+            dens = 1 - (.06 * st if solid else .34 * loose * np.clip((st - .58) / .42, 0, 1)); A = A * dens
+            ci = np.clip(rgb[None, None] * (1 - .10 * st[..., None] + .05), 0, 255).astype(np.uint8)
+            jy = rng.normal() * cap * (.012 + .03 * loose) * self.k
+            self.im.paste(Image.fromarray(ci, 'RGB'), (int(px + a_ / 2 - Wd / 2), int(pz + jy - Wd / 2)), Image.fromarray((A * 255).astype(np.uint8)))
+            px += a_
+
+    def finish(self, mottle=.045, grain=.03, seed=1, dry=.30):
+        """The ink laid on the washes, broken where the brush ran dry; the wash's blotches and the card's grain. -> linear."""
+        rng = np.random.default_rng(seed); self.flush(dry)
+        a = np.asarray(self.im.filter(ImageFilter.GaussianBlur(.55)), np.float32) / 255
         lo = Image.fromarray((rng.random((self.H // 60 + 2, self.W // 60 + 2)) * 255).astype(np.uint8)).resize((self.W, self.H), Image.BICUBIC)
         mid = Image.fromarray((rng.random((self.H // 12 + 2, self.W // 12 + 2)) * 255).astype(np.uint8)).resize((self.W, self.H), Image.BICUBIC)
         hi = Image.fromarray((rng.random((self.H, self.W)) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.8))
@@ -169,7 +206,7 @@ def bank_card(seed=4):
     c.fill([(-.10, spg + wn + .17), (.10, spg + wn + .17), (.075, spg + wn - .02), (-.075, spg + wn - .02)], PIL_C); c.line([(-.10, spg + wn + .17), (.10, spg + wn + .17), (.075, spg + wn - .02), (-.075, spg + wn - .02)], INK, .008, closed=True)
     c.line(c.arc(0, spg, wn + .06, 0, 180), '#3a160c', .007); c.line([(-wn - .06, sl + .02), (-wn - .06, spg)], '#3a160c', .007); c.line([(wn + .06, sl + .02), (wn + .06, spg)], '#3a160c', .007)
     c.rect(-w / 2, 3.30, w / 2, 3.40, '#e2cfa2', INK, .009)                  # architrave, frieze with BANK, cornice with dentils
-    c.rect(-w / 2, 3.40, w / 2, 3.72, TEAL, INK, .011); c.text('BANK', 0, 3.56, .235, GOLD, 1.12)
+    c.rect(-w / 2, 3.40, w / 2, 3.72, TEAL, INK, .011); c.brush_text('BANK', 0, 3.56, .235, GOLD, loose=.30, spacing=1.12, solid=True)   # read first in frame 0: bold, closed
     c.rect(-w / 2, 3.72, w / 2, B['cornice'], '#e2cfa2', INK, .009)
     for x in np.arange(-w / 2 + .03, w / 2, .075): c.rect(x, 3.73, x + .038, 3.775, '#c4ad7e', None)
     ped = [(-w / 2, B['cornice']), (w / 2, B['cornice']), (0, B['h'])]; c.line(ped, INK, .011, closed=True)
@@ -222,7 +259,7 @@ def steps_sdf(w=2.7, rise=.25, tread=.33, top=.66, y0=-.55, seed=5, dents=((-.44
     in the top step, breaking its front edge so they show from the front. dents: (x, width, depth front to back, how deep).
     Returns (shape, the dents' shape, the crack's shape, bounds, where the weed grows)."""
     rng = np.random.default_rng(seed); z3 = 3 * rise; y1, y2 = y0 + tread, y0 + 2 * tread; y3 = y2; yb = y3 + top
-    blocks = [S.box((rng.normal() * .004, (y0 + k * tread + yb) / 2, (k + 1) * rise / 2 - .005), (w / 2 - .008 * k, (yb - y0 - k * tread) / 2, (k + 1) * rise / 2 + .005), .055) for k in range(3)]
+    blocks = [S.box((rng.normal() * .004, (y0 + k * tread + yb) / 2, (k + 1) * rise / 2 - .005), (w / 2 - .008 * k, (yb - y0 - k * tread) / 2, (k + 1) * rise / 2 + .005), .026) for k in range(3)]   # crisper, still worn
     f0 = S.union(*blocks)
     slots = [S.box((xj, (y0 + k * tread + yb) / 2, (k + 1) * rise / 2), (.0055, (yb - y0 - k * tread) / 2 + .02, (k + 1) * rise / 2 + .02)) for k, xs in enumerate(((-.62, .55), (-.15, .98), (-1.0, .02, 1.02))) for xj in xs]
     near = lambda Pp: -(f0(Pp) + .016)
@@ -231,11 +268,11 @@ def steps_sdf(w=2.7, rise=.25, tread=.33, top=.66, y0=-.55, seed=5, dents=((-.44
     chips = []
     for k in range(3):
         yk, zk = y0 + k * tread, (k + 1) * rise
-        for x in rng.uniform(-w / 2 + .12, w / 2 - .12, 5):
+        for x in rng.uniform(-w / 2 + .10, w / 2 - .10, 8):
             if k == 2 and -.92 < x < .82: continue                                   # the dents have that edge
-            chips.append(S.ellip((x, yk + .004, zk - .004), (rng.uniform(.03, .06), rng.uniform(.022, .036), rng.uniform(.022, .036))))
+            chips.append(S.box((x, yk + .006, zk - .006), (rng.uniform(.018, .045), rng.uniform(.012, .026), rng.uniform(.012, .026)), .002, S.euler(rng.uniform(-30, 30), rng.uniform(-25, 25), rng.uniform(-40, 40))))   # broken, not rounded
         rng.uniform(size=6)                                                       # (corner chips read as drilled holes: left out, same seeds after)
-    f1 = S.sub(f1, bounded(S.union(*chips), (-w / 2 - .1, y0 - .1, -.05), (w / 2 + .1, y2 + .1, z3 + .05)), k=.012)
+    f1 = S.sub(f1, bounded(S.union(*chips), (-w / 2 - .1, y0 - .1, -.05), (w / 2 + .1, y2 + .1, z3 + .05)), k=.003)
     cx = crack_x
     cp = np.array([(cx - .02, y1 + .004, rise + .015), (cx + .015, y1 + .004, rise + .07), (cx - .03, y1 + .004, rise + .14), (cx + .01, y1 + .004, rise + .20), (cx - .005, y1 + .022, 2 * rise - .012),
                    (cx + .02, y1 + .07, 2 * rise - .004), (cx - .025, y1 + .15, 2 * rise - .004), (cx + .01, y1 + .23, 2 * rise - .004), (cx - .01, y2 - .006, 2 * rise - .004), (cx - .012, y2 + .004, 2 * rise + .05)])
@@ -248,17 +285,19 @@ def steps_sdf(w=2.7, rise=.25, tread=.33, top=.66, y0=-.55, seed=5, dents=((-.44
     return f, D, C, ((-w / 2 - .06, y0 - .06, -.02), (w / 2 + .06, yb + .06, z3 + .06)), (cx - .012, y2 - .032, 2 * rise)
 
 
-def sandstone_mat(name='p_sandstone'):
+def sandstone_mat(name='p_sandstone', light='#cbc0a6', mid='#ada188', dark='#8b8170'):
     """Old honey sandstone: bedded and mottled, grimy in its cracks and corners, lichen on the risers, moss in the joints, the
     edges rubbed pale; where people have sat for years it's polished smooth, a shade darker, and has a soft shine."""
     m, t = M.new(name); co = M.coord(t); dent = M.attr(t, 'dent', 'Fac'); geo = M.nd(t, 'ShaderNodeNewGeometry')
-    n1 = M.noise(t, co, 2.4, 4, .62); n2 = M.noise(t, co, 10, 4, .65); n3 = M.noise(t, co, 46, 3, .7)
-    base = M.ramp(t, n1, [(.28, srgb('#94704a')), (.52, srgb('#b98f60')), (.78, srgb('#d3b07e'))])
+    n1 = M.noise(t, co, 4.5, 4, .62); n2 = M.noise(t, co, 14, 4, .65); n3 = M.noise(t, co, 120, 3, .75)
+    base = M.ramp(t, n1, [(.30, srgb(dark)), (.52, srgb(mid)), (.76, srgb(light))])
+    gr = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': co, 'Scale': 420.0}, feature='F1'); grc = M.nd(t, 'ShaderNodeSeparateColor', {0: gr.outputs['Color']}).outputs[0]
+    base = M.mixc(t, 1.0, base, M.ramp(t, grc, [(.0, (.86, .85, .84)), (.5, (1.0, 1.0, 1.0)), (1.0, (1.10, 1.09, 1.07))]), 'MULTIPLY')   # the sand grains, tight
     bed = M.noise(t, M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (1.5, 1.5, 34.0)}, operation='MULTIPLY'), 1.0, 3, .55)
-    base = M.mixc(t, M.mth(t, 'MULTIPLY', M.maprange(t, bed.outputs[0], .45, .70), .40), base, srgb('#a07a4e'))
+    base = M.mixc(t, M.mth(t, 'MULTIPLY', M.maprange(t, bed.outputs[0], .45, .70), .30), base, srgb('#998b73'))
     base = M.mixc(t, 1.0, base, M.ramp(t, n2, [(.3, (.86, .86, .86)), (.7, (1.07, 1.06, 1.05))]), 'MULTIPLY')
     up = M.maprange(t, M.nd(t, 'ShaderNodeSeparateXYZ', {0: geo.outputs['Normal']}).outputs[2], .3, .9)
-    base = M.mixc(t, M.mth(t, 'MULTIPLY', up, .35), base, srgb('#d9bf93'))
+    base = M.mixc(t, M.mth(t, 'MULTIPLY', up, .30), base, srgb('#d3c8b0'))
     li = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': co, 'Scale': 7.0}, feature='F1'); lc = M.nd(t, 'ShaderNodeSeparateColor', {0: li.outputs['Color']}).outputs[0]
     lich = M.mth(t, 'MULTIPLY', M.mth(t, 'MULTIPLY', M.maprange(t, li.outputs['Distance'], .30, .18), M.mth(t, 'GREATER_THAN', lc, .80)), M.mth(t, 'SUBTRACT', 1.0, up))
     base = M.mixc(t, M.mth(t, 'MULTIPLY', lich, .55), base, srgb('#b9b49a'))
@@ -266,28 +305,26 @@ def sandstone_mat(name='p_sandstone'):
     base = M.mixc(t, M.mth(t, 'MULTIPLY', grime, .80), base, srgb('#3f2d1d'))
     moss = M.mth(t, 'MULTIPLY', M.maprange(t, ao.outputs['AO'], .55, .30), M.maprange(t, M.noise(t, co, 18, 3, .6).outputs[0], .45, .62))
     base = M.mixc(t, M.mth(t, 'MULTIPLY', moss, .7), base, srgb('#56622a'))
-    base = M.mixc(t, M.mth(t, 'MULTIPLY', M.maprange(t, geo.outputs['Pointiness'], .51, .56), .5), base, srgb('#e4cda2'))
-    base = M.mixc(t, M.mth(t, 'MULTIPLY', dent, .95), base, srgb('#5e4126'))            # sat in for years: darker, satin
-    rough = M.mth(t, 'ADD', M.maprange(t, n3.outputs[0], .3, .7, .80, .94), M.mth(t, 'MULTIPLY', dent, -.50))
+    base = M.mixc(t, M.mth(t, 'MULTIPLY', M.maprange(t, geo.outputs['Pointiness'], .51, .56), .5), base, srgb('#ddd3bd'))
+    base = M.mixc(t, M.mth(t, 'MULTIPLY', dent, .90), base, srgb('#6e6150'))            # sat in for years: darker, polished
+    rough = M.mth(t, 'ADD', M.maprange(t, n3.outputs[0], .3, .7, .80, .94), M.mth(t, 'MULTIPLY', dent, -.52))
     smooth = M.mth(t, 'MAXIMUM', dent, M.mth(t, 'MULTIPLY', up, .55))
     b = M.bump(t, n3, M.mth(t, 'SUBTRACT', .36, M.mth(t, 'MULTIPLY', smooth, .32)), .006); b = M.bump(t, n2, M.mth(t, 'SUBTRACT', .25, M.mth(t, 'MULTIPLY', smooth, .20)), .02, b)
-    M.out(t, M.principled(t, color=base, rough=M.mth(t, 'SUBTRACT', rough, M.mth(t, 'MULTIPLY', up, .10)), spec=.40, coat=M.mth(t, 'MULTIPLY', dent, .10), coat_rough=.30, normal=b)); return m
+    M.out(t, M.principled(t, color=base, rough=M.mth(t, 'SUBTRACT', rough, M.mth(t, 'MULTIPLY', up, .08)), spec=.40, coat=M.mth(t, 'MULTIPLY', dent, .30), coat_rough=.22, normal=b)); return m
 
 
 def weed(loc, seed=9, k=1.0):
-    """A dandelion seedling in a crack: a rosette of toothed leaves (none into the riser behind it) and one small flower.
-    Returns (leaves V, T), the stem's points, the flower's centre."""
+    """A little plant in the crack: four broad, toothed leaves on short stalks, fanned out low (none into the riser behind it), and
+    one dandelion flower on a stem. Returns (leaves V, T), the stem's points, the flower's centre."""
     rng = np.random.default_rng(seed); base = np.array(loc, float); Vs, Ts = [], []; nv = 0
-    for i in range(9):
-        az = np.radians(rng.uniform(185, 355)) if i < 7 else np.radians(rng.uniform(60, 120)); L = rng.uniform(.05, .085) * k; lift = rng.uniform(.35, .8) if i < 7 else 1.6
-        d = np.array([math.cos(az), math.sin(az), 0.0]); t = np.linspace(0, 1, 14)
-        spine = base + np.outer(t * L * (.35 if i >= 7 else 1), d) + np.outer(np.sin(t * np.pi * .5) * L * lift * .55 - t ** 2 * L * .12 * (i < 7), (0, 0, 1))
-        wd = L * .22 * np.sin(np.pi * t) ** .7 * (1 + .40 * (np.sin(t * 30) > 0) * (t > .15)); sd = np.cross(d, (0, 0, 1.0))
-        V = np.vstack([spine + sd * wd[:, None], spine + [0, 0, .002], spine - sd * wd[:, None]]); n = 14; j = np.arange(n - 1)
-        T_ = P.tris(np.concatenate([np.stack([j, j + 1, n + j + 1, n + j], 1), np.stack([n + j, n + j + 1, 2 * n + j + 1, 2 * n + j], 1)]))
-        Vs.append(V); Ts.append(T_ + nv); nv += len(V)
-    top = base + [.012 * k, -.010 * k, .085 * k]; stem = S.catmull([tuple(base), tuple(base + [.004, -.006, .045 * k]), tuple(top)], 6)
-    return (np.vstack(Vs), np.vstack(Ts)), (stem, top + [0, 0, .006])
+    for i, az in enumerate((200, 245, 295, 340)):
+        a_ = np.radians(az + rng.uniform(-10, 10)); L = rng.uniform(.085, .115) * k; d = np.array([math.cos(a_), math.sin(a_), 0.0]); t = np.linspace(0, 1, 16)
+        spine = base + np.outer(t * L, d) + np.outer(np.sin(t * np.pi * .6) * L * .55 - t ** 2 * L * .18, (0, 0, 1))
+        wd = L * .30 * np.clip(np.sin(np.pi * np.clip((t - .18) / .82, 0, 1)) ** .6, 0, 1) * (1 + .18 * (np.sin(t * 34) > 0)) + .004   # a short stalk, then the toothed blade
+        sd = np.cross(d, (0, 0, 1.0)); V = np.vstack([spine + sd * wd[:, None] + [0, 0, .003], spine + [0, 0, .006], spine - sd * wd[:, None] + [0, 0, .003]]); n = 16; j = np.arange(n - 1)
+        Vs.append(V); Ts.append(P.tris(np.concatenate([np.stack([j, j + 1, n + j + 1, n + j], 1), np.stack([n + j, n + j + 1, 2 * n + j + 1, 2 * n + j], 1)])) + nv); nv += len(V)
+    top = base + [.015 * k, -.020 * k, .13 * k]; stem = S.catmull([tuple(base), tuple(base + [.004, -.010, .07 * k]), tuple(top)], 6)
+    return (np.vstack(Vs), np.vstack(Ts)), (stem, top + [0, 0, .008])
 
 
 _STEPS = {}                                                                     # sculpted once, kept across scene resets
@@ -301,16 +338,16 @@ def steps(pm, h=.0065, seed=5, weeds=True, **kw):
     def disp(Pp, N):
         d1, _ = S.worley(Pp * 14 + 3.3, seed + 4); side = np.clip(1.2 - np.abs(N[:, 2]) * 1.4, .15, 1)          # treads worn smooth by feet, risers left rough
         pits = -np.clip(.17 - d1, 0, .17) / .17 * .0028 * side; bed = .0015 * np.sin(Pp[:, 2] * 95 + S.fbm(Pp * 3, 2, seed + 7) * 4) * (np.abs(N[:, 2]) < .5)
-        return (S.fbm(Pp * 6, 3, seed) * .0060 + S.fbm(Pp * 24, 2, seed + 1) * .0018 * side + pits + bed) * (1 - .9 * worn(Pp)) * np.clip(C(Pp) / .02, 0, 1)
+        return (S.fbm(Pp * 5, 3, seed) * .0025 + S.fbm(Pp * 40, 2, seed + 1) * .0010 * side + pits * .6 + bed * .8) * (1 - .9 * worn(Pp)) * np.clip(C(Pp) / .02, 0, 1)   # firm stone, not sponge
     root = bl.empty('steps'); key = (h, seed, tuple(sorted(kw.items())))
     if key in _STEPS: V, Q, at = _STEPS[key]; o = bl.make_mesh('steps_stone', V, Q, sandstone_mat(), attrs={'dent': at})
     else: o, V, Q, N, _ = bl.sculpt('steps_stone', f, lo, hi, h, sandstone_mat(), disp=disp, attrs={'dent': worn}, keep=True); _STEPS[key] = (V, Q, worn(V))
     o.parent = root
     if weeds:
-        (lv, lt), (sv, fc) = weed(wl, seed + 4)
+        (lv, lt), (sv, fc) = weed(wl, seed + 4, k=1.15)
         q = bl.make_mesh('steps_weed', lv, lt, M.plain('p_weed', srgb('#4b7a2a'), .5, sss=.15, sheen=.25)); q.parent = root
         q = bl.tube_mesh('steps_stem', sv, .0026, M.plain('p_weedstem', srgb('#5d8a35'), .55), seg=8); q.parent = root
-        q = bl.sculpt('steps_flower', S.scale3(S.sphere((0, 0, 0), .017), (1, 1, .6)), (-.025,) * 3, (.025,) * 3, .0015, M.plain('p_dandelion', srgb('#f4c21a'), .65, sheen=.6)); q.location = tuple(float(v) for v in fc); q.parent = root
+        q = bl.sculpt('steps_flower', S.scale3(S.sphere((0, 0, 0), .024), (1, 1, .55)), (-.03,) * 3, (.03,) * 3, .0015, M.plain('p_dandelion', srgb('#f4c21a'), .65, sheen=.6)); q.location = tuple(float(v) for v in fc); q.parent = root
     return root
 
 
@@ -324,15 +361,6 @@ def door_card(dw, dh, dz, seed=6):
         c.line([(-W / 2, z), (W / 2, z)], '#b8aa90', .007)
         for x in np.arange(-W / 2 - off, W / 2, .27): c.line([(x, z), (x, z + .118)], '#b8aa90', .006)
     c.hatch([(-W / 2, 0), (W / 2, 0), (W / 2, .22), (-W / 2, .22)], '#a3967e', .03, 60, .004)          # splashes at the foot
-    wx0, wx1, wz0, wz1 = -1.48, -.98, 1.30, 2.30                                # a little window: lace, a red flower on the sill
-    c.rect(wx0 - .06, wz0 - .06, wx1 + .06, wz1 + .06, '#f3efe6', INK, .009); c.rect(wx0, wz0, wx1, wz1, '#2b3a4a', INK, .008)
-    c.line([((wx0 + wx1) / 2, wz0), ((wx0 + wx1) / 2, wz1)], '#f3efe6', .022); c.line([(wx0, (wz0 + wz1) / 2), (wx1, (wz0 + wz1) / 2)], '#f3efe6', .022)
-    for s in (0, 1):
-        x0 = wx0 if s == 0 else (wx0 + wx1) / 2 + .04; x1 = x0 + .21
-        pts = [(x0, wz1), (x1, wz1)] + [(x1 - .03 * math.sin(z * 14) - (z - wz0) * .10 * (1 if s == 0 else -1) * 0, z) for z in np.linspace(wz1, wz0 + .20, 10)] + [(x0, wz0 + .20)]
-        c.fill(pts, '#f4f0e8'); c.line(pts, '#c9c2b4', .004, closed=True)
-    c.rect(wx0 - .10, wz0 - .12, wx1 + .10, wz0 - .05, '#e3dccd', INK, .008)
-    for k in range(5): cx = -1.40 + k * .085; c.fill(c.arc(cx, wz0 + .02 + .02 * (k % 2), .035, 0, 360, 18), '#c9372e')
     fz = dz + dh + .16; c.fill([(-dw / 2 - .04, fz)] + c.arc(0, fz, dw / 2 + .04, 180, 0, 40)[1:], '#f3efe6')     # the fanlight
     c.fill(c.arc(0, fz, dw / 2 - .04, 180, 0, 40), '#26323f'); c.line(c.arc(0, fz, dw / 2 + .04, 180, 0, 40) + [(-dw / 2 - .04, fz)], INK, .009, closed=True)
     for a in (30, 60, 90, 120, 150): c.line([(0, fz), (math.cos(R(a)) * (dw / 2 - .04), fz + math.sin(R(a)) * (dw / 2 - .04))], '#f3efe6', .016)
@@ -381,8 +409,9 @@ def front_door(pm, tm, y=.40, colour='#0e6a74', seed=6):
     """Her front door in a small whitewashed wall, its face at y. Returns the root."""
     root = bl.empty('door'); dw, dh, dz = 1.24, 2.60, .20; W, Hh = 3.4, 3.7
     hole = [(-dw / 2 - .02, dz), (dw / 2 + .02, dz), (dw / 2 + .02, dz + dh + .02), (-dw / 2 - .02, dz + dh + .02)]
-    fl = flat('door_wall', [(-W / 2, 0), (W / 2, 0), (W / 2, Hh), (-W / 2, Hh)], door_card(dw, dh, dz, seed), (hole,), y); fl.parent = root
-    paint = gloss_paint('p_door', colour, wear=0.0); white = M.plain('p_frame', srgb('#f0ede5'), .38, spec=.4, coat=.25, bump_s=.12, scale=3)
+    wx0, wx1, wz0, wz1 = -1.48, -.98, 1.30, 2.30; whole = [(wx0, wz0), (wx1, wz0), (wx1, wz1), (wx0, wz1)]
+    fl = flat('door_wall', [(-W / 2, 0), (W / 2, 0), (W / 2, Hh), (-W / 2, Hh)], door_card(dw, dh, dz, seed), (hole, whole), y); fl.parent = root
+    paint = door_paint('p_door', colour); white = M.plain('p_frame', srgb('#f0ede5'), .38, spec=.4, coat=.25, bump_s=.12, scale=3)
     q = bl.bevel_box('door_leaf', (dw, .05, dh), paint, .008, 2, loc=(0, y + .018, dz + dh / 2)); q.parent = root
     for x in (-.23 * dw, .23 * dw):
         for z0, z1 in ((dz + 1.62, dz + 2.42), (dz + .18, dz + 1.38)):
@@ -401,6 +430,7 @@ def front_door(pm, tm, y=.40, colour='#0e6a74', seed=6):
     bx = dw / 2 + .30
     q = bl.lathe('door_bellplate', [(.001, 0), (.056, 0), (.058, .006), (.052, .013), (.001, .014)], br, seg=40); q.location = (bx, y, dz + 1.40); q.rotation_euler = (R(90), 0, 0); q.parent = root
     q = bl.sculpt('door_bellpush', S.ellip((0, 0, .014), (.024, .024, .014)), (-.03, -.03, -.01), (.03, .03, .04), .0015, pm['ivory']); q.location = (bx, y - .012, dz + 1.40); q.rotation_euler = (R(90), 0, 0); q.parent = root
+    window(root, wx0, wx1, wz0, wz1, y, white)
     st = stone_mat('p_doorstep'); q = bl.bevel_box('door_step', (1.84, .46, .19), st, .03, 3, loc=(0, y - .23, .095)); q.parent = root
     q = bl.bevel_box('door_mat', (1.04, .54, .026), coir_mat(), .008, 2, loc=(0, y - .46 - .34, .013)); q.parent = root
     px, py = -1.14, y - .40; terra = M.plain('p_terracotta', srgb('#b4613a'), .85, bump_s=.3, scale=3)
@@ -424,15 +454,76 @@ def gloss_paint(name, colour, wear=.8, under='#c9a77a'):
     M.out(t, M.principled(t, color=col, rough=M.maprange(t, edge, 0, 1, .34, .70), spec=.40, coat=.25, coat_rough=.18, normal=M.bump(t, brush, .025, .004))); return m
 
 
+def door_paint(name, colour, under='#b9925f'):
+    """A front door's paint on wood: one coat, brushed on (the strokes run with the grain, up and down), the grain showing through it
+    faintly, small chips knocked out to the pale wood (more low down, where feet and bags hit), and a little dirt near the bottom."""
+    m, t = M.new(name); co = M.coord(t); geo = M.nd(t, 'ShaderNodeNewGeometry'); wz = M.nd(t, 'ShaderNodeSeparateXYZ', {0: geo.outputs['Position']}).outputs[2]; c0 = srgb(colour)
+    brush = M.noise(t, M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (55.0, 55.0, 2.5)}, operation='MULTIPLY'), 1.0, 4, .6)
+    grain = M.noise(t, M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (9.0, 9.0, .5)}, operation='MULTIPLY'), 2.0, 5, .7, .8)
+    base = M.mixc(t, M.maprange(t, brush.outputs[0], .3, .7).outputs[0], tuple(c * .86 for c in c0), tuple(min(1, c * 1.10) for c in c0))
+    base = M.mixc(t, M.mth(t, 'MULTIPLY', M.maprange(t, grain.outputs[0], .55, .75), .25), base, tuple(c * .72 for c in c0))
+    vo = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': co, 'Scale': 38.0}, feature='F1'); vr = M.nd(t, 'ShaderNodeSeparateColor', {0: vo.outputs['Color']}).outputs[0]
+    low = M.maprange(t, wz, .95, .25)                                              # 0 up high, 1 near the floor
+    chip = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', vo.outputs['Distance'], M.maprange(t, vr, .90, 1.0, .05, .22)), M.mth(t, 'GREATER_THAN', vr, M.mth(t, 'SUBTRACT', .965, M.mth(t, 'MULTIPLY', low, .05))))
+    edge = M.mth(t, 'MULTIPLY', M.mth(t, 'LESS_THAN', vo.outputs['Distance'], M.maprange(t, vr, .90, 1.0, .09, .27)), M.mth(t, 'GREATER_THAN', vr, M.mth(t, 'SUBTRACT', .965, M.mth(t, 'MULTIPLY', low, .05))))
+    base = M.mixc(t, M.mth(t, 'MULTIPLY', M.mth(t, 'SUBTRACT', edge, chip), .55), base, tuple(c * .55 for c in c0)); col = M.mixc(t, chip, base, srgb(under))
+    ao = M.nd(t, 'ShaderNodeAmbientOcclusion', {'Distance': .05}); dirt = M.mth(t, 'MAXIMUM', M.mth(t, 'MULTIPLY', low, .45), M.maprange(t, ao.outputs['AO'], .7, .35))
+    col = M.mixc(t, M.mth(t, 'MULTIPLY', dirt, .40), col, srgb('#3a3026'))
+    b = M.bump(t, brush, .10, .004); b = M.bump(t, grain, .06, .006, b); b = M.bump(t, M.mth(t, 'SUBTRACT', 1.0, chip), .5, .002, b)
+    M.out(t, M.principled(t, color=col, rough=M.mth(t, 'ADD', M.maprange(t, brush.outputs[0], .3, .7, .38, .52), M.mth(t, 'MULTIPLY', chip, .30)), spec=.40, coat=.15, coat_rough=.25, normal=b)); return m
+
+
+def lace_mat(name='p_lace'):
+    """Net curtain: white thread in an open floral net, the room behind seen through its holes."""
+    m, t = M.new(name); co = M.coord(t)
+    vo = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (1.0, 1.0, 1.0)}, operation='MULTIPLY'), 'Scale': 70.0}, feature='DISTANCE_TO_EDGE')
+    motif = M.nd(t, 'ShaderNodeTexVoronoi', {'Vector': co, 'Scale': 14.0}, feature='F1')
+    thread = M.mth(t, 'MAXIMUM', M.maprange(t, vo.outputs['Distance'], .10, .03), M.maprange(t, motif.outputs['Distance'], .16, .10))
+    al = M.mth(t, 'ADD', M.mth(t, 'MULTIPLY', thread, .85), .12, clamp=True)
+    cl = M.principled(t, color=(.85, .84, .80), rough=.85, sheen=.6, sss=.2, sss_r=(1, 1, 1), sss_s=.01); tr = M.nd(t, 'ShaderNodeBsdfTransparent')
+    M.out(t, M.nd(t, 'ShaderNodeMixShader', {0: al, 1: tr, 2: cl})); return m
+
+
+def window(root, x0, x1, z0, z1, y, white, seed=8):
+    """A small cottage window, real: a white painted frame with a glazing cross and a sill, glass, a net curtain hanging behind
+    it in soft folds, and a dim room behind that."""
+    cx, w, hh = (x0 + x1) / 2, x1 - x0, z1 - z0; fw, fd = .055, .07
+    for loc, size in (((cx, y - .025, z1 + fw / 2), (w + 2 * fw, fd, fw)), ((cx, y - .025, z0 - fw / 2), (w + 2 * fw, fd, fw)), ((x0 - fw / 2, y - .025, (z0 + z1) / 2), (fw, fd, hh)), ((x1 + fw / 2, y - .025, (z0 + z1) / 2), (fw, fd, hh))):
+        q = bl.bevel_box('win_frame', size, white, .010, 2, loc=loc); q.parent = root
+    for loc, size in (((cx, y - .005, (z0 + z1) / 2), (.026, .04, hh)), ((cx, y - .005, z0 + hh * .52), (w, .04, .026))):
+        q = bl.bevel_box('win_bar', size, white, .006, 2, loc=loc); q.parent = root
+    q = bl.bevel_box('win_sill', (w + .20, .13, .045), white, .012, 3, loc=(cx, y - .055, z0 - fw - .020)); q.parent = root
+    gl = bl.make_mesh('win_glass', np.array([(x0, y + .004, z0), (x1, y + .004, z0), (x1, y + .004, z1), (x0, y + .004, z1)]), np.array([[0, 1, 2, 3]]), P.plastic_mat('p_glass'), smooth=False); gl.parent = root
+    rng = np.random.default_rng(seed); xs = np.linspace(x0 - .02, x1 + .02, 90); zs = np.linspace(z0 + .03, z1 - .01, 40); X, Z = np.meshgrid(xs, zs, indexing='ij')
+    Yc = y + .06 + .018 * np.sin((X - x0) / w * np.pi * 9 + .4) * (.5 + .5 * (Z - z0) / hh) + .004 * rng.normal(size=X.shape).cumsum(0) * 0
+    Zc = Z + .012 * np.sin((X - x0) / w * np.pi * 18) * ((Z - z0) < .05 * hh)                      # a scalloped hem
+    V = np.stack([X, Yc, Zc], -1).reshape(-1, 3); i = (np.arange(len(xs) - 1)[:, None] * len(zs) + np.arange(len(zs) - 1)[None]).ravel()
+    q = bl.make_mesh('win_lace', V, np.stack([i, i + len(zs), i + len(zs) + 1, i + 1], 1), lace_mat()); q.parent = root
+    dark = M.plain('p_room', srgb('#2b2119'), .9, spec=.1)
+    for loc, size in (((cx, y + .32, (z0 + z1) / 2), (w + .3, .02, hh + .3)), ((cx, y + .17, z0 - .04), (w + .3, .30, .02)), ((cx, y + .17, z1 + .04), (w + .3, .30, .02))):
+        q = bl.bevel_box('win_room', size, dark, 0, 1, loc=loc); q.parent = root
+
+
 # ------------------------------------------------------------------------------------------------ the sign
 SIGNS = {'rob8': [('8', .46), ('ROBBERIES', .205)], 'ifnot': [('IF NOT', .25), ('GUILTY…', .25)], 'rob0': [('0', .46), ('ROBBERIES', .205)],
          'fri': [('FRIDAY', .32)], 'fri6': [('FRIDAY', .27), ('6 PM', .27)], 'tue': [('TUESDAY', .26)]}
 
 
+def sign_card(which, w=1.10, h=.88, card='#cdbb97', ink='#2a0402', gap=.085, seed=0, ppu=880):
+    """One card, painted: a brushed border and the words lettered by hand (looser than BANK: these are read big)."""
+    c = Card(-w / 2, -h / 2, w, h, ppu, card, seed + 31); i_ = .045
+    c.line([(-w / 2 + i_, -h / 2 + i_), (w / 2 - i_, -h / 2 + i_), (w / 2 - i_, h / 2 - i_), (-w / 2 + i_, h / 2 - i_)], ink, .010, .0035, closed=True)
+    lines = SIGNS[which]; caps = [.70 * s_ for _, s_ in lines]; z = (sum(caps) + gap * (len(lines) - 1)) / 2
+    for i, (txt, s_) in enumerate(lines):
+        c.brush_text(txt, 0, z - caps[i] / 2, caps[i], ink, loose=1.0, spacing=1.08, maxw=w * .80); z -= caps[i] + gap
+    return c
+
+
 def sign(tm, which, loc=(0, 0, 0), yaw=0.0, w=1.10, h=.88, card='#cdbb97', ink='#2a0402', gap=.085):
-    """The easel (theatre.easel) with one of the six cards, its lines sized one by one so each fills the card."""
+    """The easel (theatre.easel) with one of the six cards, painted by hand (sign_card) instead of type on a board."""
     root = T.easel(tm, loc, [' '], w, h, yaw, card=card, ink=ink); c = next(o for o in root.children if o.name.startswith('card'))
-    lines = SIGNS[which]; caps = [.70 * s for _, s in lines]; z = (sum(caps) + gap * (len(lines) - 1)) / 2; mt = M.plain('sink_' + which, srgb(ink), .72, spec=.3, bump_s=.2, scale=4)
-    for i, (txt, s) in enumerate(lines):
-        T.painted_letters(txt, s, mt, c, -.018, z - caps[i] / 2, seed=40 + 7 * i, maxw=w * .82); z -= caps[i] + gap
+    img = M.image_np('sign_' + which, sign_card(which, w, h, card, ink, gap, seed=len(which)).finish(mottle=.035, grain=.025)); mt = card_mat('signm_' + which, img, -w / 2, -h / 2, w, h, kraft='#b48a5a', rough=.72)
+    for o in c.children:
+        if o.name.startswith('ecard'): o.data.materials.clear(); o.data.materials.append(mt)      # (the easel's own card paint had specks)
+        if o.name.startswith('eborder'): o['off'] = 1; o.hide_render = True                        # the border is painted now
     return root
