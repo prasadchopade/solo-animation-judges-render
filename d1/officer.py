@@ -259,12 +259,12 @@ def hair(hd, m, keep, fur, d=1.0):
     w = np.ones(len(V))
     if hd.capped:
         w = (((V - hd.cap_o) @ hd.cap_n) < -.025).astype(float) + 1e-4
-    n = int((6500 if not hd.capped else 1700) * fur)
+    n = int((6500 if not hd.capped else 2800) * fur)
     roots, nr, _, _ = bl.scatter(V, Q, n, seed=11, weight=w)
     if hd.capped:
         ok = ((roots - hd.cap_o) @ hd.cap_n) < -.02; roots, nr = roots[ok], nr[ok]
     fl = hd.hair_flow(roots.astype(np.float32))
-    p = W.on_surface(roots, nr, fl, .21 if not hd.capped else .13, seed=12, lift=.0, curl=0.0, spread=.04, k=9, jitter=.25)
+    p = W.on_surface(roots, nr, fl, .21 if not hd.capped else .15, seed=12, lift=.0, curl=0.0, spread=.04, k=9, jitter=.25)
     P = p.reshape(-1, 3).astype(np.float32); u = np.tile(np.linspace(0, 1, 9), len(p)).astype(np.float32)
     for _ in range(10):                                                # combed: they lie on the clay
         P = P - S.grad(hd.hair_f, P, .006) * (hd.hair_f(P) - (F(.004) + F(.006) * u))[:, None]
@@ -274,7 +274,7 @@ def hair(hd, m, keep, fur, d=1.0):
     k = p.shape[1]; cut = np.where(out.any(1), np.maximum(out.argmax(1) - 1, 0), k - 1)
     j = np.minimum(np.arange(k)[None, :], cut[:, None]); p = p[np.arange(len(p))[:, None], j]; p = p[cut >= 3]
     lock = np.random.default_rng(13).integers(0, 40, len(p))
-    keep(bl.strands('o_hair', p, .0050 * np.linspace(1, .35, 9), m['hair'], W.shade(len(p), srgb(COLS['hair_d']), srgb(COLS['hair_l']), 14, lock, .45)))
+    keep(bl.strands('o_hair', p, .0050 * np.linspace(1, .35, 9), m['hair'], W.shade(len(p), srgb('#6a4630' if hd.capped else COLS['hair_d']), srgb(COLS['hair_l']), 14, lock, .45)))
 
 
 def _comb(hd, P):

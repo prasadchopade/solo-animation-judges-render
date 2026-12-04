@@ -78,15 +78,16 @@ def core():
 # poses: per arm (elbow, wrist, hand pose, fingers' direction, the way the palm faces); legs; the body's lift and lean; the bag
 POSES = dict(
     stand=dict(r=((-.385, .07, .745), (-.37, .01, .535), 'rest', (0, -.12, -1), (1, .15, 0)),
-               l=((.430, .08, .775), (.470, -.16, .920), 'rest', (.05, -1, .25), (-.6, 0, -.8)), bag='l', lift=0.0, lean=0.0, legs='stand'),
-    giggle=dict(r=((-.29, -.20, .86), (-.10, -.44, 1.12), 'heart', (.30, -.10, .95), (.05, 1, .05)),
-                l=((.430, .08, .775), (.470, -.16, .920), 'rest', (.05, -1, .25), (-.6, 0, -.8)), bag='l', lift=0.0, lean=0.0, legs='stand'),
+               l=((.430, .08, .775), (.470, -.16, .920), 'hold', (.05, -1, .25), (-.6, 0, -.8)), bag='l', lift=0.0, lean=0.0, legs='stand'),
+    giggle=dict(r=((-.30, -.22, .82), (-.08, -.47, 1.03), 'heart', (.30, -.10, .95), (.05, 1, .05)),
+                l=((.40, .02, .78), (.16, -.28, .80), 'rest', (-1, -.15, .05), (0, 1, .1)), bag='l', lift=.02, lean=-2.0, legs='stand'),
     laugh=dict(r=((-.445, -.02, .97), (-.41, -.15, 1.23), 'open', (-.14, -.12, 1), (0, -1, .12)),
                l=((.445, -.02, .97), (.41, -.15, 1.23), 'open', (.14, -.12, 1), (0, -1, .12)), bag=None, lift=0.0, lean=-4.0, legs='stand'),
     moved=dict(r=((-.37, -.17, 1.00), (-.20, -.38, 1.33), 'pinch', (.12, .10, 1), (.2, 1, .1)),
                l=((.37, .06, .78), (.12, -.27, .86), 'rest', (-1, -.15, .05), (0, 1, .1)), bag=None, lift=0.0, lean=-3.0, legs='stand', tissue='r'),
-    curtsy=dict(r=((-.385, -.02, .74), (-.44, -.14, .53), 'pinch', (-.25, -.3, -1), (1, .2, 0)),
-                l=((.385, -.02, .74), (.44, -.14, .53), 'pinch', (.25, -.3, -1), (-1, .2, 0)), bag=None, lift=-.06, lean=6.0, legs='curtsy'),
+    curtsy=dict(r=((-.47, -.03, .70), (-.60, -.12, .50), 'pinch', (-.25, -.3, -1), (1, .2, 0)),
+                l=((.37, .06, .78), (.12, -.27, .86), 'rest', (-1, -.15, .05), (0, 1, .1)), bag=None, lift=-.09, lean=9.0, legs='curtsy',
+                pull=((-.26, -.05, .52), (-.60, -.14, .44))),                  # her skirt held out by one hand
     rob=dict(r=((-.430, .08, .775), (-.470, -.16, .920), 'rest', (-.05, -1, .25), (.6, 0, -.8)),
              l=((.470, -.06, 1.18), (.620, -.130, 1.430), 'gun', None, None), bag='r', lift=.085, lean=5.0, legs='tiptoe', aim=(.86, -.16, .48), back=(-.45, -.35, .82)),
 )
@@ -110,6 +111,9 @@ def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=N
     b = core()
     # ---------------------------------------------------------------- the dress: a bodice under the cardigan, the skirt below it
     skirt = S.union(S.grow(b, .016), S.scale3(S.cone((0, .045, .64), (0, .060, .300), .330, .445), (1, .82, 1)), k=.08)
+    if po.get('pull'):                                                          # a fold of the skirt pulled out to her hand
+        a_, b_ = (np.array(v, float) for v in po['pull']); mid_ = (a_ + b_) / 2 + np.array([0, -.02, -.06])
+        skirt = S.union(skirt, S.tube([tuple(a_), tuple(mid_), tuple(b_)], [.15, .10, .035]), k=.09)
     skirt = S.inter(skirt, S.halfspace((0, 0, -1), -.310 + .006), k=.01)
 
     def sfold(P, N):
@@ -183,7 +187,7 @@ def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=N
         else:
             Y = np.asarray(fy, float); Y /= np.linalg.norm(Y); f_ = np.asarray(fc, float); f_ = f_ - (f_ @ Y) * Y; f_ /= np.linalg.norm(f_)
             X = np.cross(Y, -f_); Rm = np.stack([X, Y, -f_], 1)
-        Mx = put_hand('point' if hp == 'gun' else hp, Rm, wr, sx > 0, m, kup, d, ring=('garnet', 'middle') if k == 'r' else ('gold', 'ring'))
+        Mx = put_hand({'gun': 'point', 'hold': 'grip'}.get(hp, hp), Rm, wr, sx > 0, m, kup, d, ring=('garnet', 'middle') if k == 'r' else ('gold', 'ring'))
         info['hand_' + k] = Mx
         if hp == 'gun':
             ban = P.banana(P.materials(), 'gran_banana'); hsc = .185
@@ -283,7 +287,7 @@ def legs(po, m, keep, d, info):
             hip = (sx * .115, .05, .62 + lift); kn = (sx * .12, -.01, .36 + lift * .7); base = np.array([sx * .118, .02, 0]); heel_up = 40
         elif kind == 'curtsy':
             back = sx < 0
-            hip = (sx * .115, .05, .56); kn = (sx * .13, (.12 if back else -.07), .30); base = np.array([sx * .10, (.24 if back else .02), 0]); heel_up = 28 if back else 0
+            hip = (sx * .115, .05, .53); kn = (sx * .13, (.15 if back else -.11), .28); base = np.array([sx * .10, (.31 if back else .00), 0]); heel_up = 42 if back else 0
         else:
             hip = (sx * .115, .05, .62); kn = (sx * .125, .03, .34); base = np.array([sx * .118, .06, 0]); heel_up = 0
         # the shoe: built flat, turned out a little, the heel lifted about the ball of the foot

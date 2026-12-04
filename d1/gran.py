@@ -103,7 +103,7 @@ def head(E, h=.0125, detail=1.0, fur=1.0, parent=None, m=None, mask='hood'):
     # eyes
     for k, c in GH.EYE.items():
         th = np.linspace(.001, np.pi - .001, 48); o = bl.lathe('g_eye', [(GH.EYE_R * np.sin(a), GH.EYE_R * np.cos(a)) for a in th[::-1]], m['eye'], seg=64)
-        o.location = [float(x) for x in c]; g = E['gaze']; o.rotation_euler = (-g[1], 0, g[0] + (.04 if k == 'r' else -.04)); keep(o)
+        o.location = [float(x) for x in c]; g = E['gaze']; o.rotation_euler = (-g[1], 0, g[0] + (.012 if k == 'r' else -.012)); keep(o)   # (hardly converging: no crossed look)
     lids(hd, E, m, keep)
     if mask == 'hood': brows(hd, E, fur, keep)                        # under the bandit mask they don't show: the mask's edge does their work
     mouth(hd, E, m, keep)
@@ -200,7 +200,8 @@ def mouth(hd, E, m, keep):
         keep(bl.sculpt('g_tongue', S.ellip((sk, my + .16, lowz + .06), (w * .50, .12, .045 + .02 * oc)), (-.6, -1, -1.3), (.6, 0, 0), .016, m['tongue']))
     if oc > .03 and (E.get('teeth', 0) or oc > .3):
         tw = E.get('teethw', 1.0)                                     # how much of the row shows
-        top = S.inter(S.box((sk, my + .10, upz - .030), (w * .74 * tw, .085, .040), .022), S.ellip((sk, my + .19, upz - .02), (w * .82 * tw, .20, .30)))
+        rec = .015 if tw < .8 else 0.0                                # a short row sits back and up, half behind the lipstick: no buck teeth
+        top = S.inter(S.box((sk, my + .10 + rec, upz - .030 + .7 * rec), (w * .74 * tw, .085, .040 - .5 * rec), .022), S.ellip((sk, my + .19 + rec, upz - .02), (w * .82 * tw, .20, .30)))
         for j in range(-3 if tw > .8 else -1, 4 if tw > .8 else 2):                                        # the gaps between her (very good) teeth
             top = S.sub(top, S.box((sk + j * w * .21, my + .05, upz - .06), (.0035, .09, .035)), k=.006)
         keep(bl.sculpt('g_teeth', top, (-.6, -1.1, -1.2), (.6, .1, .1), .010, m['teeth']))

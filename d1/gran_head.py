@@ -13,7 +13,7 @@ from jl.sdf import F, v3, norm
 # l = her left = +X (picture right); r = -X
 # what a scene can choose before it builds her: the brows (the mask's top edge as two arches that act, and/or a fine silver line
 # above it), the mask's pointed ends standing out past her glasses, the mask's wool (raspberry or black)
-OPTS = dict(brows='arch', fins=True, wool='rasp')
+OPTS = dict(brows='arch', fins=True, wool='rasp', seat=True)   # seat: her glasses pressed onto the knit, not floating off it
 
 NEUTRAL = dict(
     lid_r=.80, lid_l=.78,          # upper lid: 0 shut .. 1 wide open
@@ -41,27 +41,27 @@ EXPR = dict(
     laugh=dict(squeeze=1, lid_r=.0, lid_l=.0, low_r=1.15, low_l=1.15, brow_r=.78, brow_l=.82, tilt_r=-.10, tilt_l=-.08, open=.90, wide=.85, smile=1.30,
                cheek=1.30, teeth=1, tongue=1, skew=-.04),
     # with the officer
-    caught=dict(lid_r=.90, lid_l=.92, low_r=.45, low_l=.42, brow_r=.88, brow_l=.95, tilt_r=-.95, tilt_l=-.90, smile=.75, wide=1.0, open=.10, teeth=1,
-                press=.20, skew=-.40, cheek=.85, gaze=(-.40, .18)),
-    tease=dict(lid_r=.92, lid_l=.66, low_r=.45, low_l=.70, brow_r=.30, brow_l=1.05, tilt_r=.30, tilt_l=-.35, smile=1.05, wide=.45, skew=.85, open=.12, teeth=.8,
-               cheek=.95, gaze=(.34, .0)),
+    caught=dict(lid_r=.78, lid_l=.80, low_r=.50, low_l=.48, brow_r=.95, brow_l=1.0, tilt_r=-1.10, tilt_l=-1.05, smile=.60, wide=-.15, open=.0, teeth=0,
+                press=.35, skew=-.45, cheek=.85, gaze=(-.70, -.08), lips=.6),
+    tease=dict(lid_r=.52, lid_l=.60, low_r=.66, low_l=.72, brow_r=.15, brow_l=1.20, tilt_r=.60, tilt_l=-.30, smile=.95, wide=.10, skew=1.15, open=.0, teeth=0,
+               cheek=1.0, gaze=(.30, .0), lips=.7),
     sniff=dict(lid_r=.20, lid_l=.18, low_r=.24, low_l=.24, brow_r=1.0, brow_l=1.10, tilt_r=.0, tilt_l=.0, smile=.15, press=.65, nose=1.0, cheek=.45,
                gaze=(.0, -.30), chin=.25, skew=.25),
     # the Fridays
-    wait=dict(lid_r=.90, lid_l=.90, low_r=.30, low_l=.30, brow_r=.60, brow_l=.64, tilt_r=-.40, tilt_l=-.38, smile=.55, cheek=.55, gaze=(.55, .16)),
+    wait=dict(lid_r=1.0, lid_l=1.0, low_r=.25, low_l=.25, brow_r=1.05, brow_l=1.10, tilt_r=-.55, tilt_l=-.52, smile=.38, cheek=.50, gaze=(.80, .05), lips=.6),
     empty=dict(lid_r=.58, lid_l=.58, low_r=.36, low_l=.36, brow_r=.50, brow_l=.52, tilt_r=-.55, tilt_l=-.50, smile=.22, press=.95, cheek=.35, chin=.10,
                gaze=(.0, -.55), lips=.7),
     curtsy=dict(lid_r=.80, lid_l=.80, low_r=.52, low_l=.52, brow_r=.58, brow_l=.58, tilt_r=-.22, tilt_l=-.22, smile=.80, wide=.15, cheek=.80,
                 gaze=(.0, .10)),                                      # she curtsies to you: the one face that looks straight at you
     # at her door
     oh=dict(lid_r=1.08, lid_l=1.09, low_r=.0, low_l=.0, brow_r=1.10, brow_l=1.10, tilt_r=-.10, tilt_l=-.08, open=.48, wide=-.85, purse=.60, smile=.0, cheek=.10),
-    moved=dict(lid_r=.86, lid_l=.84, low_r=.74, low_l=.74, brow_r=1.0, brow_l=1.05, tilt_r=-1.45, tilt_l=-1.40, press=.80, chin=1.0, smile=.75, nose=.60,
-               cheek=.90, glint=1, gaze=(-.04, .06)),
+    moved=dict(lid_r=.92, lid_l=.90, low_r=.66, low_l=.66, brow_r=1.0, brow_l=1.05, tilt_r=-1.45, tilt_l=-1.40, press=1.0, chin=1.0, smile=.40, nose=.75,
+               cheek=.85, glint=1, gaze=(-.04, .10), lips=.6),
 )
 
 # how she holds her head for each face: degrees about X (minus = chin up), Y (roll), Z (turn to her left)
-POSE = dict(neutral=(-5, 2, 3), robber=(-17, 4, 6), mischief=(8, -9, -14), giggle=(7, 11, -4), laugh=(-20, -5, 4), caught=(12, 12, 8),
-            tease=(-4, -10, 10), sniff=(-22, 6, -20), wait=(-4, 3, 22), empty=(9, -3, 30), curtsy=(11, -13, 3), oh=(-7, 0, -2), moved=(-15, 8, 7))
+POSE = dict(neutral=(-5, 2, 3), robber=(-17, 4, 6), mischief=(8, -9, -14), giggle=(14, 11, -4), laugh=(-20, -5, 4), caught=(16, 12, 10),
+            tease=(-6, -12, 10), sniff=(-22, 6, -20), wait=(-6, 3, 24), empty=(9, -3, 30), curtsy=(11, -13, 3), oh=(-7, 0, -2), moved=(-20, 8, 7))
 
 
 def expr(name, **kw):
@@ -400,6 +400,7 @@ class Head:
         self.mask_solid = lambda P: plain(P, False)                   # (the glasses rest on this: no wings)
         hair = lambda P: self.scalp(P) - F(HAIR_T) * np.clip(self.hair_w(P) / .04 + .5, 0, 1).astype(F)
         self.solid = lambda P: np.minimum(np.minimum(self.f(P), plain(P, False)), hair(P))
+        self.solid_g = lambda P: np.minimum(np.minimum(self.f(P), plain(P, False) + F(.016)), hair(P))   # the knit squashes a little under her rims
         if OPTS.get('fins', True):                                    # its pointed ends: flat knitted wings standing out past her glasses
             fins = []
             for s in (-1, 1):
@@ -489,11 +490,11 @@ class Head:
         self.RL, self.RR = .200, .031                                 # lens radius, rim thickness
         R = S.euler(-8, 3.5, 0)                                       # tilted in at the bottom; crooked
         sep, x0 = .330, .004
-        solid = self.solid
+        solid = getattr(self, 'solid_g', self.solid) if OPTS.get('seat', True) else self.solid   # seated: pressing into the knit, not floating off it
         ys = np.linspace(-1.3, -.45, 300).astype(F)
 
         def nose_y(z):                                                # the front of her nose (or of the mask on it) at this height
-            P = np.stack([np.full_like(ys, x0), ys, np.full_like(ys, z)], 1); d = self.f(P) if self.kind == 'hood' else solid(P)
+            P = np.stack([np.full_like(ys, x0), ys, np.full_like(ys, z)], 1); d = self.f(P) if self.kind == 'hood' else self.solid(P)
             i = int(np.argmax(d < 0)); return float(ys[i])
         z, y = .185, -.80
         for _ in range(30):                                           # lenses at her eyes; whatever they touch pushes them out

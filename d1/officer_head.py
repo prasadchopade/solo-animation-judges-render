@@ -295,7 +295,7 @@ class Head:
                 q = np.clip(1 - ((az - .22) / .66) ** 2, 0, 1) * np.clip(1 - ((el - .82) / .32) ** 2, 0, 1)          # the wave over his forehead
                 t = t + .135 * q * np.clip((az - self.PART) / .14, 0, 1)
             else:
-                t = np.minimum(t, .040)
+                t = np.minimum(t, .054)                                                  # under the cap: a little fuller at the sides and nape, so it shows
             fr = 0 if capped else np.interp(az, [-.42, -.28, .80, .95], [0, 1, 1, 0])                                 # the fringe keeps a soft, thick edge
             t = t * np.clip((el - self.hairline(az)) / (.14 - .09 * fr), 0, 1) ** (.55 - .25 * fr)                  # thin at the hairline
             return t.astype(F)
@@ -616,7 +616,7 @@ class Head:
 
     def hair_paint(self, P, N):
         srgb = S.srgb
-        c = np.tile(np.array(srgb('#6b4a32')), (len(P), 1))
+        c = np.tile(np.array(srgb('#86603f' if self.capped else '#6b4a32')), (len(P), 1))   # under the cap: the mid auburn-brown it reads as without it
         az, el = self.hair_angles(P)
         n = S.fbm(P * 4, 3, 31)[:, None]
         c = c * (1 + .14 * n)
