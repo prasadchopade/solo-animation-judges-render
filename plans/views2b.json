@@ -1,0 +1,1 @@
+{"jobs":[{"name":"v2_panel","script":"s/d2_hero.py","args":"name=v2_panel view=panel w=540 h=960 spp=48"},{"name":"v2_row","script":"s/d2_hero.py","args":"name=v2_row view=row w=540 h=960 spp=48"},{"name":"v2_stage","script":"s/d2_hero.py","args":"name=v2_stage view=stage w=540 h=960 spp=48"}]}

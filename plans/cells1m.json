@@ -1,0 +1,1 @@
+{"jobs": [{"name": "c1_man_front", "script": "s/cells.py", "args": "d=1 what=man e=oath az=0 w=400 h=600 name=c1_man_front"}, {"name": "c1_man_side", "script": "s/cells.py", "args": "d=1 what=man e=oath az=72 w=400 h=600 name=c1_man_side"}, {"name": "c1_man_back", "script": "s/cells.py", "args": "d=1 what=man e=oath az=180 w=400 h=600 name=c1_man_back"}]}

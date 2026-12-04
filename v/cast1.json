@@ -1,0 +1,50 @@
+{
+ "note": "The voice audition. Each character reads three lines: plain, joke, surprise. A voice with commas is an even mix of Kokoro voices.",
+ "narrator": {
+  "lines": {"plain": "You're the fifth judge. The other four are machines.", "joke": "Root cause: nobody told them people have backs.", "surprise": "Look in the mirror."},
+  "cands": [{"id": "n1", "voice": "af_heart", "lang": "a", "speed": 1.0}, {"id": "n2", "voice": "af_heart", "lang": "a", "speed": 0.96}, {"id": "n3", "voice": "af_heart", "lang": "a", "speed": 1.04}]
+ },
+ "frank": {
+  "lines": {"plain": "I read the title.", "joke": "Every word.", "surprise": "Behind me? There's nothing behind me!"},
+  "cands": [
+   {"id": "f1", "voice": "bm_daniel", "lang": "b", "speed": 1.0}, {"id": "f2", "voice": "bm_lewis", "lang": "b", "speed": 1.0}, {"id": "f3", "voice": "bm_george", "lang": "b", "speed": 1.0},
+   {"id": "f4", "voice": "bm_fable", "lang": "b", "speed": 1.0}, {"id": "f5", "voice": "am_michael", "lang": "b", "speed": 1.0}, {"id": "f6", "voice": "am_santa", "lang": "b", "speed": 1.05},
+   {"id": "f7", "voice": "bm_lewis,bm_daniel", "lang": "b", "speed": 1.0}, {"id": "f8", "voice": "bm_george,am_michael", "lang": "b", "speed": 1.0}, {"id": "f9", "voice": "bm_george,bm_lewis", "lang": "b", "speed": 1.0},
+   {"id": "f10", "voice": "bm_daniel,am_santa", "lang": "b", "speed": 1.0}, {"id": "f11", "voice": "bm_fable,bm_lewis,bm_george", "lang": "b", "speed": 1.0}]
+ },
+ "clause": {
+  "lines": {"plain": "Do you read the terms and conditions?", "joke": "He read them. Honest. Probably. Honest.", "surprise": "So nobody reads them?"},
+  "cands": [
+   {"id": "c1", "voice": "bm_lewis", "lang": "b", "speed": 0.92}, {"id": "c2", "voice": "bm_daniel", "lang": "b", "speed": 0.92}, {"id": "c3", "voice": "bf_emma", "lang": "b", "speed": 0.92},
+   {"id": "c4", "voice": "bf_emma,bm_daniel", "lang": "b", "speed": 0.92}, {"id": "c5", "voice": "bf_alice", "lang": "b", "speed": 0.94}, {"id": "c6", "voice": "bf_isabella", "lang": "b", "speed": 0.92},
+   {"id": "c7", "voice": "bf_emma,bm_fable", "lang": "b", "speed": 0.92}, {"id": "c8", "voice": "bf_alice,bm_daniel", "lang": "b", "speed": 0.94}, {"id": "c9", "voice": "bm_fable", "lang": "b", "speed": 0.92}]
+ },
+ "chatty": {
+  "lines": {"plain": "How old are you, Frank?", "joke": "Ninety-nine point eight per cent honest!", "surprise": "Great catch, human!"},
+  "cands": [
+   {"id": "h1", "voice": "af_bella", "lang": "a", "speed": 1.08}, {"id": "h2", "voice": "af_nova", "lang": "a", "speed": 1.08}, {"id": "h3", "voice": "am_adam", "lang": "a", "speed": 1.1},
+   {"id": "h4", "voice": "am_puck", "lang": "a", "speed": 1.08}, {"id": "h5", "voice": "am_liam", "lang": "a", "speed": 1.08}, {"id": "h6", "voice": "af_jessica", "lang": "a", "speed": 1.06},
+   {"id": "h7", "voice": "am_puck,am_liam", "lang": "a", "speed": 1.08}, {"id": "h8", "voice": "am_puck,af_bella", "lang": "a", "speed": 1.08}, {"id": "h9", "voice": "am_eric", "lang": "a", "speed": 1.1}, {"id": "h10", "voice": "am_fenrir", "lang": "a", "speed": 1.1}]
+ },
+ "grock": {
+  "lines": {"plain": "He's got taste. Honest.", "joke": "Am I funny?", "surprise": "And me?"},
+  "cands": [
+   {"id": "g1", "voice": "am_onyx", "lang": "a", "speed": 0.95}, {"id": "g2", "voice": "am_adam", "lang": "a", "speed": 0.93}, {"id": "g3", "voice": "bm_fable", "lang": "a", "speed": 0.95},
+   {"id": "g4", "voice": "am_fenrir", "lang": "a", "speed": 0.94}, {"id": "g5", "voice": "am_echo", "lang": "a", "speed": 0.94}, {"id": "g6", "voice": "am_onyx,am_fenrir", "lang": "a", "speed": 0.95},
+   {"id": "g7", "voice": "am_onyx,am_adam", "lang": "a", "speed": 0.95}, {"id": "g8", "voice": "am_onyx,am_michael", "lang": "a", "speed": 0.95}, {"id": "g9", "voice": "bm_lewis,am_onyx", "lang": "a", "speed": 0.95}]
+ },
+ "gem": {
+  "lines": {"plain": "Here are three results.", "joke": "Honest!", "surprise": "Ooh, a mirror!"},
+  "cands": [
+   {"id": "e1", "voice": "af_sky", "lang": "a", "speed": 1.08}, {"id": "e2", "voice": "af_kore", "lang": "a", "speed": 1.08}, {"id": "e3", "voice": "af_nova", "lang": "a", "speed": 1.08},
+   {"id": "e4", "voice": "af_jessica", "lang": "a", "speed": 1.08}, {"id": "e5", "voice": "af_aoede", "lang": "a", "speed": 1.08}, {"id": "e6", "voice": "af_sky,af_jessica", "lang": "a", "speed": 1.08},
+   {"id": "e7", "voice": "af_kore,af_sky", "lang": "a", "speed": 1.08}, {"id": "e8", "voice": "bf_lily,af_sky", "lang": "a", "speed": 1.08}]
+ },
+ "mini": {
+  "lines": {"plain": "I have a small doubt.", "joke": "Did you mean comb-over?", "surprise": "Did you mean, behind him?"},
+  "cands": [
+   {"id": "m1", "voice": "bf_lily", "lang": "b", "speed": 0.93}, {"id": "m2", "voice": "af_alloy", "lang": "a", "speed": 0.93}, {"id": "m3", "voice": "af_river", "lang": "a", "speed": 0.93},
+   {"id": "m4", "voice": "af_nicole", "lang": "a", "speed": 1.0}, {"id": "m5", "voice": "af_alloy,bf_lily", "lang": "a", "speed": 0.93}, {"id": "m6", "voice": "af_nicole,af_river", "lang": "a", "speed": 0.97},
+   {"id": "m7", "voice": "af_river,bf_isabella", "lang": "a", "speed": 0.93}, {"id": "m8", "voice": "af_alloy,af_river", "lang": "a", "speed": 0.93}]
+ }
+}

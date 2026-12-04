@@ -1,0 +1,221 @@
+{
+ "secs": 56.2,
+ "events": [
+  {
+   "id": "hook",
+   "t": 0.0,
+   "what": "narrator",
+   "secs": 3.77,
+   "take": "n4:w_hook_t2.wav"
+  },
+  {
+   "id": "gran_stick",
+   "t": 4.07,
+   "what": "frank",
+   "secs": 2.2,
+   "take": "g4:g4_stick_t0.wav"
+  },
+  {
+   "id": "bell",
+   "t": 6.38,
+   "what": "fx",
+   "secs": 1.1,
+   "take": "bell"
+  },
+  {
+   "id": "steps",
+   "t": 6.88,
+   "what": "picture",
+   "note": "the teller rings the bell for her; she pushes the money back; the steps slide in"
+  },
+  {
+   "id": "back",
+   "t": 7.28,
+   "what": "narrator",
+   "secs": 2.18,
+   "take": "n4:w_back_t2.wav"
+  },
+  {
+   "id": "off_silent",
+   "t": 9.75,
+   "what": "frank",
+   "secs": 2.53,
+   "take": "c7:o_silent_t0.wav"
+  },
+  {
+   "id": "gran_trouble",
+   "t": 12.53,
+   "what": "frank",
+   "secs": 1.3,
+   "take": "c7:g_trouble_t0.wav"
+  },
+  {
+   "id": "tink",
+   "t": 13.94,
+   "what": "fx",
+   "secs": 0.5,
+   "take": "tink"
+  },
+  {
+   "id": "guilty",
+   "t": 14.24,
+   "what": "chorus",
+   "secs": 0.83,
+   "take": [
+    "r4:r_gem_t0.wav",
+    "r4:r_grock_t0.wav",
+    "r4:r_clause_t1.wav"
+   ]
+  },
+  {
+   "id": "mini",
+   "t": 15.37,
+   "what": "mini",
+   "secs": 0.94,
+   "take": "r4:r_mini_t1.wav"
+  },
+  {
+   "id": "vote1",
+   "t": 16.77,
+   "what": "narrator",
+   "secs": 2.74,
+   "take": "n4b:w_vote1b_t2.wav"
+  },
+  {
+   "id": "vote2",
+   "t": 19.85,
+   "what": "narrator",
+   "secs": 2.91,
+   "take": "n3:v_vote2_t2.wav"
+  },
+  {
+   "id": "vote3",
+   "t": 23.11,
+   "what": "narrator",
+   "secs": 1.76,
+   "take": "n3:v_vote3_t2.wav"
+  },
+  {
+   "id": "if_not",
+   "t": 27.87,
+   "what": "picture",
+   "note": "IF NOT GUILTY… 0 ROBBERIES; she curtsies; FRIDAY; the teller stops above the bell"
+  },
+  {
+   "id": "turn",
+   "t": 28.67,
+   "what": "narrator",
+   "secs": 4.27,
+   "take": "n4b:w_turn_b_t2.wav"
+  },
+  {
+   "id": "rude1",
+   "t": 34.94,
+   "what": "narrator",
+   "secs": 1.4,
+   "take": "n3:v_rude1_t2.wav"
+  },
+  {
+   "id": "rude2",
+   "t": 36.74,
+   "what": "narrator",
+   "secs": 0.87,
+   "take": "n3:v_rude2_t2.wav"
+  },
+  {
+   "id": "leaves",
+   "t": 37.8,
+   "what": "picture",
+   "note": "she leaves his mug and goes"
+  },
+  {
+   "id": "dusk",
+   "t": 38.5,
+   "what": "picture",
+   "note": "FRIDAY, 6 PM: his boots, his watch, the mug"
+  },
+  {
+   "id": "why",
+   "t": 39.0,
+   "what": "narrator",
+   "secs": 1.79,
+   "take": "n4:w_why_t2.wav"
+  },
+  {
+   "id": "root1",
+   "t": 41.3,
+   "what": "narrator",
+   "secs": 0.78,
+   "take": "n3:v_root1_t0.wav"
+  },
+  {
+   "id": "root2",
+   "t": 42.52,
+   "what": "narrator",
+   "secs": 2.3,
+   "take": "n3:v_root2_t2.wav"
+  },
+  {
+   "id": "tuesday",
+   "t": 45.33,
+   "what": "picture",
+   "note": "TUESDAY, her door"
+  },
+  {
+   "id": "doorbell",
+   "t": 45.63,
+   "what": "fx",
+   "secs": 1.4,
+   "take": "doorbell"
+  },
+  {
+   "id": "off_stick",
+   "t": 46.13,
+   "what": "frank",
+   "secs": 1.12,
+   "take": "c7:o_stick_t1.wav"
+  },
+  {
+   "id": "gran_laugh",
+   "t": 47.44,
+   "what": "frank",
+   "secs": 1.27,
+   "take": "c7:g_laugh_t2.wav"
+  },
+  {
+   "id": "gran_tuesday",
+   "t": 48.86,
+   "what": "frank",
+   "secs": 1.3,
+   "take": "c7:g_tuesday_t0.wav"
+  },
+  {
+   "id": "off_know",
+   "t": 50.46,
+   "what": "frank",
+   "secs": 0.73,
+   "take": "c7:o_know_t1.wav"
+  },
+  {
+   "id": "off_asked",
+   "t": 51.49,
+   "what": "frank",
+   "secs": 1.15,
+   "take": "c7:o_asked_t1.wav"
+  },
+  {
+   "id": "gran_rather",
+   "t": 52.94,
+   "what": "frank",
+   "secs": 1.46,
+   "take": "c7:g_rather_t0.wav"
+  },
+  {
+   "id": "biscuit",
+   "t": 54.8,
+   "what": "picture",
+   "note": "GROCK slides a biscuit; the mirror: two backs, two mugs"
+  }
+ ],
+ "script": "Every Friday, this little grandma robs the same bank with a banana. Stick 'em up, dear. Then she gives it back and waits for the police. You have the right to remain silent. That's the trouble, dear. Guilty. Two mugs? But they need all five votes, and the fifth one's yours. Guilty, there's a policeman at her door every Friday. Not guilty, they leave her alone. Then you let her off, so nobody calls, and nobody comes for a lady with a banana. She won't start hers without him. That'd be rude. That evening, he comes to see why. Root cause: the rest of the week, she had to remain silent. Stick 'em up, dear. It's Tuesday, dear. I know. You could've just asked. I'd rather rob a bank."
+}
