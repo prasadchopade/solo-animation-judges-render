@@ -79,15 +79,15 @@ def core():
 POSES = dict(
     stand=dict(r=((-.385, .07, .745), (-.37, .01, .535), 'rest', (0, -.12, -1), (1, .15, 0)),
                l=((.430, .08, .775), (.470, -.16, .920), 'hold', (.05, -1, .25), (-.6, 0, -.8)), bag='l', lift=0.0, lean=0.0, legs='stand'),
-    giggle=dict(r=((-.31, -.25, .77), (-.10, -.53, .915), 'heart', (.35, -.40, .80), (.05, 1, .10)),        # fingertips across her lips, her nose free
+    giggle=dict(r=((-.31, -.26, .76), (-.10, -.54, .89), 'heart', (.35, -.40, .80), (.05, 1, .10)),        # fingertips across her lips, her nose free
                 l=((.40, .02, .78), (.16, -.28, .80), 'rest', (-1, -.15, .05), (0, 1, .1)), bag='l', lift=.02, lean=-2.0, legs='stand'),
     laugh=dict(r=((-.445, -.02, .97), (-.41, -.15, 1.23), 'open', (-.14, -.12, 1), (0, -1, .12)),
                l=((.445, -.02, .97), (.41, -.15, 1.23), 'open', (.14, -.12, 1), (0, -1, .12)), bag=None, lift=0.0, lean=-4.0, legs='stand'),
     moved=dict(r=((-.37, -.17, 1.00), (-.20, -.38, 1.33), 'pinch', (.12, .10, 1), (.2, 1, .1)),
                l=((.37, .06, .78), (.12, -.27, .86), 'rest', (-1, -.15, .05), (0, 1, .1)), bag=None, lift=0.0, lean=-3.0, legs='stand', tissue='r'),
     curtsy=dict(r=((-.48, -.04, .70), (-.68, -.12, .52), 'pinch', (-.30, -.3, -1), (1, .2, 0)),
-                l=((.37, .06, .78), (.12, -.27, .86), 'rest', (-1, -.15, .05), (0, 1, .1)), bag=None, lift=-.12, lean=12.0, legs='curtsy',
-                pull=((-.22, -.05, .56), (-.68, -.14, .47))),                  # her skirt held well out by one hand: a fan from hip and hem
+                l=((.48, -.04, .70), (.68, -.12, .52), 'pinch', (.30, -.3, -1), (-1, .2, 0)), bag=None, lift=-.12, lean=12.0, legs='curtsy',
+                pull=[((-.22, -.05, .56), (-.68, -.14, .47)), ((.22, -.05, .56), (.68, -.14, .47))]),   # her skirt held out at both sides: a fan from hip and hem
     rob=dict(r=((-.430, .08, .775), (-.470, -.16, .920), 'rest', (-.05, -1, .25), (.6, 0, -.8)),
              l=((.470, -.06, 1.18), (.620, -.130, 1.430), 'gun', None, None), bag='r', lift=.085, lean=5.0, legs='tiptoe', aim=(.86, -.16, .48), back=(-.45, -.35, .82)),
 )
@@ -111,8 +111,9 @@ def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=N
     b = core()
     # ---------------------------------------------------------------- the dress: a bodice under the cardigan, the skirt below it
     skirt = S.union(S.grow(b, .016), S.scale3(S.cone((0, .045, .64), (0, .060, .300), .330, .445), (1, .82, 1)), k=.08)
-    if po.get('pull'):                                                          # a fold of the skirt pulled out to her hand
-        a_, b_ = (np.array(v, float) for v in po['pull']); mid_ = (a_ + b_) / 2 + np.array([0, -.02, -.06])
+    pulls = po.get('pull') or []
+    for pl in ([pulls] if pulls and not isinstance(pulls, list) else pulls):    # a fold of the skirt pulled out to each hand that holds it
+        a_, b_ = (np.array(v, float) for v in pl); mid_ = (a_ + b_) / 2 + np.array([0, -.02, -.06])
         hem_ = np.array([a_[0] * 1.15, a_[1], .33])                           # and from the hem: the fold fans out to her fingers
         fan = S.union(S.tube([tuple(a_), tuple(mid_), tuple(b_)], [.19, .13, .045]), S.tube([tuple(hem_), tuple((hem_ + b_) / 2), tuple(b_)], [.17, .11, .045]), k=.08)
         skirt = S.union(skirt, fan, k=.10)

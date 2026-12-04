@@ -61,7 +61,7 @@ EXPR = dict(
 
 # how she holds her head for each face: degrees about X (minus = chin up), Y (roll), Z (turn to her left)
 POSE = dict(neutral=(-5, 2, 3), robber=(-17, 4, 6), mischief=(8, -9, -14), giggle=(14, 11, -4), laugh=(-20, -5, 4), caught=(16, 12, 10),
-            tease=(-6, -12, 10), sniff=(-22, 6, -20), wait=(-6, 3, 24), empty=(9, -3, 30), curtsy=(11, -13, 3), oh=(-7, 0, -2), moved=(-20, 8, 7))
+            tease=(-6, -12, 10), sniff=(-22, 6, -20), wait=(-6, 3, 24), empty=(9, -3, 30), curtsy=(15, -13, 3), oh=(-7, 0, -2), moved=(-20, 8, 7))
 
 
 def expr(name, **kw):
@@ -586,7 +586,9 @@ class Head:
             c = c + (lid - c) * blob(EYE[k] + v3(0, -.10, .13), .12) * .45                # mauve lids
             c = c + (np.array(srgb('#d39a8a')) - c) * blob(EYE[k] + v3(0, -.12, -.18), .12) * .30
         on = np.zeros(len(P), np.float32)                              # lipstick, neatly inside the lip line: she dresses up for her Friday
-        for cp, rr_ in self.lip_tubes:
+        for cp0, rr0 in self.lip_tubes:                                 # (the lip resampled finely along its length: solid, no pale bands between samples)
+            L_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(cp0, axis=0), axis=1))]); u_ = np.linspace(0, L_[-1], 160)
+            cp = np.stack([np.interp(u_, L_, cp0[:, k]) for k in range(3)], 1).astype(np.float32); rr_ = np.interp(u_, L_, rr0).astype(np.float32)
             D = np.linalg.norm(P[:, None, :].astype(np.float32) - cp[None], axis=2)
             on = np.maximum(on, np.clip((rr_[None] + .004 - D) / .007 + .5, 0, 1).max(1))
         c = c + (lip - c) * (on * .97)[:, None]

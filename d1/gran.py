@@ -199,9 +199,12 @@ def mouth(hd, E, m, keep):
     if oc > .12 and E.get('tongue', 0) or oc > .3:
         keep(bl.sculpt('g_tongue', S.ellip((sk, my + .16, lowz + .06), (w * .50, .12, .045 + .02 * oc)), (-.6, -1, -1.3), (.6, 0, 0), .016, m['tongue']))
     if oc > .03 and (E.get('teeth', 0) or oc > .3):                  # two front teeth that touch, centred, half behind her top lip
-        hw = .058; rec = .008
-        top = S.inter(S.box((sk, my + .10 + rec, upz - .030 + .7 * rec), (hw, .085, .040 - .5 * rec), .020), S.ellip((sk, my + .19 + rec, upz - .02), (hw * 1.12, .20, .30)))
-        top = S.sub(top, S.box((sk, my + .045 + rec, upz - .065), (.0011, .09, .03)), k=.002)     # where they meet: a hairline, no gap
+        wide_open = oc > .6                                           # a big laugh shows her neat short top row (her dentures): six small, even, touching
+        hw = .108 if wide_open else .058; rec = .004 if wide_open else .008
+        top = S.inter(S.box((sk, my + .10 + rec, upz - .030 + .7 * rec), (hw, .085, (.034 if wide_open else .040) - .5 * rec), .016 if wide_open else .020),
+                      S.ellip((sk, my + .19 + rec, upz - .02), (hw * 1.12, .20, .30)))
+        for gx in ((-.072, -.036, 0.0, .036, .072) if wide_open else (0.0,)):     # where they meet: hairlines, no gaps
+            top = S.sub(top, S.box((sk + gx, my + .045 + rec, upz - .065), (.0011, .09, .03)), k=.002)
         keep(bl.sculpt('g_teeth', top, (-.6, -1.1, -1.2), (.6, .1, .1), .008, m['teeth']))
 
 
