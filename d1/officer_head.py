@@ -26,23 +26,23 @@ EXPR = dict(
     # on duty
     polite=dict(lid_r=.79, lid_l=.78, low_r=.32, low_l=.31, brow_r=.46, brow_l=.50, tilt_r=-.34, tilt_l=-.32, smile=.48, wide=.06, cheek=.42, skew=.06,
                 gaze=(0.0, .02)),
-    halflaugh=dict(lid_r=.72, lid_l=.78, low_r=1.00, low_l=.88, brow_r=.74, brow_l=.60, tilt_r=-.48, tilt_l=-.32, smile=1.05, wide=.45, press=.95, skew=.60,
-                   cheek=1.10, puff=.40, dimple=1.0, gaze=(-.18, -.16)),
-    mug=dict(lid_r=.88, lid_l=.87, low_r=.12, low_l=.12, brow_r=.62, brow_l=.66, tilt_r=-.66, tilt_l=-.60, smile=.04, open=.08, wide=-.18, cheek=.14, skew=.0,
-             gaze=(.04, -.42)),
+    halflaugh=dict(lid_r=.82, lid_l=.86, low_r=.82, low_l=.74, brow_r=.82, brow_l=.70, tilt_r=-.52, tilt_l=-.38, smile=1.10, wide=.48, press=.70, skew=.55,
+                   cheek=1.15, puff=.55, dimple=1.0, gaze=(-.20, -.22)),
+    mug=dict(lid_r=.80, lid_l=.79, low_r=.22, low_l=.22, brow_r=.54, brow_l=.58, tilt_r=-.55, tilt_l=-.50, smile=.02, open=.05, wide=-.12, cheek=.14, skew=.0,
+             gaze=(.04, -.46)),
     # at her door, in the mask
     voice=dict(lid_r=.64, lid_l=.54, low_r=.50, low_l=.56, brow_r=1.12, brow_l=1.00, tilt_r=-.12, tilt_l=.0, purse=.85, smile=.25, wide=-.28, cheek=.65,
                chin=.70, skew=-.40, gaze=(.0, -.06)),
-    iknow=dict(lid_r=.72, lid_l=.70, low_r=.56, low_l=.54, brow_r=.40, brow_l=.44, tilt_r=-.42, tilt_l=-.38, smile=.62, wide=.14, cheek=.64, skew=.08,
-               gaze=(.02, -.24)),
-    scold=dict(lid_r=.74, lid_l=.76, low_r=.38, low_l=.37, brow_r=.58, brow_l=.44, tilt_r=-.85, tilt_l=-.68, smile=.22, open=.13, wide=.04, cheek=.38,
-               skew=-.22, teeth=1, gaze=(.0, -.20)),
+    iknow=dict(lid_r=.80, lid_l=.78, low_r=.54, low_l=.52, brow_r=.42, brow_l=.46, tilt_r=-.42, tilt_l=-.38, smile=.66, wide=.14, cheek=.66, skew=.08,
+               gaze=(.0, -.26)),
+    scold=dict(lid_r=.78, lid_l=.80, low_r=.38, low_l=.37, brow_r=.60, brow_l=.46, tilt_r=-.75, tilt_l=-.60, smile=.26, open=.07, wide=.04, cheek=.40,
+               skew=-.22, teeth=0, gaze=(.0, -.20)),
 )
 LABEL = dict(neutral='neutral', polite='polite (on duty)', halflaugh="the half-laugh he can't hold in", mug='finding the mug', voice="doing her voice",
              iknow='"I know."', scold='"You could\'ve just asked."')
 
 # how he holds his head for each face: degrees about X (minus = chin up), Y (roll), Z (turn to his left)
-POSE = dict(neutral=(-2, 1, 2), polite=(-3, -2, 3), halflaugh=(7, 9, -9), mug=(15, 3, -5), voice=(-9, -13, 6), iknow=(10, 7, 3), scold=(6, -9, -5))
+POSE = dict(neutral=(-2, 1, 2), polite=(-3, -2, 3), halflaugh=(10, 9, -10), mug=(11, 3, -5), voice=(-9, -13, 6), iknow=(10, 7, 3), scold=(6, -9, -5))
 
 
 def expr(name, **kw):
@@ -116,12 +116,12 @@ class Head:
         # ---------------------------------------------------------------- the masses: tall skull, long face (the cap and knit fit these)
         sk = S.union(S.ellip((0, .07, .50), (.552, .610, .630)), S.ellip((0, -.30, .52), (.470, .300, .440)), k=.32)
         self.skull = sk
-        u = S.union(sk, S.ellip((0, -.06, -.24), (.486, .576, .700)), k=.42)
+        u = S.union(sk, S.ellip((0, -.06, -.24), (.486, .576, .680)), k=.42)
         for s, o in ((-1, .0), (1, .010)):
             u = S.union(u, S.ellip((s * (.330 + .02 * ck + .02 * pf), -.468 - .045 * ck - .02 * pf, -.060 + .085 * ck + o), (.200 + .02 * ck + .04 * pf, .190 + .02 * pf, .200 + .02 * ck)), k=.18)
             u = S.union(u, S.ellip((s * .305, -.175, -.540 - .06 * oc), (.160, .300, .232)), k=.22)                      # the corners of his jaw
             u = S.union(u, S.ellip((s * .320, -.420 - .02 * ck, -.290 + .04 * ck), (.170, .200, .200)), k=.20)            # young: no hollow under the cheekbone
-        u = S.union(u, S.ellip((0, -.475 - .025 * ch, -.835 - .20 * oc + .035 * ch), (.178, .158, .155)), k=.16)           # a long, kind chin
+        u = S.union(u, S.ellip((0, -.470 - .025 * ch, -.812 - .20 * oc + .035 * ch), (.175, .155, .150)), k=.16)           # a long, kind chin
         u = S.union(u, S.ellip((0, -.20, -.83 - .10 * oc), (.36, .34, .20)), k=.18)
         for s, b in ((-1, e['brow_r']), (1, e['brow_l'])):
             z0 = .445 + .085 * b

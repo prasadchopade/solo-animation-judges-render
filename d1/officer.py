@@ -68,7 +68,7 @@ def arm_path(side, pose):
     if pose == 'book':                                                  # the notebook, held at his waist
         return [sh, (s * .540, .085, 2.24), (s * .565, .060, 1.96), (s * .430, -.140, 1.86), (s * .265, -.300, 1.83)]
     if pose == 'pistol':                                                # the banana, out to his right, at chest height
-        return [sh, (s * .600, .010, 2.30), (s * .720, -.070, 2.12), (s * .800, -.230, 2.17), (s * .870, -.385, 2.23)]
+        return [sh, (s * .560, -.030, 2.45), (s * .660, -.140, 2.38), (s * .740, -.290, 2.50), (s * .800, -.430, 2.61)]
     if pose == 'behind':                                                # her mug, hidden behind his back
         return [sh, (s * .560, .140, 2.25), (s * .600, .300, 1.99), (s * .430, .505, 1.86), (s * .240, .580, 1.83)]
     raise ValueError(pose)
@@ -179,7 +179,7 @@ def materials():
     m['lace'] = M.plain('o_lace', srgb('#141212'), .6, sheen=.3)
     m['sock'] = M.felt('o_sock', srgb(COLS['sock']), scale=3)
     m['fz'] = M.fibre('o_fz', .95, .7)
-    m['nb'] = M.leather('o_nb', (.016, .015, .017), .36, 3.0, worn=(.07, .065, .07))
+    m['nb'] = M.leather('o_nb', srgb('#bfa068'), .58, 3.0, worn=srgb('#8c6f42'))
     m['page'] = M.plain('o_page', srgb('#efe7d0'), .80, bump_s=.2, scale=6)
     m['elastic'] = M.plain('o_elastic', srgb('#101013'), .5, sheen=.3)
     m['pencil'] = M.plain('o_pencil', srgb('#d8a530'), .35, coat=.4)
@@ -319,15 +319,22 @@ def button(keep, m, p, n, r=.034, name='o_btn'):
     o.rotation_euler = Matrix(S.frame(n).tolist()).to_euler(); o.location = [float(x) for x in p + n * .004]; keep(o)
 
 
-def put_hand(keep, m, wrist, Y, face, kind, left, hs=.29, d=1.0, name='o_hand'):
-    """A hand at the wrist: fingers along Y, the palm facing 'face'. Returns its matrix."""
-    hd = H.Hand(hand_pose(kind), HandStyle(nails=True, lines=True, creases=True, knuckle=1.15, plump=.95, flesh=.70))
+def put_hand(keep, m, wrist, Y, face, kind, left, hs=.29, d=1.0, name='o_hand', fore=None):
+    """A hand at the wrist: fingers along Y, the palm facing 'face'. fore = (the arm's end, its direction): a bent wrist joins them.
+    Returns its matrix."""
+    hd = H.Hand(hand_pose(kind), HandStyle(nails=True, lines=True, creases=True, knuckle=1.15, plump=.95, flesh=.70, wrist=(.232, .212, -.42, .78)))
     Y = np.asarray(Y, float); Y /= np.linalg.norm(Y); fc = np.asarray(face, float); fc = fc - (fc @ Y) * Y; fc /= np.linalg.norm(fc)
     X = np.cross(Y, -fc); R = np.stack([X, Y, -fc], 1)
     Mx = Matrix(R.tolist()).to_4x4()
     if left: Mx = Mx @ Matrix.Diagonal((-1, 1, 1, 1))
     Mx = Matrix.Translation([float(a) for a in wrist]) @ Mx @ Matrix.Scale(hs, 4) @ Matrix.Translation((0, .56, 0))
-    o = bl.sculpt(name, hd.f, (-1.35, -1.30, -1.10), (1.15, 1.90, .75), .016 * d, m['hskin'], disp=hand_disp, paint=skin_paint(hd)); o.matrix_world = Mx; keep(o)
+    hf = hd.f
+    if fore is not None:                                                # a bony wrist, bending from the forearm into the hand
+        wr, frm = np.asarray(fore[0], float), np.asarray(fore[1], float); iv = np.array(Mx.inverted()); wk = hs / .47
+        wp = [wrist + Y * .150 * wk, wrist + Y * .055 * wk - frm * .006, wr + Y * .004 - frm * .030, wr - frm * .14]
+        lp = S.catmull([tuple((iv @ np.append(q, 1.0))[:3]) for q in wp], 6)
+        hf = S.union(hd.f, S.tube(lp, np.interp(np.linspace(0, 1, len(lp)), [0, .5, 1], [.240, .222, .200])), k=.12)
+    o = bl.sculpt(name, hf, (-1.35, -1.60, -1.10), (1.15, 1.90, .75), .016 * d, m['hskin'], disp=hand_disp, paint=skin_paint(hd)); o.matrix_world = Mx; keep(o)
     for nf, zc in zip(hd.nails, hd.nail_c):
         q = bl.sculpt('o_nail', nf, np.array(zc) - .16, np.array(zc) + .16, .010, m['nail']); q.matrix_world = Mx; keep(q)
     return Mx
@@ -392,7 +399,7 @@ def legs(keep, m, d, outfit):
         keep(bl.lathe('o_sock', [(.001, .17), (.092, .17), (.094, .22), (.090, hem + .02), (.001, hem + .02)], m['sock'], seg=40, loc=(sx * .202, .045, 0)))
         boot(keep, m, d, sx, outfit)
     # the seat of the trousers (under the jacket, but the mirror sees under the jacket's hem)
-    keep(bl.sculpt('o_seat', S.inter(S.ellip((0, .07, 1.62), (.36, .25, .26)), S.halfspace((0, 0, 1), 1.75)), (-.5, -.4, 1.30), (.5, .45, 1.80), .0125 * d, mat,
+    keep(bl.sculpt('o_seat', S.inter(S.ellip((0, .085, 1.62), (.325, .170, .225)), S.halfspace((0, 0, 1), 1.75)), (-.5, -.4, 1.30), (.5, .45, 1.80), .0125 * d, mat,
                    uv=cyl_uv(.5)))
 
 
@@ -443,6 +450,16 @@ def uniform(keep, m, d, info):
     dropj = G.conform(jo, [(-.05, 1.4), (.05, 1.4), (.05, 2.2), (-.05, 2.2)], start=-1.2, h=.04)[3]
     for z in (2.080, 1.905, 1.730, 1.575):                              # four plain buttons down the front
         p, n = dropj([(.022, z)]); button(keep, m, p[0] + n[0] * .010, n[0], .036)
+    # a whistle chain from the top button into his left breast pocket: the one thing on him that says police, and it isn't a badge
+    ch = []
+    for t in np.linspace(0, 1, 50):
+        x = .030 + .175 * t; z = 2.080 + .190 * t - .085 * np.sin(np.pi * t); q, nq = dropj([(x, z)]); ch.append(q[0] + nq[0] * (.024 + .010 * np.sin(np.pi * t)))
+    ch = np.array(ch); Lc = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(ch, axis=0), axis=1))]); nl = int(Lc[-1] / .020)
+    for i in range(nl):
+        s0 = (i + .5) / nl * Lc[-1]; c = np.array([np.interp(s0, Lc, ch[:, k]) for k in range(3)]); t2 = np.array([np.interp(min(s0 + .01, Lc[-1]), Lc, ch[:, k]) for k in range(3)]) - c
+        T = t2 / max(np.linalg.norm(t2), 1e-9); up = np.array([0, -1.0, 0]) if i % 2 else np.cross(T, (0, -1.0, 0)); up = up - (up @ T) * T; up /= np.linalg.norm(up)
+        ring = [c + T * .0140 * np.cos(a) + up * .0085 * np.sin(a) for a in np.linspace(0, 2 * np.pi, 16, endpoint=False)]
+        keep(bl.tube_mesh('o_chain', ring, .0034, m['btn'], seg=6, closed=True))
     for s in (-1, 1):                                                   # epaulettes: plain straps, a plain button
         c = np.array([s * .305, .045, 2.700]); ax = np.array([s * 1.0, .0, -.42]); ax /= np.linalg.norm(ax)
         Rr = S.frame(ax, (0, 1, 0))
@@ -514,14 +531,15 @@ def notebook(keep, m):
 
 
 def hold_cap(keep, m, Mx, Y, fc, d=1.0):
-    """His cap in his hand: the same cap, crown toward us, the peak hanging down."""
+    """His cap in his hand: the same cap, held to his chest behind his hand, turned so we see its band and peak."""
     hdc = OH.Head(OH.expr('neutral'), capped=True); cr = bl.empty('o_heldcap'); keep(cr)
     put_cap(hdc, m, lambda o: (setattr(o, 'parent', cr), o)[1], d)
     u1 = np.asarray(hdc.cap_n, float); u2 = np.array([0, -1.0, 0]) - (np.array([0, -1.0, 0]) @ u1) * u1; u2 /= np.linalg.norm(u2)
-    a1 = np.asarray(fc, float); a2 = -np.asarray(Y, float); a2 = a2 - (a2 @ a1) * a1; a2 /= np.linalg.norm(a2)
+    a1 = -np.asarray(fc, float); a1 = np.asarray(S.rot((0, 0, 1), -30) @ a1, float); a1 /= np.linalg.norm(a1)      # the crown toward us, turned a little
+    a2 = np.asarray(S.rot(a1, -25) @ (-np.asarray(Y, float)), float); a2 = a2 - (a2 @ a1) * a1; a2 /= np.linalg.norm(a2)   # the peak down and out
     Rc = np.stack([a1, a2, np.cross(a1, a2)], 1) @ np.stack([u1, u2, np.cross(u1, u2)], 0)
     cc = np.asarray(hdc.cap_o, float) + np.array([0, .66, 0]) + u1 * .16                       # the middle of the cap
-    c = np.array(Mx @ Vector((0.0, .60, -.20))) + a1 * .10
+    c = np.array(Mx @ Vector((0.0, .55, -.30))) - a1 * .150
     cr.matrix_world = Matrix.Translation(c.tolist()) @ Matrix(Rc.tolist()).to_4x4() @ Matrix.Scale(HS, 4) @ Matrix.Translation((-cc).tolist())
     return cr
 
@@ -549,10 +567,12 @@ def build(E, outfit='duty', cap=True, mask=None, pose=None, parts='full', detail
                           loc=tuple(wr), R=S.frame(frm)))
         kind = ps[k]
         if kind == 'hang':
-            Mx = put_hand(keep, m, wr + frm * .03, frm + np.array([0, -.06, 0]), (-side * 1.0, .30, 0), 'hang', side > 0, d=d)
+            Mx = put_hand(keep, m, wr + frm * .03, frm + np.array([0, -.06, 0]), (-side * 1.0, .30, 0), 'hang', side > 0, d=d, fore=(wr, frm))
         elif kind == 'book':                                           # the palm toward us, the notebook in front of it, fingers round its edges
             Y = np.array([-side * .30, -.08, .95]); Y /= np.linalg.norm(Y); fc = np.array([-side * .22, -.97, 0]); fc = fc - (fc @ Y) * Y; fc /= np.linalg.norm(fc)
-            Mx = put_hand(keep, m, wr + frm * .03, Y, fc, 'book', side > 0, d=d)
+            if not cap:                                                 # the back of his hand toward us, the cap behind it
+                fc = np.array([side * .20, .98, 0]); fc = fc - (fc @ Y) * Y; fc /= np.linalg.norm(fc)
+            Mx = put_hand(keep, m, wr + frm * .03, Y, fc, 'book' if cap else 'tray', side > 0, d=d, fore=(wr, frm))
             if cap:
                 nb = notebook(keep, m)
                 c = np.array(Mx @ Vector((0.05, .55, -.20))) + fc * .045
@@ -560,10 +580,10 @@ def build(E, outfit='duty', cap=True, mask=None, pose=None, parts='full', detail
             else:                                                       # cap off: he holds it against his chest, the crown toward us
                 hold_cap(keep, m, Mx, Y, fc, d)
         elif kind == 'pistol':                                         # the banana held like a pistol: it rises out of his fist and levels off
-            D = np.array([side * .80, -.58, .04]); D /= np.linalg.norm(D)                   # where he points it: off to his right, toward us a little
+            D = np.array([side * .74, -.66, .10]); D /= np.linalg.norm(D)                   # where he points it: up at shoulder height, off to his right
             gu = math.cos(math.radians(48)) * np.array([0, 0, 1.0]) + math.sin(math.radians(48)) * D; gu /= np.linalg.norm(gu)
             Xh = -gu; Yh = D - (D @ Xh) * Xh; Yh /= np.linalg.norm(Yh); Zh = np.cross(Xh, Yh)
-            Mx = put_hand(keep, m, wr + frm * .03, Yh, -Zh, 'pistol', side > 0, d=d)
+            Mx = put_hand(keep, m, wr + frm * .03, Yh, -Zh, 'pistol', side > 0, d=d, fore=(wr, frm))
             from . import props as PR
             pm = pm or PR.materials(); ban = PR.banana(pm, 'o_banana', seed=5); keep(ban)
             tg = .12; sl = .088 * 4 * (1 - 2 * tg) / .56                                      # held near the stalk
@@ -573,7 +593,7 @@ def build(E, outfit='duty', cap=True, mask=None, pose=None, parts='full', detail
             ban.matrix_world = Mx @ Matrix.Translation((.06, .30, -.475)) @ Matrix(Rb.tolist()).to_4x4() @ Matrix.Scale(BS / hs, 4) @ Matrix.Translation((-g_b).tolist())
             info['pistol_hand'] = Mx
         elif kind == 'behind':                                         # palm up behind his back, her mug standing on it, steaming
-            Y = np.array([-side * 1.0, .12, .05]); Mx = put_hand(keep, m, wr + frm * .03, Y, (0, 0, 1.0), 'tray', side > 0, d=d)
+            Y = np.array([-side * 1.0, .12, .05]); Mx = put_hand(keep, m, wr + frm * .03, Y, (0, 0, 1.0), 'tray', side > 0, d=d, fore=(wr, frm))
             from . import props as PR
             pm = pm or PR.materials(); mug = PR.mug(pm, 'o_mug', chipped=True, dent=.5, tea=True, steam_k=1.0, seed=3, lean=(-.05, .06)); keep(mug)
             base = np.array(Mx @ Vector((0.0, .22, -.30))); mug.location = tuple(base + np.array([0, 0, .004])); mug.rotation_euler = (0, 0, math.radians(100))
