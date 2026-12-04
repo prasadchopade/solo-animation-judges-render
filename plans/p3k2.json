@@ -1,0 +1,3 @@
+{"jobs": [
+ {"name": "p3k2", "script": "s/fr_keys_props.py", "args": "what=mirror,grock spp=24 name=p3k2"}
+]}

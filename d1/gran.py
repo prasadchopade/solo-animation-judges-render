@@ -94,14 +94,14 @@ def materials():
 
 # ------------------------------------------------------------------------------------------------ the head
 def head(E, h=.0125, detail=1.0, fur=1.0, parent=None, m=None, mask='hood', reuse=None):
-    """Head units; returns its root empty and the Head. Scale and place the root. mask: 'hood' or 'bandit'.
+    """Head units; returns its root empty and the Head. Scale and place the root. mask: 'hood', 'bandit' or 'none' (her own face, no mask, no ties).
     reuse: hd.state from an earlier picture: only the parts whose inputs changed are rebuilt (the face with every new expression; the
     mask and glasses only when her brows, cheeks or smile change; the hair and ties with the mask; the bun never)."""
     m = m or materials(); d = 1 / detail
     ekey = (repr(sorted(E.items())), mask, repr(sorted(GH.OPTS.items())), round(h * d, 6), fur)
     if reuse is not None and reuse['ekey'] == ekey:                    # nothing changed: the same head
         return reuse['root'], reuse['hd']
-    hd = GH.Head(E, mask=mask)
+    hd = GH.Head(E, mask=mask, lazy=reuse is not None)                 # (a partial rebuild works out the mask and glasses only if it rebuilds them)
     if reuse is None: root = parent or bl.empty('gran_head'); sub = {}
     else: root, sub = reuse['root'], reuse['sub']
 
@@ -118,27 +118,31 @@ def head(E, h=.0125, detail=1.0, fur=1.0, parent=None, m=None, mask='hood', reus
 
     def face():
         fk = ('gran_face',) + ekey[:4]                                 # a face that comes back (a mouth shape) isn't sculpted again
+        if fk not in bl._SCULPTED: hd.finish()                         # (its paint reads the mask's edge)
         keep(bl.sculpt_cached(fk, 'g_head', hd.f, (-.95, -1.12, -1.14), (.95, .86, 1.02), h * d, m['skin'], disp=frank.clay_disp(amp=.8), paint=hd.paint))
         for k, c in GH.EYE.items():
             th = np.linspace(.001, np.pi - .001, 48); o = bl.lathe('g_eye', [(GH.EYE_R * np.sin(a), GH.EYE_R * np.cos(a)) for a in th[::-1]], m['eye'], seg=64)
             o.location = [float(x) for x in c]; g = E['gaze']; o.rotation_euler = (-g[1], 0, g[0] + (.012 if k == 'r' else -.012)); keep(o)   # (hardly converging: no crossed look)
         lids(hd, E, m, keep)
-        if mask == 'hood': brows(hd, E, fur, keep)                    # under the bandit mask they don't show: the mask's edge does their work
+        if mask in ('hood', 'none'): brows(hd, E, fur, keep)                    # under the bandit mask they don't show: the mask's edge does their work
         mouth(hd, E, m, keep)
     part('face', ekey, face)
     mkey = (mask, repr(sorted(GH.OPTS.items())), d, fur) + tuple(round(float(E.get(k_, 0)), 3) for k_ in ('brow_r', 'brow_l', 'tilt_r', 'tilt_l', 'cheek', 'smile', 'puff'))
     if mask == 'hood': mkey = ekey                                     # (the balaclava follows the whole face)
-    part('mask', mkey, lambda: knit_mask(hd, E, m, keep, d, fur))
-    part('glasses', mkey, lambda: glasses(hd, m, keep))
+    part('mask', mkey, lambda: None if mask == 'none' else knit_mask(hd.finish(), E, m, keep, d, fur))
+    part('glasses', mkey, lambda: glasses(hd.finish(), m, keep))
 
     def hair_():
+        hd.finish()
         if mask != 'hood':
-            hair(hd, m, keep, fur); ties(hd, m, keep, fur)
-            if GH.OPTS.get('brows') in ('line', 'both'): brow_line(hd, fur, keep)
+            hair(hd, m, keep, fur)
+            if mask == 'bandit':                                      # (mask='none': no ties, no brow line)
+                ties(hd, m, keep, fur)
+                if GH.OPTS.get('brows') in ('line', 'both'): brow_line(hd, fur, keep)
             for p in hd.pearls():                                     # small pearl earrings
                 keep(bl.sculpt('g_pearl', S.sphere(tuple(p), .046), p - .07, p + .07, .004, m['pearl']))
     part('hair', mkey, hair_)
-    part('bun', (mask, fur), lambda: bun(hd, m, keep, fur))
+    part('bun', (mask, fur), lambda: bun(hd.finish(), m, keep, fur))
     hd.state = dict(ekey=ekey, root=root, sub=sub, hd=hd)
     return root, hd
 

@@ -769,15 +769,18 @@ def build(E, outfit='duty', cap=True, mask=None, pose=None, parts='full', detail
 # and a bit over her. Sitting, his root is the bottom of his dent on flats.steps (its own space, the defaults: the big dent, x -.44),
 # so a scene parents the root to the steps' root (or adds the steps' location) and he sits in it. Everything below is in his units,
 # measured from that point: the top step's tread is at z +.20, the middle one at -.21, the bottom one at -.60, the ground at -1.01.
-SC = .62                                    # his units -> her world
+SC = .70                                    # his units -> her world (P3: .62 made him barely taller than her at the door)
 DENT = (-.44, .30, .625)                    # the bottom of his dent, in the steps' own space (flats.steps_sdf's defaults)
 HIP0 = np.array([0, .062, 1.68])            # where his hips are when he stands (the middle of the two hip joints)
 LA, LB = .58, .50                           # upper arm, forearm (shoulder to wrist)
 TH, SN = .83, .70                           # thigh, shin (hip to ankle)
+STEP1_Z = (.25 - DENT[2]) / SC              # the bottom step's tread, in his units from the dent
+RISER2_Y = (-.22 - DENT[1]) / SC            # the middle step's riser: his heels against it
+ANK = lambda x, back=0.0: (x, RISER2_Y - .245 - back, STEP1_Z + .15)   # an ankle over the bottom step, the heel at the riser
 SITS = dict(                                # lean (deg forward), hips, ankles (r, l), knee spread, the mug's middle and tilt, his head
-    sit_mug=dict(lean=8.0, hip=(0, -.03, .21), ank=((-.25, -1.12, -.455), (.27, -1.10, -.455)), kx=.30, mug=(0, -.66, .70), tilt=(0.0, 0.0), head=(4, 0, 0)),
-    sit_hold=dict(lean=24.0, hip=(0, -.03, .21), ank=((-.24, -1.10, -.455), (.26, -1.12, -.455)), kx=.33, mug=(0, -.92, .30), tilt=(0.0, 0.0), head=(22, 0, -4)),
-    sit_sip=dict(lean=6.0, hip=(0, -.03, .21), ank=((-.25, -1.12, -.455), (.27, -1.10, -.455)), kx=.30, mug=None, tilt=(32.0, 0.0), head=(-8, 0, 0)),
+    sit_mug=dict(lean=8.0, hip=(0, -.03, .21), ank=(ANK(-.25), ANK(.27, .02)), kx=.30, mug=(0, -.66, .70), tilt=(0.0, 0.0), head=(4, 0, 0)),
+    sit_hold=dict(lean=24.0, hip=(0, -.03, .21), ank=(ANK(-.24, .02), ANK(.26)), kx=.33, mug=(0, -.92, .34), tilt=(0.0, 0.0), head=(22, 0, -4)),
+    sit_sip=dict(lean=6.0, hip=(0, -.03, .21), ank=(ANK(-.25), ANK(.27, .02)), kx=.30, mug=None, tilt=(32.0, 0.0), head=(-8, 0, 0)),
 )
 
 
