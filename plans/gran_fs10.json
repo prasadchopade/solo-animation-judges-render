@@ -1,0 +1,3 @@
+{"jobs": [{"name": "g_hood_robber", "script": "s/gran_face_sheet.py", "args": "e=robber views=front,34 spp=72 mask=hood banana=1 name=g_hood_robber"},
+ {"name": "g_bandit_robber", "script": "s/gran_face_sheet.py", "args": "e=robber views=front,34 spp=72 mask=bandit banana=1 name=g_bandit_robber"},
+ {"name": "g_bandit_back", "script": "s/gran_face_sheet.py", "args": "e=robber views=back spp=72 mask=bandit name=g_bandit_back"}]}

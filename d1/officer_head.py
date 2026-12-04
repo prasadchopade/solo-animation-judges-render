@@ -127,7 +127,7 @@ class Head:
             z0 = .445 + .085 * b
             u = S.union(u, S.tube([(s * .10, -.622, z0 - .02), (s * .27, -.630, z0 + .02), (s * .46, -.51, z0 - .03)], [.040, .046, .034]), k=.12)
         u = S.union(u, S.cone((0, .09, -.62), (0, .14, -1.95), .300, .318), k=.18)                                       # a long neck
-        u = S.union(u, S.ellip((0, -.190, -1.30), (.052, .052, .070)), k=.07)                                            # his Adam's apple
+        u = S.union(u, S.ellip((0, -.200, -1.30), (.040, .036, .055)), k=.06)                                            # his Adam's apple
         self.under = u
         base = u
         # ---------------------------------------------------------------- the ears: big, and they stick out
@@ -260,7 +260,7 @@ class Head:
 
     def hairline(self, az):
         a = np.abs(az)
-        return np.interp(a, [0, .40, .62, .85, 1.05, 1.17, 1.25, 1.33, 1.42, 1.62, 1.85, 2.20, 2.70, np.pi], [.64, .67, .61, .46, .26, .06, .03, .30, .44, .44, .10, -.25, -.52, -.60])
+        return np.interp(a, [0, .40, .62, .85, 1.05, 1.17, 1.25, 1.33, 1.42, 1.62, 1.85, 2.20, 2.70, np.pi], [.64, .67, .61, .46, .28, .14, .08, .26, .44, .44, .10, -.25, -.52, -.60])
 
     def _hair(self):
         """The hair's solid: thicker on top, a soft wave lifting off the parting at the front (combed flat under the cap)."""
@@ -327,26 +327,30 @@ class Head:
         self.cap_solid = top
         # the peak: a stiff curved visor out of the front of the band, angled down
         yc, rx, ry = .07, .585, .680
+        self.peak_ell = (yc, rx, ry)
 
         def peak(P):
             q = P - o; h = q @ n
             r = np.sqrt((P[:, 0] / rx) ** 2 + ((P[:, 1] - yc) / ry) ** 2)
             out = (r - 1) * .66                                         # how far in front of the band
             front = np.clip(-(P[:, 1] - yc) / ry, 0, 1)
-            hs = -.48 * np.maximum(out, 0) - .30 * np.maximum(out, 0) ** 2 - .006 - .05 * (P[:, 0] / rx) ** 2 * np.maximum(out, 0) * 4
-            plate = np.abs(h - hs) - F(.020)
-            lim = np.maximum(.405 * front + .02 - out, -out - .02)        # from the band out to its rounded front edge
-            lim = np.maximum(lim, (P[:, 1] - (yc - .30)).astype(F))        # only the front
-            return S.smax(plate.astype(F), lim.astype(F), .015)
+            oo = np.maximum(out, 0)
+            hs = -.46 * oo - .32 * oo ** 2 - .004 - .20 * (P[:, 0] / rx) ** 2 * oo
+            plate = np.abs(h - hs) - F(.019)
+            ext = .47 * front ** 1.4 - .02                                # its front edge: deepest in the middle, nothing at the sides
+            lim = np.maximum(out - ext, -out - .03)
+            lim = np.maximum(lim, (P[:, 1] - (yc - .25)).astype(F))      # only the front
+            return S.smax(plate.astype(F), lim.astype(F), .012)
         self.cap_peak = peak
         # the chin strap across the front, just above the peak, and its two buttons
-        pts = []
-        for a in np.linspace(-1.05, 1.05, 23):
-            pts.append((np.sin(a) * rx * 1.08, yc - np.cos(a) * ry * 1.08, 0))
-        pts = np.array(pts, np.float32)
-        for i in range(len(pts)):
-            pts[i, 2] = (o[2] + (pts[i, 1] - o[1]) * (-n[1] / n[2])) + .060 / n[2]
-        self.strap = snap(lambda P: S.smax(shellr(P) - F(.004), above(P).astype(F), .01), pts, 16, off=.012)
+        a = np.linspace(-1.02, 1.02, 25)
+        pts = np.stack([np.sin(a) * rx, yc - np.cos(a) * ry, np.zeros_like(a)], 1)
+        pts[:, 2] = o[2] - (pts[:, 1] - o[1]) * (n[1] / n[2]) + .055 / n[2]
+        dirs = np.stack([np.sin(a), -np.cos(a), np.zeros_like(a)], 1)
+        p = pts - dirs * .4
+        for _ in range(60):                                             # out from inside the head until it sits on the band
+            d = self.cap_band(p.astype(F)); p = p + dirs * np.clip(-d, 0, .05)[:, None] * .9 + dirs * (d > -1e-3)[:, None] * 0
+        self.strap = (p + dirs * .012).astype(F)
         self.strap_btn = [self.strap[0], self.strap[-1]]
 
     # ==================================================================== the masks he knitted (bandit: the film's; balaclava: kept as an option)

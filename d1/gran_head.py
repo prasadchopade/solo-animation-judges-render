@@ -76,7 +76,7 @@ BUN_D = norm((0, .45, 1))            # where the bun comes out
 BUN_C = v3(0, .05, .20)
 BUN_A = .44                          # the hole's size, as an angle from BUN_C
 HAIR_T = .028                        # how far her combed hair stands off her scalp (the bandit look)
-CORD_R = .020                        # the mask's knitted ties
+CORD_R = .027                        # the mask's knitted ties
 
 
 def snap(f, pts, it=10, off=0.0):
@@ -412,14 +412,14 @@ class Head:
             pts = np.stack([np.sin(az) * .9, HC[1] - np.cos(az) * .9, zz], 1).astype(F)
             pts = snap(self.scalp, pts, off=off)
             self.ties.append(np.vstack([tip[None], pts, (knot + v3(s * .035, -.01, 0))[None]]).astype(F))
-            dn = np.array([knot + v3(s * .030, .015, -.045), knot + v3(s * .055, .030, -.14), knot + v3(s * .045, .030, -.25), knot + v3(s * .075, .02, -.35),
-                           knot + v3(s * .095, .0, -.42 + .04 * s)], F)
+            dn = np.array([knot + v3(s * .035, .015, -.050), knot + v3(s * .065, .035, -.16), knot + v3(s * .055, .035, -.30), knot + v3(s * .085, .025, -.44),
+                           knot + v3(s * .110, .0, -.55 + .05 * s)], F)
             self.tie_ends.append(snap(self.scalp, dn, off=off * .9))
 
     def hair_w(self, P):
         """Above her hairline (> 0): round the face over her forehead, down at the temples, round her ears, low at the nape."""
         az = np.abs(np.arctan2(P[:, 0], -(P[:, 1] - .06)))
-        zh = np.interp(az, [0, .55, .95, 1.12, 1.45, 1.80, 2.2, 2.6, np.pi], [.72, .69, .46, .34, .33, .10, -.25, -.40, -.45])
+        zh = np.interp(az, [0, .55, .95, 1.12, 1.45, 1.80, 2.2, 2.6, np.pi], [.72, .69, .46, .34, .33, .10, -.32, -.52, -.58])
         return (P[:, 2] - zh).astype(F)
 
     def hair_cap(self, n=9000, k=16, seed=11):
@@ -440,7 +440,9 @@ class Head:
             dr = (np.sin((1 - t) * om) * a + np.sin(t * om) * b) / so
             P.append(HC + dr * .8)
         P = np.stack(P, 1).reshape(-1, 3).astype(F)
-        lift = (HAIR_T * (.25 + .75 * lay)[:, None] * (.55 + .45 * np.sin(np.pi * np.clip(tt[None] * 1.3, 0, 1)))).reshape(-1).astype(F)
+        front = np.clip(-(roots[:, 1] + .15) / .35, 0, 1)            # swept back from the front with a little lift, so it shows from the front
+        lift = (HAIR_T * (.25 + .75 * lay)[:, None] * (.55 + .45 * np.sin(np.pi * np.clip(tt[None] * 1.3, 0, 1))) * (1 + 1.1 * front[:, None]
+                * np.sin(np.pi * np.clip(tt[None] * 1.6, 0, 1)))).reshape(-1).astype(F)
         for _ in range(8):
             P = P - S.grad(self.scalp, P, .004) * (self.scalp(P) - lift)[:, None]
         P = P.reshape(n, k, 3)

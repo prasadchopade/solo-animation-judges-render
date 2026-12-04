@@ -191,8 +191,8 @@ def glasses(hd, m, keep):
             o.location = [float(x) for x in p]; o.rotation_euler = (math.radians(90), 0, 0); keep(o)
 
 
-def lens(c, Rk, rad, mat, power=1.3, ior=1.6, edge=.008, n=9, seg=56):
-    """A magnifier: flat at the back, domed at the front (her eyes come out about 1.2 times bigger: warm, not bug-eyed)."""
+def lens(c, Rk, rad, mat, power=1.0, ior=1.6, edge=.008, n=9, seg=56):
+    """A magnifier: flat at the back, domed at the front (her eyes come out about 1.13 times bigger: warm, not bug-eyed)."""
     R1 = (ior - 1) / power; e0 = math.sqrt(max(R1 * R1 - rad * rad, 1e-6))
     th = np.linspace(0, 2 * np.pi, seg, endpoint=False); rr = [rad * max(i / n, .02) for i in range(n + 1)]; V = []
     for r in rr:
@@ -221,7 +221,7 @@ def ties(hd, m, keep, fur=1.0):
     """The mask's knitted ties round the back of her head, the knot, and the two ends she never wove in."""
     col = (srgb('#a8204f'), srgb('#d4497c'))
     for j, path in enumerate(hd.ties):
-        p, lock = W.along(S.catmull(path, 3), (GH.CORD_R, GH.CORD_R * 1.05, GH.CORD_R), int(240 * fur), locks=3, seed=40 + j, span=(.95, 1.0), start=(0, .03),
+        p, lock = W.along(S.catmull(path, 3), (GH.CORD_R, GH.CORD_R * 1.05, GH.CORD_R), int(300 * fur), locks=3, seed=40 + j, span=(.95, 1.0), start=(0, .03),
                           tight=.12, wave=.0, twist=26.0, k=60)
         keep(bl.strands('g_tie', p, .0050, m['fz'], W.shade(len(p), *col, 41 + j, lock, .3)))
     # the knot: two loops of the same cord, pulled tight
@@ -229,12 +229,12 @@ def ties(hd, m, keep, fur=1.0):
     e1 = np.cross(out, (0, 0, 1)); e1 /= np.linalg.norm(e1); e2 = np.cross(out, e1)
     for j, (a, b) in enumerate(((e1, e2), (e1 * .7 + out * .7, e2))):
         a = a / np.linalg.norm(a); ang = np.linspace(0, 2 * np.pi * 1.15, 30)
-        loop = kc + out * .012 + .030 * (np.cos(ang)[:, None] * a + np.sin(ang)[:, None] * b)
-        p, lock = W.along(loop, (.018, .020, .018), int(160 * fur), locks=3, seed=50 + j, span=(.95, 1.0), start=(0, .03), tight=.12, wave=.0, twist=18.0, k=30)
+        loop = kc + out * .016 + .040 * (np.cos(ang)[:, None] * a + np.sin(ang)[:, None] * b)
+        p, lock = W.along(loop, (.024, .027, .024), int(220 * fur), locks=3, seed=50 + j, span=(.95, 1.0), start=(0, .03), tight=.12, wave=.0, twist=18.0, k=30)
         keep(bl.strands('g_knot', p, .0050, m['fz'], W.shade(len(p), *col, 51 + j, lock, .3)))
     # the two loose ends, hanging, fraying at the tips
     for j, path in enumerate(hd.tie_ends):
-        p, lock = W.along(S.catmull(path, 6), (.017, .017, .016, .014, .010), int(150 * fur), locks=3, seed=60 + j, span=(.82, 1.0), start=(0, .05),
+        p, lock = W.along(S.catmull(path, 6), (.024, .024, .022, .020, .014), int(220 * fur), locks=3, seed=60 + j, span=(.82, 1.0), start=(0, .05),
                           tight=.15, wave=.03, twist=16.0, k=30)
         keep(bl.strands('g_end', p, .0048 * np.concatenate([np.ones(24), np.linspace(1, .4, 6)]), m['fz'], W.shade(len(p), *col, 61 + j, lock, .3)))
 
