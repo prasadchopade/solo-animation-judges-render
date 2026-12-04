@@ -46,13 +46,13 @@ EXPR = dict(
     curtsy=dict(lid_r=.30, lid_l=.30, low_r=.55, low_l=.55, brow_r=.62, brow_l=.62, tilt_r=-.12, tilt_l=-.12, smile=.80, wide=.15, cheek=.80, gaze=(.0, -.30)),
     # at her door
     oh=dict(lid_r=1.08, lid_l=1.09, low_r=.0, low_l=.0, brow_r=1.10, brow_l=1.10, tilt_r=-.10, tilt_l=-.08, open=.48, wide=-.85, purse=.60, smile=.0, cheek=.10),
-    moved=dict(lid_r=.80, lid_l=.78, low_r=.72, low_l=.72, brow_r=.95, brow_l=1.0, tilt_r=-1.15, tilt_l=-1.10, press=.75, chin=1.0, smile=.65, nose=.60,
-               cheek=.85, glint=1, gaze=(-.25, .05)),
+    moved=dict(lid_r=.86, lid_l=.84, low_r=.74, low_l=.74, brow_r=1.0, brow_l=1.05, tilt_r=-1.45, tilt_l=-1.40, press=.80, chin=1.0, smile=.75, nose=.60,
+               cheek=.90, glint=1, gaze=(-.04, .06)),
 )
 
 # how she holds her head for each face: degrees about X (minus = chin up), Y (roll), Z (turn to her left)
 POSE = dict(neutral=(-5, 2, 3), robber=(-12, 4, 6), mischief=(8, -9, -14), giggle=(7, 11, -4), laugh=(-20, -5, 4), caught=(12, 12, 8),
-            tease=(-4, -10, 10), sniff=(-22, 6, -20), wait=(-4, 3, 22), empty=(2, -3, 30), curtsy=(11, -13, 3), oh=(-7, 0, -2), moved=(-14, 9, 16))
+            tease=(-4, -10, 10), sniff=(-22, 6, -20), wait=(-4, 3, 22), empty=(2, -3, 30), curtsy=(11, -13, 3), oh=(-7, 0, -2), moved=(-15, 8, 7))
 
 
 def expr(name, **kw):

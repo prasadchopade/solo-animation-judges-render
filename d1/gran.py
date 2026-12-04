@@ -66,7 +66,7 @@ def materials():
     m['pin'] = M.metal('g_pin', (.10, .10, .11), .32)
     m['lash'] = M.plain('g_lash', srgb('#3b2721'), .6)
     m['wet'] = M.glass('g_wet', (1, 1, 1), .02, 1.33)
-    tm_, tt_ = M.new('g_tear'); M.out(tt_, M.principled(tt_, color=(.90, .96, 1.0), rough=.03, spec=.9, coat=1.0, trans=.45, ior=1.33, emit=(.75, .88, 1), emit_s=.55))
+    tm_, tt_ = M.new('g_tear'); M.out(tt_, M.principled(tt_, color=(.90, .96, 1.0), rough=.03, spec=.9, coat=1.0, trans=.45, ior=1.33, emit=(.75, .88, 1), emit_s=.85))
     m['tear'] = tm_
     m['teeth'] = M.plain('g_teeth', srgb('#efe8d6'), .25, coat=.5, sss=.2)
     m['tongue'] = M.clay('g_tongue', color=srgb('#b4454c'), use_col=False, scale=1.2, rough=.32, sss=.3)
@@ -116,9 +116,9 @@ def lids(hd, E, m, keep):
             if which == 'up':                                          # heavier at the outer corner
                 tap = tap * (1 + .5 * np.clip((pts[:, 0] - c[0]) * s / .12, 0, 1))
             keep(bl.tube_mesh('g_' + which, pts, rad * (.25 + .75 * tap), mat, seg=8))
-        if E.get('glint') and k == 'l':                                # one tear, welling, not falling: she won't let it
-            q = c + GH.EYE_R * 1.0 * (np.cos(np.radians(70)) * e1 + np.sin(np.radians(70)) * e2) + v3(0, -.012, -.004)
-            keep(bl.sculpt('g_tear', S.ellip(tuple(q), (.050, .030, .028)), q - .09, q + .09, .004, m['tear']))
+        if E.get('glint'):                                             # a tear welling on each lower lid, not falling: she won't let it
+            q = c + (GH.EYE_R + .018) * (np.cos(np.radians(80 + 14 * s)) * e1 + np.sin(np.radians(80 + 14 * s)) * e2) + v3(0, -.004, .006)
+            keep(bl.sculpt('g_tear', S.ellip(tuple(q), (.052 if k == 'l' else .040, .026, .026)), q - .09, q + .09, .004, m['tear']))
 
 
 def brows(hd, E, fur, keep):
