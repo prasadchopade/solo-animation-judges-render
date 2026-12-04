@@ -79,7 +79,7 @@ def core():
 POSES = dict(
     stand=dict(r=((-.385, .07, .745), (-.37, .01, .535), 'rest', (0, -.12, -1), (1, .15, 0)),
                l=((.430, .08, .775), (.470, -.16, .790), 'rest', (.05, -1, -.20), (-.6, 0, -.8)), bag='l', lift=0.0, lean=0.0, legs='stand'),
-    giggle=dict(r=((-.29, -.20, .88), (-.10, -.44, 1.17), 'heart', (.30, -.10, .95), (.05, 1, .05)),
+    giggle=dict(r=((-.29, -.20, .86), (-.10, -.44, 1.12), 'heart', (.30, -.10, .95), (.05, 1, .05)),
                 l=((.430, .08, .775), (.470, -.16, .790), 'rest', (.05, -1, -.20), (-.6, 0, -.8)), bag='l', lift=0.0, lean=0.0, legs='stand'),
     laugh=dict(r=((-.445, -.02, .97), (-.41, -.15, 1.23), 'open', (-.14, -.12, 1), (0, -1, .12)),
                l=((.445, -.02, .97), (.41, -.15, 1.23), 'open', (.14, -.12, 1), (0, -1, .12)), bag=None, lift=0.0, lean=-4.0, legs='stand'),
@@ -87,8 +87,8 @@ POSES = dict(
                l=((.37, .06, .78), (.12, -.27, .86), 'rest', (-1, -.15, .05), (0, 1, .1)), bag=None, lift=0.0, lean=-3.0, legs='stand', tissue='r'),
     curtsy=dict(r=((-.385, -.02, .74), (-.44, -.14, .53), 'pinch', (-.25, -.3, -1), (1, .2, 0)),
                 l=((.385, -.02, .74), (.44, -.14, .53), 'pinch', (.25, -.3, -1), (-1, .2, 0)), bag=None, lift=-.06, lean=6.0, legs='curtsy'),
-    rob=dict(r=((-.33, -.12, 1.12), (-.29, -.31, 1.33), 'grip', None, None),
-             l=((.430, .08, .775), (.470, -.16, .790), 'rest', (.05, -1, -.20), (-.6, 0, -.8)), bag='l', lift=.085, lean=7.0, legs='tiptoe'),
+    rob=dict(r=((-.430, .08, .775), (-.470, -.16, .790), 'rest', (-.05, -1, -.20), (.6, 0, -.8)),
+             l=((.455, -.04, 1.12), (.600, -.175, 1.315), 'grip', None, None), bag='r', lift=.085, lean=5.0, legs='tiptoe', aim=(.86, -.30, .42)),
 )
 
 
@@ -170,8 +170,9 @@ def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=N
         kup(A_[0]); info['sleeve_' + k] = A_
         info['wrist_' + k] = wr; info['fore_' + k] = T
         if hp == 'grip':                                                       # the banana hand: points it like a pistol
-            Dv = np.asarray(aim, float); Dv /= np.linalg.norm(Dv)
-            X = -Dv; Y = np.array([0, 0, -1.0]) - (np.array([0, 0, -1.0]) @ X) * X; Y /= np.linalg.norm(Y); Z = np.cross(X, Y)
+            Dv = np.asarray(po.get('aim', aim), float); Dv /= np.linalg.norm(Dv)
+            X = -Dv if sx < 0 else Dv                                          # (a left hand is a mirror image: its index side is +X)
+            Y = np.array([0, 0, -1.0]) - (np.array([0, 0, -1.0]) @ X) * X; Y /= np.linalg.norm(Y); Z = np.cross(X, Y)
             Rm = np.stack([X, Y, Z], 1)
         else:
             Y = np.asarray(fy, float); Y /= np.linalg.norm(Y); f_ = np.asarray(fc, float); f_ = f_ - (f_ @ Y) * Y; f_ /= np.linalg.norm(f_)
@@ -200,11 +201,11 @@ def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=N
     legs(po, m, keep, d, info)
     # ---------------------------------------------------------------- the handbag, over her left forearm, the mugs in it
     if po.get('bag'):
-        bsc = bag_sc or BAG_SC; pm = P.materials(); bag = P.handbag(pm, 'gran_bag')
-        el, wr = np.array(po['l'][0]), np.array(po['l'][1]); hook = el + (wr - el) * .42 - v3(0, 0, .050)        # the handle in the crook of her arm
+        bsc = bag_sc or BAG_SC; pm = P.materials(); bag = P.handbag(pm, 'gran_bag'); bs = 1 if po['bag'] == 'l' else -1
+        el, wr = np.array(po[po['bag']][0]), np.array(po[po['bag']][1]); hook = el + (wr - el) * .42 - v3(0, 0, .050)        # the handle in the crook of her arm
         top = (.40 + .43 + .019) * bsc
         # it hangs from the forearm, front to the front, and rests against her skirt, so its bottom swings out a little
-        Mb = Matrix.Translation([float(a) for a in hook]) @ Matrix.Rotation(R(-18), 4, 'Y') @ Matrix.Rotation(R(-14), 4, 'Z') @ Matrix.Translation((0, 0, -top)) @ Matrix.Scale(bsc, 4)
+        Mb = Matrix.Translation([float(a) for a in hook]) @ Matrix.Rotation(R(-18 * bs), 4, 'Y') @ Matrix.Rotation(R(-14 * bs), 4, 'Z') @ Matrix.Translation((0, 0, -top)) @ Matrix.Scale(bsc, 4)
         bag.matrix_world = Mb; bag.parent = up; bag.matrix_parent_inverse = Matrix.Translation([-float(a) for a in off]); info['bag'] = bag
     root['pose'] = pose; info['up'] = up
     return root, info
@@ -244,26 +245,28 @@ def legs(po, m, keep, d, info):
     lift = po['lift']; kind = po['legs']
     for sx in (-1, 1):
         if kind == 'tiptoe':
-            hip = (sx * .115, .05, .62 + lift); knee = (sx * .12, .00, .34 + lift * .8); ank = (sx * .118, .08, .135); heel_up = 38
+            hip = (sx * .115, .05, .62 + lift); kn = (sx * .12, -.01, .36 + lift * .7); base = np.array([sx * .118, .02, 0]); heel_up = 40
         elif kind == 'curtsy':
             back = sx < 0
-            hip = (sx * .115, .05, .56); knee = (sx * .13, (.10 if back else -.06), .30); ank = (sx * .10, (.26 if back else .05), .10); heel_up = 22 if back else 0
+            hip = (sx * .115, .05, .56); kn = (sx * .13, (.12 if back else -.07), .30); base = np.array([sx * .10, (.24 if back else .02), 0]); heel_up = 28 if back else 0
         else:
-            hip = (sx * .115, .05, .62); knee = (sx * .125, .03, .34); ank = (sx * .118, .06, .10); heel_up = 0
-        L = G.Limb([hip, knee, ank], [.085, .068, .052], smooth=6, k=.02)
-        keep(bl.sculpt('g_leg', lambda Pp, L=L: L.f(Pp), (-.5, -.4, .0), (.5, .5, .75), .0095 * d, m['tights'], uv=L.uv))
-        # the shoe: built flat, turned out a little, the heel lifted about the toe on tiptoe
+            hip = (sx * .115, .05, .62); kn = (sx * .125, .03, .34); base = np.array([sx * .118, .06, 0]); heel_up = 0
+        # the shoe: built flat, turned out a little, the heel lifted about the ball of the foot
         f0 = S.union(S.ellip((0, -.105, .050), (.068, .140, .052)), S.ellip((0, .010, .062), (.064, .095, .066)), S.ellip((0, -.175, .048), (.066, .075, .048)), k=.045)
         f0 = S.inter(f0, S.halfspace((0, 0, -1), -.016), k=.006)
         f0 = S.sub(f0, S.cone((0, .015, .095), (0, .02, .25), .046, .05), k=.01)            # the ankle goes in here
         sole = S.inter(S.grow(f0, .007), S.box((0, -.07, .010), (.12, .25, .012), .005))
         straps = S.inter(S.shell(S.grow(f0, .008), .010), S.union(S.box((0, -.085, .09), (.09, .018, .06)), S.box((0, -.035, .10), (.09, .018, .06))), k=.004)
-        toe = np.array([sx * .118, -.155 + .06, 0]); base = np.array([sx * .118, .06 if kind != 'curtsy' else ank[1], 0])
-        Rz = S.euler(0, 0, sx * 12)
         Mx = Matrix.Translation([float(a) for a in base])
         if heel_up:
-            Mx = Matrix.Translation([float(a) for a in base + np.array([0, -.15, 0])]) @ Matrix.Rotation(R(-heel_up), 4, 'X') @ Matrix.Translation((0, .15, 0))
-        Mx = Mx @ Matrix(np.asarray(Rz, float).tolist()).to_4x4()
+            Mx = Matrix.Translation([float(a) for a in base + np.array([0, -.15, 0])]) @ Matrix.Rotation(R(heel_up), 4, 'X') @ Matrix.Translation((0, .15, 0))
+        Mx = Mx @ Matrix(np.asarray(S.euler(0, 0, sx * 12), float).tolist()).to_4x4()
         for nm, f, mat in (('g_shoe', f0, m['shoe']), ('g_sole', sole, m['sole']), ('g_strap', straps, m['strap'])):
             o = bl.sculpt(nm, f, (-.2, -.3, -.02), (.2, .2, .2), .0055 * d, mat); o.matrix_world = Mx; keep(o)
+        rz, rx = np.radians(sx * 12), np.radians(heel_up)                     # the same move in numpy: where the shoe's ankle opening ends up
+        q = np.array([.015 * -np.sin(rz), .015 * np.cos(rz), .105])
+        q = np.array([q[0], -.15 + (q[1] + .15) * np.cos(rx) - q[2] * np.sin(rx), (q[1] + .15) * np.sin(rx) + q[2] * np.cos(rx)]) if heel_up else q
+        ank = base + q
+        L = G.Limb([hip, kn, tuple(ank)], [.085, .068, .050], smooth=6, k=.02)
+        keep(bl.sculpt('g_leg', lambda Pp, L=L: L.f(Pp), (-.5, -.4, .0), (.5, .5, .75), .0095 * d, m['tights'], uv=L.uv))
         info['ankle_' + ('r' if sx < 0 else 'l')] = ank

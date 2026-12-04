@@ -11,7 +11,7 @@ bl.reset(); R = math.radians
 EX = dict(stand='neutral', giggle='giggle', laugh='laugh', moved='moved', curtsy='curtsy', rob='robber')
 e = A['e'] or EX[A['pose']]
 hr = list(GH.POSE.get(e, (0, 0, 0)))
-if A['pose'] == 'rob' and A['bank']: hr[2] -= 42                       # she points at the teller, and looks round at us
+if A['pose'] == 'rob' and A['bank']: hr[2] += 4                        # she points at the teller, and grins at it
 turn = bl.empty('turn')
 m = GB.materials()
 root, info = GB.build(GH.expr(e), A['pose'], mask=A['mask'], detail=A['detail'], fur=A['fur'], headrot=tuple(hr), m=m)
@@ -21,7 +21,7 @@ if A['pose'] == 'rob' and A['bank']:
     tm = T.materials(); pm = P.materials(tm)
     BL = np.array([1.02, .25, 0]); bank, binfo = F.bank(pm, tm, y=.30, lamp=12.0); bank.location = tuple(BL); bank.parent = turn
     gl = P.teller(pm, 'up', tuple(np.array(binfo['sill']) + BL), tuple(np.array(binfo['bell_top']) + BL), fuzz=2500)
-    root.rotation_euler = (0, 0, R(70)); root.location = (-.34, -.10, 0)
+    root.rotation_euler = (0, 0, R(35)); root.location = (-.48, -.18, 0)
 else:
     root.rotation_euler = (0, 0, R(A['yaw']))
 # the stage: boards under her, the curtain behind
