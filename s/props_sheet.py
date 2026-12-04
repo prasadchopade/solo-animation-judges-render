@@ -20,11 +20,11 @@ def stage(nails=True, table=False):
     return tm, P.materials(tm)
 
 
-def prop_light(c=(0, 0, .2), k=1.0, d=1.0, rim=1.0, foot=1.0, strip=1.0, fill=1.0):
+def prop_light(c=(0, 0, .2), k=1.0, d=1.0, rim=1.0, foot=1.0, strip=1.0, fill=1.0, kelvin=4300):
     """The theatre's light on a small thing at c: a warm spot from the front left, the footlights' glow from below, a red-orange
     rim and a cool rim from behind to cut it from the curtain, a little fill."""
     c = np.array(c, float); k = k * A['key']; bl.world((.030, .030, .045), .42)
-    bl.light('SPOT', tuple(c + np.array((-2.5, -2.6, 2.4)) * d), tuple(c), 1250 * k * d * d, bl.kelvin(4300), .30 * d, spot=34, blend=.55, name='key')
+    bl.light('SPOT', tuple(c + np.array((-2.5, -2.6, 2.4)) * d), tuple(c), 1250 * k * d * d, bl.kelvin(kelvin), .30 * d, spot=34, blend=.55, name='key')
     bl.light('AREA', tuple(c + np.array((2.3, -2.7, .9)) * d), tuple(c), 16 * fill * k * d * d, bl.kelvin(5200), 1.4 * d, name='fill')
     bl.light('AREA', tuple(c + np.array((0, -2.2, -.05)) * d), tuple(c + np.array((0, 0, .15)) * d), 30 * foot * k * d * d, bl.kelvin(2700), 1.6 * d, size_y=.15 * d, name='foot_glow')
     bl.light('AREA', tuple(c + np.array((-1.7, 1.9, 1.3)) * d), tuple(c), 120 * rim * k * d * d, (1, .36, .22), .8 * d, name='rim_red')
@@ -33,10 +33,10 @@ def prop_light(c=(0, 0, .2), k=1.0, d=1.0, rim=1.0, foot=1.0, strip=1.0, fill=1.
     if strip: s_ = bl.light('AREA', tuple(c + np.array((-1.15, -2.3, .55)) * d), tuple(c + np.array((0, 0, .25)) * d), 700 * strip * k * d * d, bl.kelvin(5000), .22 * d, size_y=1.7 * d, name='strip'); s_.visible_diffuse = False   # seen only in reflections: long highlights on glaze and metal
 
 
-def set_light(c=(0, .3, 1.8), k=1.0, spread=44):
+def set_light(c=(0, .3, 1.8), k=1.0, spread=44, kelvin=4300):
     """The master's light on a whole set: the follow spot opened wide, the footlights' glow, light from the wings, the curtain lit."""
     k = k * A['key']; bl.world((.030, .030, .045), .42)
-    bl.light('SPOT', (-1.6, -9.8, 6.2), tuple(c), 6300 * k, bl.kelvin(4300), .25, spot=spread, blend=.35, name='follow')
+    bl.light('SPOT', (-1.6, -9.8, 6.2), tuple(c), 6300 * k, bl.kelvin(kelvin), .25, spot=spread, blend=.35, name='follow')
     bl.light('SPOT', (-.2, -.9, 5.6), (-.1, 2.75, 1.5), 420 * k, (1, .50, .42), .5, spot=58, blend=1.0, name='glow_curtain')
     bl.light('AREA', (-3.0, -4.6, 2.6), tuple(c), 110 * k, bl.kelvin(4200), 1.4, name='side_fill')
     bl.light('AREA', (2.9, -4.2, 3.0), tuple(c), 60 * k, bl.kelvin(5200), 1.4, name='fill_r')
@@ -56,9 +56,9 @@ def family(o):
 # ------------------------------------------------------------------------------------------------ the scenes: each returns [(shot, camera, w, h)]
 def mugs(k):
     tm, pm = stage(False)
-    a = P.mug(pm, 'mug_his', tea=True, steam_k=k, seed=1, lean=(-.02, .03)); a.location = (-.205, .03, 0); a.rotation_euler = (0, 0, R(160))
-    b = P.mug(pm, 'mug_hers', chipped=True, dent=1.0, tea=True, steam_k=k, seed=2, lean=(.02, .03)); b.location = (.20, -.05, 0); b.rotation_euler = (0, 0, R(20))
-    prop_light((0, 0, .22))
+    a = P.mug(pm, 'mug_his', tea=True, steam_k=k, seed=1, lean=(-.02, .03), **P.HIS); a.location = (-.205, .03, 0); a.rotation_euler = (0, 0, R(160))
+    b = P.mug(pm, 'mug_hers', tea=True, steam_k=k, seed=2, lean=(.02, .03), **P.HERS); b.location = (.20, -.05, 0); b.rotation_euler = (0, 0, R(20))
+    prop_light((0, 0, .22), foot=.55, kelvin=5200)                          # a whiter key so white enamel reads white, not cream
     ls = bl.light('AREA', (-.20, -.62, .035), (0, 0, .20), 13 * A['key'], bl.kelvin(5200), 1.0, size_y=.05, name='low_strip'); ls.visible_diffuse = False   # a glossy-only bar low in front: the enamel's walls reflect what's below them
     bl.unlink_light([ls], [o for o in bpy.data.objects if o.name.startswith(('board', 'apron', 'lip', 'nail', 'shell', 'fb'))])
     c = cam((0, -3.30, 1.12), (0, .0, .27), 70, 1.6, (.12, -.16, .22))
@@ -92,11 +92,21 @@ def bank(pose, crop=True):
     return shots
 
 
+def step_light(c=(0, .1, .5)):
+    set_light(c, k=.70, spread=34, kelvin=3700)
+    bl.light('SPOT', (-3.2, -1.0 + c[1], 1.9), (c[0], c[1] + .25, .70), 900 * A['key'], bl.kelvin(3300), .15, spot=40, blend=.5, name='step_rake')   # warm, raking from the wing: the hollows fill with shadow
+
+
 def steps():
-    tm, pm = stage(); F.steps(pm)
-    set_light((0, .1, .5), k=.70, spread=34); bl.light('SPOT', (-3.2, -1.0, 1.9), (0, .35, .70), 900 * A['key'], bl.kelvin(4300), .15, spot=40, blend=.5, name='step_rake')   # raking from the wing: the hollows fill with shadow
-    c = cam((0, -6.0, 2.2), (0, .05, .52), 52, 3.0, (0, .0, .6))
+    tm, pm = stage(); F.steps(pm); step_light()
+    c = cam((-1.55, -5.25, 2.30), (.05, .10, .50), 46, 3.2, (-.35, -.05, .62))
     return [('steps', c, A['sq'], A['sq'])]
+
+
+def bank_steps():
+    tm, pm = stage(table=True); root, info = F.bank(pm, tm, y=.30); st = F.steps(pm); st.location = (0, (.30 - 1.32 - .015) + .55, 0)   # the same steps, slid up to the bank's front
+    set_light((0, .2, 1.5), kelvin=3900); bl.light('SPOT', (-3.2, -1.6, 1.9), (0, -.4, .70), 700 * A['key'], bl.kelvin(3300), .15, spot=40, blend=.5, name='step_rake')
+    return [('bank_steps', cam((0, -12.0, 2.8), (0, .30, 1.90), 74, 4.0, (0, -.4, 1.0)), A['fw'], A['fh'])]
 
 
 def door():
@@ -114,7 +124,7 @@ def signs():
 
 
 SCENES = dict(mugs=lambda: mugs(A['steam']), mugs_thin=lambda: mugs(A['thin']), banana=banana, evidence=evidence, handbag=handbag, bank=lambda: bank('up'), bank_only=lambda: bank('up', False),
-              teller_giggle=lambda: bank('giggle'), teller_ring=lambda: bank('ring'), teller_hover=lambda: bank('hover'), steps=steps, door=door, signs=signs)
+              teller_giggle=lambda: bank('giggle'), teller_ring=lambda: bank('ring'), teller_hover=lambda: bank('hover'), steps=steps, bank_steps=bank_steps, door=door, signs=signs)
 for what in A['what'].split(','):
     try:
         t0 = time.time(); shots = SCENES[what](); bl.log('BUILT', what, round(time.time() - t0, 1))

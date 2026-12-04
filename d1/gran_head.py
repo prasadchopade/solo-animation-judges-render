@@ -26,8 +26,8 @@ EXPR = dict(
     # the bank: planning it, doing it, the giggle she can't hold, the laugh
     robber=dict(lid_r=.74, lid_l=.62, low_r=.60, low_l=.68, brow_r=.92, brow_l=.18, tilt_r=-.30, tilt_l=.55, smile=1.15, wide=.70, open=.18, teeth=1,
                 cheek=1.05, skew=.55, gaze=(.0, .05)),
-    mischief=dict(lid_r=.56, lid_l=.46, low_r=.62, low_l=.70, brow_r=.02, brow_l=.95, tilt_r=.70, tilt_l=-.20, purse=.70, smile=.80, skew=1.0, wide=-.25,
-                  cheek=.80, gaze=(.68, .06)),
+    mischief=dict(lid_r=.76, lid_l=.68, low_r=.50, low_l=.56, brow_r=.02, brow_l=.95, tilt_r=.70, tilt_l=-.20, purse=.70, smile=.80, skew=1.0, wide=-.25,
+                  cheek=.80, gaze=(.72, .05)),
     giggle=dict(squeeze=1, lid_r=.0, lid_l=.0, low_r=1.15, low_l=1.15, brow_r=.70, brow_l=.74, tilt_r=-.55, tilt_l=-.52, press=1.0, smile=1.0, wide=.35,
                 cheek=1.25, puff=.60, chin=.35, skew=.12),
     laugh=dict(squeeze=1, lid_r=.0, lid_l=.0, low_r=1.15, low_l=1.15, brow_r=.78, brow_l=.82, tilt_r=-.10, tilt_l=-.08, open=.90, wide=.85, smile=1.30,
@@ -43,16 +43,17 @@ EXPR = dict(
     wait=dict(lid_r=.90, lid_l=.90, low_r=.30, low_l=.30, brow_r=.60, brow_l=.64, tilt_r=-.40, tilt_l=-.38, smile=.55, cheek=.55, gaze=(.55, .16)),
     empty=dict(lid_r=.58, lid_l=.58, low_r=.36, low_l=.36, brow_r=.42, brow_l=.42, tilt_r=-.05, tilt_l=-.05, smile=.30, press=.70, cheek=.35, chin=.05,
                gaze=(.06, -.46)),
-    curtsy=dict(lid_r=.30, lid_l=.30, low_r=.55, low_l=.55, brow_r=.62, brow_l=.62, tilt_r=-.12, tilt_l=-.12, smile=.80, wide=.15, cheek=.80, gaze=(.0, -.30)),
+    curtsy=dict(lid_r=.80, lid_l=.80, low_r=.52, low_l=.52, brow_r=.58, brow_l=.58, tilt_r=-.22, tilt_l=-.22, smile=.80, wide=.15, cheek=.80,
+                gaze=(.0, .10)),                                      # she curtsies to you: the one face that looks straight at you
     # at her door
     oh=dict(lid_r=1.08, lid_l=1.09, low_r=.0, low_l=.0, brow_r=1.10, brow_l=1.10, tilt_r=-.10, tilt_l=-.08, open=.48, wide=-.85, purse=.60, smile=.0, cheek=.10),
-    moved=dict(lid_r=.80, lid_l=.78, low_r=.80, low_l=.80, brow_r=.85, brow_l=.88, tilt_r=-1.0, tilt_l=-.95, press=.80, chin=1.0, smile=.50, nose=.60,
-               cheek=.80, glint=1, gaze=(-.30, .06)),
+    moved=dict(lid_r=.86, lid_l=.84, low_r=.74, low_l=.74, brow_r=1.0, brow_l=1.05, tilt_r=-1.45, tilt_l=-1.40, press=.80, chin=1.0, smile=.75, nose=.60,
+               cheek=.90, glint=1, gaze=(-.04, .06)),
 )
 
 # how she holds her head for each face: degrees about X (minus = chin up), Y (roll), Z (turn to her left)
 POSE = dict(neutral=(-5, 2, 3), robber=(-12, 4, 6), mischief=(8, -9, -14), giggle=(7, 11, -4), laugh=(-20, -5, 4), caught=(12, 12, 8),
-            tease=(-4, -10, 10), sniff=(-22, 6, -20), wait=(-4, 3, 22), empty=(2, -3, 30), curtsy=(11, -13, 3), oh=(-7, 0, -2), moved=(-17, 6, 18))
+            tease=(-4, -10, 10), sniff=(-22, 6, -20), wait=(-4, 3, 22), empty=(2, -3, 30), curtsy=(11, -13, 3), oh=(-7, 0, -2), moved=(-15, 8, 7))
 
 
 def expr(name, **kw):
@@ -71,7 +72,7 @@ KC = v3(0, .05, .18)                 # the knit's rows and columns are counted f
 GAUGE = 2 * np.pi * .72 / 68         # 68 stitches round her head
 BUN_D = norm((0, .45, 1))            # where the bun comes out
 BUN_C = v3(0, .05, .20)
-BUN_A = .36                          # the hole's size, as an angle from BUN_C
+BUN_A = .44                          # the hole's size, as an angle from BUN_C
 
 
 def snap(f, pts, it=10, off=0.0):
@@ -307,7 +308,6 @@ class Head:
     # ==================================================================== the glasses
     def _glasses(self):
         """Big round frames, a little crooked, resting on her nose and pushed out by her cheeks and the knit."""
-        e = self.E
         self.RL, self.RR = .200, .031                                 # lens radius, rim thickness
         R = S.euler(-8, 3.5, 0)                                       # tilted in at the bottom; crooked
         sep, x0 = .330, .004
@@ -373,7 +373,7 @@ class Head:
 
     # ==================================================================== the bun
     def bun(self):
-        """Where the bun sits: its base centre on the scalp, its axis, its radius."""
+        """Where the bun sits: its base centre on the scalp, and its axis (gran.bun winds the hair)."""
         d = BUN_D
         top = snap(self.under, [BUN_C + d * .75])[0]
         return top, d
