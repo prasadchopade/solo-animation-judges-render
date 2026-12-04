@@ -338,6 +338,66 @@
    "text": "Sustained.",
    "gap": 0.0,
    "speed": 0.9
+  },
+  "w_hook": {
+   "who": "narrator",
+   "text": "Every Friday, this little grandma robs the same bank with a banana.",
+   "gap": 0.3
+  },
+  "w_back": {
+   "who": "narrator",
+   "text": "Then she gives it back and waits for the police.",
+   "gap": 0.3
+  },
+  "w_vote1": {
+   "who": "narrator",
+   "text": "But it has to be all five, so it's down to you.",
+   "gap": 0.4
+  },
+  "w_turn": {
+   "who": "narrator",
+   "text": "Then you made it legal, so nobody comes for a lady with a banana.",
+   "gap": 0.0,
+   "speed": 0.98
+  },
+  "w_why": {
+   "who": "narrator",
+   "text": "That evening, he comes to see why.",
+   "gap": 0.4,
+   "speed": 0.98
+  },
+  "r_chatty": {
+   "who": "chatty",
+   "text": "Guilty.",
+   "gap": 0.0
+  },
+  "r_grock": {
+   "who": "grock",
+   "text": "Guilty.",
+   "gap": 0.0
+  },
+  "r_clause": {
+   "who": "clause",
+   "text": "Guilty.",
+   "gap": 0.0
+  },
+  "r_gem": {
+   "who": "gem",
+   "text": "Guilty.",
+   "gap": 0.0
+  },
+  "r_mini": {
+   "who": "mini",
+   "text": "Two mugs?",
+   "gap": 0.0,
+   "speed": 0.94
+  },
+  "g4_stick": {
+   "who": "grandma",
+   "text": "Stick 'em up, dear.",
+   "how": "A little giggle she tries to hide behind her hand comes first; then grand and theatrical, chin up, thrilled with herself; not scary at all.",
+   "laugh": true,
+   "gap": 0.3
   }
  },
  "narrator_units": [
@@ -534,6 +594,56 @@
      "speed": 0.96
     }
    }
+  },
+  "v4_nar": {
+   "engine": "kokoro",
+   "who": "narrator",
+   "voice": "af_heart",
+   "lang": "a",
+   "units": "v4_narrator",
+   "takes": 4
+  },
+  "v4_robots": {
+   "engine": "kokoro",
+   "who": "judges",
+   "units": "v4_robots",
+   "takes": 2,
+   "lang": "a",
+   "voices": {
+    "chatty": {
+     "voice": "am_liam,af_bella",
+     "lang": "a",
+     "speed": 1.08
+    },
+    "grock": {
+     "voice": "am_onyx",
+     "lang": "a",
+     "speed": 0.96
+    },
+    "clause": {
+     "voice": "bf_emma,bm_daniel,bm_daniel",
+     "lang": "b",
+     "speed": 0.94
+    },
+    "gem": {
+     "voice": "af_aoede",
+     "lang": "a",
+     "speed": 1.08
+    },
+    "mini": {
+     "voice": "bf_isabella,af_nicole",
+     "lang": "a",
+     "speed": 0.96
+    }
+   }
+  },
+  "v4_gran": {
+   "engine": "qwen",
+   "who": "grandma",
+   "units": "v4_gran",
+   "takes": 6,
+   "laugh_takes": 6,
+   "lang": "b"
   }
  },
  "qwen_passage_how": "She starts amused, trying not to laugh, and a small giggle gets out after the first sentence. From 'You made it legal' on she is plain, calm and gentle, the calmest voice in the room, and she ends very quietly. Never like an announcer, never selling.",
@@ -573,5 +683,22 @@
   "j_mini",
   "j_gem2",
   "j_sustained"
+ ],
+ "v4_narrator": [
+  "w_hook",
+  "w_back",
+  "w_vote1",
+  "w_turn",
+  "w_why"
+ ],
+ "v4_robots": [
+  "r_chatty",
+  "r_grock",
+  "r_clause",
+  "r_gem",
+  "r_mini"
+ ],
+ "v4_gran": [
+  "g4_stick"
  ]
 }

@@ -1,0 +1,211 @@
+{
+ "secs": 58.62,
+ "gran": "v3_gran_clone",
+ "officer": "v3_off_qwen",
+ "events": [
+  {
+   "id": "hook1",
+   "t": 0.0,
+   "what": "narrator",
+   "secs": 2.67
+  },
+  {
+   "id": "hook2",
+   "t": 3.07,
+   "what": "narrator",
+   "secs": 0.87
+  },
+  {
+   "id": "gran_stick",
+   "t": 4.24,
+   "what": "frank",
+   "secs": 1.97
+  },
+  {
+   "id": "bell",
+   "t": 6.31,
+   "what": "sound",
+   "secs": 1.1
+  },
+  {
+   "id": "steps",
+   "t": 6.71,
+   "what": "picture",
+   "note": "steps slide in, she sits, boots"
+  },
+  {
+   "id": "off_silent",
+   "t": 7.31,
+   "what": "frank",
+   "secs": 3.37
+  },
+  {
+   "id": "gran_trouble",
+   "t": 10.92,
+   "what": "frank",
+   "secs": 1.49
+  },
+  {
+   "id": "tink",
+   "t": 12.51,
+   "what": "sound",
+   "secs": 0.5
+  },
+  {
+   "id": "gem1",
+   "t": 12.81,
+   "what": "gem",
+   "secs": 1.0
+  },
+  {
+   "id": "mini",
+   "t": 13.96,
+   "what": "mini",
+   "secs": 1.39
+  },
+  {
+   "id": "gem2",
+   "t": 15.5,
+   "what": "gem",
+   "secs": 0.68
+  },
+  {
+   "id": "vote1",
+   "t": 16.68,
+   "what": "narrator",
+   "secs": 1.03
+  },
+  {
+   "id": "vote1b",
+   "t": 18.06,
+   "what": "narrator",
+   "secs": 0.78
+  },
+  {
+   "id": "vote2",
+   "t": 19.34,
+   "what": "narrator",
+   "secs": 2.91
+  },
+  {
+   "id": "vote3",
+   "t": 22.64,
+   "what": "narrator",
+   "secs": 1.76
+  },
+  {
+   "id": "if_not",
+   "t": 27.41,
+   "what": "picture",
+   "note": "IF NOT GUILTY… 0 ROBBERIES; FRIDAY; the teller stops above the bell"
+  },
+  {
+   "id": "turn1",
+   "t": 28.21,
+   "what": "narrator",
+   "secs": 1.16
+  },
+  {
+   "id": "turn2",
+   "t": 29.86,
+   "what": "narrator",
+   "secs": 2.0
+  },
+  {
+   "id": "rude1",
+   "t": 33.86,
+   "what": "narrator",
+   "secs": 1.4
+  },
+  {
+   "id": "rude2",
+   "t": 35.66,
+   "what": "narrator",
+   "secs": 0.87
+  },
+  {
+   "id": "leaves",
+   "t": 36.73,
+   "what": "picture",
+   "note": "she leaves his mug and goes"
+  },
+  {
+   "id": "dusk",
+   "t": 37.43,
+   "what": "picture",
+   "note": "FRIDAY, 6 PM: his boots, his watch, the mug"
+  },
+  {
+   "id": "mugs",
+   "t": 37.93,
+   "what": "narrator",
+   "secs": 1.11
+  },
+  {
+   "id": "fridays",
+   "t": 39.44,
+   "what": "narrator",
+   "secs": 1.46
+  },
+  {
+   "id": "root1",
+   "t": 41.4,
+   "what": "narrator",
+   "secs": 0.78
+  },
+  {
+   "id": "root2",
+   "t": 42.63,
+   "what": "narrator",
+   "secs": 2.3
+  },
+  {
+   "id": "tuesday",
+   "t": 45.43,
+   "what": "picture",
+   "note": "TUESDAY, her door"
+  },
+  {
+   "id": "doorbell",
+   "t": 45.73,
+   "what": "sound",
+   "secs": 1.4
+  },
+  {
+   "id": "off_stick",
+   "t": 46.23,
+   "what": "frank",
+   "secs": 1.68
+  },
+  {
+   "id": "gran_laugh",
+   "t": 48.12,
+   "what": "frank",
+   "secs": 4.28
+  },
+  {
+   "id": "off_know",
+   "t": 52.7,
+   "what": "frank",
+   "secs": 0.69
+  },
+  {
+   "id": "off_asked",
+   "t": 53.69,
+   "what": "frank",
+   "secs": 1.25
+  },
+  {
+   "id": "gran_rather",
+   "t": 55.24,
+   "what": "frank",
+   "secs": 1.58
+  },
+  {
+   "id": "biscuit",
+   "t": 57.22,
+   "what": "picture",
+   "note": "GROCK slides a biscuit; the mirror: two backs, two mugs"
+  }
+ ]
+}
