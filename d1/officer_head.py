@@ -26,8 +26,8 @@ EXPR = dict(
     # on duty
     polite=dict(lid_r=.79, lid_l=.78, low_r=.32, low_l=.31, brow_r=.46, brow_l=.50, tilt_r=-.34, tilt_l=-.32, smile=.48, wide=.06, cheek=.42, skew=.06,
                 gaze=(0.0, .02)),
-    halflaugh=dict(lid_r=.82, lid_l=.86, low_r=.82, low_l=.74, brow_r=.82, brow_l=.70, tilt_r=-.52, tilt_l=-.38, smile=1.10, wide=.48, press=.70, skew=.55,
-                   cheek=1.15, puff=.55, dimple=1.0, gaze=(-.20, -.22)),
+    halflaugh=dict(lid_r=.84, lid_l=.88, low_r=.95, low_l=.86, brow_r=.90, brow_l=.78, tilt_r=-.55, tilt_l=-.42, smile=1.15, wide=.46, press=.55, open=.05,
+                   teeth=1, skew=.55, cheek=1.25, puff=.45, nose=.30, dimple=1.0, gaze=(-.20, -.24)),
     mug=dict(lid_r=.80, lid_l=.79, low_r=.22, low_l=.22, brow_r=.54, brow_l=.58, tilt_r=-.55, tilt_l=-.50, smile=.02, open=.05, wide=-.12, cheek=.14, skew=.0,
              gaze=(.04, -.46)),
     # at her door, in the mask
@@ -126,7 +126,7 @@ class Head:
         for s, b in ((-1, e['brow_r']), (1, e['brow_l'])):
             z0 = .445 + .085 * b
             u = S.union(u, S.tube([(s * .10, -.622, z0 - .02), (s * .27, -.630, z0 + .02), (s * .46, -.51, z0 - .03)], [.040, .046, .034]), k=.12)
-        u = S.union(u, S.cone((0, .09, -.62), (0, .14, -1.95), .300, .318), k=.18)                                       # a long neck
+        u = S.union(u, S.cone((0, .10, -.62), (0, .14, -1.95), .272, .314), k=.18)                                       # a long neck, slimmer under the skull
         u = S.union(u, S.ellip((0, -.200, -1.30), (.040, .036, .055)), k=.06)                                            # his Adam's apple
         self.under = u
         base = u
@@ -260,7 +260,7 @@ class Head:
 
     def hairline(self, az):
         a = np.abs(az)
-        h = np.interp(a, [0, .40, .62, .85, 1.05, 1.17, 1.25, 1.33, 1.42, 1.62, 1.85, 2.20, 2.70, np.pi], [.64, .67, .61, .46, .28, .14, .08, .26, .44, .44, .10, -.25, -.52, -.60])
+        h = np.interp(a, [0, .40, .62, .85, 1.05, 1.17, 1.25, 1.33, 1.42, 1.62, 1.85, 2.15, 2.45, 2.80, np.pi], [.64, .67, .61, .46, .28, .14, .08, .26, .44, .44, -.05, -.48, -.86, -.98, -1.01])
         if not self.capped:                                            # a soft fringe, swept off the parting to his left, over his forehead
             f = np.interp(az, [-.42, -.28, 0, .30, .55, .78, .95], [0, .05, .11, .15, .16, .11, 0])
             h = h - f
