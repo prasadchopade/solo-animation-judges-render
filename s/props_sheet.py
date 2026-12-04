@@ -6,25 +6,38 @@ import sys, os, json, time, traceback; sys.path.insert(0, os.getcwd())
 import numpy as np, bpy, math
 from jl import bl, sdf as S, mats as M
 from d1 import theatre as T, props as P, flats as F
-A = bl.args(what='mugs', sq=1080, fw=1080, fh=1920, spp=64, name='p', npz=0, fuzz=4000, steam=1.0, thin=.30, foot=26.0, key=1.0)
+A = bl.args(what='mugs', sq=1080, fw=1080, fh=1920, spp=64, name='p', npz=0, fuzz=4000, steam=1.0, thin=.30, foot=26.0, key=1.0, dof=3.0)
 R = math.radians
 GRADE = dict(vignette=.26, lift=(.010, .011, .015), threshold=1.35, glow=.085, slope=1.06, power=1.10, sat=1.10, grain=.0085)
 LOG = {}
 
 
+def calm_boards():
+    """The stage boards for these stills: a fine grain running along each board, each board its own tone, no big dark rings
+    (theatre.py's own boards, under shallow focus, smeared into streaks that read as leaf shadows)."""
+    m, t = M.new('p_boards_calm'); co = M.coord(t); rnd = M.nd(t, 'ShaderNodeObjectInfo').outputs['Random']
+    g = M.noise(t, M.nd(t, 'ShaderNodeVectorMath', {0: co, 1: (34.0, 1.2, 34.0)}, operation='MULTIPLY'), 3.0, 5, .65)
+    base = M.mixc(t, M.maprange(t, g.outputs[0], .3, .7).outputs[0], S.srgb('#734a2c'), S.srgb('#9c6b41')); base = M.mixc(t, 1.0, base, M.mixc(t, rnd, (.86, .84, .82), (1.08, 1.06, 1.04)), 'MULTIPLY')
+    M.out(t, M.principled(t, color=base, rough=M.maprange(t, g.outputs[0], .3, .7, .48, .62), spec=.3, coat=.06, normal=M.bump(t, g, .15, .004))); return m
+
+
 def stage(nails=True, table=False):
     bl.reset(); tm = T.build(T.materials(), foot_power=A['foot'])
+    cb = calm_boards(); ap = M.plain('p_apron_plain', S.srgb('#1b1613'), .85, spec=.2, bump_s=.12, scale=3)
+    for o in bpy.data.objects:                                                  # in these scenes only: calm boards, a plain dark apron
+        if o.name.startswith('board') and o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(cb)
+        if o.name.startswith('apron') and o.type == 'MESH': o.data.materials.clear(); o.data.materials.append(ap)
     if table: T.sewing_table(tm)                                            # what the theatre stands on, seen below the stage
     for o in bpy.data.objects:
         if o.name.startswith('nail') and not nails: o['off'] = 1                # in close-ups the floor's nail heads read as specks
     return tm, P.materials(tm)
 
 
-def prop_light(c=(0, 0, .2), k=1.0, d=1.0, rim=1.0, foot=1.0, strip=1.0, fill=1.0, kelvin=4300):
+def prop_light(c=(0, 0, .2), k=1.0, d=1.0, rim=1.0, foot=1.0, strip=1.0, fill=1.0, kelvin=4300, soft=.30):
     """The theatre's light on a small thing at c: a warm spot from the front left, the footlights' glow from below, a red-orange
     rim and a cool rim from behind to cut it from the curtain, a little fill."""
     c = np.array(c, float); k = k * A['key']; bl.world((.030, .030, .045), .42)
-    bl.light('SPOT', tuple(c + np.array((-2.5, -2.6, 2.4)) * d), tuple(c), 1250 * k * d * d, bl.kelvin(kelvin), .30 * d, spot=34, blend=.55, name='key')
+    bl.light('SPOT', tuple(c + np.array((-2.5, -2.6, 2.4)) * d), tuple(c), 1250 * k * d * d, bl.kelvin(kelvin), soft * d, spot=34, blend=.55, name='key')
     bl.light('AREA', tuple(c + np.array((2.3, -2.7, .9)) * d), tuple(c), 16 * fill * k * d * d, bl.kelvin(5200), 1.4 * d, name='fill')
     bl.light('AREA', tuple(c + np.array((0, -2.2, -.05)) * d), tuple(c + np.array((0, 0, .15)) * d), 30 * foot * k * d * d, bl.kelvin(2700), 1.6 * d, size_y=.15 * d, name='foot_glow')
     bl.light('AREA', tuple(c + np.array((-1.7, 1.9, 1.3)) * d), tuple(c), 120 * rim * k * d * d, (1, .36, .22), .8 * d, name='rim_red')
@@ -46,7 +59,7 @@ def set_light(c=(0, .3, 1.8), k=1.0, spread=44, kelvin=4300):
 
 
 def cam(loc, tgt, lens, fstop, focus):
-    return bl.camera(tuple(float(v) for v in loc), tuple(float(v) for v in tgt), lens, fstop=fstop, focus=tuple(float(v) for v in focus) if np.ndim(focus) else focus)
+    return bl.camera(tuple(float(v) for v in loc), tuple(float(v) for v in tgt), lens, fstop=fstop * A['dof'], focus=tuple(float(v) for v in focus) if np.ndim(focus) else focus)
 
 
 def family(o):
@@ -58,9 +71,7 @@ def mugs(k):
     tm, pm = stage(False)
     a = P.mug(pm, 'mug_his', tea=True, steam_k=k, seed=1, lean=(-.02, .03), **P.HIS); a.location = (-.205, .03, 0); a.rotation_euler = (0, 0, R(160))
     b = P.mug(pm, 'mug_hers', tea=True, steam_k=k, seed=2, lean=(.02, .03), **P.HERS); b.location = (.20, -.05, 0); b.rotation_euler = (0, 0, R(20))
-    prop_light((0, 0, .22), foot=.55, kelvin=5200)                          # a whiter key so white enamel reads white, not cream
-    ls = bl.light('AREA', (-.20, -.62, .035), (0, 0, .20), 13 * A['key'], bl.kelvin(5200), 1.0, size_y=.05, name='low_strip'); ls.visible_diffuse = False   # a glossy-only bar low in front: the enamel's walls reflect what's below them
-    bl.unlink_light([ls], [o for o in bpy.data.objects if o.name.startswith(('board', 'apron', 'lip', 'nail', 'shell', 'fb'))])
+    prop_light((0, 0, .22), foot=.55, kelvin=5200, soft=1.1, strip=0)          # a whiter, bigger, softer key: white enamel, a soft highlight
     c = cam((0, -3.30, 1.12), (0, .0, .27), 70, 1.6, (.12, -.16, .22))
     return [('mugs' if k >= .99 else 'mugs_thin', c, A['sq'], A['sq'])]
 
@@ -84,7 +95,7 @@ def handbag():
 
 
 def bank(pose, crop=True):
-    tm, pm = stage(table=True); root, info = F.bank(pm, tm, y=.30); P.teller(pm, pose, info['sill'], info['bell_top'], fuzz=A['fuzz'])
+    tm, pm = stage(table=True); root, info = F.bank(pm, tm, y=.30); P.teller(pm, pose, info['sill'], info['bell_top'], fuzz=A['fuzz'], sleeves=True)
     set_light((0, .3, 2.1)); shots = []
     if pose == 'up': shots.append(('bank', cam((0, -12.0, 2.8), (0, .30, 1.90), 74, 4.0, (0, .1, 2.0)), A['fw'], A['fh']))
     bl.light('AREA', (-1.2, -2.6, 3.4), (0, .2, 2.3), 60 * A['key'], bl.kelvin(4300), .9, name='window_key')

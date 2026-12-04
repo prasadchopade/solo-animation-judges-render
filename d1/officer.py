@@ -549,15 +549,15 @@ def jumper(keep, m, d, info):
 
 
 def whistle(keep, m, dropj):
-    """A plain nickel whistle hanging on the end of the chain, on his right breast pocket's flap."""
-    p, n = dropj([(-.236, 2.192)]); p, n = p[0], n[0]
-    ax = np.array([1.0, 0, 0]); ax = ax - (ax @ n) * n; ax /= np.linalg.norm(ax); up = np.cross(n, ax); up = up if up[2] > 0 else -up
-    c = p + n * .036
-    keep(bl.lathe('o_whistle', [(.001, -.030), (.014, -.030), (.020, -.026), (.022, -.016), (.022, .016), (.020, .026), (.014, .030), (.001, .030)], m['steel'], seg=24, loc=tuple(c), R=S.frame(ax)))
-    keep(bl.tube_mesh('o_whistle', [c + ax * .020 + up * .004, c + ax * .066 + up * .004], .011, m['steel'], seg=12, squash=.45))
-    ring = [c + up * .033 + .010 * (np.cos(a) * ax + np.sin(a) * up) for a in np.linspace(0, 2 * np.pi, 14, endpoint=False)]
-    keep(bl.tube_mesh('o_whistle', ring, .0028, m['steel'], seg=6, closed=True))
-    keep(bl.tube_mesh('o_chain', [c + up * .043, c + up * .060 + ax * .004], .0030, m['btn'], seg=6))
+    """A plain nickel whistle hanging on the end of the chain, below his right breast pocket's flap. Big enough to read."""
+    p, n = dropj([(-.236, 2.165)]); p, n = p[0], n[0]
+    ax = np.array([1.0, 0, -.45]); ax = ax - (ax @ n) * n; ax /= np.linalg.norm(ax); up = np.cross(n, ax); up = up if up[2] > 0 else -up
+    c = p + n * .050; wm = M.metal('o_whistle', (.90, .90, .92), .30, .08)
+    keep(bl.lathe('o_whistle', [(.001, -.046), (.021, -.046), (.031, -.040), (.034, -.026), (.034, .026), (.031, .040), (.021, .046), (.001, .046)], wm, seg=28, loc=tuple(c), R=S.frame(ax)))
+    keep(bl.tube_mesh('o_whistle', [c + ax * .030 + up * .007, c + ax * .100 + up * .007], .016, wm, seg=12, squash=.45))
+    ring = [c - ax * .020 + up * .050 + .013 * (np.cos(a) * ax + np.sin(a) * up) for a in np.linspace(0, 2 * np.pi, 14, endpoint=False)]
+    keep(bl.tube_mesh('o_whistle', ring, .0034, wm, seg=6, closed=True))
+    keep(bl.tube_mesh('o_chain', [c - ax * .020 + up * .063, c - ax * .016 + up * .088], .0032, m['btn'], seg=6))
 
 
 def belt_and_cuffs(keep, m, d, jo, dropj):

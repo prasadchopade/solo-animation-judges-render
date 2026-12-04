@@ -220,7 +220,7 @@ def build(E, pose='stand', mask='bandit', detail=1.0, fur=1.0, headrot=None, m=N
         if strap != 1.0: short_strap(bag, pm, strap)
         if mug_lean:                                                       # her arm between the mugs: each leans a little further out
             for o in list(bag.children):
-                for nm_, a_ in (('gran_bag_mug_a', (-.163, .362, 180, -6 - mug_lean, 3)), ('gran_bag_mug_b', (.160, .372, 0, 6 + mug_lean, 3))):
+                for nm_, a_ in (('gran_bag_mug_a', (-.163, .362, 180, -6 - mug_lean, 9)), ('gran_bag_mug_b', (.160, .372, 0, 6 + mug_lean, 9))):   # (props' new V: lean 16, fwd 9)
                     if o.name == nm_ or o.name.startswith(nm_ + '.'): o.matrix_world = Matrix(np.asarray(P.mug_in_bag(*a_)).tolist())
         # the handle over her forearm, hook_at along it (rest = how far it rides up from the arm's middle: .093 puts it on top of the sleeve;
         # the defaults, .70 and -.065, are the first hang, so stills that don't ask for another are unchanged)

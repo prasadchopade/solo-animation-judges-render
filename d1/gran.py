@@ -145,7 +145,7 @@ def lids(hd, E, m, keep):
                     i = int((1 - u) * 25) if s > 0 else int(u * 25); q0 = pts[i]; o_ = q0 - c; o_ /= np.linalg.norm(o_)   # (the outer corner is ph near 0 on her left eye)
                     ln = .040 + .030 * (j / 5)
                     lash = [q0, q0 + o_ * ln * .55 + v3(s * .010, -.012, .010), q0 + o_ * ln + v3(s * .025, -.010, .028)]
-                    keep(bl.tube_mesh('g_lash', S.catmull(lash, 4), [.0060, .0040, .0012], mat, seg=6))
+                    lp = S.catmull(lash, 4); keep(bl.tube_mesh('g_lash', lp, np.interp(np.linspace(0, 1, len(lp)), [0, .5, 1], [.0060, .0040, .0012]), mat, seg=6))
         if E.get('glint'):                                             # a tear welling on each lower lid, not falling: she won't let it
             q = c + (GH.EYE_R + .018) * (np.cos(np.radians(80 + 14 * s)) * e1 + np.sin(np.radians(80 + 14 * s)) * e2) + v3(0, -.004, .006)
             keep(bl.sculpt('g_tear', S.ellip(tuple(q), (.052 if k == 'l' else .040, .026, .026)), q - .09, q + .09, .004, m['tear']))
@@ -170,7 +170,7 @@ def brow_line(hd, fur, keep):
         az = np.linspace(.10, .60, 14) * s; el = np.interp(np.abs(az), np.abs(tq[:, 0]), tq[:, 1]) + .055
         path = np.array([hd.onq((a, e), hd.f, .0) for a, e in zip(az, el)])
         nn = S.grad(hd.f, path.astype(np.float32), .01); path = path + nn * .012
-        b, lock = W.along(path, GH.Head.BROW_R * .8, int(700 * fur), locks=10, seed=(3 if k == 'r' else 8) + 20, span=(.30, .55), start=(0, .72), tight=.5,
+        b, lock = W.along(path, tuple(r_ * .8 for r_ in GH.Head.BROW_R), int(700 * fur), locks=10, seed=(3 if k == 'r' else 8) + 20, span=(.30, .55), start=(0, .72), tight=.5,
                           wave=.16, freq=4, twist=.8, k=12)
         keep(bl.strands('g_brow', b, .0060 * np.linspace(1, .25, 12), fb, W.shade(len(b), srgb('#6f7379'), srgb('#c4c7cb'), 3 if k == 'r' else 8, lock)))
 
@@ -184,7 +184,7 @@ def wool_switch(m):
         if at is None: continue
         hsv = nt.nodes.new('ShaderNodeHueSaturation'); hsv.inputs['Saturation'].default_value = .10; hsv.inputs['Value'].default_value = .16
         hsv.inputs['Fac'].default_value = 0.0
-        for l in list(at.outputs['Color'].links):
+        for l in list(getattr(at.outputs['Color'], 'links', [])):
             to = l.to_socket; nt.links.remove(l); nt.links.new(hsv.outputs['Color'], to)
         nt.links.new(at.outputs['Color'], hsv.inputs['Color']); nodes.append(hsv)
 
