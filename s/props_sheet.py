@@ -19,17 +19,17 @@ def stage(nails=True):
     return tm, P.materials(tm)
 
 
-def prop_light(c=(0, 0, .2), k=1.0, d=1.0, rim=1.0, foot=1.0):
+def prop_light(c=(0, 0, .2), k=1.0, d=1.0, rim=1.0, foot=1.0, strip=1.0, fill=1.0):
     """The theatre's light on a small thing at c: a warm spot from the front left, the footlights' glow from below, a red-orange
     rim and a cool rim from behind to cut it from the curtain, a little fill."""
     c = np.array(c, float); k = k * A['key']; bl.world((.030, .030, .045), .42)
     bl.light('SPOT', tuple(c + np.array((-1.7, -3.3, 2.5)) * d), tuple(c), 1250 * k * d * d, bl.kelvin(4300), .30 * d, spot=34, blend=.55, name='key')
-    bl.light('AREA', tuple(c + np.array((2.3, -2.7, .9)) * d), tuple(c), 40 * k * d * d, bl.kelvin(5200), 1.4 * d, name='fill')
-    bl.light('AREA', tuple(c + np.array((0, -2.2, -.05)) * d), tuple(c + np.array((0, 0, .15)) * d), 50 * foot * k * d * d, bl.kelvin(2700), 1.6 * d, size_y=.15 * d, name='foot_glow')
+    bl.light('AREA', tuple(c + np.array((2.3, -2.7, .9)) * d), tuple(c), 16 * fill * k * d * d, bl.kelvin(5200), 1.4 * d, name='fill')
+    bl.light('AREA', tuple(c + np.array((0, -2.2, -.05)) * d), tuple(c + np.array((0, 0, .15)) * d), 30 * foot * k * d * d, bl.kelvin(2700), 1.6 * d, size_y=.15 * d, name='foot_glow')
     bl.light('AREA', tuple(c + np.array((-1.7, 1.9, 1.3)) * d), tuple(c), 120 * rim * k * d * d, (1, .36, .22), .8 * d, name='rim_red')
     bl.light('AREA', tuple(c + np.array((1.6, 1.8, 1.7)) * d), tuple(c), 140 * rim * k * d * d, bl.kelvin(5400), .8 * d, name='rim_cool')
     bl.light('SPOT', (-.2, -.9, 5.6), (-.1, 2.75, 1.5), 420 * k, (1, .50, .42), .5, spot=58, blend=1.0, name='glow_curtain')
-    bl.light('AREA', tuple(c + np.array((-1.1, -2.1, 1.5)) * d), tuple(c), 55 * k * d * d, bl.kelvin(5000), .28 * d, size_y=1.3 * d, name='strip')   # a tall soft light: long highlights on glaze and metal
+    if strip: s_ = bl.light('AREA', tuple(c + np.array((-1.1, -2.1, 1.5)) * d), tuple(c), 700 * strip * k * d * d, bl.kelvin(5000), .24 * d, size_y=1.2 * d, name='strip'); s_.visible_diffuse = False   # seen only in reflections: long highlights on glaze and metal
 
 
 def set_light(c=(0, .3, 1.8), k=1.0, spread=44):
@@ -63,13 +63,12 @@ def mugs(k):
 
 def banana():
     tm, pm = stage(False); b = P.banana(pm); b.location = (0, 0, .016); b.rotation_euler = (0, 0, R(-18))
-    prop_light((0, 0, .08), d=.8); c = cam((.10, -1.70, .44), (0, 0, .075), 58, 2.0, (0, -.03, .08))
+    prop_light((0, 0, .08), d=.8); c = cam((.10, -1.70, .44), (0, 0, .075), 66, 2.0, (0, -.03, .08))
     return [('banana', c, A['sq'], A['sq'])]
 
 
 def evidence():
     tm, pm = stage(False); e = P.evidence(pm); e.rotation_euler = (0, 0, R(4))
-    sp = bl.empty('ev_reel', (.02, .39, 0)); T.spool(tm, 3, r=.27, h=.46, parent=sp)                    # what it leans on: a cotton reel
     prop_light((-.03, 0, .40), d=1.0); c = cam((-.03, -2.70, .62), (-.03, .05, .40), 82, 2.8, (-.08, -.05, .30))
     return [('evidence', c, A['fw'], A['fh'])]
 
@@ -83,7 +82,7 @@ def handbag():
 def bank(pose):
     tm, pm = stage(); root, info = F.bank(pm, tm, y=.30); P.teller(pm, pose, info['sill'], info['bell_top'], fuzz=A['fuzz'])
     set_light((0, .3, 2.1)); shots = []
-    if pose == 'up': shots.append(('bank', cam((0, -9.3, 2.55), (0, .30, 2.15), 50, 4.0, (0, .1, 2.0)), A['fw'], A['fh']))
+    if pose == 'up': shots.append(('bank', cam((0, -12.0, 2.1), (0, .30, 2.0), 66, 4.0, (0, .1, 2.0)), A['fw'], A['fh']))
     bl.light('AREA', (-1.2, -2.6, 3.4), (0, .2, 2.3), 60 * A['key'], bl.kelvin(4300), .9, name='window_key')
     shots.append(('teller_' + pose, cam((0, -5.2, 2.32), (0, .30, 2.24), 80, 2.6, (0, .16, 2.2)), A['sq'], A['sq']))
     return shots
@@ -98,14 +97,14 @@ def steps():
 
 def door():
     tm, pm = stage(); F.front_door(pm, tm, y=.40)
-    set_light((0, .4, 1.7)); c = cam((0, -8.6, 2.2), (0, .40, 1.75), 48, 4.0, (0, .1, 1.6))
+    set_light((0, .4, 1.7)); c = cam((0, -12.0, 2.1), (0, .40, 1.92), 66, 4.0, (0, .1, 1.6))
     return [('door', c, A['fw'], A['fh'])]
 
 
 def signs():
     tm, pm = stage(False); roots = {}
     for k in F.SIGNS: roots[k] = F.sign(tm, k, (0, 0, 0))
-    prop_light((0, 0, .86), k=.80, d=1.2); c = cam((0, -3.30, 1.00), (0, 0, .86), 60, 2.8, (0, -.02, .86)); out = []
+    prop_light((0, 0, .86), k=.80, d=1.2, strip=0, fill=2.0); c = cam((0, -3.30, 1.00), (0, 0, .86), 60, 2.8, (0, -.02, .86)); out = []
     for k in F.SIGNS: out.append(('sign_' + k, c, A['sq'], A['sq'], [o for kk, r in roots.items() if kk != k for o in family(r)]))
     return out
 

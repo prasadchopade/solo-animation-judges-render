@@ -16,9 +16,9 @@ root, hd = gran.head(GH.expr(A['e']), detail=A['detail'], fur=A['fur'], m=m)
 root.parent = neck; root.location = (0, -.045, .39); root.scale = (.56,) * 3
 
 # a placeholder for her mustard cardigan: shoulders and a ribbed neckband, so the head doesn't float
-sh = S.union(S.ellip((0, .06, 1.72), (.60, .40, .44)), S.sphere((-.40, .07, 1.90), .19), S.sphere((.40, .07, 1.90), .19), k=.18)
-sh = S.sub(sh, S.cone((0, .04, 1.95), (0, .04, 2.5), .215, .24), k=.04)
-sh = S.union(sh, S.torus((0, .04, 2.135), .235, .052, squash=.9), k=.03)
+sh = S.union(S.ellip((0, .06, 1.78), (.58, .40, .44)), S.sphere((-.39, .07, 1.96), .19), S.sphere((.39, .07, 1.96), .19), k=.18)
+sh = S.sub(sh, S.cone((0, .04, 2.01), (0, .04, 2.6), .215, .24), k=.04)
+sh = S.union(sh, S.torus((0, .04, 2.195), .235, .054, squash=.9), k=.03)
 sh = S.inter(sh, S.halfspace((0, 0, -1), -1.40))
 
 
@@ -34,10 +34,10 @@ def cpaint(P, N):
 
 def cdisp(P, N):
     h, row, col = GH.knit_cells(cuv(P, N))
-    rib = np.exp(-((P[:, 2] - 2.135) / .06) ** 2)
+    rib = np.exp(-((P[:, 2] - 2.195) / .06) ** 2)
     a = np.arctan2(P[:, 0], -(P[:, 1] - .04))
     return (.006 * (h - .4) * (1 - rib) + .007 * np.sin(a * 46) ** 2 * rib + .008 * S.fbm(P * 3, 2, 9)).astype(np.float32)
-ob, V, Q, N, cols = bl.sculpt('cardigan', sh, (-.85, -.5, 1.38), (.85, .6, 2.25), .009, gran.knit_mat('g_cardi', GH.GAUGE), disp=cdisp, paint=cpaint, uv=cuv, keep=True)
+ob, V, Q, N, cols = bl.sculpt('cardigan', sh, (-.85, -.5, 1.38), (.85, .6, 2.31), .009, gran.knit_mat('g_cardi', GH.GAUGE), disp=cdisp, paint=cpaint, uv=cuv, keep=True)
 ob.parent = turn
 bl.fuzz('cardi_fz', V, Q, 12000, .020, .0007, m['fz'], cols, seed=5, lift=.5, curl=1.0, k=6, col_jitter=.08).parent = turn
 
