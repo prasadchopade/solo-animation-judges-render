@@ -657,7 +657,7 @@ def shot_last():
             STEAM.extend(P.steam_t(mug, (0.0, 0.0, zt), t, smat, light=li, name=f'steam{sd}_', r=ri(zt) * .7, seed=sd + 7, lean=lean, dens=1.0, n=4, width=1.3))
         bpy.context.view_layer.update(); return 0.0
     keys = {i: i for i in range(n)}; plate = None
-    loc_c = (0.05, 2.28, 1.60); LOG['cam_' + name] = set_camera(loc_c, aim(loc_c, (0.0, -.05, .90), SAFE_C, 24.0), 24.0, 4.0, (0.0, .12, 1.0))
+    loc_c = (0.02, 2.00, 1.35); LOG['cam_' + name] = set_camera(loc_c, aim(loc_c, (0.0, .05, 1.00), SAFE_C, 28.0), 28.0, 4.0, (0.0, .12, 1.0))
     clear_lights(); bl.world((.025, .025, .040), .30)
     bl.light('AREA', (.1, 2.2, 2.6), (0, .1, 1.0), 260, bl.kelvin(2600), 1.4, name='hall_lamp')
     bl.light('SPOT', (-1.6, -9.8, 6.2), (0, .1, .9), 3600, bl.kelvin(4300), .16, spot=20, blend=.35, name='follow')
