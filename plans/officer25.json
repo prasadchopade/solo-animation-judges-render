@@ -1,0 +1,7 @@
+{"jobs": [
+ {"name": "p5_two", "script": "s/fr_p5_officer.py", "args": "set=door shots=s29,s31,s32,s33 name=p5"},
+ {"name": "p5_her", "script": "s/fr_p5_officer.py", "args": "set=door shots=s30,s34 name=p5"},
+ {"name": "pv_knock", "script": "s/fr_p5_officer.py", "args": "set=door shots=s13b w=270 h=480 spp=6 detail=0.5 fur=0.3 name=p5prev"},
+ {"name": "pv_steps", "script": "s/fr_p5_officer.py", "args": "set=steps shots=s26,s27 w=270 h=480 spp=6 detail=0.5 fur=0.3 name=p5prev"},
+ {"name": "pv_last", "script": "s/fr_p5_officer.py", "args": "set=door shots=s35 w=270 h=480 spp=6 detail=0.5 fur=0.3 name=p5prev"}
+]}

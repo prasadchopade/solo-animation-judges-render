@@ -153,8 +153,8 @@ class Him:
 
     def mask_up(self, key, m):
         hr, cps, _ = self.heads[key]
-        piv = Matrix.Translation((0, .10, -.05)) @ Matrix.Rotation(R(-30 * m), 4, 'X') @ Matrix.Translation((0, -.10, .05))
-        lift = Matrix.Translation((0, .04 * m, .03 * m))                 # and a little off the skin as it rides up
+        piv = Matrix.Translation((0, .10, -.05)) @ Matrix.Rotation(R(-17 * m), 4, 'X') @ Matrix.Translation((0, -.10, .05))
+        lift = Matrix.Translation((0, -.03 * m, .02 * m))                 # and a little off the skin as it rides up
         for c, b0 in cps: c.matrix_basis = lift @ piv @ b0
 
     def head_objs(self, key=None):
@@ -259,7 +259,7 @@ CAM = {}
 def set_camera(loc, tgt, lens, fstop, focus):
     for o in list(bpy.data.objects):
         if o.type == 'CAMERA': bpy.data.objects.remove(o, do_unlink=True)
-    c = bl.camera(tuple(loc), tuple(tgt), lens, fstop=fstop, focus=tuple(focus)); bpy.context.scene.camera = c; CAM['c'] = c
+    c = bl.camera(tuple(loc), tuple(tgt), lens, fstop=fstop, focus=tuple(focus)); bpy.context.scene.camera = c; CAM['c'] = c; bpy.context.view_layer.update()
     return dict(loc=[round(float(x), 4) for x in loc], target=[round(float(x), 4) for x in tgt], lens=lens, fstop=fstop, focus=[round(float(x), 4) for x in focus])
 
 
@@ -568,7 +568,7 @@ def shot_knock():
     def apply(k):
         t = him.arm((-1, 'knock', k)) + him.arm((1, 'hang', 0)); him.show(True, arms=[(-1, 'knock', k), (1, 'hang', 0)], head=hk); return t
     apply(plate)
-    hc = np.array(him.info['head'].matrix_world.translation); loc = (2.3, -1.5, 2.0)
+    hc = np.array(him.info['head'].matrix_world.translation); loc = (1.55, -2.4, 2.0)   # (clear of the reel column at x 1.9, y -1.35)
     LOG['cam_' + name] = set_camera(loc, aim(loc, (.30, -.05, 1.85), SAFE_C, 40.0), 40.0, 4.0, tuple(hc))
     clear_lights(); bl.world((.025, .028, .040), .35)
     bl.light('SPOT', (-1.6, -9.8, 6.2), (.2, 0, 1.6), 3800, bl.kelvin(5200), .16, spot=24, blend=.35, name='follow')
@@ -598,7 +598,7 @@ def shot_dusk():
     def moving(k):
         return him.arm_objs() + him.head_objs(), [], True
     apply(plate); hc = np.array(him.info['head'].matrix_world.translation)
-    loc = (.55, -5.15, .95); LOG['cam_' + name] = set_camera(loc, aim(loc, (-1.02, -.86, 1.42), SAFE_C, 46.0), 46.0, 5.6, (-1.02, -.86, 1.0))
+    loc = (.55, -5.15, .95); LOG['cam_' + name] = set_camera(loc, aim(loc, (-1.02, -.86, 1.62), SAFE_C, 40.0), 40.0, 5.6, (-1.02, -.86, 1.6))
     dusk_lights(hc)
     run_shot(name, keys, plate, apply, moving, lambda: dict(him=him.objs()))
     him.show(False)
@@ -657,7 +657,7 @@ def shot_last():
             STEAM.extend(P.steam_t(mug, (0.0, 0.0, zt), t, smat, light=li, name=f'steam{sd}_', r=ri(zt) * .7, seed=sd + 7, lean=lean, dens=1.0, n=4, width=1.3))
         bpy.context.view_layer.update(); return 0.0
     keys = {i: i for i in range(n)}; plate = None
-    loc_c = (0.0, 1.78, 1.45); LOG['cam_' + name] = set_camera(loc_c, aim(loc_c, (0.0, -.10, .95), SAFE_C, 30.0), 30.0, 4.0, (0.0, .12, 1.0))
+    loc_c = (0.05, 2.28, 1.60); LOG['cam_' + name] = set_camera(loc_c, aim(loc_c, (0.0, -.05, .90), SAFE_C, 24.0), 24.0, 4.0, (0.0, .12, 1.0))
     clear_lights(); bl.world((.025, .025, .040), .30)
     bl.light('AREA', (.1, 2.2, 2.6), (0, .1, 1.0), 260, bl.kelvin(2600), 1.4, name='hall_lamp')
     bl.light('SPOT', (-1.6, -9.8, 6.2), (0, .1, .9), 3600, bl.kelvin(4300), .16, spot=20, blend=.35, name='follow')
