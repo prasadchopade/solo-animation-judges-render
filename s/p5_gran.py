@@ -237,7 +237,7 @@ def lights_for(name, face):
     if name == 's17': FS.lights(face, follow=np.array([0, -.8, .8])); return set_cam(*FS.CAMS['CU'])
     if name == 's24':
         mc = FS.STEPS_AT + FS.HIS_DENT + np.array([.02, 0, .15])
-        FS.lights(face, follow=mc, extra=[('SPOT', mc + np.array([.8, -1.4, 1.6]), mc, 300, bl.kelvin(4300), .2)]); return set_cam(*FS.CAMS['SL'])
+        FS.lights(face, follow=mc, extra=[('SPOT', mc + np.array([.8, -1.4, 1.6]), mc, 300, bl.kelvin(4300), .2)]); return set_cam(*SL_WIDE)
     return None                                                            # s04: key_CI made its own
 
 
@@ -247,6 +247,9 @@ def kind(name, s_, base):
     if name == 's07' and s_[1] == base[1]: return 'head', 40, (20, 20, 40, 40)
     if name == 's04': return 'body', 40, (40, 40, 60, 60)
     return 'body', 110 if name in ('s05', 's20') else 90, (0, 0, 120, 60)
+
+
+SL_WIDE = ((1.60, -1.55, 1.50), (-.40, -.45, .95), 26.0)                # P5's fix: P3's SL cut her head off as she rose
 
 
 BUILD = dict(s04=s04_build, s05=sw_build, s20=sw_build, s06=s06_build, s07=s07_build, s17=s17_build, s24=s24_build)

@@ -640,7 +640,7 @@ def shot_last():
     seat = np.array([.40, .10, .19]); loc = seat + np.array([0, -.035, -.50])
     her_build(GH.expr('moved'), 'sit', (-4, 0, -14), dict(feet_z=-loc[2]), tuple(loc), yaw=0.0)
     sp = bl.empty('door_dents', tuple(np.array([-.40, .10, .19]) - np.array(O.DENT)))
-    hr, hi = O.sit(OH.expr('halflaugh'), pose='sit_hold', outfit='off', cap=False, mask='bandit', mug=False, pm=pm, detail=A['detail'], fur=A['fur']); hr.parent = sp
+    hr, hi = O.sit(OH.expr('halflaugh'), pose='sit_hold', outfit='off', cap=False, mask='bandit', mug=False, headrot=(2, 0, 6), pm=pm, detail=A['detail'], fur=A['fur']); hr.parent = sp
     hers = P.mug(pm, 'k_mug_hers', tea=True, seed=2, **P.HERS); hers.location = (.13, .16, .19); hers.rotation_euler = (0, 0, R(-60))
     his = P.mug(pm, 'k_mug_his', tea=True, seed=1, **P.HIS); his.location = (-.12, .18, .19); his.rotation_euler = (0, 0, R(200))   # both on the step between them
     bpy.context.view_layer.update()
@@ -658,7 +658,7 @@ def shot_last():
             STEAM.extend(P.steam_t(mug, (0.0, 0.0, zt), t, smat, light=li, name=f'steam{sd}_', r=ri(zt) * .7, seed=sd + 7, lean=lean, dens=1.0, n=4, width=1.5, height=.80, alpha=.55))
         bpy.context.view_layer.update(); return 0.0
     keys = {i: i % 10 for i in range(n)}; plate = None
-    loc_c = (0.02, 1.70, 2.20); LOG['cam_' + name] = set_camera(loc_c, aim(loc_c, (0.0, .10, .80), SAFE_C, 30.0), 30.0, 4.0, (0.0, .16, .55))   # from behind and above: the mugs between them
+    loc_c = (0.02, 1.30, 1.90); LOG['cam_' + name] = set_camera(loc_c, aim(loc_c, (0.0, .10, .85), SAFE_C, 30.0), 30.0, 4.0, (0.0, .16, .60))   # from behind and above: the mugs between them
     clear_lights(); bl.world((.025, .025, .040), .30)
     bl.light('AREA', (.1, 2.2, 2.6), (0, .1, 1.0), 260, bl.kelvin(2600), 1.4, name='hall_lamp')
     bl.light('SPOT', (-1.6, -9.8, 6.2), (0, .1, .9), 3600, bl.kelvin(4300), .16, spot=20, blend=.35, name='follow')
