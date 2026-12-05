@@ -11,16 +11,21 @@ import numpy as np, bpy
 from mathutils import Vector
 from jl import bl, post
 from d1 import gran, gran_head as GH, gran_body as GB, gran_moves as MV, props as P, fr_scenes_gran as FS
-A = bl.args(seg='A1', w=1080, h=1920, spp=48, name='p4', detail=1.0, fur=1.0, feather=16, dry=0, n=0)
+A = bl.args(seg='A1', w=1080, h=1920, spp=48, name='p4', detail=1.0, fur=1.0, feather=16, dry=0, n=0, jab2=0, whole='')
+# jab2=1: the bigger jab (P4's fix: the whole upper body leans into it); whole=i,j,...: render only those pictures, whole (no plate)
 GH.OPTS.update(brows='arch', fins=True, seat=False)
 W_, H_ = A['w'], A['h']; SEG = A['seg']; OUT = f"out/{A['name']}/{SEG}"; os.makedirs(OUT, exist_ok=True)
 R = math.radians; F0 = MV.FRAME0; T0 = time.time(); COST = {}
 
 
 # ---------------------------------------------------------------- the schedules: state(i) (hashable), and the segment's timing
+JAB2 = {47: (-.04, 2.0), 48: (-.06, 3.0), 49: (-.01, 0.0), 50: (.08, -4.0), 51: (.115, -6.0), 52: (.09, -5.0), 53: (.05, -3.0), 54: (.02, -1.0)}   # (reach, lean)
+
+
 def a1_state(i):
     t = i / 15; lvl = int(round(2 - 2 * math.cos(2 * math.pi * t / 1.8)))          # her breath, 5 levels, 1.8 s
     d = {47: -.03, 48: -.05, 49: -.02, 50: .05, 51: .085, 52: .06, 53: .03, 54: .012}.get(i, 0.0)   # the jab: back, out on "ba-NA-na", settle
+    if A['jab2']: d = JAB2.get(i, (0.0, 0.0))[0]
     return ('jab', d, lvl) if d else ('b', lvl)
 
 
@@ -48,10 +53,10 @@ BASE = ('m', 'base') if SEG == 'A2' else STATES[0]               # A2's plate: h
 
 
 # ---------------------------------------------------------------- her, per state (gran_body.build with reuse)
-def a_kwargs(k, lift=0.0, sink=0.0, nod=0.0, reach=0.0):
+def a_kwargs(k, lift=0.0, sink=0.0, nod=0.0, reach=0.0, lean=0.0):
     p = MV.giggle(k); kw = MV.frame0_kwargs(p, A['detail'], A['fur'])
     el, wr, aim = MV.gun_arm(F0['reach'] + reach, F0['rise'] + .3 * reach, F0['yaw']); kw['gun'] = dict(el=el, wr=wr, aim=aim, back=(0, 0, 1.0))
-    arms = dict(p['arms']); arms['lift'] = GB.POSES['rob']['lift'] + lift; arms['lean'] = GB.POSES['rob']['lean'] - 120 * lift; kw['arms'] = arms
+    arms = dict(p['arms']); arms['lift'] = GB.POSES['rob']['lift'] + lift; arms['lean'] = GB.POSES['rob']['lean'] - 120 * lift + lean; kw['arms'] = arms
     kw['neck_off'] = tuple(np.array(p['neck_off']) + [0, 0, -sink]); kw['headrot'] = tuple(np.array(p['headrot']) + [nod, 0, 0])
     return p['E'], kw
 
@@ -63,7 +68,7 @@ SEEN = {}
 
 def build_state(st, info):
     if SEG == 'A1':
-        kind = st[0]; lvl = st[-1]; E, kw = a_kwargs(0, lift=.010 * lvl / 4, reach=st[1] if kind == 'jab' else 0.0)
+        kind = st[0]; lvl = st[-1]; E, kw = a_kwargs(0, lift=.010 * lvl / 4, reach=st[1] if kind == 'jab' else 0.0, lean=next((v[1] for v in JAB2.values() if A['jab2'] and kind == 'jab' and v[0] == st[1]), 0.0))
     elif SEG == 'A2':
         if st[0] == 'g': E, kw = a_kwargs(st[1], lift=.012 * st[2], sink=.006 * st[2], nod=2.5 * st[2])
         else: E, kw = a_kwargs(0); E = dict(ROB_E, **MOUTHS[st[1]])
@@ -231,6 +236,15 @@ def steam_layer(i, path):
 
 
 # ---------------------------------------------------------------- render: the plate, each state's region, each picture's layer
+if str(A['whole']).strip():                                                   # the fix round: listed pictures only, whole
+    out = []
+    for i in [int(v) for v in str(A['whole']).split(',')]:
+        tb = time.time(); root, info = build_state(STATES[i], info); bs = round(time.time() - tb, 1); gloves_at(i) if SEG == 'A1' else None
+        rs = render(f'{OUT}/p{i:03d}'); out.append(dict(i=i, t=round(START + i / 15, 4), file=f'p{i:03d}.png', build_s=bs, render_s=rs, region_share=1.0))
+        bl.log(f'WHOLE {i} {STATES[i]}: build {bs}s, render {rs}s')
+        try: os.remove(f'{OUT}/p{i:03d}.npz')
+        except OSError: pass
+    json.dump(out, open(f'{OUT}/whole.json', 'w'), indent=1); sys.exit(0)
 gloves_at(0)
 COST['plate_render_s'] = render(f'{OUT}/plate'); bl.log(f'PLATE {COST["plate_render_s"]}s')
 order = [BASE]

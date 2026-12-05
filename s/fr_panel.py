@@ -11,13 +11,15 @@ import numpy as np, bpy
 from mathutils import Vector
 from jl import bl, sdf as S, mats as M
 from d1 import judges as J, theatre as T, house as HS
-A = bl.args(mode='plate', w=1080, h=1920, spp=48, gw=540, gh=960, gspp=24, name='P', poses='0,1', turn=75.0, hscale=1.10, stage=.45, fstop=4.0)
+A = bl.args(mode='plate', w=1080, h=1920, spp=48, gw=540, gh=960, gspp=24, name='P', poses='0,1', turn=75.0, hscale=1.10, stage=.45, fstop=4.0, mspp=48,
+            view='3q', cx=-2.15, cy=-6.93, cz=2.40, tx=-.10, ty=-5.75, tz=.30, lens=41.0, pitch=-14.0)
 R = math.radians; W, H = A['w'], A['h']; LOG = dict(args=A, pictures={}); T0 = time.time()
 GRADE = dict(vignette=.26, lift=(.010, .011, .015), threshold=1.35, glow=.085, slope=1.06, power=1.10, sat=1.10, grain=.0085)   # finish2's
 bl.reset(); bpy.context.scene.render.use_persistent_data = True
 CAM = np.array([0.0, -12.0, 2.1]); TGT = np.array([0.0, 0.0, .66]); LENS = 66.0                  # Gate 2's camera A: the row is laid out by it
 fwd = (TGT - CAM) / np.linalg.norm(TGT - CAM); right = np.array([1.0, 0, 0]); up = np.cross(right, fwd); FPX = 1080 * LENS / 24
-PCAM = dict(loc=tuple(CAM + fwd * .8), tgt=tuple(TGT + np.array([.02, 0, -.40])), lens=58.0)       # the panel: in, the row lifted to mid-frame
+PCAM = dict(loc=tuple(CAM + fwd * .8), tgt=tuple(TGT + np.array([.02, 0, -.40])), lens=58.0)       # view=a: the panel from behind your chair
+if A['view'] == '3q': PCAM = dict(loc=(A['cx'], A['cy'], A['cz']), tgt=(A['tx'], A['ty'], A['tz']), lens=A['lens'])   # along the row from above CLAUSE's end: the four overlap in depth
 
 
 def px(x, y, d):
@@ -48,6 +50,18 @@ r, h = J.chatty(jm, 'hype', .12, strength=ST, tail=1); put(r, PLC['CHATTY'], .56
 r, (hg, hm) = J.gemmini(jm, 'wow', 'doubt', .12, strength=ST); put(r, PLC['GEM & MINI'], .60, -6); hg.rotation_euler = (R(4), R(8), R(-2)); hm.rotation_euler = (0, R(-6), R(40)); hm.scale = (1.18,) * 3; hm.location = (-.262, -.02, -.005)
 HEADS += [(hg, -1), (hm, -1)]
 r, h = J.grock(jm, 'smirk', .10, strength=ST * .82, back='', crack=False); put(r, PLC['GROCK'], .53, -118); h.scale = (1.17,) * 3; h.location = (0, 0, .03); h.rotation_euler = (R(2), R(-6), R(-12 + 118)); HEADS.append((h, -1))
+bpy.context.view_layer.update()
+
+
+def face_lens(o, pitch=0.0):
+    """Turn o about its own up so its front (-Y) points at the lens, and tip it back by pitch degrees."""
+    bpy.context.view_layer.update(); f = np.array(o.matrix_world.to_3x3() @ Vector((0, -1, 0)))[:2]; d = (np.array(PCAM['loc']) - np.array(o.matrix_world.translation))[:2]
+    a = math.atan2(f[0] * d[1] - f[1] * d[0], f @ d); e = list(o.rotation_euler); e[2] += a; e[0] += R(pitch); o.rotation_euler = e
+
+
+if A['view'] == '3q':
+    for h, _ in HEADS: face_lens(h, A['pitch'])
+    for o in [o for o in bpy.data.objects if o.type == 'EMPTY' and o.name.startswith('nb')]: face_lens(o)                        # the name boards turned to us
 END = [tuple(h.rotation_euler) for h, _ in HEADS]
 for h, _ in HEADS: h.scale = tuple(v * A['hscale'] for v in h.scale)                 # the screens a touch bigger: the panel reads first
 # your chair, empty, its sign lit
@@ -74,7 +88,7 @@ for (x, y, d, col, pw) in ((108, 1258, 5.95, '#ffd9a0', 1.5), (298, 1240, 6.3, '
 bl.unlink_light([o for o in bpy.data.objects if o.name.startswith(('rim_', 'side_fill'))], [o for o in bpy.data.objects if o.name.startswith(('back', 'wing'))])
 for o in bpy.data.objects:
     if o.name.startswith(('thread', 'reel', 'spool', 'flange', 'sp_')): o.visible_glossy = False
-cam = bl.camera(PCAM['loc'], PCAM['tgt'], PCAM['lens'], fstop=A['fstop'], focus=float(np.linalg.norm(np.array(PLC['GEM & MINI']) - np.array(PCAM['loc']))))
+cam = bl.camera(PCAM['loc'], PCAM['tgt'], PCAM['lens'], fstop=A['fstop'], focus=float(np.linalg.norm(np.array(PLC['CHATTY']) * .5 + np.array(PLC['GEM & MINI']) * .5 - np.array(PCAM['loc']))))
 LOG['camera'] = PCAM; LOG['build_s'] = round(time.time() - T0, 1); bpy.context.view_layer.update()
 
 
@@ -130,7 +144,7 @@ if A['mode'] == 'plate':
                 for l_ in list(s_.links): mt.node_tree.links.remove(l_)
                 s_.default_value = (1, 1, 1, 1); p_.inputs['Emission Strength'].default_value = 1.0 if o.name.startswith(f) else 0.0
         shot(f'glow_{f}', A['gw'], A['gh'], A['gspp'])
-        shot(f'mask_{f}', spp=96, bounces=(0, 0, 0, 0), denoise=False, noise=.002)
+        shot(f'mask_{f}', spp=A['mspp'], bounces=(0, 0, 0, 0), denoise=False, noise=.002)
 else:
     P_ = [float(v) for v in A['poses'].split(',')]
 
