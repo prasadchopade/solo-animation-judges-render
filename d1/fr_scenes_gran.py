@@ -124,12 +124,12 @@ def hide_her(root, hide=True):
 
 
 # ---------------------------------------------------------------- frame 0's bank: GC, CI
-def bank_set(A):
+def bank_set(A, fuzz=1500):
     F0 = MV.FRAME0; cam0 = np.array([F0['cx'], F0['cy'], F0['cz']])
     m = stage(cam0, F0['foot']); pm = P.materials(m); hm = GB.materials()
     BL = np.array([F0['bx'], F0['by'], F0['bz']]); bank, binfo = F.bank(pm, m, y=.30, bell_x=F0['bell'], lamp=10.0); bank.location = tuple(BL)
     sill, bell = np.array(binfo['sill']) + BL, np.array(binfo['bell_top']) + BL
-    hs = .37 * .75; P.teller(pm, 'up', tuple(sill), tuple(bell), hs=hs, fuzz=1500)
+    hs = .37 * .75; P.teller(pm, 'up', tuple(sill), tuple(bell), hs=hs, fuzz=fuzz)
     sleeve = M.felt('t_sleeve', S.srgb('#1f2538'), scale=4, sheen=.3); cuff = M.plain('t_cuff', S.srgb('#f2eee6'), .55, sheen=.2)
     for left, fp, off, fd, bk, roll in P.TELLER['up']:
         Y = np.asarray(fd, float); Y /= np.linalg.norm(Y); c0 = sill + np.asarray(off, float) - Y * .93 * hs

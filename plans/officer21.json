@@ -1,0 +1,4 @@
+{"jobs": [
+ {"name": "e29_prev", "script": "s/fr_p4_door.py", "args": "shot=29 w=270 h=480 spp=8 detail=0.6 fur=0.4 name=p4E_prev"},
+ {"name": "e30_prev", "script": "s/fr_p4_door.py", "args": "shot=30 w=270 h=480 spp=8 detail=0.6 fur=0.4 name=p4E_prev"}
+]}
