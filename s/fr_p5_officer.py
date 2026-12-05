@@ -640,30 +640,31 @@ def shot_last():
     seat = np.array([.40, .10, .19]); loc = seat + np.array([0, -.035, -.50])
     her_build(GH.expr('moved'), 'sit', (-4, 0, -14), dict(feet_z=-loc[2]), tuple(loc), yaw=0.0)
     sp = bl.empty('door_dents', tuple(np.array([-.40, .10, .19]) - np.array(O.DENT)))
-    hr, hi = O.sit(OH.expr('halflaugh'), pose='sit_mug', outfit='off', cap=False, mask='bandit', steam_k=0.0, pm=pm, detail=A['detail'], fur=A['fur']); hr.parent = sp
-    hers = P.mug(pm, 'k_mug_hers', tea=True, seed=2, **P.HERS); hers.location = (.02, .16, .19); hers.rotation_euler = (0, 0, R(-60))
+    hr, hi = O.sit(OH.expr('halflaugh'), pose='sit_hold', outfit='off', cap=False, mask='bandit', mug=False, pm=pm, detail=A['detail'], fur=A['fur']); hr.parent = sp
+    hers = P.mug(pm, 'k_mug_hers', tea=True, seed=2, **P.HERS); hers.location = (.13, .16, .19); hers.rotation_euler = (0, 0, R(-60))
+    his = P.mug(pm, 'k_mug_his', tea=True, seed=1, **P.HIS); his.location = (-.12, .18, .19); his.rotation_euler = (0, 0, R(200))   # both on the step between them
     bpy.context.view_layer.update()
     smat = P.steam_anim_mat('p_steam_t'); STEAM = []
-    mugs = [(hi['mug'], P.HIS['h'], P.HIS['r'], 1, (-.02, .03)), (hers, P.HERS['h'], P.HERS['r'], 2, (.02, .03))]
-    li = lambda V: np.full((len(V), 3), .62)
+    mugs = [(his, P.HIS['h'], P.HIS['r'], 1, (-.02, .05)), (hers, P.HERS['h'], P.HERS['r'], 2, (.02, .05))]
+    li = lambda V: np.full((len(V), 3), 1.15)
 
     def apply(k):
         for o in STEAM: bpy.data.objects.remove(o, do_unlink=True)
         STEAM.clear()
         if k is None: return 0.0
-        t = 6.0 + k / 15
+        t = 6.0 + (k % 10) / 15                                         # ten steam pictures, looped (a 0.67 s cycle)
         for mug, h, r, sd, lean in mugs:
             zt = h - .036; ri = P.mug_profile(r, h)[2]
-            STEAM.extend(P.steam_t(mug, (0.0, 0.0, zt), t, smat, light=li, name=f'steam{sd}_', r=ri(zt) * .7, seed=sd + 7, lean=lean, dens=1.0, n=4, width=1.3))
+            STEAM.extend(P.steam_t(mug, (0.0, 0.0, zt), t, smat, light=li, name=f'steam{sd}_', r=ri(zt) * .7, seed=sd + 7, lean=lean, dens=1.0, n=4, width=1.5, height=.80, alpha=.55))
         bpy.context.view_layer.update(); return 0.0
-    keys = {i: i for i in range(n)}; plate = None
-    loc_c = (0.02, 2.00, 1.35); LOG['cam_' + name] = set_camera(loc_c, aim(loc_c, (0.0, .05, 1.00), SAFE_C, 28.0), 28.0, 4.0, (0.0, .12, 1.0))
+    keys = {i: i % 10 for i in range(n)}; plate = None
+    loc_c = (0.02, 1.70, 2.20); LOG['cam_' + name] = set_camera(loc_c, aim(loc_c, (0.0, .10, .80), SAFE_C, 30.0), 30.0, 4.0, (0.0, .16, .55))   # from behind and above: the mugs between them
     clear_lights(); bl.world((.025, .025, .040), .30)
     bl.light('AREA', (.1, 2.2, 2.6), (0, .1, 1.0), 260, bl.kelvin(2600), 1.4, name='hall_lamp')
     bl.light('SPOT', (-1.6, -9.8, 6.2), (0, .1, .9), 3600, bl.kelvin(4300), .16, spot=20, blend=.35, name='follow')
     bl.light('AREA', (2.5, -3.0, 2.0), (0, .1, .9), 90, bl.kelvin(5200), 1.5, name='side_fill')
     bl.light('AREA', (-.6, .9, 2.2), (0, .1, .7), 60, bl.kelvin(3000), .6, name='mug_fill')
-    run_shot(name, {i: i for i in range(n)}, None, apply, lambda k: (list(STEAM), [], False),
+    run_shot(name, keys, None, apply, lambda k: (list(STEAM), [], False),
              lambda: dict(her=her_objs(), him=[o for o in hr.children_recursive if o.type in ('MESH', 'CURVES')]))
 
 
