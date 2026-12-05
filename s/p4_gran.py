@@ -44,7 +44,7 @@ SEGS = dict(A1=(0.00, 63, a1_state), A2=(4.20, 35, a2_state), D=(33.00, 32, d_st
 START, N, STATE = SEGS[SEG]
 if A['n']: N = int(A['n'])
 STATES = [STATE(i) for i in range(N)]
-BASE = STATES[0]
+BASE = ('m', 'base') if SEG == 'A2' else STATES[0]               # A2's plate: her hand down, the grin (the lip sync changes only her head)
 
 
 # ---------------------------------------------------------------- her, per state (gran_body.build with reuse)
@@ -112,6 +112,7 @@ def bounds(objs):
 
 def union(*bs):
     bs = [b for b in bs if b is not None and b[0] < b[2]]
+    if not bs: return [0, 0, W_, H_]
     return [min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs)]
 
 
@@ -151,13 +152,23 @@ gran.wool_switch(HM)('rasp')
 face = FS.face_of(info, (-.33, -1.12, 1.62))
 
 
+def wpos(o, fb):
+    try:
+        v = np.array(o.matrix_world.translation, float)
+        if v.shape == (3,): return v
+    except Exception:
+        pass
+    return np.asarray(fb, float)
+
+
 def centre(objs, fb):
+    if A['dry']: return np.asarray(fb, float)
     pts = [o.matrix_world @ Vector(c) for o in objs for c in o.bound_box]
     return np.array(sum(pts, Vector()) / len(pts)) if pts else np.asarray(fb, float)
 
 
 if SEG in ('A1', 'A2'):                                                       # frame 0's light, as s/gran_frame0.py lights it
-    HER = np.array([F0['hx'], F0['hy'], 0]); bag = np.array(info['bag'].matrix_world.translation) + np.array([0, 0, .30])
+    HER = np.array([F0['hx'], F0['hy'], 0]); bag = wpos(info['bag'], face + [-.4, .05, -1.1]) + np.array([0, 0, .30])
     banc = centre([o for o in bpy.data.objects if o.name.startswith('gran_banana')], face + [.5, 0, 0]); bunc = centre([o for o in bpy.data.objects if o.name.startswith('g_bun')], face + [-.1, .1, .3])
     bl.light('SPOT', tuple(face + np.array([-1.5, -3.6, 1.9])), tuple(face), 1100, bl.kelvin(4100), .14, spot=10, blend=.55, name='face_key')
     bl.light('SPOT', (-1.6, -9.8, 6.2), tuple(HER + [.05, 0, .95]), 4200, bl.kelvin(4300), .16, spot=17, blend=.35, name='follow')
@@ -200,13 +211,14 @@ if SEG == 'A1':
 STEAM = None
 if SEG == 'D':
     mroot = bpy.data.objects['k_mug_hers']; hh = P.HERS['h']; zt = hh - .036; rr_ = P.mug_profile(P.HERS['r'], hh)[2](zt) * .7
-    mw = np.array(mroot.matrix_world.translation); GRID = P.LightGrid(mw + [-.3, -.3, .15], mw + [.3, .3, 1.0], CAMP); SMAT = P.steam_anim_mat()
+    mw = wpos(mroot, FS.MUG_HERS); GRID = P.LightGrid(mw + [-.3, -.3, .15], mw + [.3, .3, 1.0], CAMP); SMAT = P.steam_anim_mat()
     STEAM = dict(root=mroot, base=(0.0, 0.0, zt), rr=rr_)
 
 
 def steam_layer(i, path):
     """Her steam at picture i, thinning (dens .85 -> .45 over the segment), alone: everything else held out, over a transparent film."""
     t = START + i / 15; dens = .85 - .40 * i / max(N - 1, 1)
+    if A['dry']: return [0, 0, 10, 10], 0.0
     objs = P.mug_steam(STEAM['root'], STEAM['base'], STEAM['rr'], 8, (-.03, .05), t, dens, GRID, SMAT, name='lay_steam')
     bpy.context.view_layer.update(); b = clip_box(bounds(objs), 12); held = []
     for o in bpy.data.objects:
@@ -221,7 +233,7 @@ def steam_layer(i, path):
 # ---------------------------------------------------------------- render: the plate, each state's region, each picture's layer
 gloves_at(0)
 COST['plate_render_s'] = render(f'{OUT}/plate'); bl.log(f'PLATE {COST["plate_render_s"]}s')
-order = []
+order = [BASE]
 for s_ in STATES:
     if s_ not in order: order.append(s_)
 REG, PIC = {}, {}

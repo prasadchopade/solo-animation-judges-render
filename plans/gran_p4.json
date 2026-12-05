@@ -1,0 +1,5 @@
+{"jobs": [
+ {"name": "A1", "script": "s/p4_gran.py", "args": "seg=A1 name=p4"},
+ {"name": "A2", "script": "s/p4_gran.py", "args": "seg=A2 name=p4"},
+ {"name": "D", "script": "s/p4_gran.py", "args": "seg=D name=p4"}
+]}
