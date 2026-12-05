@@ -769,6 +769,8 @@ def clasp(c=(-.10, -.18, .58), yaw=52.0, tilt=31.0, d=.066, pose='soft'):
 
 
 TELLER['giggle'] = clasp()
+TELLER['lift'] = [TELLER['ring'][0], TELLER['ring'][1][:2] + (('tip', .05),) + TELLER['ring'][1][3:]]     # P5: the bell rung, the finger just up
+TELLER['reach'] = [TELLER['hover'][0], TELLER['hover'][1][:2] + (('tip', .34),) + TELLER['hover'][1][3:]]  # P5: on its way down to the bell
 
 
 def index_tip(pose):

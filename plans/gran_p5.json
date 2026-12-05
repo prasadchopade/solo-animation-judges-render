@@ -1,0 +1,6 @@
+{"jobs": [
+ {"name": "s04", "script": "s/p5_gran.py", "args": "set=bank shots=s04 name=p5"},
+ {"name": "sw", "script": "s/p5_gran.py", "args": "set=steps shots=s05,s20,s24 name=p5"},
+ {"name": "talk", "script": "s/p5_gran.py", "args": "set=steps shots=s06,s07 name=p5"},
+ {"name": "s17", "script": "s/p5_gran.py", "args": "set=stage shots=s17 name=p5"}
+]}

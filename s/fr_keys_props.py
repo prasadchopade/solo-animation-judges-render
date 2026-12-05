@@ -268,6 +268,25 @@ def scene_chair():
     st(A['dim'], A['dim']); c2 = cam('V'); where('V', c2, dict(card=[o for o in family(ez) if o.name.startswith('ecard')], guilty=[gs], not_guilty=[ns])); shot('V', c2)
 
 
+def scene_bank5():
+    """P5, s03 and s19 at full quality: TG (the bell pressed), TG_up (the finger just lifted); TG2 (stopped short), TG2_reach (on its way)."""
+    tm, pm = stage(); root, info = F.bank(pm, tm, y=.30); sets = {k: P.teller(pm, k, info['sill'], info['bell_top'], fuzz=A['fuzz'], sleeves=True) for k in ('ring', 'lift', 'hover', 'reach')}
+    ban = P.banana(pm, 'tg2_banana'); D = unit((.70, .50, .51)); tip = np.array((-.12, -.22, 2.10)); s = 1.15
+    Z = unit(np.array((0, 0, 1.0)) - D[2] * D); Y = np.cross(Z, D)
+    ban.matrix_world = Matrix.Translation(tuple(tip - D * .28 * s)) @ Matrix(np.stack([D, Y, Z], 1).tolist()).to_4x4() @ Matrix.Scale(s, 4)
+    set_light((0, .3, 2.1)); bl.light('AREA', (-1.2, -2.6, 3.4), (0, .2, 2.3), 60, bl.kelvin(4300), .9, name='window_key'); c = cam('TG')
+    for key, k, b_ in (('TG', 'ring', False), ('TG_up', 'lift', False), ('TG2', 'hover', True), ('TG2_reach', 'reach', True)):
+        shot(key, c, hide=[o for kk, v in sets.items() if kk != k for o in v] + ([] if b_ else [ban]))
+
+
+CAMERAS['bag'] = ((0.0, -2.25, 1.05), (0.0, 0.0, .47), 56, 6.0, (0.0, -.10, .50))   # s10: her bag, the two mugs, straight on and big
+
+
+def scene_bag():
+    tm, pm = stage(); b = P.handbag(pm, 'bag'); b.rotation_euler = (0, 0, R(-6))
+    prop_light((0, 0, .45), d=1.0, kelvin=4600); c = cam('bag'); where('bag', c, dict(bag=[b])); shot('bag', c)
+
+
 CARDS = dict(card_zero='rob0', card_friday='fri', card_friday6='fri6', card_tuesday='tue', card_ifnot='ifnot')
 
 
@@ -278,7 +297,7 @@ def scene_cards():
     for k in CARDS: shot(k, c, hide=[r_ for kk, r_ in roots.items() if kk != k], spp=A['cspp'])
 
 
-SCENES = dict(bank=scene_bank, mirror=scene_mirror, steps=scene_steps, grock=scene_grock, chair=scene_chair, cards=scene_cards)
+SCENES = dict(bank5=scene_bank5, bag=scene_bag, bank=scene_bank, mirror=scene_mirror, steps=scene_steps, grock=scene_grock, chair=scene_chair, cards=scene_cards)
 T0 = time.time(); LOG['cameras'] = {k: dict(loc=v[0], tgt=v[1], lens=v[2], fstop=v[3], focus=v[4]) for k, v in CAMERAS.items()}
 for what in A['what'].split(','):
     t0 = time.time()
