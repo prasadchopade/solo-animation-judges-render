@@ -699,15 +699,17 @@ def whistle_lanyard(keep, m):
     C = np.concatenate([way[0], way[1][::-1]]); P_, N_ = onto(C, .012)
     behind = [np.array([.205, .06, 2.80]), np.array([.12, .27, 2.86]), np.array([-.12, .27, 2.86]), np.array([-.205, .06, 2.80])]
     chain = M.metal('o_chainm', (.80, .80, .82), .28, .06)
-    keep(bl.tube_mesh('o_chain', list(P_), .0055, chain, seg=6))
-    keep(bl.tube_mesh('o_chain', [p for p in S.catmull(behind, 8)], .0055, chain, seg=6))
+    keep(bl.tube_mesh('o_chain', list(P_), .0075, chain, seg=6))
+    keep(bl.tube_mesh('o_chain', [p for p in S.catmull(behind, 8)], .0075, chain, seg=6))
     p, n = onto([wc], .0)
     p, n = p[0], n[0]
     ax = np.array([0.3, 0, -1.0]); ax = ax - (ax @ n) * n; ax /= np.linalg.norm(ax); up = np.cross(n, ax); up = up if up[2] > 0 else -up
-    c = p + n * .045; wm = M.metal('o_whistle', (.90, .90, .92), .30, .08)
-    keep(bl.lathe('o_whistle', [(.001, -.046), (.021, -.046), (.031, -.040), (.034, -.026), (.034, .026), (.031, .040), (.021, .046), (.001, .046)], wm, seg=28, loc=tuple(c), R=S.frame(ax)))
-    keep(bl.tube_mesh('o_whistle', [c + ax * .030 + up * .007, c + ax * .100 + up * .007], .016, wm, seg=12, squash=.45))
-    keep(bl.tube_mesh('o_chain', [c - ax * .040, wc + np.array([0, -.02, .06])], .0055, chain, seg=6))
+    k = 1.7                                                              # big enough to read at phone size: a whistle, not a glint
+    c = p + n * .045 * k; wm = M.metal('o_whistle', (.90, .90, .92), .30, .08)
+    keep(bl.lathe('o_whistle', [(.001, -.046 * k), (.021 * k, -.046 * k), (.031 * k, -.040 * k), (.034 * k, -.026 * k), (.034 * k, .026 * k), (.031 * k, .040 * k), (.021 * k, .046 * k), (.001, .046 * k)],
+                  wm, seg=28, loc=tuple(c), R=S.frame(ax)))
+    keep(bl.tube_mesh('o_whistle', [c + ax * .030 * k + up * .007 * k, c + ax * .100 * k + up * .007 * k], .016 * k, wm, seg=12, squash=.45))
+    keep(bl.tube_mesh('o_chain', [c - ax * .040 * k, wc + np.array([0, -.02, .06])], .0075, chain, seg=6))
 
 
 def swap_head(info, E, cap=False, mask='bandit', fur=1.0, detail=1.0):

@@ -24,7 +24,7 @@ DOOR_Y = .40
 HIM = ((1.45, -.80, 0.0), 288.52)                     # a step back from her; yaw puts his aim (O.DROP 'pistol_aim') at her chest
 HER = ((0.0, .52, .20), 25.0)                         # in her doorway, on the hall floor, turned to him
 HIS_HEAD = (-4, -6, -40)                              # looking at her down his arm
-CAM29 = ((-2.15, -3.40, 1.70), (.62, -.18, 1.80), 38.0, 5.6, (.62, -.10, 1.85))
+CAM29 = ((-2.40, -3.70, 1.70), (.50, -.12, 1.55), 32.0, 5.6, (.62, -.10, 1.85))   # both whole inside the safe zone, her doorway to his boots
 CAM30 = ((1.15, -1.85, 1.66), (.0, .48, 1.55), 44.0, 2.8, (.0, .44, 1.70))
 
 
