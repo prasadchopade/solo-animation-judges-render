@@ -1,0 +1,4 @@
+{"jobs": [
+ {"name": "jab_a", "script": "s/p4_gran.py", "args": "seg=A1 name=p4fix jab2=1 whole=47,48,49,50"},
+ {"name": "jab_b", "script": "s/p4_gran.py", "args": "seg=A1 name=p4fix jab2=1 whole=51,52,53,54"}
+]}
