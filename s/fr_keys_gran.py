@@ -46,5 +46,5 @@ for sname in [s for s in str(A['sets']).split(',') if s]:
             sf = repr(ex); bl.log('SAFE check failed', sf)
         c = cam.matrix_world.translation; log.append(dict(key=k, build_s=tb, camera=[round(v, 3) for v in c], lens=cam.data.lens, safe=sf))
         t = time.time(); bl.render(f'{OUT}/{k}', A['w'], A['h'], A['spp']); log[-1]['render_s'] = round(time.time() - t, 1)
-json.dump(log, open(f'{OUT}/keys_{A["sets"].replace(",", "_")}.json', 'w'), indent=1)
-bl.log('KEYS ' + json.dumps(log))
+json.dump(log, open(f'{OUT}/keys_{A["sets"].replace(",", "_")}.json', 'w'), indent=1, default=str)
+bl.log('KEYS ' + json.dumps(log, default=str))
