@@ -80,7 +80,7 @@ def arm_path(side, pose, shrug=0.0, hunch=0.0):
 
 
 POSES = dict(duty=dict(l='book', r='hang'), off=dict(l='behind', r='pistol'), bust=dict(l='hang', r='hang'))
-DROP = dict(pistol=0.0, pistol_low=24.0, pistol_down=64.0)              # the banana arm: aimed, lowered a little, down by his side
+DROP = dict(pistol=0.0, pistol_aim=12.0, pistol_low=24.0, pistol_down=64.0)   # pistol_aim: level at a small woman's chest              # the banana arm: aimed, lowered a little, down by his side
 
 
 def drop_rot(side, deg):
@@ -676,7 +676,50 @@ def hold_cap(keep, m, Mx, Y, fc, d=1.0):
     return cr
 
 
-def build(E, outfit='duty', cap=True, mask=None, pose=None, parts='full', detail=1.0, fur=1.0, headrot=(0, 0, 0), root=None, pm=None, cap_tip=0.0, shrug=0.0, hunch=0.0):
+def jumper_surface():
+    """The jumper's outside (its shape before the knit), for things that lie on it."""
+    b = figure(); jo = S.union(S.grow(b, .072), S.move(S.scale3(S.cone((0, 0, 1.40), (0, 0, 1.95), .400, .390), (1.0, .72, 1)), (0, .065, 0)), k=.10)
+    return lambda P: S.smax(jo(P), np.float32(1.46) - P[:, 2], .02)
+
+
+def whistle_lanyard(keep, m):
+    """Off duty, the one piece of his uniform: his whistle on its chain, round his neck and over the jumper, hanging mid-chest."""
+    f = jumper_surface()
+
+    def onto(P, off):
+        P = np.asarray(P, np.float32)
+        for _ in range(6):
+            d = f(P); g = S.grad(f, P, .01); g /= np.linalg.norm(g, axis=1, keepdims=True); P = P - g * (d - off)[:, None]
+        return P, g
+    wc = np.array([-.05, -.35, 2.20])                                    # where the whistle hangs: his chest, a touch to his right
+    way = []
+    for s_ in (1, -1):                                                   # down each side of his neck to the whistle
+        a = np.array([s_ * .205, .06, 2.80]); b = np.array([s_ * .17, -.20, 2.60])
+        way.append(S.catmull([a, b, (b + wc) / 2 + np.array([0, -.05, 0]), wc + np.array([s_ * .02, 0, .06])], 10))
+    C = np.concatenate([way[0], way[1][::-1]]); P_, N_ = onto(C, .012)
+    behind = [np.array([.205, .06, 2.80]), np.array([.12, .27, 2.86]), np.array([-.12, .27, 2.86]), np.array([-.205, .06, 2.80])]
+    chain = M.metal('o_chainm', (.80, .80, .82), .28, .06)
+    keep(bl.tube_mesh('o_chain', list(P_), .0055, chain, seg=6))
+    keep(bl.tube_mesh('o_chain', [p for p in S.catmull(behind, 8)], .0055, chain, seg=6))
+    p, n = onto([wc], .0)
+    p, n = p[0], n[0]
+    ax = np.array([0.3, 0, -1.0]); ax = ax - (ax @ n) * n; ax /= np.linalg.norm(ax); up = np.cross(n, ax); up = up if up[2] > 0 else -up
+    c = p + n * .045; wm = M.metal('o_whistle', (.90, .90, .92), .30, .08)
+    keep(bl.lathe('o_whistle', [(.001, -.046), (.021, -.046), (.031, -.040), (.034, -.026), (.034, .026), (.031, .040), (.021, .046), (.001, .046)], wm, seg=28, loc=tuple(c), R=S.frame(ax)))
+    keep(bl.tube_mesh('o_whistle', [c + ax * .030 + up * .007, c + ax * .100 + up * .007], .016, wm, seg=12, squash=.45))
+    keep(bl.tube_mesh('o_chain', [c - ax * .040, wc + np.array([0, -.02, .06])], .0055, chain, seg=6))
+
+
+def swap_head(info, E, cap=False, mask='bandit', fur=1.0, detail=1.0):
+    """Another head on the same neck (a new mouth shape): built beside the others, so a scene can show one at a time.
+    Returns the new head's root (its objects are its children)."""
+    m = info.get('m') or materials(); old = info['head']
+    hr, hd = head(E, m, cap=cap, mask=mask, fur=fur, detail=detail)
+    hr.parent = old.parent; hr.location = old.location; hr.scale = old.scale
+    return hr
+
+
+def build(E, outfit='duty', cap=True, mask=None, pose=None, parts='full', detail=1.0, fur=1.0, headrot=(0, 0, 0), root=None, pm=None, cap_tip=0.0, shrug=0.0, hunch=0.0, whistle=False):
     """The whole young man. outfit 'duty' or 'off'; parts 'full' or 'bust' (head, shoulders, no legs or hands)."""
     m = materials(); root = root or bl.empty('officer'); info = {}; d = 1 / detail
 
@@ -687,7 +730,10 @@ def build(E, outfit='duty', cap=True, mask=None, pose=None, parts='full', detail
     hr.parent = neck; hr.location = tuple(HEAD - NECK); hr.scale = (HS,) * 3            # (in a shrug his head sinks a little)
     info['head'], info['hd'] = hr, hd
     if outfit == 'duty': uniform(keep, m, d, info, shrug, hunch)
-    else: jumper(keep, m, d, info)
+    else:
+        jumper(keep, m, d, info)
+        if whistle: whistle_lanyard(keep, m)                            # off duty: one piece of his uniform shows
+    info['m'] = m
     ps = POSES['bust' if parts == 'bust' else outfit] if pose is None else pose
     for side, k in ((1, 'l'), (-1, 'r')):
         if ps[k] == 'cough':                                            # a polite fist to his lips, as if clearing his throat
