@@ -1,0 +1,1 @@
+{"jobs": [{"name": "s24", "script": "s/p5_gran.py", "args": "set=steps shots=s24 name=p5"}]}

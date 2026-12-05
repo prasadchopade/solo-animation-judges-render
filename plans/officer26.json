@@ -1,0 +1,5 @@
+{"jobs": [
+ {"name": "p5_knock", "script": "s/fr_p5_officer.py", "args": "set=door shots=s13b name=p5"},
+ {"name": "p5_steps", "script": "s/fr_p5_officer.py", "args": "set=steps shots=s26,s27 name=p5"},
+ {"name": "p5_last", "script": "s/fr_p5_officer.py", "args": "set=door shots=s35 name=p5"}
+]}
