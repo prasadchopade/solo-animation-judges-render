@@ -152,13 +152,23 @@ gran.wool_switch(HM)('rasp')
 face = FS.face_of(info, (-.33, -1.12, 1.62))
 
 
+def wpos(o, fb):
+    try:
+        v = np.array(o.matrix_world.translation, float)
+        if v.shape == (3,): return v
+    except Exception:
+        pass
+    return np.asarray(fb, float)
+
+
 def centre(objs, fb):
+    if A['dry']: return np.asarray(fb, float)
     pts = [o.matrix_world @ Vector(c) for o in objs for c in o.bound_box]
     return np.array(sum(pts, Vector()) / len(pts)) if pts else np.asarray(fb, float)
 
 
 if SEG in ('A1', 'A2'):                                                       # frame 0's light, as s/gran_frame0.py lights it
-    HER = np.array([F0['hx'], F0['hy'], 0]); bag = np.array(info['bag'].matrix_world.translation) + np.array([0, 0, .30])
+    HER = np.array([F0['hx'], F0['hy'], 0]); bag = wpos(info['bag'], face + [-.4, .05, -1.1]) + np.array([0, 0, .30])
     banc = centre([o for o in bpy.data.objects if o.name.startswith('gran_banana')], face + [.5, 0, 0]); bunc = centre([o for o in bpy.data.objects if o.name.startswith('g_bun')], face + [-.1, .1, .3])
     bl.light('SPOT', tuple(face + np.array([-1.5, -3.6, 1.9])), tuple(face), 1100, bl.kelvin(4100), .14, spot=10, blend=.55, name='face_key')
     bl.light('SPOT', (-1.6, -9.8, 6.2), tuple(HER + [.05, 0, .95]), 4200, bl.kelvin(4300), .16, spot=17, blend=.35, name='follow')
@@ -201,7 +211,7 @@ if SEG == 'A1':
 STEAM = None
 if SEG == 'D':
     mroot = bpy.data.objects['k_mug_hers']; hh = P.HERS['h']; zt = hh - .036; rr_ = P.mug_profile(P.HERS['r'], hh)[2](zt) * .7
-    mw = np.array(mroot.matrix_world.translation); GRID = P.LightGrid(mw + [-.3, -.3, .15], mw + [.3, .3, 1.0], CAMP); SMAT = P.steam_anim_mat()
+    mw = wpos(mroot, FS.MUG_HERS); GRID = P.LightGrid(mw + [-.3, -.3, .15], mw + [.3, .3, 1.0], CAMP); SMAT = P.steam_anim_mat()
     STEAM = dict(root=mroot, base=(0.0, 0.0, zt), rr=rr_)
 
 

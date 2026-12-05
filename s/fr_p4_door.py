@@ -60,14 +60,14 @@ def state29(i):
 # her laugh: loudness of g03_laugh.wav round each picture (same method), in dB, pictures 20-40
 LOUD30 = [-17, -39, -81, -83, -55, -30, -19, -43, -18, -27, -18, -20, -21, -17, -44, -32, -29, -34, -77, -89, -95]
 LPOSE = dict(                                         # e: arms rest -> up; head (deg); lean (deg, - back); up: shoulders (stage units); open: mouth
-    L0=dict(e=.50, head=(-12, -3, 4), lean=-2.0, up=.010, open=.90),
+    L0=dict(e=.70, head=(-12, -3, 4), lean=-2.0, up=.010, open=.90, hand=.02),
     L1=dict(e=.85, head=(-19, -5, 5), lean=-4.0, up=.004, open=.62),
-    L2=dict(e=1.0, head=(-27, -4, 4), lean=-7.0, up=.020, open=.78, neck=-.012),     # the breath in, silent, head right back
-    A1=dict(e=1.0, head=(-25, -9, 6), lean=-6.0, up=.022, open=.95, neck=-.012),
-    A2=dict(e=1.0, head=(-24, 2, 2), lean=-5.5, up=.020, open=.92, neck=-.010),
-    B1=dict(e=1.0, head=(-16, -5, 5), lean=-3.0, up=.000, open=.55),
+    L2=dict(e=1.0, head=(-27, -4, 4), lean=-7.0, up=.020, open=.78, neck=-.012, hand=.045),     # the breath in, silent, head right back
+    A1=dict(e=1.0, head=(-25, -9, 6), lean=-6.0, up=.022, open=.95, neck=-.012, hand=.035),
+    A2=dict(e=1.0, head=(-24, 2, 2), lean=-5.5, up=.020, open=.92, neck=-.010, hand=.030),
+    B1=dict(e=1.0, head=(-16, -5, 5), lean=-3.0, up=.000, open=.55, hand=-.010),
     B2=dict(e=1.0, head=(-17, -1, 3), lean=-3.5, up=.004, open=.58),
-    C=dict(e=1.0, head=(-13, -3, 4), lean=-2.0, up=-.006, open=.42),
+    C=dict(e=1.0, head=(-13, -3, 4), lean=-2.0, up=-.006, open=.42, hand=-.025),
     S1=dict(e=.80, head=(-9, 1, 4), lean=-1.5, up=-.004, open=.34),
     S2=dict(e=.62, head=(-6, 2, 4), lean=-1.0, up=-.006, open=.26),
 )
@@ -80,9 +80,9 @@ def seq30():
         if i == 20: k = 'L0'
         elif i == 21: k = 'L1'
         elif i in (22, 23, 24): k = 'L2'
-        elif i >= 38: k = 'S1' if i == 38 else 'S2'
+        elif i >= 38: k = 'S1'
         elif db >= -22: k = ('A1', 'A2')[a % 2]; a += 1
-        elif db >= -36: k = 'B1' if out and out[-1] != 'B1' else 'B2'
+        elif db >= -36: k = 'B1'
         else: k = 'C'
         out.append(k)
     return out
@@ -278,7 +278,7 @@ if SHOT == '29':
         if p['mouth'] != q['mouth']:
             objs += head_objs()
         return objs, extra, shade
-    GROUPS = lambda: dict(him=him_objs, banana=lambda: [o for o in him_objs if o.name.startswith('o_banana')], her=her_objs)
+    GROUPS = lambda: dict(him=lambda: him_objs, banana=lambda: [o for o in him_objs if o.name.startswith('o_banana')], her=her_objs)
 else:
     pics = list(range(20, 41)); keys = {i: SEQ30[i - 20] for i in pics}; poses = {k: LPOSE[k] for k in set(keys.values())}
     PLATE = 'C'
@@ -286,7 +286,8 @@ else:
 
     def apply(k):
         p = LPOSE[k]; t = time.time(); e = p['e']
-        arms = {'r': arm_lerp(REST_R, LAUGH_R, e), 'l': arm_lerp(REST_L, LAUGH_L, e), 'lean': p['lean'], 'bag': None}
+        lift_ = lambda a: (tuple(np.array(a[0]) + [0, 0, p.get('hand', 0) * .5]), tuple(np.array(a[1]) + [0, 0, p.get('hand', 0)])) + tuple(a[2:])   # her hands bounce with the laugh
+        arms = {'r': lift_(arm_lerp(REST_R, LAUGH_R, e)), 'l': lift_(arm_lerp(REST_L, LAUGH_L, e)), 'lean': p['lean'], 'bag': None}
         E = GH.expr('laugh', open=p['open'], teeth=1 if p['open'] > .5 else 0)
         her_build(E, 'laugh', p['head'], arms, HER[0], up=p['up'], neck=p.get('neck', 0.0)); return time.time() - t
     t_her = apply('C'); LOG['build_s'] = round(time.time() - tb, 1)
@@ -297,6 +298,9 @@ else:
     def moving(k):
         return her_objs(), [], True
     GROUPS = lambda: dict(her=her_objs, hands=lambda: [o for o in her_objs() if o.name.startswith('g_hand')])
+for o in list(bpy.data.objects):                     # one camera: the set's own default goes
+    if o.type == 'CAMERA' and o != cam: bpy.data.objects.remove(o, do_unlink=True)
+bpy.context.scene.camera = cam
 for o in bpy.data.objects:
     if o.name == 'fb' or o.name.startswith('fb.'): o.visible_camera = False; o.visible_glossy = False
     if o.type == 'MESH' and any(ms.material is not None and 'velvet' in ms.material.name for ms in o.material_slots): o.visible_glossy = False
