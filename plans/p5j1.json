@@ -1,0 +1,8 @@
+{"jobs": [
+ {"name": "k5bank", "script": "s/fr_keys_props.py", "args": "what=bank5 w=1080 h=1920 spp=48 fuzz=4000 name=p5"},
+ {"name": "k5steps", "script": "s/fr_keys_props.py", "args": "what=steps w=1080 h=1920 spp=48 name=p5"},
+ {"name": "k5chair", "script": "s/fr_keys_props.py", "args": "what=chair w=1080 h=1920 spp=48 name=p5"},
+ {"name": "k5cards", "script": "s/fr_keys_props.py", "args": "what=cards w=1080 h=1920 spp=48 cspp=48 name=p5"},
+ {"name": "k5bag", "script": "s/fr_keys_props.py", "args": "what=bag w=1080 h=1920 spp=48 name=p5"},
+ {"name": "k5panel", "script": "s/fr_panel.py", "args": "mode=plate name=P8 cx=-1.88 cy=-6.78 cz=3.0 tx=.05 ty=-5.75 tz=.30 lens=40 pitch=-22 fstop=5.6"}
+]}

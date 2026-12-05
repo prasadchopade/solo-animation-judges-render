@@ -1,0 +1,4 @@
+{"jobs": [
+ {"name": "p4b2", "script": "s/fr_panel.py", "args": "mode=plate name=P8 fstop=5.6"},
+ {"name": "p4c2", "script": "s/fr_panel.py", "args": "mode=swivel name=SW fstop=5.6 poses=0,0.0343,0.1262,0.2593,0.4170,0.5830,0.7407,0.8738,0.9657,1.0000"}
+]}

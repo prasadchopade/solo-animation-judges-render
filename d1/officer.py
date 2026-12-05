@@ -358,7 +358,7 @@ def button(keep, m, p, n, r=.034, name='o_btn'):
     o.rotation_euler = Matrix(S.frame(n).tolist()).to_euler(); o.location = [float(x) for x in p + n * .004]; keep(o)
 
 
-def put_hand(keep, m, wrist, Y, face, kind, left, hs=.29, d=1.0, name='o_hand', fore=None):
+def put_hand(keep, m, wrist, Y, face, kind, left, hs=.29, d=1.0, name='o_hand', fore=None, glove=False):
     """A hand at the wrist: fingers along Y, the palm facing 'face'. fore = (the arm's end, its direction): a bent wrist joins them.
     Returns its matrix."""
     hd = H.Hand(hand_pose(kind), HandStyle(nails=True, lines=True, creases=True, knuckle=1.15, plump=.95, flesh=.70, wrist=(.232, .212, -.42, .78)))
@@ -373,6 +373,10 @@ def put_hand(keep, m, wrist, Y, face, kind, left, hs=.29, d=1.0, name='o_hand', 
         wp = [wrist + Y * .150 * wk, wrist + Y * .055 * wk - frm * .006, wr + Y * .004 - frm * .030, wr - frm * .14]
         lp = S.catmull([tuple((iv @ np.append(q, 1.0))[:3]) for q in wp], 6)
         hf = S.union(hd.f, S.tube(lp, np.interp(np.linspace(0, 1, len(lp)), [0, .5, 1], [.240, .222, .200])), k=.12)
+    if glove:                                                           # a black leather glove: the same hand, a touch fuller, no nails
+        gm = m.get('glove') or M.leather('o_glove', srgb('#121214'), .38, 5.0, worn=srgb('#2a2a2e')); m['glove'] = gm
+        o = bl.sculpt(name, lambda P: hf(P) - np.float32(.025), (-1.35, -1.60, -1.10), (1.15, 1.90, .75), .016 * d, gm); o.matrix_world = Mx; keep(o)
+        return Mx
     o = bl.sculpt(name, hf, (-1.35, -1.60, -1.10), (1.15, 1.90, .75), .016 * d, m['hskin'], disp=hand_disp, paint=skin_paint(hd)); o.matrix_world = Mx; keep(o)
     for nf, zc in zip(hd.nails, hd.nail_c):
         q = bl.sculpt('o_nail', nf, np.array(zc) - .16, np.array(zc) + .16, .010, m['nail']); q.matrix_world = Mx; keep(q)
@@ -738,6 +742,7 @@ def build(E, outfit='duty', cap=True, mask=None, pose=None, parts='full', detail
     info['m'] = m
     ps = POSES['bust' if parts == 'bust' else outfit] if pose is None else pose
     for side, k in ((1, 'l'), (-1, 'r')):
+        if ps[k] == 'none': continue                                    # (a scene builds this arm itself, pose by pose)
         if ps[k] == 'cough':                                            # a polite fist to his lips, as if clearing his throat
             Rn = np.asarray(S.euler(*headrot), float); mouth = NK + Rn @ (HEAD - NECK + HS * np.array([0, -.755, -.47]))
             Yc = np.array([-side * .85, -.35, .10]); Yc /= np.linalg.norm(Yc); Xc = np.array([0, 0, -1.0]) - (np.array([0, 0, -1.0]) @ Yc) * Yc; Xc /= np.linalg.norm(Xc)
